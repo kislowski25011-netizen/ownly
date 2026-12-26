@@ -23,8 +23,6 @@ export const createClient = cache(async () => {
   });
 });
 
-export type Db = Awaited<ReturnType<typeof createClient>>;
-
 /** Verified user id and email, or null. getClaims checks the token signature on every call. */
 export const getUser = cache(async () => {
   const supabase = await createClient();

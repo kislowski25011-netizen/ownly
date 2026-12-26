@@ -6,6 +6,7 @@ import { listReturns } from "@/features/returns/queries";
 import { activeBudget, spendByCategory, spendByMonth, totalSpend } from "@/features/spending/calculations";
 import { loadBudgets, loadSpendingOrders } from "@/features/spending/queries";
 import { addDays, monthOf, monthRange, shiftMonth } from "@/lib/dates";
+import { formatDay } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 
 /** Everything the start page shows, loaded in parallel. */
@@ -53,6 +54,7 @@ export async function loadOverview(account: Account) {
       budget,
       documentsToReview: review.data ?? [],
       money,
+      day: (date) => formatDay(date, account.locale),
     }).filter((n) => !hidden.has(n.key)),
     onTheWay: orders.filter((o) => o.status === "ordered" || o.status === "shipped"),
     recent: orders.filter((o) => o.status === "delivered").slice(0, 5),

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible, expectNoOverflow, SAMPLE_STATE, watchErrors } from "./support";
 
-const PUBLIC = ["/", "/privacy", "/login", "/signup", "/forgot-password", "/no-such-page"];
+const PUBLIC = ["/", "/privacy", "/login", "/signup", "/forgot-password", "/unsubscribe", "/no-such-page"];
 const APP = [
   "/overview",
   "/orders",

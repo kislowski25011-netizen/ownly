@@ -25,6 +25,7 @@ const PRIVATE = [
   "ai_usage",
   "audit_log",
   "user_preferences",
+  "sent_reminders",
 ] as const;
 const file = () => new Blob(["%PDF-1.4 test"], { type: "application/pdf" });
 
@@ -84,6 +85,8 @@ async function fill(db: Db, id: string) {
 beforeAll(async () => {
   [pg, alice, bob] = await Promise.all([postgres(), newUser(), newUser()]);
   [order, bobOrder] = await Promise.all([fill(alice.db, alice.id), addOrder(bob.db)]);
+  // Only the reminder job writes this one.
+  await pg.query("insert into public.sent_reminders (user_id, notice_key) values ($1, 'x')", [alice.id]);
 });
 afterAll(async () => {
   await pg.query("delete from auth.users where id = any($1)", [[alice.id, bob.id]]);

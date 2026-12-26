@@ -1,13 +1,14 @@
 "use client";
 
 import { Download } from "lucide-react";
-import { useState, useSyncExternalStore } from "react";
+import { useOptimistic, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Checkbox, Field, FormError, Input, Select } from "@/components/ui/field";
 import { useAction } from "@/components/ui/use-action";
 import { CURRENCIES } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { setEmailReminders } from "@/features/reminders/actions";
 import { deleteAccount, saveProfile, setAiConsent } from "../actions";
 import { COUNTRIES } from "../options";
 
@@ -149,16 +150,48 @@ export function ThemePicker() {
   );
 }
 
-export function AiConsent({ allowed }: { allowed: boolean }) {
+export function EmailReminders({ on, available }: { on: boolean; available: boolean }) {
   const { run, pending } = useAction();
+  // Shows the new state at once and falls back to the saved one if saving fails.
+  const [shown, show] = useOptimistic(on);
   return (
     <label className="flex items-start gap-3">
       <Checkbox
-        checked={allowed}
+        checked={shown}
+        disabled={pending || (!available && !on)}
+        onChange={(e) => {
+          const next = e.target.checked;
+          const save = () => {
+            show(next);
+            return setEmailReminders(next);
+          };
+          run(save, {
+            success: next ? "Email reminders are on" : "Email reminders are off",
+            toastError: true,
+          });
+        }}
+        className="mt-0.5"
+      />
+      <span className="font-medium">Email me before a return window ends and when a refund takes too long</span>
+    </label>
+  );
+}
+
+export function AiConsent({ allowed }: { allowed: boolean }) {
+  const { run, pending } = useAction();
+  const [shown, show] = useOptimistic(allowed);
+  return (
+    <label className="flex items-start gap-3">
+      <Checkbox
+        checked={shown}
         disabled={pending}
         onChange={(e) => {
           const next = e.target.checked;
-          run(() => setAiConsent(next), { success: next ? "AI is on" : "AI is off", toastError: true });
+          const save = () => {
+            show(next);
+            return setAiConsent(next);
+          };
+          run(save, { success: next ? "AI is on" : "AI is off", toastError: true });
         }}
         className="mt-0.5"
       />

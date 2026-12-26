@@ -69,4 +69,4 @@ None is built in. The server logs error codes without content. Before launch: **
 
 ## Email
 
-Supabase sends only a few test mails an hour. A real sender is needed for confirmation, reset and reminders. Candidates: Resend, Postmark, Brevo (EU company). Not compared in detail.
+Supabase sends only a few test mails an hour. A real sender is needed for confirmation, reset and reminders. Candidates: Resend, Postmark, Brevo (EU company). Not compared in detail. The app sends over SMTP, so each of them works.

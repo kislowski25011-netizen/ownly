@@ -3,7 +3,7 @@
 | Limitation | Effect | Way out |
 |---|---|---|
 | Purchases are typed in or uploaded | Work for the user. The largest risk of the product | Forwarding emails |
-| No reminder outside the app | A deadline can pass if nobody opens it | Email reminders |
+| Emails need a mail provider | Until then, deadlines only show inside the app | Choose a provider |
 | English only | Not ready for the German market | German texts |
 | Return periods of 15 shops come from one editorial source, 20 have none | Dates are estimates | Check and enter by hand |
 | Special periods (Christmas, membership, product groups) are unknown | An estimate can be wrong in both directions | User enters the date |

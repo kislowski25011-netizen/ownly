@@ -127,12 +127,21 @@ const noticeOrder = (change: Partial<NoticeInput["orders"][number]> = {}): Notic
   ...change,
 });
 const notices = (change: Partial<NoticeInput>) =>
-  buildNotices({ today: "2026-06-10", orders: [], returns: [], budget: null, documentsToReview: [], money, ...change });
+  buildNotices({
+    today: "2026-06-10",
+    orders: [],
+    returns: [],
+    budget: null,
+    documentsToReview: [],
+    money,
+    day: (d) => d,
+    ...change,
+  });
 
 describe("notices", () => {
   it("warns about a deadline, and stops once a return exists", () => {
     expect(notices({ orders: [noticeOrder()] })).toMatchObject([
-      { kind: "return_deadline", urgency: "high", detail: "Shop, estimated date" },
+      { kind: "return_deadline", urgency: "high", detail: "Shop, 2026-06-12 (estimated)" },
     ]);
     expect(notices({ orders: [noticeOrder({ returns: [{ id: "r", status: "shipped" }] })] })).toEqual([]);
   });

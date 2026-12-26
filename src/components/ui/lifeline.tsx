@@ -1,3 +1,4 @@
+import { ViewTransition, type ReactNode } from "react";
 import type { Stage, Tone } from "@/features/orders/lifeline";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,21 @@ const Bar = ({ stage, className }: { stage: Stage; className?: string }) => (
       style={{ transform: `scaleX(${stage.progress})` }}
     />
   </span>
+);
+
+/** Lets the small line in a list grow into the large one on the order page, and back. One per order and page. */
+export const LifelineMorph = ({
+  orderId,
+  size,
+  children,
+}: {
+  orderId: string;
+  size: "small" | "large";
+  children: ReactNode;
+}) => (
+  <ViewTransition name={`lifeline-${orderId}`} share={`lifeline-to-${size}`} default="none">
+    {children}
+  </ViewTransition>
 );
 
 /** The signature of OWNLY AI: one purchase, drawn from order to warranty. */

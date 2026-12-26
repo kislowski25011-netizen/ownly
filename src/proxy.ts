@@ -9,6 +9,10 @@ const PUBLIC_PATHS = [
   "/forgot-password",
   "/privacy",
   "/auth/confirm",
+  "/unsubscribe",
+  // These two check their own secret or signature.
+  "/api/jobs/reminders",
+  "/api/reminders/unsubscribe",
   "/robots.txt",
   "/sitemap.xml",
 ];

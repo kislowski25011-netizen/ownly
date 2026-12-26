@@ -4,6 +4,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 
 ## Unreleased
 
+### Added, 27 December 2026
+- Different budgets for single months, entered together, up to a year ahead
+- Email reminders for return dates and late refunds, off until chosen, with a link to stop them
+- Search from anywhere with Ctrl or Cmd and K
+- Own return rules and website for a shop
+- Suggested categories while typing and when AI reads an invoice
+- Open return dates and new documents on the overview
+- The line of an order grows from the list into its page, a sliding marker in the sidebar
+- Check for unused code, Supabase's database check, one more reviewed skill, 45 more tests
+
+### Changed, 27 December 2026
+- The database limits what the server key may read
+- Switches in Settings react at once
+
 ### Added, 26 December 2026
 - Research on market, 20 products, personas, opportunities and positioning
 - Product, design, architecture, security, operations and marketing documents

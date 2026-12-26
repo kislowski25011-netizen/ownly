@@ -14,6 +14,7 @@ const TABLES = {
   warranties: "id",
   budgets: "id",
   dismissed_notices: "notice_key",
+  sent_reminders: "notice_key",
   ai_conversations: "id",
   ai_messages: "id",
   ai_usage: "id",

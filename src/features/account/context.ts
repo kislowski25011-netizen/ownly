@@ -12,7 +12,7 @@ export const getAccount = cache(async () => {
       .select("display_name, country, locale, currency, timezone, onboarded_at")
       .eq("id", user.id)
       .single(),
-    db.from("user_preferences").select("reminder_days, ai_consent_at").eq("user_id", user.id).single(),
+    db.from("user_preferences").select("reminder_days, ai_consent_at, email_reminders").eq("user_id", user.id).single(),
   ]);
   if (profile.error || preferences.error) throw new Error("Could not load the account.");
   return {
@@ -27,6 +27,7 @@ export const getAccount = cache(async () => {
     onboarded: profile.data.onboarded_at !== null,
     reminderDays: preferences.data.reminder_days,
     aiConsent: preferences.data.ai_consent_at !== null,
+    emailReminders: preferences.data.email_reminders,
     today: todayIn(profile.data.timezone),
   };
 });

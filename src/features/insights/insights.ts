@@ -35,6 +35,7 @@ export type NoticeInput = {
   budget: BudgetStatus | null;
   documentsToReview: { id: string; title: string }[];
   money: (minor: number, currency: string) => string;
+  day: (date: IsoDate) => string;
 };
 
 /** After this many days without money we suggest asking the shop. EU law generally expects refunds within 14 days. */
@@ -54,7 +55,7 @@ export function buildNotices(input: NoticeInput): Notice[] {
         kind: "return_deadline",
         urgency: w.daysLeft <= 2 ? "high" : "normal",
         title: `Return window for ${order.title} ends ${daysLeftText(w.daysLeft)}`,
-        detail: `${order.retailer.name}, ${w.estimated ? "estimated date" : "date you entered"}`,
+        detail: `${order.retailer.name}, ${input.day(w.deadline!)} (${w.estimated ? "estimated" : "date you entered"})`,
         href: `/orders/${order.id}`,
         date: w.deadline,
       });

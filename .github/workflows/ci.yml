@@ -25,6 +25,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format
+      - run: npx knip
       - run: npm test
       - run: npm run build
 
@@ -40,8 +41,20 @@ jobs:
         run: npx supabase start -x studio,realtime,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
       - name: Point the app at it
         run: |
-          key=$(npx supabase status -o json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s.slice(s.indexOf("{"))).PUBLISHABLE_KEY))')
-          printf 'NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\nNEXT_PUBLIC_SITE_URL=http://localhost:3000\n' "$key" > .env.local
+          npx supabase status -o json | node -e '
+            let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {
+              const { PUBLISHABLE_KEY, SECRET_KEY } = JSON.parse(s.slice(s.indexOf("{")));
+              console.log([
+                "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321",
+                `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${PUBLISHABLE_KEY}`,
+                "NEXT_PUBLIC_SITE_URL=http://localhost:3000",
+                `SUPABASE_SECRET_KEY=${SECRET_KEY}`,
+                "CRON_SECRET=only-for-this-test-run",
+                "SMTP_URL=smtp://127.0.0.1:54325",
+                "MAIL_FROM=OWNLY AI <reminders@example.com>",
+              ].join("\n"));
+            })' > .env.local
+      - run: npx supabase db advisors --fail-on warn
       - run: npm run test:integration
       - run: npx playwright install --with-deps chromium
       - run: npm run build

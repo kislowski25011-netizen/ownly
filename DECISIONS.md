@@ -8,7 +8,7 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 2 | No mailbox access, not needed for anything | Import from Gmail | Restricted rights, yearly assessment, most common fear in reviews | High | Forwarding is not enough |
 | 3 | Germany first, English texts at the start | Both languages at once | One set of texts while the product still changes. Dates, money and rules are German from the start | Medium | Now: before the closed test |
 | 4 | Next.js and Supabase | Separate backend, Firebase | One project, access rules in the database | High | Work in the background grows |
-| 5 | The database decides about access, the app has no service key | Checks in the code | One forgotten check must not show another person's purchases | High | |
+| 5 | The database decides about access. Everything a person does runs with their own rights | Checks in the code | One forgotten check must not show another person's purchases | High | One exception since 27 December: 25 |
 | 6 | Return date is calculated, with its reason | Stored | A corrected rule is right everywhere | High | Reminders for very many people |
 | 7 | An unknown rule stays unknown | 14 days everywhere | A wrong date costs money and trust | High | |
 | 8 | 14 days are assumed only in the EU and EEA | Also UK and Switzerland | Not checked there | Medium | Someone checks them |
@@ -22,16 +22,23 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 16 | Observations inside Overview, no page | "Insights" page from the brief | Read once, then forgotten | Medium | People look for them |
 | 17 | No price or plan on the landing page | Prices from the context file | They are not tested and no model is approved | High | The owner decides |
 | 18 | Ink and green, one typeface, the lifeline | Three other directions | See the design system | Medium | First tests |
-| 19 | CSS for motion | Motion, GSAP | Enough, nothing to download | High | Dragging or shared elements |
+| 19 | CSS and React's own `<ViewTransition>` for motion | Motion, GSAP | Stable since React 19.3 and part of Next.js. Lets the line travel from a list to its order without a library. [One comparison](https://blog.logrocket.com/react-viewtransition-vs-motion-comparing-animation-approaches/) measured 39 kB less script than Motion | High | Dragging |
 | 20 | Radix with own look | shadcn/ui | The look would have been replaced anyway | High | |
 | 21 | No analytics and no error service yet | Adding them now | Nothing is online. Each one processes data | High | Before the closed test |
 | 22 | Shops without a confirmed period show none | Copying lists from the web | Amazon and others differ by product | High | The check of 30 shops |
 | 23 | Households later | Now | Changes every access rule | Medium | Interviews with families |
 | 24 | Manual shipping status is marked "entered by you" | Invented steps | No simulated tracking | High | |
+| 25 | The reminder job has a server key that skips the access rules, limited in the database to reading what a reminder needs | A second set of rules in SQL | Nobody is signed in when it runs, and the same function as in the app decides what is due. In the tables the key cannot read chats, budgets or logs and cannot change purchases, which a test checks. For accounts and files Supabase allows no such limit, so the key must be guarded | High | More jobs need it |
+| 26 | Email reminders are off until chosen, at most one a day, each subject once | On for everyone, weekly repeats | An inbox is not a dashboard | High | Testers miss deadlines |
+| 27 | Mail over SMTP with `nodemailer` | The library of one provider | Every provider offers SMTP, and tests use the local mailbox | High | Delivery reports are needed |
+| 28 | A month budget is a normal period that covers one month | A second table | One rule decides which budget counts | High | |
+| 29 | A changed shop becomes the person's own copy | Editing the shared entry | One person must not change deadlines for others | High | |
+| 30 | Categories are suggested from words in the product name | Asking AI for every order | Instant, free, nothing leaves the server. AI adds its own when it reads an invoice. The person sees and can change both | Medium | Many are corrected |
+| 31 | Search as a dialog with Ctrl or Cmd and K | A search page | Reachable everywhere, works with the keyboard alone | High | |
 
 ## Open
 
 - Vercel or another host. Leaning to Vercel Pro in Frankfurt.
 - Stripe or a seller of record, if there is ever a plan. Leaning to a seller of record.
-- Mail sender.
+- Mail provider. Any with SMTP works, preferably in the EU.
 - Whether OWNLY AI stays the name, after the trademark check.

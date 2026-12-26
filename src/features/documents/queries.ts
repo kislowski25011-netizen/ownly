@@ -39,7 +39,6 @@ const toDocument = (d: Row) => ({
   item: d.item ? { id: d.item.id, name: d.item.name } : null,
   order: d.order ? { id: d.order.id, number: d.order.order_number, retailer: d.order.retailer.name } : null,
 });
-export type DocumentRecord = ReturnType<typeof toDocument>;
 
 export async function getDocument(account: Account, id: string) {
   const row = await fetchOne(account, id);
@@ -75,4 +74,3 @@ export async function listWarranties(account: Account) {
     retailer: w.order.retailer.name,
   }));
 }
-export type WarrantyRecord = Awaited<ReturnType<typeof listWarranties>>[number];

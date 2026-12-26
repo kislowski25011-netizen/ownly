@@ -5,7 +5,7 @@ No dates, because the pace depends on the interviews and the accounts. Each step
 ## Now: ready for a closed test
 
 - German interface, English stays
-- Email before a return deadline and for an old refund, with a way to stop them
+- Mail provider for the finished email reminders
 - Return periods of 30 German shops, read on the shop's page, with date and address
 - Email confirmation, error reports, hosting in Frankfurt
 - AI tried with real questions and invoices, cheapest model that gets them right

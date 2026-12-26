@@ -7,7 +7,8 @@
 | Someone reads or changes another account's purchases | Access rules in the database for every table, checked with the caller's session | `integration/access`: two accounts, 17 tables, every operation |
 | A mistake in the code links records of two people | Relations include the owner | same |
 | Someone opens another person's invoice | Private storage, folder per person, links valid for a short time | same |
-| A stolen server key | There is no service key in the app | `src/lib/env.ts` lists every variable |
+| A stolen server key | One key skips the access rules, for the reminder job only. The database limits it: it reads purchases and returns, but no chats, budgets or logs, and in the tables it changes nothing but the reminder setting. See the first known gap | `tests/integration/reminders.test.ts` |
+| Someone starts the job or stops another person's emails | The job needs a secret, the link in an email is signed for one person and can only switch off | `tests/e2e/planning.spec.ts`, `tests/unit/reminders.test.ts` |
 | A file that pretends to be an invoice | Type is read from the content. PDF, PNG, JPEG, WebP up to 10 MB. SVG and HTML are refused | `unit/documents-tracking`, `e2e/journeys` |
 | Text in documents that gives orders to the AI | Read-only tools, answers as plain text, no tools when reading documents | `unit/assistant` |
 | Another website sends requests with the user's cookie | Server Actions compare the origin, the assistant route does the same | `e2e/journeys` |
@@ -26,6 +27,8 @@
 5. A function with extra rights needs a reason in writing.
 
 ## Known gaps
+
+**The server key is powerful outside the tables.** Supabase lets every such key manage accounts and open all uploaded files, and our limits cannot change that. The job needs it to look up the email address. Whoever has it could read purchases and files of all people and delete accounts. Keep it only in the host's secret settings, never in a preview environment with live data, and change it at once if it may have leaked.
 
 | Gap | Weight | Plan |
 |---|---|---|

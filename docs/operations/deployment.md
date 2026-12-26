@@ -4,7 +4,7 @@ Nothing has been deployed. These steps have not been carried out, so expect smal
 
 ## Before real people
 
-The list in [data protection](../security/data-protection.md#open-before-launch), the high gap in [security](../security/security-model.md#known-gaps), German texts, email reminders, checked return periods. A closed test with people you know can happen earlier, as long as they know that it is a test.
+The list in [data protection](../security/data-protection.md#open-before-launch), the high gap in [security](../security/security-model.md#known-gaps), German texts, checked return periods. A closed test with people you know can happen earlier, as long as they know that it is a test.
 
 ## 1. Supabase
 
@@ -27,6 +27,8 @@ The app understands both kinds. Test sign up and password reset right after that
 ## 2. Hosting
 
 With Vercel: import the repository, set the variables, region `fra1`, connect the domain. With a server: `npm ci && npm run build && npm start` behind a proxy with HTTPS that passes on the `Host` header.
+
+**Email reminders:** set `SUPABASE_SECRET_KEY`, `CRON_SECRET` (at least 16 random characters), `SMTP_URL` and `MAIL_FROM`. `vercel.json` calls the job daily at 7:00 UTC. With another host, call `/api/jobs/reminders` once a day with `Authorization: Bearer <CRON_SECRET>`. Until all four are set, the switch in Settings is off and says why. The sender's domain needs SPF, DKIM and DMARC, otherwise mails land in spam.
 
 Use a second Supabase project for previews. Never the live data.
 

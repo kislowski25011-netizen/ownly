@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { reminderSetup } from "@/features/reminders/setup";
 import { PageHeader } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
 import { RemoveSamples } from "@/features/samples/buttons";
 import {
   AiConsent,
+  EmailReminders,
   DeleteAccount,
   ExportButton,
   ProfileForm,
@@ -56,6 +58,16 @@ export default async function SettingsPage() {
             reminderDays: account.reminderDays,
           }}
         />
+      </Block>
+      <Block id="reminders" title="Reminders" text="Deadlines always show up on your overview. Emails are extra.">
+        <div className="grid gap-3">
+          <EmailReminders on={account.emailReminders} available={reminderSetup() !== null} />
+          <p className="max-w-prose text-sm text-muted">
+            {reminderSetup()
+              ? `At most one email a day to ${account.email}, and never twice about the same thing. Every email has a link to stop them.`
+              : "Email is not connected on this server yet, so nothing is sent at the moment."}
+          </p>
+        </div>
       </Block>
       <Block title="Appearance">
         <ThemePicker />

@@ -35,7 +35,7 @@ The first three can be counted in the database without tracking tools. See [anal
 | Spending | Month view, categories, monthly and own periods, refunds subtracted, currencies apart | Built |
 | Insights | Notices that need action, observations from own data, dismissible | Built, inside Overview |
 | Assistant | Answers from own records with links, read only | Built. Works without a model for common questions |
-| Reminders outside the app | Email before a return deadline | **Not built** |
+| Reminders outside the app | Email before a return deadline and for a late refund | Built, needs a mail provider |
 | German interface | All texts | **Not built.** First item before launch |
 | Shared household | Two or more people | **Not built** |
 

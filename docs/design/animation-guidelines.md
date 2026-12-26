@@ -18,8 +18,14 @@ Not for greeting, decorating or making a page feel rich.
 | New content rises by 6 px | 280 ms | `--ease` |
 | Sheet on phones | 260 ms | `--ease` |
 | Lifeline, bars, meter | 500 ms | `--ease` |
+| Marker in the sidebar slides to the open page | 300 ms | `--ease` |
+| Line of an order grows from the list into its page, and back | 340 ms | `--ease` |
 
 `--ease` is `cubic-bezier(0.2, 0.7, 0.2, 1)`: starts fast and settles. Only `transform` and `opacity` move, so nothing on the page shifts.
+
+## The one signature movement
+
+The small line in a list is the large line on the order page. Opening an order lets it grow into place, so it is clear that it is the same purchase. Only this element takes part, the rest of the page stays usable while it moves. `LifelineMorph` in `components/ui/lifeline.tsx` does it with React's `<ViewTransition>`. The order is loaded when the pointer or finger arrives, otherwise a skeleton of the same shape is shown first. Browsers without the feature simply open the page.
 
 ## Limits
 
@@ -32,8 +38,7 @@ Not for greeting, decorating or making a page feel rich.
 
 | Option | Result |
 |---|---|
-| **CSS and one small counting function (chosen)** | Covers everything above without extra download |
-| Motion | Good for drag and shared elements. We have neither, and every visitor would download it. Was installed and removed |
+| **CSS, one small counting function and React's `<ViewTransition>` (chosen)** | Covers everything above without extra download |
+| Motion | Good for dragging, springs and gestures. We have none, and every visitor would download it. Was installed and removed |
 | GSAP | For staged scenes. Too much |
-| View Transitions | Interesting for list to detail. Support in React was still marked experimental when checked. Look again later |
 | Lottie | Needs illustrations we do not want |

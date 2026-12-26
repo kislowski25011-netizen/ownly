@@ -23,7 +23,6 @@ People who return things use OWNLY AI to follow a purchase from delivery to refu
 |---|---|---|
 | Reading mailboxes | Needs restricted access and a yearly security assessment. It is also the most common fear in reviews | Forwarding is in use and people ask for more |
 | Forwarding emails | Needs a mail domain, a receiving service and abuse protection | Interviews show that typing is the reason people stop. Next in line |
-| Email reminders | Needs a mail provider, a scheduler and an unsubscribe path. The biggest gap in daily use | Before the public launch |
 | Households | Changes who may see what in every table | The Brandt persona is confirmed |
 | Price watching | No reliable data source. Shops rarely promise a refund of the difference | See [price intelligence](../architecture/integrations.md#price-intelligence) |
 | Payments | The owner has not approved a model | Evidence that someone would pay |

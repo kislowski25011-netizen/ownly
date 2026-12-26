@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { SampleTag, Status } from "@/components/ui/feedback";
-import { Lifeline } from "@/components/ui/lifeline";
+import { Lifeline, LifelineMorph } from "@/components/ui/lifeline";
 import { Facts, PageHeader, Panel, Section } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
 import { UploadButton } from "@/features/documents/components/upload";
@@ -64,7 +64,9 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
       />
 
       <Panel className="mb-10 p-5 sm:p-7">
-        <Lifeline stages={buildLifeline(order, account)} />
+        <LifelineMorph orderId={order.id} size="large">
+          <Lifeline stages={buildLifeline(order, account)} />
+        </LifelineMorph>
       </Panel>
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-12">

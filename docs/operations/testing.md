@@ -5,13 +5,13 @@
 | Layer | Command | Count | Checks |
 |---|---|---|---|
 | Types, lint, format | `npm run typecheck`, `lint`, `format` | | |
-| Unit | `npm test` | 77 | Money, dates, return date, steps, lifeline, budget, notices, reading documents, carriers, AI provider, assistant |
-| Database | `npm run test:integration` | 62 | Access for two accounts in every table and in storage, workflows, limits, deletion |
-| Journeys and pages | `npm run test:e2e` | 19 | See below |
+| Unit | `npm test` | 99 | Money, dates, categories, reminder emails, return date, steps, lifeline, budget, notices, reading documents, carriers, AI provider, assistant |
+| Database | `npm run test:integration` | 81 | Access for two accounts in every table and in storage, what the server key may do, reminders for three people, workflows, limits, deletion |
+| Journeys and pages | `npm run test:e2e` | 24 | See below |
 
 The database tests refuse to run against anything but a local database.
 
-**In the browser:** sign up to refund, forgotten password, upload, budget period, assistant, search, a foreign address, landing page and waiting list. Every page in light and dark with axe (WCAG 2.2 AA and best practice), at nine widths, on the phone through the bottom bar, touch targets, reduced motion, no console errors.
+**In the browser:** sign up to refund, forgotten password, upload, budget period, budgets by month, shop rules, a reminder email from sending to unsubscribing, search with the keyboard, assistant, search, a foreign address, landing page and waiting list. Every page in light and dark with axe (WCAG 2.2 AA and best practice), at nine widths, on the phone through the bottom bar, touch targets, reduced motion, no console errors.
 
 `.github/workflows/ci.yml` runs all of it for every pull request. It has **not run yet**, since there is no GitHub repository.
 

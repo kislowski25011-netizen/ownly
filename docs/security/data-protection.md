@@ -49,7 +49,7 @@ Backups at Supabase keep deleted data until they expire (seven days on Pro when 
 | Hosting (Vercel suggested) | Running the app | `fra1`. US company | same |
 | Anthropic | AI, optional | United States | same, and the consent text |
 | DHL | Live status, optional | Germany | Check the roles. The tracking number is sent |
-| Mail sender | Confirmation, reminders | Not chosen | Prefer the EU |
+| Mail sender | Confirmation, reminders. A reminder contains product name, shop and date | Not chosen | Prefer the EU |
 
 **Transfers to the United States** (lawyer): check for each company whether it is certified under the EU-US Data Privacy Framework, or whether standard contractual clauses are needed. We have not checked this.
 

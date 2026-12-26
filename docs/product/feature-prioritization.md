@@ -11,7 +11,7 @@ Value and confidence from 1 to 5 are our judgement. Effort is in rough size: S u
 | Spending and budget periods | 3 | 3 | M | Built |
 | Assistant | 3 | 2 | M | Built, small and replaceable |
 | Reading invoices | 4 | 3 | M | Built, needs a key |
-| **German interface** | 5 | 5 | M | **Before launch** |
+| **German interface** | 5 | 5 | M | **Built** |
 | **Email reminders** | 5 | 4 | M | **Before launch** |
 | Verified return periods for 30 German shops | 4 | 4 | S | Before launch, by hand |
 | Forwarding emails to a personal address | 5 | 3 | L | Next after launch, if interviews agree |

@@ -17,7 +17,9 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:status": "supabase status",
-    "db:types": "supabase gen types typescript --local > src/types/database.ts"
+    "db:types": "supabase gen types typescript --local > src/types/database.ts",
+    "unused": "knip",
+    "db:check": "supabase db advisors"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

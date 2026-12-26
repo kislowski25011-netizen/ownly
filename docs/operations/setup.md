@@ -28,8 +28,11 @@ Create an account in the app and choose "Look around first" for sample purchases
 | `ANTHROPIC_API_KEY` | no | **yes** | Switches on AI for people who agree |
 | `OWNLY_AI_MODEL` | no | no | Default `claude-opus-5-6` |
 | `DHL_API_KEY` | no | **yes** | Live DHL status |
+| `SUPABASE_SECRET_KEY` | for reminders | **yes** | Skips the access rules. Only the reminder job uses it |
+| `CRON_SECRET` | for reminders | **yes** | Protects the job and signs the unsubscribe links |
+| `SMTP_URL`, `MAIL_FROM` | for reminders | **yes** | Mail provider and sender. Locally `smtp://127.0.0.1:54325` |
 
-There is deliberately no variable for the Supabase service key. Never add one with `NEXT_PUBLIC_`.
+Never give the secret ones a name that starts with `NEXT_PUBLIC_`, because those reach the browser. Try the reminders locally: switch them on in Settings, then `curl -H "Authorization: Bearer <CRON_SECRET>" localhost:3000/api/jobs/reminders`.
 
 ## Daily work
 
@@ -37,6 +40,8 @@ There is deliberately no variable for the Supabase service key. Never add one wi
 |---|---|
 | `npm run dev` | Start for development |
 | `npm run check` | Types, lint, unit tests |
+| `npm run unused` | Finds files, exports and packages nobody uses |
+| `npm run db:check` | Supabase's own check for security and speed |
 | `npm run format` | Checks formatting. `npx prettier --write src tests` repairs it |
 | `npm run test:integration` | Access rules and workflows against the local database |
 | `npm run build && npm run test:e2e` | Journeys in the browser |
