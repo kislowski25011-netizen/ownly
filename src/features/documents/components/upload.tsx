@@ -1,0 +1,126 @@
+"use client";
+
+import { FileUp } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Field, FormError, Select } from "@/components/ui/field";
+import { useAction } from "@/components/ui/use-action";
+import { formatBytes } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { uploadDocument } from "../actions";
+import { ACCEPTED_TYPES, DOCUMENT_KINDS, DOCUMENT_LABELS, MAX_FILE_BYTES, type DocumentKind } from "../kinds";
+
+export function UploadButton({
+  orderId,
+  label = "Upload document",
+  small,
+  defaultOpen = false,
+}: {
+  orderId?: string;
+  label?: string;
+  small?: boolean;
+  defaultOpen?: boolean;
+}) {
+  const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
+  const { run, pending, error } = useAction();
+  const [open, setOpen] = useState(defaultOpen);
+  const [file, setFile] = useState<File | null>(null);
+  const [kind, setKind] = useState<DocumentKind>("invoice");
+  const [over, setOver] = useState(false);
+  const tooLarge = file !== null && file.size > MAX_FILE_BYTES;
+
+  const submit = () => {
+    if (!file || tooLarge) return;
+    const form = new FormData();
+    form.set("file", file);
+    form.set("kind", kind);
+    if (orderId) form.set("orderId", orderId);
+    run(() => uploadDocument(form), {
+      success: "Document saved",
+      onSuccess: ({ id }) => {
+        setOpen(false);
+        setFile(null);
+        if (orderId) router.refresh();
+        else router.push(`/documents/${id}`);
+      },
+    });
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={setOpen}
+      title="Upload a document"
+      trigger={
+        <Button variant={small ? "secondary" : "primary"} size={small ? "sm" : "md"}>
+          <FileUp aria-hidden />
+          {label}
+        </Button>
+      }
+    >
+      {() => (
+        <form
+          className="grid gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+        >
+          <label
+            onDragOver={(e) => {
+              e.preventDefault();
+              setOver(true);
+            }}
+            onDragLeave={() => setOver(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setOver(false);
+              setFile(e.dataTransfer.files[0] ?? null);
+            }}
+            className={cn(
+              "grid min-h-32 place-content-center rounded-lg border border-dashed p-5 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-accent",
+              over ? "border-accent bg-accent-soft" : "border-control/70 hover:border-control",
+            )}
+          >
+            <input
+              ref={input}
+              type="file"
+              className="sr-only"
+              accept={Object.keys(ACCEPTED_TYPES).join(",")}
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            />
+            {file ? (
+              <span>
+                <span className="block font-medium break-all">{file.name}</span>
+                <span className="text-sm text-muted">{formatBytes(file.size)}, choose another</span>
+              </span>
+            ) : (
+              <span>
+                <span className="block font-medium">Choose a file or drop it here</span>
+                <span className="text-sm text-muted">PDF, PNG, JPG or WebP, up to 10 MB</span>
+              </span>
+            )}
+          </label>
+          <Field label="Type">
+            {(p) => (
+              <Select {...p} value={kind} onChange={(e) => setKind(e.target.value as DocumentKind)}>
+                {DOCUMENT_KINDS.map((k) => (
+                  <option key={k} value={k}>
+                    {DOCUMENT_LABELS[k]}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <FormError>{tooLarge ? "This file is larger than 10 MB." : error}</FormError>
+          <Button type="submit" pending={pending} disabled={!file || tooLarge}>
+            {pending ? "Uploading" : "Upload"}
+          </Button>
+        </form>
+      )}
+    </Dialog>
+  );
+}

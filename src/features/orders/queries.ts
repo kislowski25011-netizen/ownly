@@ -1,0 +1,190 @@
+import "server-only";
+import type { Account } from "@/features/account/context";
+import type { ReturnStatus } from "@/features/returns/lifecycle";
+import { getReturnWindow } from "@/features/returns/lifecycle";
+import type { ShipmentStatus } from "@/features/tracking/carriers";
+import type { OrderStatus } from "./status";
+
+const SUMMARY = `
+  id, order_number, status, ordered_on, delivered_on, currency, shipping_minor, discount_minor, total_minor,
+  return_deadline, notes, source, is_sample, created_at,
+  retailer:retailers (id, name, website, return_window_days, return_window_basis, policy_source, policy_checked_on),
+  items:order_items (id, position, name, quantity, unit_price_minor, category_id),
+  shipments (id, carrier, tracking_number, status, status_source, estimated_delivery_on, last_synced_at, events:shipment_events (id, status, description, location, occurred_at, source)),
+  returns (id, status, created_at),
+  refunds (id, return_id, status, expected_minor, received_minor, received_on),
+  warranties (id, order_item_id, kind, provider, starts_on, ends_on, notes),
+  documents (id, title, kind, created_at)
+` as const;
+
+async function selectOrders(account: Account, ids: string[]) {
+  const { data, error } = await account.db.from("orders").select(SUMMARY).in("id", ids);
+  if (error) throw new Error(`Could not load orders (${error.code}).`);
+  return data;
+}
+type OrderRow = Awaited<ReturnType<typeof selectOrders>>[number];
+
+export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country" | "reminderDays">) {
+  const items = [...row.items]
+    .sort((a, b) => a.position - b.position)
+    .map((i) => ({
+      id: i.id,
+      name: i.name,
+      quantity: i.quantity,
+      unitPriceMinor: i.unit_price_minor,
+      categoryId: i.category_id,
+    }));
+  const retailer = {
+    id: row.retailer.id,
+    name: row.retailer.name,
+    website: row.retailer.website,
+    windowDays: row.retailer.return_window_days,
+    basis: row.retailer.return_window_basis,
+    checkedOn: row.retailer.policy_checked_on,
+    policySource: row.retailer.policy_source,
+  };
+  return {
+    id: row.id,
+    orderNumber: row.order_number,
+    status: row.status as OrderStatus,
+    orderedOn: row.ordered_on,
+    deliveredOn: row.delivered_on,
+    currency: row.currency,
+    shippingMinor: row.shipping_minor,
+    discountMinor: row.discount_minor,
+    totalMinor: row.total_minor,
+    returnDeadline: row.return_deadline,
+    notes: row.notes,
+    source: row.source,
+    isSample: row.is_sample,
+    retailer,
+    items,
+    title: items.length > 1 ? `${items[0].name} and ${items.length - 1} more` : (items[0]?.name ?? "Order"),
+    shipments: row.shipments.map((s) => ({
+      id: s.id,
+      carrier: s.carrier,
+      trackingNumber: s.tracking_number,
+      status: s.status as ShipmentStatus,
+      statusSource: s.status_source as "user" | "carrier",
+      estimatedOn: s.estimated_delivery_on,
+      syncedAt: s.last_synced_at,
+      events: [...s.events]
+        .sort((a, b) => b.occurred_at.localeCompare(a.occurred_at))
+        .map((e) => ({
+          id: e.id,
+          status: e.status as ShipmentStatus,
+          description: e.description,
+          location: e.location,
+          at: e.occurred_at,
+          source: e.source as "user" | "carrier",
+        })),
+    })),
+    returns: row.returns.map((r) => ({ id: r.id, status: r.status as ReturnStatus, createdAt: r.created_at })),
+    refunds: row.refunds.map((r) => ({
+      id: r.id,
+      returnId: r.return_id,
+      status: r.status as "pending" | "received" | "rejected",
+      expectedMinor: r.expected_minor,
+      receivedMinor: r.received_minor,
+      receivedOn: r.received_on,
+    })),
+    warranties: row.warranties.map((w) => ({
+      id: w.id,
+      itemId: w.order_item_id,
+      kind: w.kind,
+      provider: w.provider,
+      startsOn: w.starts_on,
+      endsOn: w.ends_on,
+      notes: w.notes,
+    })),
+    documents: row.documents.map((d) => ({ id: d.id, title: d.title, kind: d.kind })),
+    returnWindow: getReturnWindow(
+      {
+        status: row.status,
+        orderedOn: row.ordered_on,
+        deliveredOn: row.delivered_on,
+        returnDeadline: row.return_deadline,
+        retailer,
+      },
+      { today: account.today, country: account.country, reminderDays: account.reminderDays },
+    ),
+  };
+}
+export type Order = ReturnType<typeof toOrder>;
+
+export type OrderFilters = {
+  query?: string;
+  status?: OrderStatus;
+  retailer?: string;
+  category?: string;
+  from?: string;
+  to?: string;
+  sort?: "newest" | "oldest" | "highest";
+  page?: number;
+  pageSize?: number;
+};
+
+export async function searchOrders(account: Account, filters: OrderFilters = {}) {
+  const pageSize = filters.pageSize ?? 25;
+  const page = Math.max(1, filters.page ?? 1);
+  const { data, error } = await account.db.rpc("search_orders", {
+    p_query: filters.query || undefined,
+    p_status: filters.status,
+    p_retailer: filters.retailer,
+    p_category: filters.category,
+    p_from: filters.from,
+    p_to: filters.to,
+    p_sort: filters.sort ?? "newest",
+    p_limit: pageSize,
+    p_offset: (page - 1) * pageSize,
+  });
+  if (error) throw new Error(`Could not search orders (${error.code}).`);
+  if (data.length === 0) return { orders: [], total: 0, page, pageCount: 1 };
+  const rows = new Map(
+    (
+      await selectOrders(
+        account,
+        data.map((d) => d.id),
+      )
+    ).map((r) => [r.id, r]),
+  );
+  const orders = data.flatMap((d) => {
+    const row = rows.get(d.id);
+    return row ? [toOrder(row, account)] : [];
+  });
+  const total = Number(data[0].total_count);
+  return { orders, total, page, pageCount: Math.max(1, Math.ceil(total / pageSize)) };
+}
+
+export async function getOrder(account: Account, id: string) {
+  const [row] = await selectOrders(account, [id]);
+  return row ? toOrder(row, account) : null;
+}
+
+/** Orders that can still matter today: not finished, or delivered recently enough to have an open return window. */
+export async function currentOrders(account: Account) {
+  const { data, error } = await account.db
+    .from("orders")
+    .select(SUMMARY)
+    .neq("status", "cancelled")
+    .order("ordered_on", { ascending: false })
+    .limit(200);
+  if (error) throw new Error(`Could not load orders (${error.code}).`);
+  return data.map((row) => toOrder(row, account));
+}
+
+export async function listRetailers(account: Account) {
+  const { data, error } = await account.db.from("retailers").select("id, name, user_id").order("name");
+  if (error) throw new Error("Could not load shops.");
+  return data.map((r) => ({ id: r.id, name: r.name }));
+}
+
+export async function listCategories(account: Account) {
+  const { data, error } = await account.db
+    .from("spending_categories")
+    .select("id, name")
+    .order("sort_order")
+    .order("name");
+  if (error) throw new Error("Could not load categories.");
+  return data;
+}

@@ -1,26 +1,168 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens. docs/design/design-system.md explains the choices.
+ * Every colour has one light and one dark value, picked by the page's color-scheme.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+  --canvas: light-dark(#f5f6f4, #10161f);
+  --surface: light-dark(#ffffff, #17202c);
+  --sunken: light-dark(#ebeeec, #0c1119);
+  --ink: light-dark(#16233b, #e8ecf1);
+  --muted: light-dark(#5b6679, #9aa6b8);
+  --line: light-dark(#dfe3e1, #26313f);
+  --control: light-dark(#8a93a2, #66748a);
+  --track: light-dark(#d5dad8, #2e3a4a);
+  --accent: light-dark(#1f6b4f, #5cc79b);
+  --accent-soft: light-dark(#e2f0e9, #17352b);
+  --transit: light-dark(#3558a8, #8faef0);
+  --transit-soft: light-dark(#e6ecf9, #1c2b48);
+  --warning: light-dark(#9a5200, #e9a84b);
+  --warning-soft: light-dark(#fbf0df, #382a14);
+  --danger: light-dark(#b3382c, #f0897c);
+  --danger-soft: light-dark(#fbebe8, #3d1f1c);
+  --overlay: light-dark(rgb(22 35 59 / 0.38), rgb(4 7 12 / 0.66));
+  --lift: light-dark(0 1px 2px rgb(22 35 59 / 0.06), 0 1px 2px rgb(0 0 0 / 0.3));
+  --float: light-dark(0 12px 32px -8px rgb(22 35 59 / 0.22), 0 12px 32px -8px rgb(0 0 0 / 0.7));
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-track: var(--track);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-transit: var(--transit);
+  --color-transit-soft: var(--transit-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-overlay: var(--overlay);
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.625rem;
+  --text-2xl: 1.625rem;
+  --text-2xl--line-height: 2rem;
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --shadow-lift: var(--lift);
+  --shadow-float: var(--float);
+  --ease-out: var(--ease);
+  --animate-rise: rise 280ms var(--ease) both;
+  --animate-fade: fade 160ms ease-out both;
+  --animate-sheet: sheet 260ms var(--ease) both;
+  --animate-pop: pop 180ms var(--ease) both;
+  --animate-pulse: pulse 1.6s ease-in-out infinite;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+    }
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-canvas font-sans text-base text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button,
+  [role="button"],
+  summary,
+  label[for],
+  select {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  dialog,
+  [popover] {
+    color: inherit;
+  }
+}
+
+/* People who ask for less motion get state changes without movement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

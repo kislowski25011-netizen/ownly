@@ -1,0 +1,44 @@
+import { cva, type VariantProps } from "class-variance-authority";
+import { LoaderCircle } from "lucide-react";
+import { Slot } from "radix-ui";
+import type { ComponentProps } from "react";
+import { cn } from "@/lib/utils";
+
+export const buttonStyles = cva(
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-[background-color,border-color,transform,opacity] duration-150 active:translate-y-px disabled:opacity-55 disabled:active:translate-y-0 [&_svg]:size-4 [&_svg]:shrink-0",
+  {
+    variants: {
+      variant: {
+        primary: "bg-ink text-canvas hover:opacity-88",
+        secondary: "border border-line bg-surface text-ink hover:border-control",
+        quiet: "text-ink hover:bg-sunken",
+        danger: "bg-danger text-canvas hover:opacity-88",
+      },
+      size: { md: "h-10 px-4 text-sm", sm: "h-9 px-3 text-sm", lg: "h-12 px-6 text-base", icon: "size-10" },
+    },
+    defaultVariants: { variant: "primary", size: "md" },
+  },
+);
+
+type Props = ComponentProps<"button"> & VariantProps<typeof buttonStyles> & { asChild?: boolean; pending?: boolean };
+
+export function Button({ className, variant, size, asChild, pending, disabled, children, type, ...props }: Props) {
+  if (asChild)
+    return (
+      <Slot.Root className={cn(buttonStyles({ variant, size }), className)} {...props}>
+        {children}
+      </Slot.Root>
+    );
+  return (
+    <button
+      type={type ?? "button"}
+      className={cn(buttonStyles({ variant, size }), className)}
+      disabled={disabled || pending}
+      aria-busy={pending || undefined}
+      {...props}
+    >
+      {pending && <LoaderCircle className="animate-spin" aria-hidden />}
+      {children}
+    </button>
+  );
+}

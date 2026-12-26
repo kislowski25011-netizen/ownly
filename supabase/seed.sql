@@ -1,0 +1,1 @@
+-- Reference data lives in migrations. Sample purchases are added per account from inside the app.

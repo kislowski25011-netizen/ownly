@@ -1,0 +1,244 @@
+import "server-only";
+import type { Account } from "@/features/account/context";
+import { DOCUMENT_LABELS, WARRANTY_LABELS } from "@/features/documents/kinds";
+import { listDocuments, listWarranties } from "@/features/documents/queries";
+import { currentOrders, listCategories, searchOrders, type Order } from "@/features/orders/queries";
+import { isOrderStatus, ORDER_LABELS } from "@/features/orders/status";
+import { listReturns } from "@/features/returns/queries";
+import { OPEN_RETURN_STATUSES, RETURN_LABELS } from "@/features/returns/lifecycle";
+import { otherCurrencies, spendByCategory, totalSpend } from "@/features/spending/calculations";
+import { loadSpendingOrders } from "@/features/spending/queries";
+import { carrierName, SHIPMENT_LABELS } from "@/features/tracking/carriers";
+import { addDays } from "@/lib/dates";
+import { formatDate } from "@/lib/format";
+import { formatMoney } from "@/lib/money";
+import type { RecordLink } from "./records";
+
+type Lookup<T> = Promise<{ data: T; records: RecordLink[] }>;
+
+const orderLink = (account: Account, o: Order): RecordLink => ({
+  ref: `order:${o.id}`,
+  href: `/orders/${o.id}`,
+  title: o.title,
+  detail: `${o.retailer.name}, ${formatDate(o.orderedOn, account.locale)}, ${formatMoney(o.totalMinor, o.currency, account.locale)}`,
+});
+
+const describeOrder = (account: Account, o: Order) => ({
+  ref: `order:${o.id}`,
+  shop: o.retailer.name,
+  products: o.items.map((i) => `${i.quantity} x ${i.name}`),
+  order_number: o.orderNumber,
+  status: ORDER_LABELS[o.status],
+  ordered_on: o.orderedOn,
+  delivered_on: o.deliveredOn,
+  total: formatMoney(o.totalMinor, o.currency, account.locale),
+  is_sample_data: o.isSample,
+  parcels: o.shipments.map((s) => ({
+    carrier: carrierName(s.carrier),
+    tracking_number: s.trackingNumber,
+    status: SHIPMENT_LABELS[s.status],
+    expected_on: s.estimatedOn,
+    status_reported_by: s.statusSource === "carrier" ? "carrier" : "entered by the user, not live tracking",
+  })),
+  return_window: {
+    state: o.returnWindow.state,
+    deadline: o.returnWindow.deadline,
+    days_left: o.returnWindow.daysLeft,
+    estimated: o.returnWindow.estimated,
+    explanation: o.returnWindow.explanation,
+  },
+  has_invoice: o.documents.some((d) => d.kind === "invoice"),
+});
+export type OrderFacts = ReturnType<typeof describeOrder>;
+
+/** Read-only questions the assistant can ask. Both engines (built-in and model) use exactly these. */
+export function createLookups(account: Account) {
+  return {
+    async findOrders(input: {
+      query?: string;
+      status?: string;
+      category?: string;
+      from?: string;
+      to?: string;
+      limit?: number;
+    }): Lookup<{ total: number; orders: OrderFacts[]; note?: string }> {
+      let category: string | undefined;
+      if (input.category) {
+        const wanted = input.category.toLowerCase();
+        category = (await listCategories(account)).find((c) => c.name.toLowerCase().includes(wanted))?.id;
+        if (!category) return { data: { total: 0, orders: [], note: "No such category." }, records: [] };
+      }
+      const { orders, total } = await searchOrders(account, {
+        query: input.query,
+        status: isOrderStatus(input.status) ? input.status : undefined,
+        category,
+        from: input.from,
+        to: input.to,
+        pageSize: input.limit ?? 10,
+      });
+      return {
+        data: { total, orders: orders.map((o) => describeOrder(account, o)) },
+        records: orders.map((o) => orderLink(account, o)),
+      };
+    },
+
+    async returnable(): Lookup<{ orders: OrderFacts[] }> {
+      const orders = (await currentOrders(account))
+        .filter(
+          (o) => (o.returnWindow.state === "open" || o.returnWindow.state === "due_soon") && o.returns.length === 0,
+        )
+        .sort((a, b) => (a.returnWindow.daysLeft ?? 0) - (b.returnWindow.daysLeft ?? 0));
+      return {
+        data: { orders: orders.map((o) => describeOrder(account, o)) },
+        records: orders.map((o) => orderLink(account, o)),
+      };
+    },
+
+    async returns(input: {
+      onlyOpen: boolean;
+    }): Lookup<{
+      returns: {
+        ref: string;
+        shop: string;
+        products: string[];
+        status: string;
+        sent_on: string | null;
+        refund_expected: string | null;
+        refund_received: string | null;
+      }[];
+      open_total: string | null;
+    }> {
+      const all = (await listReturns(account)).filter(
+        (r) => !input.onlyOpen || OPEN_RETURN_STATUSES.includes(r.status),
+      );
+      const pending = all.filter((r) => r.refund?.status === "pending" && r.order.currency === account.currency);
+      return {
+        data: {
+          returns: all.map((r) => ({
+            ref: `return:${r.id}`,
+            shop: r.order.retailer,
+            products: r.items.map((i) => `${i.quantity} x ${i.name}`),
+            status: RETURN_LABELS[r.status],
+            sent_on: r.shippedOn,
+            refund_expected: r.refund ? formatMoney(r.refund.expectedMinor, r.order.currency, account.locale) : null,
+            refund_received:
+              r.refund?.status === "received"
+                ? formatMoney(r.refund.receivedMinor, r.order.currency, account.locale)
+                : null,
+          })),
+          open_total: pending.length
+            ? formatMoney(
+                pending.reduce((s, r) => s + (r.refund?.expectedMinor ?? 0), 0),
+                account.currency,
+                account.locale,
+              )
+            : null,
+        },
+        records: all.map((r) => ({
+          ref: `return:${r.id}`,
+          href: `/returns/${r.id}`,
+          title: `Return to ${r.order.retailer}`,
+          detail: `${RETURN_LABELS[r.status]}${r.refund ? `, ${formatMoney(r.refund.expectedMinor, r.order.currency, account.locale)}` : ""}`,
+        })),
+      };
+    },
+
+    async spending(input: {
+      from: string;
+      to: string;
+    }): Lookup<{
+      from: string;
+      to: string;
+      total: string;
+      orders: number;
+      categories: { name: string; amount: string }[];
+      other_currencies: string[];
+      note: string;
+    }> {
+      const range = { start: input.from, end: input.to };
+      const [orders, categories] = await Promise.all([
+        loadSpendingOrders(account, input.from, input.to),
+        listCategories(account),
+      ]);
+      const names = new Map(categories.map((c) => [c.id, c.name]));
+      return {
+        data: {
+          from: input.from,
+          to: input.to,
+          total: formatMoney(totalSpend(orders, range, account.currency), account.currency, account.locale),
+          orders: orders.filter((o) => o.status !== "cancelled").length,
+          categories: spendByCategory(orders, range, account.currency).map((c) => ({
+            name: names.get(c.categoryId ?? "") ?? "Uncategorised",
+            amount: formatMoney(c.minor, account.currency, account.locale),
+          })),
+          other_currencies: otherCurrencies(orders, range, account.currency).map((o) =>
+            formatMoney(o.minor, o.currency, account.locale),
+          ),
+          note: "Only orders recorded in OWNLY AI. Received refunds are already subtracted.",
+        },
+        records: [
+          {
+            ref: "page:spending",
+            href: `/spending?month=${input.to.slice(0, 7)}`,
+            title: "Spending",
+            detail: "Open the full breakdown",
+          },
+        ],
+      };
+    },
+
+    async documents(input: {
+      query?: string;
+      kind?: string;
+    }): Lookup<{ documents: { ref: string; name: string; kind: string; shop: string | null; added_on: string }[] }> {
+      const docs = (await listDocuments(account, { query: input.query }))
+        .filter((d) => !input.kind || d.kind === input.kind)
+        .slice(0, 20);
+      return {
+        data: {
+          documents: docs.map((d) => ({
+            ref: `document:${d.id}`,
+            name: d.title,
+            kind: DOCUMENT_LABELS[d.kind],
+            shop: d.order?.retailer ?? null,
+            added_on: d.createdAt.slice(0, 10),
+          })),
+        },
+        records: docs.map((d) => ({
+          ref: `document:${d.id}`,
+          href: `/documents/${d.id}`,
+          title: d.title,
+          detail: [DOCUMENT_LABELS[d.kind], d.order?.retailer].filter(Boolean).join(", "),
+        })),
+      };
+    },
+
+    async warranties(input: {
+      withinDays?: number;
+    }): Lookup<{ warranties: { ref: string; product: string | null; shop: string; kind: string; ends_on: string }[] }> {
+      const until = input.withinDays ? addDays(account.today, input.withinDays) : null;
+      const list = (await listWarranties(account)).filter(
+        (w) => w.endsOn >= account.today && (!until || w.endsOn <= until),
+      );
+      const label = (kind: string) => WARRANTY_LABELS[kind as keyof typeof WARRANTY_LABELS]?.name ?? kind;
+      return {
+        data: {
+          warranties: list.map((w) => ({
+            ref: `order:${w.orderId}`,
+            product: w.item,
+            shop: w.retailer,
+            kind: label(w.kind),
+            ends_on: w.endsOn,
+          })),
+        },
+        records: list.map((w) => ({
+          ref: `order:${w.orderId}`,
+          href: `/orders/${w.orderId}`,
+          title: w.item ?? `Order from ${w.retailer}`,
+          detail: `${label(w.kind)} until ${formatDate(w.endsOn, account.locale)}`,
+        })),
+      };
+    },
+  };
+}
+export type Lookups = ReturnType<typeof createLookups>;

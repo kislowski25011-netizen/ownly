@@ -1,0 +1,142 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { databaseError, done, fail, invalid, type ActionResult } from "@/lib/action-result";
+import { requireUser } from "@/lib/supabase/server";
+import { uuid } from "@/lib/validation";
+import { normalizeTrackingNumber } from "@/features/tracking/carriers";
+import { orderInput, type OrderInput } from "./schema";
+
+export async function saveOrder(
+  input: OrderInput,
+  id?: string,
+): Promise<ActionResult<{ id: string; warning?: string }>> {
+  const { db } = await requireUser();
+  const parsed = orderInput.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  if (id !== undefined && !uuid.safeParse(id).success) return fail("This record no longer exists.");
+  const o = parsed.data;
+
+  const { data: orderId, error } = await db.rpc("save_order", {
+    p_order: {
+      retailer_name: o.retailerName,
+      order_number: o.orderNumber,
+      status: o.status,
+      ordered_on: o.orderedOn,
+      delivered_on: o.deliveredOn,
+      currency: o.currency,
+      shipping_minor: o.shippingMinor,
+      discount_minor: o.discountMinor,
+      total_minor: o.totalMinor,
+      return_deadline: o.returnDeadline,
+      notes: o.notes,
+      source: o.documentId ? "document" : "manual",
+    },
+    p_items: o.items.map((i) => ({
+      id: i.id ?? null,
+      name: i.name,
+      quantity: i.quantity,
+      unit_price_minor: i.unitPriceMinor,
+      category_id: i.categoryId,
+    })),
+    p_id: id,
+  });
+  if (error) return databaseError(error, "The order could not be saved. Try again.");
+
+  // The order itself is safe at this point. Problems with extras are reported without losing it.
+  const warnings: string[] = [];
+  const number = o.tracking ? normalizeTrackingNumber(o.tracking.number) : "";
+  if (o.tracking && number) {
+    const { error: shipmentError } = await db.from("shipments").insert({
+      order_id: orderId,
+      carrier: o.tracking.carrier,
+      tracking_number: number,
+      status: o.status === "delivered" ? "delivered" : "in_transit",
+    });
+    if (shipmentError)
+      warnings.push(
+        shipmentError.code === "23505"
+          ? "This tracking number is already saved on another order."
+          : "The tracking number could not be saved.",
+      );
+  }
+  if (o.documentId) {
+    const { error: documentError } = await db
+      .from("documents")
+      .update({ order_id: orderId, extraction_status: "confirmed" })
+      .eq("id", o.documentId);
+    if (documentError) warnings.push("The document could not be linked.");
+  }
+  revalidatePath("/", "layout");
+  return done({ id: orderId, warning: warnings.join(" ") || undefined });
+}
+
+export async function deleteOrder(id: string): Promise<ActionResult> {
+  const { db } = await requireUser();
+  if (!uuid.safeParse(id).success) return fail("This record no longer exists.");
+  const { error, count } = await db.from("orders").delete({ count: "exact" }).eq("id", id);
+  if (error) return databaseError(error, "The order could not be deleted. Try again.");
+  if (!count) return fail("This record no longer exists.");
+  revalidatePath("/", "layout");
+  return done(undefined);
+}
+
+export async function markDelivered(id: string, on: string): Promise<ActionResult> {
+  const { db } = await requireUser();
+  const parsed = z.object({ id: uuid, on: z.iso.date() }).safeParse({ id, on });
+  if (!parsed.success) return invalid(parsed.error);
+  const { error } = await db.from("orders").update({ status: "delivered", delivered_on: on }).eq("id", id);
+  if (error)
+    return error.code === "23514"
+      ? fail("Delivery cannot be before the order date.")
+      : databaseError(error, "The order could not be updated. Try again.");
+  // Parcels already reported by the carrier keep the carrier's status.
+  await db.from("shipments").update({ status: "delivered" }).eq("order_id", id).eq("status_source", "user");
+  revalidatePath("/", "layout");
+  return done(undefined);
+}
+
+const warrantyInput = z
+  .object({
+    orderId: uuid,
+    itemId: z.union([z.literal(""), uuid]).transform((v) => v || null),
+    kind: z.enum(["statutory", "manufacturer", "retailer", "custom"]),
+    provider: z
+      .string()
+      .trim()
+      .max(120)
+      .transform((v) => v || null),
+    startsOn: z.iso.date("Enter a valid date."),
+    endsOn: z.iso.date("Enter a valid date."),
+  })
+  .refine((w) => w.endsOn >= w.startsOn, { path: ["endsOn"], message: "The end must be after the start." });
+
+export async function addWarranty(input: z.input<typeof warrantyInput>): Promise<ActionResult> {
+  const { db } = await requireUser();
+  const parsed = warrantyInput.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const w = parsed.data;
+  const { error } = await db
+    .from("warranties")
+    .insert({
+      order_id: w.orderId,
+      order_item_id: w.itemId,
+      kind: w.kind,
+      provider: w.provider,
+      starts_on: w.startsOn,
+      ends_on: w.endsOn,
+    });
+  if (error) return databaseError(error, "The warranty could not be saved. Try again.");
+  revalidatePath("/", "layout");
+  return done(undefined);
+}
+
+export async function deleteWarranty(id: string): Promise<ActionResult> {
+  const { db } = await requireUser();
+  if (!uuid.safeParse(id).success) return fail("This record no longer exists.");
+  const { error } = await db.from("warranties").delete().eq("id", id);
+  if (error) return databaseError(error, "The warranty could not be removed. Try again.");
+  revalidatePath("/", "layout");
+  return done(undefined);
+}

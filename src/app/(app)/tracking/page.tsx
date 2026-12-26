@@ -1,0 +1,120 @@
+import { Truck } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Empty, Notice, SampleTag } from "@/components/ui/feedback";
+import { PageHeader, Panel, Section } from "@/components/ui/page";
+import { getAccount } from "@/features/account/context";
+import { MarkDelivered } from "@/features/orders/components/order-actions";
+import { currentOrders } from "@/features/orders/queries";
+import { AddParcel, Parcel } from "@/features/tracking/components/parcel";
+import { toParcelView } from "@/features/tracking/view";
+import { getTrackingProvider } from "@/features/tracking/provider";
+import { formatDate, formatDay } from "@/lib/format";
+
+export const metadata: Metadata = { title: "Deliveries" };
+
+export default async function TrackingPage() {
+  const account = await getAccount();
+  const orders = await currentOrders(account);
+  const open = orders.filter((o) => o.status === "ordered" || o.status === "shipped");
+  const expected = (o: (typeof orders)[number]) =>
+    o.shipments
+      .map((s) => s.estimatedOn)
+      .filter(Boolean)
+      .sort()[0] ?? "9999";
+  open.sort((a, b) => expected(a).localeCompare(expected(b)));
+  const arrived = orders
+    .filter((o) => o.status === "delivered" && o.deliveredOn)
+    .sort((a, b) => b.deliveredOn!.localeCompare(a.deliveredOn!))
+    .slice(0, 6);
+
+  return (
+    <>
+      <PageHeader
+        title="Deliveries"
+        description={
+          open.length ? `${open.length} ${open.length === 1 ? "order has" : "orders have"} not arrived yet.` : undefined
+        }
+      />
+      {!getTrackingProvider("dhl") && open.length > 0 && (
+        <div className="mb-6">
+          <Notice>
+            Live carrier updates are not connected on this server. Open the carrier&apos;s page to check a parcel, then
+            set the status here.
+          </Notice>
+        </div>
+      )}
+      {open.length === 0 ? (
+        <Empty
+          icon={Truck}
+          title="Nothing is on its way"
+          action={
+            <Button asChild>
+              <Link href="/orders/new">Add order</Link>
+            </Button>
+          }
+        >
+          Orders that are placed or shipped show up here until you mark them as delivered.
+        </Empty>
+      ) : (
+        <ul className="grid gap-4">
+          {open.map((o) => (
+            <li key={o.id}>
+              <Panel>
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+                  <div className="min-w-0">
+                    <h2 className="flex items-center gap-2 text-base">
+                      <Link href={`/orders/${o.id}`} className="truncate underline-offset-4 hover:underline">
+                        {o.title}
+                      </Link>
+                      {o.isSample && <SampleTag />}
+                    </h2>
+                    <p className="text-sm text-muted">
+                      {o.retailer.name}, ordered {formatDay(o.orderedOn, account.locale)}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <AddParcel orderId={o.id} />
+                    <MarkDelivered id={o.id} orderedOn={o.orderedOn} today={account.today} />
+                  </div>
+                </div>
+                {o.shipments.length > 0 && (
+                  <ul className="divide-y border-t">
+                    {o.shipments.map((s) => (
+                      <li key={s.id} className="p-4 sm:px-5">
+                        <Parcel parcel={toParcelView(s, o, account)} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Panel>
+            </li>
+          ))}
+        </ul>
+      )}
+      {arrived.length > 0 && (
+        <Section title="Delivered recently" className="mt-10">
+          <Panel className="overflow-hidden">
+            <ul className="divide-y">
+              {arrived.map((o) => (
+                <li key={o.id}>
+                  <Link
+                    href={`/orders/${o.id}`}
+                    className="flex items-baseline justify-between gap-4 px-4 py-3 hover:bg-sunken/60 focus-visible:-outline-offset-2 sm:px-5"
+                  >
+                    <span className="min-w-0 truncate">
+                      {o.title}
+                      <span className="text-muted">, {o.retailer.name}</span>
+                    </span>
+                    <span className="shrink-0 text-sm text-muted">{formatDate(o.deliveredOn!, account.locale)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </Section>
+      )}
+    </>
+  );
+}
