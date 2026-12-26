@@ -93,8 +93,8 @@ export async function POST(request: Request) {
           if (result.stop !== "complete" || !text.trim()) {
             const note =
               result.stop === "declined"
-                ? "I can't help with that request."
-                : "The answer was cut off. Ask again, or try a narrower question.";
+                ? account.t("I can't help with that request.")
+                : account.t("The answer was cut off. Ask again, or try a narrower question.");
             const delta = text.trim() ? `\n\n${note}` : note;
             text += delta;
             send({ type: "text", delta });

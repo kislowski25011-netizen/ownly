@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LanguageLink } from "@/components/layout/language-link";
 import { Logo } from "@/components/layout/logo";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
@@ -10,6 +11,9 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         </Link>
       </header>
       <main className="my-auto py-10">{children}</main>
+      <footer className="text-sm text-muted">
+        <LanguageLink />
+      </footer>
     </div>
   );
 }

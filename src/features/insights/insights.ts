@@ -1,3 +1,4 @@
+import type { Translate } from "@/i18n/translate";
 import { daysBetween, monthRange, shiftMonth, type IsoDate, type Month } from "@/lib/dates";
 import { netSpend, totalSpend, type BudgetStatus, type SpendingOrder } from "@/features/spending/calculations";
 import type { ReturnWindow } from "@/features/returns/lifecycle";
@@ -36,15 +37,14 @@ export type NoticeInput = {
   documentsToReview: { id: string; title: string }[];
   money: (minor: number, currency: string) => string;
   day: (date: IsoDate) => string;
+  t: Translate;
 };
 
 /** After this many days without money we suggest asking the shop. EU law generally expects refunds within 14 days. */
 export const REFUND_CHECK_DAYS = 14;
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-export const daysLeftText = (days: number) => (days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`);
-
 export function buildNotices(input: NoticeInput): Notice[] {
+  const { t } = input;
   const notices: Notice[] = [];
   for (const order of input.orders) {
     const w = order.returnWindow;
@@ -54,8 +54,16 @@ export function buildNotices(input: NoticeInput): Notice[] {
         key: `deadline:${order.id}:${w.deadline}`,
         kind: "return_deadline",
         urgency: w.daysLeft <= 2 ? "high" : "normal",
-        title: `Return window for ${order.title} ends ${daysLeftText(w.daysLeft)}`,
-        detail: `${order.retailer.name}, ${input.day(w.deadline!)} (${w.estimated ? "estimated" : "date you entered"})`,
+        title:
+          w.daysLeft === 0
+            ? t("Return window for {product} ends today", { product: order.title })
+            : t.count(
+                w.daysLeft,
+                "Return window for {product} ends tomorrow",
+                "Return window for {product} ends in {n} days",
+                { product: order.title },
+              ),
+        detail: `${order.retailer.name}, ${input.day(w.deadline!)} ${w.estimated ? t("(estimated)") : t("(date you entered)")}`,
         href: `/orders/${order.id}`,
         date: w.deadline,
       });
@@ -66,7 +74,9 @@ export function buildNotices(input: NoticeInput): Notice[] {
           key: `shipment:${s.id}:${s.status}`,
           kind: "delivery",
           urgency: s.status === "problem" ? "high" : "normal",
-          title: s.status === "problem" ? `Delivery problem with ${order.title}` : `${order.title} is ready for pickup`,
+          title: t(s.status === "problem" ? "Delivery problem with {product}" : "{product} is ready for pickup", {
+            product: order.title,
+          }),
           detail: order.retailer.name,
           href: `/orders/${order.id}`,
           date: null,
@@ -77,8 +87,13 @@ export function buildNotices(input: NoticeInput): Notice[] {
           key: `late:${s.id}:${s.estimatedOn}`,
           kind: "delivery",
           urgency: "normal",
-          title: `${order.title} is ${plural(late, "day")} past its expected delivery`,
-          detail: `${order.retailer.name}. Mark it as delivered if it has arrived.`,
+          title: t.count(
+            late,
+            "{product} is 1 day past its expected delivery",
+            "{product} is {n} days past its expected delivery",
+            { product: order.title },
+          ),
+          detail: `${order.retailer.name}. ${t("Mark it as delivered if it has arrived.")}`,
           href: `/orders/${order.id}`,
           date: s.estimatedOn,
         });
@@ -94,11 +109,11 @@ export function buildNotices(input: NoticeInput): Notice[] {
         key: `send:${r.id}`,
         kind: "return_to_send",
         urgency: soon ? "high" : "normal",
-        title: `Send your return to ${r.order.retailer}`,
+        title: t("Send your return to {shop}", { shop: r.order.retailer }),
         detail:
           w?.daysLeft != null && w.daysLeft >= 0
-            ? `The return window ends ${daysLeftText(w.daysLeft)}${w.estimated ? " (estimated)" : ""}`
-            : "Not marked as sent yet",
+            ? `${w.daysLeft === 0 ? t("The return window ends today") : t.count(w.daysLeft, "The return window ends tomorrow", "The return window ends in {n} days")}${w.estimated ? ` ${t("(estimated)")}` : ""}`
+            : t("Not marked as sent yet"),
         href: `/returns/${r.id}`,
         date: w?.deadline ?? null,
       });
@@ -111,8 +126,14 @@ export function buildNotices(input: NoticeInput): Notice[] {
           key: `refund:${r.id}:${Math.floor(waiting / 7)}`,
           kind: "refund",
           urgency: "high",
-          title: `${refund && order ? `${input.money(refund.expectedMinor, order.currency)} from ` : "Refund from "}${r.order.retailer} is still open`,
-          detail: `You sent the return ${plural(waiting, "day")} ago. It may be time to ask the shop.`,
+          title:
+            refund && order
+              ? t("{amount} from {shop} is still open", {
+                  amount: input.money(refund.expectedMinor, order.currency),
+                  shop: r.order.retailer,
+                })
+              : t("Refund from {shop} is still open", { shop: r.order.retailer }),
+          detail: t("You sent the return {n} days ago. It may be time to ask the shop.", { n: waiting }),
           href: `/returns/${r.id}`,
           date: r.shippedOn,
         });
@@ -126,10 +147,11 @@ export function buildNotices(input: NoticeInput): Notice[] {
       key: `budget:${budget.id}:${range.start}:${over ? "over" : "near"}`,
       kind: "budget",
       urgency: "normal",
-      title: over
-        ? `${input.money(-remainingMinor, budget.currency)} over your ${budget.label ?? "monthly"} budget`
-        : `${input.money(remainingMinor, budget.currency)} left in your ${budget.label ?? "monthly"} budget`,
-      detail: "Based on the orders recorded in OWNLY AI",
+      title: t(over ? "{budget}: {amount} over" : "{budget}: {amount} left", {
+        budget: budget.label ?? t("Monthly budget"),
+        amount: input.money(Math.abs(remainingMinor), budget.currency),
+      }),
+      detail: t("Based on the orders recorded in OWNLY AI"),
       href: "/spending",
       date: null,
     });
@@ -139,8 +161,8 @@ export function buildNotices(input: NoticeInput): Notice[] {
       key: `review:${d.id}`,
       kind: "review",
       urgency: "normal",
-      title: `Check the details read from ${d.title}`,
-      detail: "Nothing is saved to an order until you confirm",
+      title: t("Check the details read from {document}", { document: d.title }),
+      detail: t("Nothing is saved to an order until you confirm"),
       href: `/documents/${d.id}`,
       date: null,
     });
@@ -163,8 +185,9 @@ export function buildInsights(input: {
   deliveredWithoutInvoice: number;
   /** Product names of recent orders, one entry per order line. */
   recentProducts: string[];
+  t: Translate;
 }): Insight[] {
-  const { orders, month, currency, money } = input;
+  const { orders, month, currency, money, t } = input;
   const insights: Insight[] = [];
   const range = monthRange(month);
   const thisMonth = orders.filter(
@@ -178,10 +201,21 @@ export function buildInsights(input: {
     const average = Math.round(previous.reduce((a, b) => a + b, 0) / 3);
     const change = Math.round(((current - average) / average) * 100);
     if (Math.abs(change) >= 20) {
+      const soFar = input.today <= range.end;
       insights.push({
         id: "trend",
-        text: `You have spent ${Math.abs(change)}% ${change > 0 ? "more" : "less"} than your usual month${input.today <= range.end && change < 0 ? " so far" : ""}.`,
-        because: `${money(current, currency)} now, ${money(average, currency)} on average over the three months before.`,
+        text: t(
+          change > 0
+            ? "You have spent {n}% more than in your usual month."
+            : soFar
+              ? "You have spent {n}% less than in your usual month so far."
+              : "You have spent {n}% less than in your usual month.",
+          { n: Math.abs(change) },
+        ),
+        because: t("{now} now, {average} on average over the three months before.", {
+          now: money(current, currency),
+          average: money(average, currency),
+        }),
         href: "/spending",
       });
     }
@@ -190,8 +224,8 @@ export function buildInsights(input: {
   if (top && current > 0 && input.categories.length > 1 && top.minor / current >= 0.4) {
     insights.push({
       id: "category",
-      text: `${input.categoryName(top.categoryId)} is your biggest category this month.`,
-      because: `${money(top.minor, currency)} of ${money(current, currency)}.`,
+      text: t("{category} is your biggest category this month.", { category: input.categoryName(top.categoryId) }),
+      because: t("{part} of {total}.", { part: money(top.minor, currency), total: money(current, currency) }),
       href: "/spending",
     });
   }
@@ -201,8 +235,8 @@ export function buildInsights(input: {
   if (shop && shop[1] >= 3)
     insights.push({
       id: "shop",
-      text: `You ordered from ${shop[0]} ${shop[1]} times this month.`,
-      because: `Counted from ${plural(thisMonth.length, "order")} dated this month.`,
+      text: t("You ordered from {shop} {n} times this month.", { shop: shop[0], n: shop[1] }),
+      because: t("Counted from {n} orders dated this month.", { n: thisMonth.length }),
       href: `/orders?q=${encodeURIComponent(shop[0])}`,
     });
   const repeats = new Map<string, { name: string; count: number }>();
@@ -214,15 +248,19 @@ export function buildInsights(input: {
   if (repeat && repeat.count >= 2)
     insights.push({
       id: "repeat",
-      text: `You bought ${repeat.name} ${repeat.count} times in six months.`,
-      because: "Counted by product name.",
+      text: t("You bought {product} {n} times in six months.", { product: repeat.name, n: repeat.count }),
+      because: t("Counted by product name."),
       href: `/orders?q=${encodeURIComponent(repeat.name)}`,
     });
   if (input.deliveredWithoutInvoice > 0) {
     insights.push({
       id: "invoices",
-      text: `${plural(input.deliveredWithoutInvoice, "delivered order")} ${input.deliveredWithoutInvoice === 1 ? "has" : "have"} no invoice yet.`,
-      because: "You will want the invoice if something breaks and you need to prove the purchase.",
+      text: t.count(
+        input.deliveredWithoutInvoice,
+        "1 delivered order has no invoice yet.",
+        "{n} delivered orders have no invoice yet.",
+      ),
+      because: t("You will want the invoice if something breaks and you need to prove the purchase."),
       href: "/orders?status=delivered",
     });
   }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { CalendarClock, CircleAlert, FileSearch, PackageCheck, Undo2, Wallet, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useOptimistic, useTransition } from "react";
@@ -19,18 +20,19 @@ const ICONS: Record<Notice["kind"], LucideIcon> = {
 };
 
 export function NoticeList({ notices }: { notices: Notice[] }) {
+  const t = useT();
   const [visible, hide] = useOptimistic(notices, (state, key: string) => state.filter((n) => n.key !== key));
   const [, start] = useTransition();
   const dismiss = (key: string) =>
     start(async () => {
       hide(key);
       const result = await dismissNotice(key).catch(() => null);
-      if (!result?.ok) toast.error("The notice could not be dismissed.");
+      if (!result?.ok) toast.error(t("The notice could not be dismissed."));
     });
   if (visible.length === 0)
     return (
       <p className="rounded-lg border border-dashed border-control/50 px-5 py-4 text-muted">
-        Nothing needs you right now. Deadlines and open refunds will show up here.
+        {t("Nothing needs you right now. Deadlines and open refunds will show up here.")}
       </p>
     );
   return (
@@ -57,7 +59,7 @@ export function NoticeList({ notices }: { notices: Notice[] }) {
               <button
                 type="button"
                 onClick={() => dismiss(n.key)}
-                aria-label={`Dismiss: ${n.title}`}
+                aria-label={t("Dismiss: {notice}", { notice: n.title })}
                 className="grid size-10 shrink-0 place-items-center rounded-md text-muted hover:bg-sunken hover:text-ink"
               >
                 <X aria-hidden className="size-4" />

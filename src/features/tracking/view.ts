@@ -17,7 +17,7 @@ export const toParcelView = (s: Order["shipments"][number], order: Order, accoun
   synced: s.syncedAt ? formatDateTime(s.syncedAt, account.timezone, account.locale) : null,
   events: s.events.map((e) => ({
     id: e.id,
-    text: [e.description ?? SHIPMENT_LABELS[e.status], e.location].filter(Boolean).join(", "),
+    text: [e.description ?? account.t(SHIPMENT_LABELS[e.status]), e.location].filter(Boolean).join(", "),
     at: formatDateTime(e.at, account.timezone, account.locale),
     source: e.source,
   })),

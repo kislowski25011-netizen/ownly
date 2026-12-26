@@ -1,6 +1,8 @@
+import type { PlainMessage } from "@/i18n/translate";
+
 export const DOCUMENT_KINDS = ["invoice", "confirmation", "warranty", "manual", "return_label", "other"] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
-export const DOCUMENT_LABELS: Record<DocumentKind, string> = {
+export const DOCUMENT_LABELS: Record<DocumentKind, PlainMessage> = {
   invoice: "Invoice or receipt",
   confirmation: "Order confirmation",
   warranty: "Warranty",
@@ -12,7 +14,7 @@ export const DOCUMENT_LABELS: Record<DocumentKind, string> = {
 export const WARRANTY_KINDS = ["statutory", "manufacturer", "retailer", "custom"] as const;
 export type WarrantyKind = (typeof WARRANTY_KINDS)[number];
 /** These are legally different things and must never be merged into one "warranty" date. */
-export const WARRANTY_LABELS: Record<WarrantyKind, { name: string; help: string }> = {
+export const WARRANTY_LABELS: Record<WarrantyKind, { name: PlainMessage; help: PlainMessage }> = {
   statutory: {
     name: "Statutory rights",
     help: "Your legal rights against the seller (Gewährleistung). In the EU usually at least 2 years for new goods.",

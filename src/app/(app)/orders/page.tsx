@@ -1,5 +1,5 @@
+import { getT, titled } from "@/i18n/server";
 import { PackageOpen, Plus, SearchX } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/feedback";
@@ -13,11 +13,12 @@ import { LoadSamples } from "@/features/samples/buttons";
 import { isIsoDate } from "@/lib/dates";
 import { uuid } from "@/lib/validation";
 
-export const metadata: Metadata = { title: "Orders" };
+export const generateMetadata = titled("Orders");
 
 const SORTS = ["newest", "oldest", "highest"] as const;
 
 export default async function OrdersPage({ searchParams }: PageProps<"/orders">) {
+  const t = await getT();
   const raw = await searchParams;
   const read = (key: string) => (typeof raw[key] === "string" ? raw[key] : undefined);
   const id = (key: string) => (uuid.safeParse(read(key)).success ? read(key) : undefined);
@@ -52,12 +53,12 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
   return (
     <>
       <PageHeader
-        title="Orders"
+        title={t("Orders")}
         actions={
           <Button asChild>
             <Link href="/orders/new">
               <Plus aria-hidden />
-              Add order
+              {t("Add order")}
             </Link>
           </Button>
         }
@@ -65,27 +66,27 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
       {total === 0 && !filtered && page === 1 ? (
         <Empty
           icon={PackageOpen}
-          title="No orders yet"
+          title={t("No orders yet")}
           action={
             <>
               <Button asChild>
-                <Link href="/orders/new">Add order</Link>
+                <Link href="/orders/new">{t("Add order")}</Link>
               </Button>
               <LoadSamples />
             </>
           }
         >
-          Every order you add gets its own timeline from delivery to warranty.
+          {t("Every order you add gets its own timeline from delivery to warranty.")}
         </Empty>
       ) : (
         <>
           <OrderFilterBar retailers={retailers} categories={categories} />
           <p role="status" className="mb-2 text-sm text-muted">
-            {total === 1 ? "1 order" : `${total} orders`}
+            {t.count(total, "1 order", "{n} orders")}
           </p>
           {orders.length === 0 ? (
-            <Empty icon={SearchX} title="No order matches">
-              Try a shorter word, or clear the filters.
+            <Empty icon={SearchX} title={t("No order matches")}>
+              {t("Try a shorter word, or clear the filters.")}
             </Empty>
           ) : (
             <Panel className="overflow-hidden">
@@ -97,20 +98,18 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
             </Panel>
           )}
           {pageCount > 1 && (
-            <nav aria-label="Pages" className="mt-4 flex items-center justify-between gap-3 text-sm">
+            <nav aria-label={t("Pages")} className="mt-4 flex items-center justify-between gap-3 text-sm">
               {page > 1 ? (
                 <Button asChild variant="secondary" size="sm">
-                  <Link href={pageHref(page - 1)}>Previous</Link>
+                  <Link href={pageHref(page - 1)}>{t("Previous")}</Link>
                 </Button>
               ) : (
                 <span />
               )}
-              <span className="text-muted">
-                Page {page} of {pageCount}
-              </span>
+              <span className="text-muted">{t("Page {page} of {count}", { page, count: pageCount })}</span>
               {page < pageCount ? (
                 <Button asChild variant="secondary" size="sm">
-                  <Link href={pageHref(page + 1)}>Next</Link>
+                  <Link href={pageHref(page + 1)}>{t("Next")}</Link>
                 </Button>
               ) : (
                 <span />

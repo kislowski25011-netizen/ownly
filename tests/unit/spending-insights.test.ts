@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { translator } from "@/i18n/translate";
 import { buildInsights, buildNotices, type NoticeInput } from "@/features/insights/insights";
 import {
   activeBudget,
@@ -135,6 +136,7 @@ const notices = (change: Partial<NoticeInput>) =>
     documentsToReview: [],
     money,
     day: (d) => d,
+    t: translator("en"),
     ...change,
   });
 
@@ -185,6 +187,7 @@ describe("insights", () => {
     money,
     deliveredWithoutInvoice: 0,
     recentProducts: [],
+    t: translator("en"),
   };
   it("says nothing without data", () => expect(buildInsights({ ...base, orders: [] })).toEqual([]));
   it("compares with the usual month only when three full months exist", () => {
@@ -196,7 +199,7 @@ describe("insights", () => {
     ];
     expect(buildInsights({ ...base, orders: history })[0]).toMatchObject({
       id: "trend",
-      text: "You have spent 50% more than your usual month.",
+      text: "You have spent 50% more than in your usual month.",
     });
     expect(buildInsights({ ...base, orders: history.slice(1) }).some((i) => i.id === "trend")).toBe(false);
   });

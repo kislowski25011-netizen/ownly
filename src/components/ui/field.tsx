@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { ChevronDown } from "lucide-react";
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { formatMoney, moneyInputValue, parseMoney, type Minor } from "@/lib/money";
@@ -19,18 +20,19 @@ type FieldProps = {
 
 /** Label, hint and error around one control, wired up for screen readers. */
 export function Field({ label, hint, error, optional, className, children }: FieldProps) {
+  const t = useT();
   const id = useId();
   const described = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div className={cn("grid content-start gap-1.5", className)}>
       <label htmlFor={id} className="text-sm font-medium">
         {label}
-        {optional && <span className="font-normal text-muted"> (optional)</span>}
+        {optional && <span className="font-normal text-muted"> {t("(optional)")}</span>}
       </label>
       {children({ id, "aria-describedby": described, "aria-invalid": error ? true : undefined })}
       {error ? (
         <p id={`${id}-error`} className="text-xs text-danger">
-          {error}
+          {t.known(error)}
         </p>
       ) : (
         hint && (
@@ -70,6 +72,7 @@ type MoneyInputProps = Omit<ComponentProps<"input">, "value" | "onChange"> & {
 
 /** Accepts "1.299,95" and "1299.95". Reports integers in cents and shows what it understood on blur. */
 export function MoneyInput({ value, currency, locale, onValue, className, onBlur, ...props }: MoneyInputProps) {
+  const t = useT();
   const [draft, setDraft] = useState<string | null>(null);
   const invalid = draft !== null && draft.trim() !== "" && parseMoney(draft, currency) === null;
   return (
@@ -96,7 +99,7 @@ export function MoneyInput({ value, currency, locale, onValue, className, onBlur
       </span>
       {invalid && (
         <span role="alert" className="mt-1 block text-xs text-danger">
-          Enter an amount like {formatMoney(129995, currency, locale)}.
+          {t("Enter an amount like {example}.", { example: formatMoney(129995, currency, locale) })}
         </span>
       )}
     </span>

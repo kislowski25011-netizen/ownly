@@ -186,7 +186,7 @@
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
-    "site_url": "http://127.0.0.1:3000",
+    "site_url": "http://localhost:3000",
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
@@ -282,13 +282,17 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Both languages are in one file. The account's language decides.
+      "template": {
+        "confirmation": {
+          "subject": "{{ if eq (printf \"%v\" .Data.language) \"en\" }}Confirm your email address{{ else }}Bestätige deine E-Mail-Adresse{{ end }}",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "{{ if eq (printf \"%v\" .Data.language) \"en\" }}Choose a new password{{ else }}Wähle ein neues Passwort{{ end }}",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

@@ -1,3 +1,4 @@
+import type { PlainMessage, Translate } from "@/i18n/translate";
 import { addDays, daysBetween, type IsoDate } from "@/lib/dates";
 
 export const RETURN_STATUSES = [
@@ -22,7 +23,7 @@ export const RETURN_TRANSITIONS: Record<ReturnStatus, readonly ReturnStatus[]> =
   closed: [],
 };
 
-export const RETURN_LABELS: Record<ReturnStatus, string> = {
+export const RETURN_LABELS: Record<ReturnStatus, PlainMessage> = {
   initiated: "Not sent yet",
   shipped: "Sent back",
   received: "Received by shop",
@@ -35,7 +36,7 @@ export const RETURN_LABELS: Record<ReturnStatus, string> = {
 export const OPEN_RETURN_STATUSES: readonly ReturnStatus[] = ["initiated", "shipped", "received", "refund_pending"];
 
 /** What the button for a transition says. */
-export const TRANSITION_ACTIONS: Record<Exclude<ReturnStatus, "initiated">, string> = {
+export const TRANSITION_ACTIONS: Record<Exclude<ReturnStatus, "initiated">, PlainMessage> = {
   shipped: "I sent it back",
   received: "Shop received it",
   refund_pending: "Refund announced",
@@ -74,15 +75,16 @@ export type ReturnPolicyInput = {
 
 export function getReturnWindow(
   order: ReturnPolicyInput,
-  context: { today: IsoDate; country: string; reminderDays: number },
+  context: { today: IsoDate; country: string; reminderDays: number; t: Translate },
 ): ReturnWindow {
+  const { t } = context;
   const none: ReturnWindow = {
     state: "none",
     deadline: null,
     daysLeft: null,
     basis: "unknown",
     estimated: false,
-    explanation: "This order was cancelled.",
+    explanation: t("This order was cancelled."),
   };
   if (order.status === "cancelled") return none;
 
@@ -92,26 +94,49 @@ export function getReturnWindow(
     return { state, deadline, daysLeft, basis, estimated: basis !== "user", explanation };
   };
 
-  if (order.returnDeadline) return resolve(order.returnDeadline, "user", "You entered this date from the shop.");
+  if (order.returnDeadline) return resolve(order.returnDeadline, "user", t("You entered this date from the shop."));
 
   const { windowDays, basis, name, own } = order.retailer;
   if (windowDays !== null) {
-    const rule = own ? `Counted with the rule you saved: ${name} allows` : `Estimated: ${name} usually allows`;
+    const values = { shop: name, n: windowDays };
+    const explain = (rule: string) => `${rule} ${t("Check the shop's policy for this item.")}`;
     if (basis === "order") {
       return resolve(
         addDays(order.orderedOn, windowDays),
         "retailer",
-        `${rule} ${windowDays} days from the order date. Check the shop's policy for this item.`,
+        explain(
+          own
+            ? t("Counted with the rule you saved: {shop} allows {n} days from the order date.", values)
+            : t("Estimated: {shop} usually allows {n} days from the order date.", values),
+        ),
       );
     }
     if (order.deliveredOn) {
       // When the policy counts from dispatch we do not know that date, so counting from the order date is the cautious choice.
-      const start = basis === "dispatch" ? order.orderedOn : order.deliveredOn;
-      const from = basis === "dispatch" ? "dispatch, counted here from the order date to be safe" : "delivery";
+      const dispatch = basis === "dispatch";
       return resolve(
-        addDays(start, windowDays),
+        addDays(dispatch ? order.orderedOn : order.deliveredOn, windowDays),
         "retailer",
-        `${rule} ${windowDays} days from ${from}. Check the shop's policy for this item.`,
+        explain(
+          [
+            own
+              ? t(
+                  dispatch
+                    ? "Counted with the rule you saved: {shop} allows {n} days from dispatch."
+                    : "Counted with the rule you saved: {shop} allows {n} days from delivery.",
+                  values,
+                )
+              : t(
+                  dispatch
+                    ? "Estimated: {shop} usually allows {n} days from dispatch."
+                    : "Estimated: {shop} usually allows {n} days from delivery.",
+                  values,
+                ),
+            dispatch && t("To be safe, the days are counted from the order date."),
+          ]
+            .filter(Boolean)
+            .join(" "),
+        ),
       );
     }
     return {
@@ -120,7 +145,7 @@ export function getReturnWindow(
       daysLeft: null,
       basis: "retailer",
       estimated: true,
-      explanation: `Starts once the order is delivered. ${name} ${own ? "allows" : "usually allows"} ${windowDays} days${own ? ", as you saved" : ""}.`,
+      explanation: `${t("Starts once the order is delivered.")} ${own ? t("{shop} allows {n} days, as you saved.", values) : t("{shop} usually allows {n} days.", values)}`,
     };
   }
 
@@ -132,14 +157,16 @@ export function getReturnWindow(
         daysLeft: null,
         basis: "withdrawal",
         estimated: true,
-        explanation:
-          "Starts once the order is delivered. Online purchases in the EU usually have a 14-day withdrawal period.",
+        explanation: `${t("Starts once the order is delivered.")} ${t("Online purchases in the EU usually have a 14-day withdrawal period.")}`,
       };
     }
     return resolve(
       addDays(order.deliveredOn, WITHDRAWAL_DAYS),
       "withdrawal",
-      `Estimated from the general 14-day EU withdrawal period for online purchases. Some products are excluded, and ${name} may allow longer.`,
+      t(
+        "Estimated from the general 14-day EU withdrawal period for online purchases. Some products are excluded, and {shop} may allow longer.",
+        { shop: name },
+      ),
     );
   }
   return {
@@ -148,6 +175,6 @@ export function getReturnWindow(
     daysLeft: null,
     basis: "unknown",
     estimated: true,
-    explanation: `We have no return period for ${name}. Add the date from the shop to get reminders.`,
+    explanation: t("We have no return period for {shop}. Add the date from the shop to get reminders.", { shop: name }),
   };
 }

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { getT, titled } from "@/i18n/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { reminderSetup } from "@/features/reminders/setup";
@@ -10,13 +10,14 @@ import {
   EmailReminders,
   DeleteAccount,
   ExportButton,
+  LanguagePicker,
   ProfileForm,
   ThemePicker,
 } from "@/features/settings/components/settings-forms";
 import { getAiProvider } from "@/lib/ai";
 import type { CURRENCIES } from "@/lib/money";
 
-export const metadata: Metadata = { title: "Settings" };
+export const generateMetadata = titled("Settings");
 
 const Block = ({
   id,
@@ -39,6 +40,7 @@ const Block = ({
 );
 
 export default async function SettingsPage() {
+  const t = await getT();
   const account = await getAccount();
   const { count: samples } = await account.db
     .from("orders")
@@ -46,59 +48,69 @@ export default async function SettingsPage() {
     .eq("is_sample", true);
   return (
     <div className="max-w-4xl">
-      <PageHeader title="Settings" description={account.email} />
-      <Block title="You">
+      <PageHeader title={t("Settings")} description={account.email} />
+      <Block title={t("You")}>
         <ProfileForm
           profile={{
             displayName: account.name ?? "",
             country: account.country,
-            locale: account.locale,
             currency: account.currency as (typeof CURRENCIES)[number],
             timezone: account.timezone,
             reminderDays: account.reminderDays,
           }}
         />
       </Block>
-      <Block id="reminders" title="Reminders" text="Deadlines always show up on your overview. Emails are extra.">
+      <Block title={t("Language")} text={t("Also used for the emails you get.")}>
+        <LanguagePicker />
+      </Block>
+      <Block
+        id="reminders"
+        title={t("Reminders")}
+        text={t("Deadlines always show up on your overview. Emails are extra.")}
+      >
         <div className="grid gap-3">
           <EmailReminders on={account.emailReminders} available={reminderSetup() !== null} />
           <p className="max-w-prose text-sm text-muted">
             {reminderSetup()
-              ? `At most one email a day to ${account.email}, and never twice about the same thing. Every email has a link to stop them.`
-              : "Email is not connected on this server yet, so nothing is sent at the moment."}
+              ? t(
+                  "At most one email a day to {email}, and never twice about the same thing. Every email has a link to stop them.",
+                  { email: account.email },
+                )
+              : t("Email is not connected on this server yet, so nothing is sent at the moment.")}
           </p>
         </div>
       </Block>
-      <Block title="Appearance">
+      <Block title={t("Appearance")}>
         <ThemePicker />
       </Block>
-      <Block id="ai" title="AI" text="Off until you allow it. OWNLY AI works without it.">
+      <Block id="ai" title={t("AI")} text={t("Off until you allow it. OWNLY AI works without it.")}>
         <div className="grid gap-3">
           <AiConsent allowed={account.aiConsent} />
           <p className="max-w-prose text-sm text-muted">
-            Your questions, the records needed to answer them, and files you ask to have read are sent to Anthropic, a
-            provider in the United States. Other records stay here. You can switch this off at any time.{" "}
+            {t(
+              "Your questions, the records needed to answer them, and files you ask to have read are sent to Anthropic, a provider in the United States. Other records stay here. You can switch this off at any time.",
+            )}{" "}
             <Link href="/privacy#ai" className="underline underline-offset-4">
-              What exactly is sent
+              {t("What exactly is sent")}
             </Link>
           </p>
           {!getAiProvider() && (
             <p className="text-sm text-muted">
-              The AI model is not connected on this server yet, so nothing is sent at the moment.
+              {t("The AI model is not connected on this server yet, so nothing is sent at the moment.")}
             </p>
           )}
         </div>
       </Block>
-      <Block title="Your data" text="Take it with you or remove it.">
+      <Block title={t("Your data")} text={t("Take it with you or remove it.")}>
         <div className="flex flex-wrap gap-2">
           <ExportButton />
           {Boolean(samples) && <RemoveSamples />}
         </div>
         <p className="mt-3 text-sm text-muted">
-          The export is a JSON file with all your records. Download uploaded files one by one from Documents.
+          {t("The export is a JSON file with all your records. Download uploaded files one by one from Documents.")}
         </p>
       </Block>
-      <Block title="Delete account" text="Removes everything, including files.">
+      <Block title={t("Delete account")} text={t("Removes everything, including files.")}>
         <DeleteAccount />
       </Block>
     </div>

@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { titled } from "@/i18n/server";
 import { SignupForm } from "@/features/auth/forms";
 
-export const metadata: Metadata = { title: "Create account" };
+export const generateMetadata = titled("Create account");
 export default function Page() {
   return <SignupForm />;
 }

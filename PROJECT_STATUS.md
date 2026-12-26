@@ -10,6 +10,7 @@ The foundation (phases 0 to 11 of the brief) is built and tested locally. Next i
 
 | Area | What |
 |---|---|
+| Languages | German and English everywhere, also in emails, sample data and error messages. Switch in the footer and in Settings |
 | Landing page | Movable example that uses the app's real rules, questions, waiting list, privacy draft |
 | Account | Sign up, log in, log out, forgotten password, profile, theme, export, deletion |
 | First steps | Country and currency, then order, invoice or labelled sample data |
@@ -35,11 +36,11 @@ The foundation (phases 0 to 11 of the brief) is built and tested locally. Next i
 
 ## Not built
 
-German interface, forwarding emails, mailbox connection, households, price watching, payments, error reports, page statistics. Reasons and order: [ROADMAP.md](ROADMAP.md).
+Forwarding emails, mailbox connection, households, price watching, payments, error reports, page statistics. Reasons and order: [ROADMAP.md](ROADMAP.md).
 
 ## Checks
 
-99 unit tests, 81 database tests, 24 browser tests, types, lint, the search for unused code and the production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
+114 unit tests, 81 database tests, 30 browser tests, types, lint, the search for unused code and the production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
 
 ## Known problems
 
@@ -56,6 +57,5 @@ No known bug that breaks a function. Limits: [known-limitations.md](docs/operati
 
 ## Next steps
 
-1. German texts
-2. Check the return periods of 30 German shops
+1. Check the return periods of 30 German shops
 3. 20 interviews, at the same time as 1 and 2

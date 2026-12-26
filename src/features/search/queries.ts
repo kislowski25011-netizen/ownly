@@ -25,7 +25,7 @@ export async function findEverywhere(account: Account, query: string): Promise<S
       kind: "document" as const,
       href: `/documents/${d.id}`,
       title: d.title,
-      detail: [DOCUMENT_LABELS[d.kind], d.order?.retailer].filter(Boolean).join(", "),
+      detail: [account.t(DOCUMENT_LABELS[d.kind]), d.order?.retailer].filter(Boolean).join(", "),
     })),
   ];
 }

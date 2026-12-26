@@ -58,7 +58,7 @@ PayPal, invoice and Klarna are common in Germany. We have not collected market s
 | Return right | 14 day withdrawal across the EU [L1]. Not in Switzerland, where a shop's own terms decide | The 14 day estimate applies only to EU and EEA countries. Everywhere else, also in Switzerland and the UK, the date is unknown until entered |
 | Statutory warranty | At least two years. Three in Spain, Portugal and Sweden [L2] | Dates are suggested and can be changed |
 | Currencies | EUR, CHF, GBP, PLN, SEK, DKK, NOK, CZK and more | Stored per order, never added together |
-| Languages | One language per country at least | English interface now. German comes first, see [ROADMAP](../../ROADMAP.md) |
+| Languages | One language per country at least | German and English |
 | Dates and numbers | 1.299,95 against 1,299.95 | Shown and read in the user's format |
 | Data protection | GDPR in the EU and EEA, UK GDPR, Swiss FADP | See [the data protection notes](../security/data-protection.md) |
 

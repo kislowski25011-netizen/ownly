@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { getT, titled } from "@/i18n/server";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
@@ -6,9 +6,10 @@ import { OrderForm } from "@/features/orders/components/order-form";
 import { getOrder, listCategories, listRetailers } from "@/features/orders/queries";
 import { uuid } from "@/lib/validation";
 
-export const metadata: Metadata = { title: "Edit order" };
+export const generateMetadata = titled("Edit order");
 
 export default async function EditOrderPage({ params }: PageProps<"/orders/[id]/edit">) {
+  const t = await getT();
   const { id } = await params;
   if (!uuid.safeParse(id).success) notFound();
   const account = await getAccount();
@@ -20,7 +21,7 @@ export default async function EditOrderPage({ params }: PageProps<"/orders/[id]/
   if (!order) notFound();
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader title="Edit order" description={`${order.retailer.name}, ${order.title}`} />
+      <PageHeader title={t("Edit order")} description={`${order.retailer.name}, ${order.title}`} />
       <OrderForm
         retailers={retailers.map((r) => r.name)}
         categories={categories}

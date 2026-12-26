@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import type { PlainMessage } from "@/i18n/translate";
 import { CornerDownLeft, FileText, PackageOpen, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Dialog as Radix } from "radix-ui";
@@ -8,16 +10,17 @@ import { NAV, SETTINGS } from "@/components/layout/nav-items";
 import { cn } from "@/lib/utils";
 import type { SearchHit } from "./types";
 
-const PAGES: SearchHit[] = [
+const PAGES: { kind: "page"; href: string; title: PlainMessage }[] = [
   { kind: "page", href: "/orders/new", title: "Add order" },
   { kind: "page", href: "/documents?upload=1", title: "Add document" },
   ...[...NAV, SETTINGS].map((n) => ({ kind: "page" as const, href: n.href, title: n.label })),
 ];
 const ICONS = { order: PackageOpen, document: FileText, page: CornerDownLeft };
-const GROUPS = { order: "Orders", document: "Documents", page: "Go to" };
+const GROUPS = { order: "Orders", document: "Documents", page: "Go to" } as const;
 
 /** Finds orders, documents and pages from anywhere. Opens with Cmd or Ctrl and K. */
 export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const t = useT();
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) {
@@ -36,7 +39,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           aria-describedby={undefined}
           className="fixed inset-x-3 top-3 z-50 mx-auto max-w-xl animate-pop overflow-hidden rounded-lg bg-surface shadow-float sm:top-[14vh]"
         >
-          <Radix.Title className="sr-only">Search</Radix.Title>
+          <Radix.Title className="sr-only">{t("Search")}</Radix.Title>
           <SearchPanel close={() => onOpenChange(false)} />
         </Radix.Content>
       </Radix.Portal>
@@ -47,6 +50,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
 type Found = { query: string; hits: SearchHit[]; failed?: boolean };
 
 function SearchPanel({ close }: { close: () => void }) {
+  const t = useT();
   const router = useRouter();
   const id = useId();
   const list = useRef<HTMLUListElement>(null);
@@ -74,7 +78,9 @@ function SearchPanel({ close }: { close: () => void }) {
     };
   }, [query]);
 
-  const pages = PAGES.filter((p) => p.title.toLowerCase().includes(query.toLowerCase()));
+  const pages: SearchHit[] = PAGES.map((p) => ({ ...p, title: t(p.title) })).filter((p) =>
+    p.title.toLowerCase().includes(query.toLowerCase()),
+  );
   // Earlier results stay while the next ones load, so the list does not flicker.
   const hits = [...(query.length < 2 ? [] : found.hits), ...pages];
   const current = Math.min(active, hits.length - 1);
@@ -104,13 +110,13 @@ function SearchPanel({ close }: { close: () => void }) {
         <Search aria-hidden className="size-5 shrink-0 text-muted" />
         <input
           role="combobox"
-          aria-label="Search orders, documents and pages"
+          aria-label={t("Search orders, documents and pages")}
           aria-expanded={hits.length > 0}
           aria-controls={`${id}-list`}
           aria-activedescendant={hits.length ? `${id}-${current}` : undefined}
           aria-autocomplete="list"
           autoComplete="off"
-          placeholder="Search product, shop or document"
+          placeholder={t("Search product, shop or document")}
           maxLength={100}
           className="h-14 min-w-0 flex-1 bg-transparent text-[1rem] outline-none placeholder:text-muted"
           value={text}
@@ -120,21 +126,23 @@ function SearchPanel({ close }: { close: () => void }) {
           }}
           onKeyDown={onKeyDown}
         />
-        <Radix.Close className="rounded-sm px-2 py-1 text-sm text-muted hover:text-ink">Close</Radix.Close>
+        <Radix.Close className="rounded-sm px-2 py-1 text-sm text-muted hover:text-ink">{t("Close")}</Radix.Close>
       </div>
       <p role="status" className="sr-only">
-        {searching ? "Searching" : query.length >= 2 ? `${found.hits.length} results` : ""}
+        {searching ? t("Searching") : query.length >= 2 ? t.count(found.hits.length, "1 result", "{n} results") : ""}
       </p>
       {!searching && query.length >= 2 && found.hits.length === 0 && (
         <p className="px-4 pt-4 text-sm text-muted">
-          {found.failed ? "The search did not answer. Check your connection." : `Nothing saved matches "${query}".`}
+          {found.failed
+            ? t("The search did not answer. Check your connection.")
+            : t("Nothing saved matches {query}.", { query: `"${query}"` })}
         </p>
       )}
       <ul
         ref={list}
         id={`${id}-list`}
         role="listbox"
-        aria-label="Results"
+        aria-label={t("Results")}
         className="max-h-[60dvh] overflow-y-auto p-2"
       >
         {hits.map((hit, n) => {
@@ -143,7 +151,7 @@ function SearchPanel({ close }: { close: () => void }) {
             <li key={`${hit.kind}${hit.href}`} role="presentation">
               {hits[n - 1]?.kind !== hit.kind && (
                 <p aria-hidden className="px-3 pt-2 pb-1 text-xs text-muted">
-                  {GROUPS[hit.kind]}
+                  {t(GROUPS[hit.kind])}
                 </p>
               )}
               <div

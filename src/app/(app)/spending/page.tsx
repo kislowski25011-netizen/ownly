@@ -1,5 +1,5 @@
+import { getT, titled } from "@/i18n/server";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { BarChart, Meter } from "@/components/ui/bar-chart";
 import { AnimatedMoney } from "@/components/ui/animated-money";
@@ -22,12 +22,13 @@ import { isMonth, monthOf, monthRange, shiftMonth } from "@/lib/dates";
 import { formatDate, formatDay, formatMonth } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 
-export const metadata: Metadata = { title: "Spending" };
+export const generateMetadata = titled("Spending");
 
 /** Budgets can be planned this far ahead. */
 const MONTHS_AHEAD = 11;
 
 export default async function SpendingPage({ searchParams }: PageProps<"/spending">) {
+  const t = await getT();
   const { month: asked } = await searchParams;
   const account = await getAccount();
   const thisMonth = monthOf(account.today);
@@ -71,18 +72,18 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
   return (
     <>
       <PageHeader
-        title="Spending"
+        title={t("Spending")}
         actions={
-          <nav aria-label="Month" className="flex items-center gap-1">
+          <nav aria-label={t("Month")} className="flex items-center gap-1">
             <Button asChild variant="quiet" size="icon">
-              <Link href={`/spending?month=${shiftMonth(month, -1)}`} aria-label="Previous month" scroll={false}>
+              <Link href={`/spending?month=${shiftMonth(month, -1)}`} aria-label={t("Previous month")} scroll={false}>
                 <ChevronLeft aria-hidden />
               </Link>
             </Button>
-            <span className="min-w-32 text-center font-medium">{formatMonth(month)}</span>
+            <span className="min-w-32 text-center font-medium">{formatMonth(month, "long", account.locale)}</span>
             {month < lastMonth ? (
               <Button asChild variant="quiet" size="icon">
-                <Link href={`/spending?month=${shiftMonth(month, 1)}`} aria-label="Next month" scroll={false}>
+                <Link href={`/spending?month=${shiftMonth(month, 1)}`} aria-label={t("Next month")} scroll={false}>
                   <ChevronRight aria-hidden />
                 </Link>
               </Button>
@@ -95,62 +96,63 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
         <div className="grid min-w-0 content-start gap-10">
           <section>
-            <h2 className="sr-only">Total</h2>
+            <h2 className="sr-only">{t("Total")}</h2>
             <p className="text-[2.5rem] leading-none font-semibold tracking-[-0.025em]">
               <AnimatedMoney minor={total} currency={account.currency} locale={account.locale} />
             </p>
             <p className="mt-2 text-muted">
               {inMonth.length === 0 ? (
                 month > thisMonth ? (
-                  "This month has not started yet."
+                  t("This month has not started yet.")
                 ) : (
-                  "No orders this month."
+                  t("No orders this month.")
                 )
               ) : (
                 <>
-                  {inMonth.length === 1 ? "1 order" : `${inMonth.length} orders`}
-                  {refunded > 0 && `, after ${money(refunded)} in refunds`}.
+                  {t.count(inMonth.length, "1 order", "{n} orders")}
+                  {refunded > 0 && `, ${t("after {amount} in refunds", { amount: money(refunded) })}`}.
                 </>
               )}
               {others.length > 0 &&
-                ` Also ${others.map((o) => money(o.minor, o.currency)).join(" and ")}, not converted.`}
+                ` ${t("Also {amounts}, not converted.", { amounts: new Intl.ListFormat(t.language).format(others.map((o) => money(o.minor, o.currency))) })}`}
             </p>
             {budget && (
               <div className="mt-5 max-w-md">
-                <Meter ratio={budget.ratio} label="Budget used this month" />
+                <Meter ratio={budget.ratio} label={t("Budget used this month")} />
                 <p className="mt-2 text-sm text-muted">
-                  {budget.remainingMinor >= 0
-                    ? `${money(budget.remainingMinor, budget.budget.currency)} left of ${money(budget.budget.amountMinor, budget.budget.currency)}`
-                    : `${money(-budget.remainingMinor, budget.budget.currency)} over your ${money(budget.budget.amountMinor, budget.budget.currency)} budget`}
+                  {t(budget.remainingMinor >= 0 ? "{rest} left of {budget}" : "{rest} over {budget}", {
+                    rest: money(Math.abs(budget.remainingMinor), budget.budget.currency),
+                    budget: money(budget.budget.amountMinor, budget.budget.currency),
+                  })}
                 </p>
               </div>
             )}
           </section>
           {months.some((m) => m.minor > 0) && (
-            <Section title="Month by month">
+            <Section title={t("Month by month")}>
               <BarChart
-                label="Spending per month"
+                label={t("Spending per month")}
                 bars={months.map((m) => ({
                   key: m.month,
-                  label: formatMonth(m.month, "short"),
+                  label: formatMonth(m.month, "short", account.locale),
                   value: m.minor,
                   text: formatMoney(m.minor, account.currency, account.locale, { rounded: true }),
                   highlight: m.month === month,
                 }))}
               />
               <details className="mt-3 text-sm">
-                <summary className="w-fit text-muted hover:text-ink">Show as table</summary>
+                <summary className="w-fit text-muted hover:text-ink">{t("Show as table")}</summary>
                 <table className="mt-2 w-full max-w-sm">
                   <thead className="sr-only">
                     <tr>
-                      <th>Month</th>
-                      <th>Spent</th>
+                      <th>{t("Month")}</th>
+                      <th>{t("Spent")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {[...months].reverse().map((m) => (
                       <tr key={m.month} className="border-b">
-                        <td className="py-1.5">{formatMonth(m.month)}</td>
+                        <td className="py-1.5">{formatMonth(m.month, "long", account.locale)}</td>
                         <td className="py-1.5 text-right">{money(m.minor)}</td>
                       </tr>
                     ))}
@@ -160,7 +162,7 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
             </Section>
           )}
           {inMonth.length > 0 && (
-            <Section title="Orders this month">
+            <Section title={t("Orders this month")}>
               <Panel className="overflow-hidden">
                 <ul className="divide-y">
                   {inMonth.slice(0, 10).map((o) => (
@@ -185,7 +187,7 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
                     href={`/orders?from=${range.start}&to=${range.end}`}
                     className="underline decoration-line underline-offset-4"
                   >
-                    All {inMonth.length} orders
+                    {t("All {n} orders", { n: inMonth.length })}
                   </Link>
                 </p>
               )}
@@ -193,13 +195,13 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
           )}
         </div>
         <aside
-          aria-label="Categories and budgets"
+          aria-label={t("Categories and budgets")}
           className="grid min-w-0 content-start gap-10 md:grid-cols-2 lg:grid-cols-1"
         >
           <section>
-            <h2 className="mb-3 flex min-h-9 items-center text-lg">Categories</h2>
+            <h2 className="mb-3 flex min-h-9 items-center text-lg">{t("Categories")}</h2>
             {byCategory.length === 0 ? (
-              <p className="text-muted">Nothing to split yet.</p>
+              <p className="text-muted">{t("Nothing to split yet.")}</p>
             ) : (
               <ul className="grid gap-3.5">
                 {byCategory.map((c) => (
@@ -214,7 +216,7 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
                     >
                       <span className="flex justify-between gap-3 text-sm">
                         <span className="underline-offset-4 group-hover:underline">
-                          {names.get(c.categoryId ?? "") ?? "No category"}
+                          {names.get(c.categoryId ?? "") ?? t("No category")}
                         </span>
                         <span>{money(c.minor)}</span>
                       </span>
@@ -231,13 +233,13 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
           </section>
           <section>
             <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
-              <h2 className="text-lg">Budgets</h2>
+              <h2 className="text-lg">{t("Budgets")}</h2>
             </div>
             <div className="flex items-center justify-between gap-3 border-b pb-3">
               <p>
-                <span className="block font-medium">Every month</span>
+                <span className="block font-medium">{t("Every month")}</span>
                 <span className="block text-sm text-muted">
-                  {defaultBudget ? money(defaultBudget.amountMinor, defaultBudget.currency) : "Not set"}
+                  {defaultBudget ? money(defaultBudget.amountMinor, defaultBudget.currency) : t("Not set")}
                 </span>
               </p>
               <span className="flex shrink-0">
@@ -246,7 +248,7 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
                   currency={account.currency}
                   locale={account.locale}
                 />
-                {defaultBudget && <RemoveBudget id={defaultBudget.id} name="monthly budget" />}
+                {defaultBudget && <RemoveBudget id={defaultBudget.id} name={t("Monthly budget")} />}
               </span>
             </div>
             {single.length > 0 && (
@@ -275,7 +277,10 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
                       <p className="min-w-0">
                         <span className="block truncate font-medium">{b.label}</span>
                         <span className="block text-sm text-muted">
-                          {formatDay(b.startsOn!, account.locale)} to {formatDate(b.endsOn!, account.locale)}
+                          {t("{from} to {to}", {
+                            from: formatDay(b.startsOn!, account.locale),
+                            to: formatDate(b.endsOn!, account.locale),
+                          })}
                         </span>
                       </p>
                       <span className="flex">
@@ -293,9 +298,12 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
                         <RemoveBudget id={b.id} name={b.label!} />
                       </span>
                     </div>
-                    <Meter ratio={status.ratio} label={`${b.label} budget used`} className="mt-2" />
+                    <Meter ratio={status.ratio} label={t("{name}: budget used", { name: b.label! })} className="mt-2" />
                     <p className="mt-1.5 text-sm text-muted">
-                      {money(status.spentMinor, b.currency)} of {money(b.amountMinor, b.currency)}
+                      {t("{spent} of {budget}", {
+                        spent: money(status.spentMinor, b.currency),
+                        budget: money(b.amountMinor, b.currency),
+                      })}
                     </p>
                   </li>
                 );
@@ -320,7 +328,7 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
             </div>
           </section>
           <p className="text-sm text-muted md:col-span-2 lg:col-span-1">
-            Only orders saved in OWNLY AI count. A refund reduces the month of the purchase.
+            {t("Only orders saved in OWNLY AI count. A refund reduces the month of the purchase.")}
           </p>
         </aside>
       </div>

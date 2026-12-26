@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { translator } from "@/i18n/translate";
 import type { Notice } from "@/features/insights/insights";
 import { reminderEmail } from "@/features/reminders/email";
 import { selectReminders } from "@/features/reminders/select";
@@ -40,7 +41,11 @@ describe("which notices become an email", () => {
 });
 
 describe("the email", () => {
-  const options = { siteUrl: "https://ownly.example", unsubscribeUrl: "https://ownly.example/unsubscribe?u=1&t=2" };
+  const options = {
+    siteUrl: "https://ownly.example",
+    unsubscribeUrl: "https://ownly.example/unsubscribe?u=1&t=2",
+    t: translator("en"),
+  };
   const item = { key: "k", title: "Shoes", detail: "Shop", href: "/orders/o1" };
   it("treats product names as text, not as markup or headers", () => {
     const mail = reminderEmail(

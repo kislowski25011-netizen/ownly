@@ -67,6 +67,12 @@ export async function deleteShipment(id: string): Promise<ActionResult> {
   return done(undefined);
 }
 
+const PROVIDER_ERRORS = {
+  not_found: "{carrier} does not know this number yet. New parcels can take a day to appear.",
+  rate_limited: "{carrier} is not accepting more requests right now. Try again later.",
+  unavailable: "{carrier} did not answer. The last known status is unchanged.",
+} as const;
+
 /** Asks the carrier. Only available when a provider is configured for that carrier. */
 export async function refreshShipment(id: string): Promise<ActionResult> {
   const { db } = await requireUser();
@@ -80,13 +86,7 @@ export async function refreshShipment(id: string): Promise<ActionResult> {
 
   const result = await provider.track(shipment.tracking_number);
   if (!result.ok) {
-    return fail(
-      {
-        not_found: `${provider.name} does not know this number yet. New parcels can take a day to appear.`,
-        rate_limited: `${provider.name} is not accepting more requests right now. Try again later.`,
-        unavailable: `${provider.name} did not answer. The last known status is unchanged.`,
-      }[result.reason],
-    );
+    return fail(PROVIDER_ERRORS[result.reason], { values: { carrier: provider.name } });
   }
   const { error } = await db
     .from("shipments")

@@ -9,7 +9,7 @@ import { OPEN_RETURN_STATUSES, RETURN_LABELS } from "@/features/returns/lifecycl
 import { otherCurrencies, spendByCategory, totalSpend } from "@/features/spending/calculations";
 import { loadSpendingOrders } from "@/features/spending/queries";
 import { carrierName, SHIPMENT_LABELS } from "@/features/tracking/carriers";
-import { addDays } from "@/lib/dates";
+import { addDays, todayIn } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import type { RecordLink } from "./records";
@@ -28,17 +28,19 @@ const describeOrder = (account: Account, o: Order) => ({
   shop: o.retailer.name,
   products: o.items.map((i) => `${i.quantity} x ${i.name}`),
   order_number: o.orderNumber,
-  status: ORDER_LABELS[o.status],
+  status: account.t(ORDER_LABELS[o.status]),
   ordered_on: o.orderedOn,
   delivered_on: o.deliveredOn,
   total: formatMoney(o.totalMinor, o.currency, account.locale),
   is_sample_data: o.isSample,
   parcels: o.shipments.map((s) => ({
-    carrier: carrierName(s.carrier),
+    carrier: account.t.known(carrierName(s.carrier)),
     tracking_number: s.trackingNumber,
-    status: SHIPMENT_LABELS[s.status],
+    status: account.t(SHIPMENT_LABELS[s.status]),
     expected_on: s.estimatedOn,
-    status_reported_by: s.statusSource === "carrier" ? "carrier" : "entered by the user, not live tracking",
+    status_reported_by: account.t(
+      s.statusSource === "carrier" ? "reported by the carrier" : "entered by you, not live",
+    ),
   })),
   return_window: {
     state: o.returnWindow.state,
@@ -65,7 +67,9 @@ export function createLookups(account: Account) {
       let category: string | undefined;
       if (input.category) {
         const wanted = input.category.toLowerCase();
-        category = (await listCategories(account)).find((c) => c.name.toLowerCase().includes(wanted))?.id;
+        category = (await listCategories(account)).find(
+          (c) => c.slug === wanted || c.name.toLowerCase().includes(wanted),
+        )?.id;
         if (!category) return { data: { total: 0, orders: [], note: "No such category." }, records: [] };
       }
       const { orders, total } = await searchOrders(account, {
@@ -116,7 +120,7 @@ export function createLookups(account: Account) {
             ref: `return:${r.id}`,
             shop: r.order.retailer,
             products: r.items.map((i) => `${i.quantity} x ${i.name}`),
-            status: RETURN_LABELS[r.status],
+            status: account.t(RETURN_LABELS[r.status]),
             sent_on: r.shippedOn,
             refund_expected: r.refund ? formatMoney(r.refund.expectedMinor, r.order.currency, account.locale) : null,
             refund_received:
@@ -135,8 +139,8 @@ export function createLookups(account: Account) {
         records: all.map((r) => ({
           ref: `return:${r.id}`,
           href: `/returns/${r.id}`,
-          title: `Return to ${r.order.retailer}`,
-          detail: `${RETURN_LABELS[r.status]}${r.refund ? `, ${formatMoney(r.refund.expectedMinor, r.order.currency, account.locale)}` : ""}`,
+          title: account.t("Return to {shop}", { shop: r.order.retailer }),
+          detail: `${account.t(RETURN_LABELS[r.status])}${r.refund ? `, ${formatMoney(r.refund.expectedMinor, r.order.currency, account.locale)}` : ""}`,
         })),
       };
     },
@@ -163,7 +167,7 @@ export function createLookups(account: Account) {
           total: formatMoney(totalSpend(orders, range, account.currency), account.currency, account.locale),
           orders: orders.filter((o) => o.status !== "cancelled").length,
           categories: spendByCategory(orders, range, account.currency).map((c) => ({
-            name: names.get(c.categoryId ?? "") ?? "Uncategorised",
+            name: names.get(c.categoryId ?? "") ?? account.t("No category"),
             amount: formatMoney(c.minor, account.currency, account.locale),
           })),
           other_currencies: otherCurrencies(orders, range, account.currency).map((o) =>
@@ -175,8 +179,8 @@ export function createLookups(account: Account) {
           {
             ref: "page:spending",
             href: `/spending?month=${input.to.slice(0, 7)}`,
-            title: "Spending",
-            detail: "Open the full breakdown",
+            title: account.t("Spending"),
+            detail: account.t("Open the full breakdown"),
           },
         ],
       };
@@ -194,16 +198,16 @@ export function createLookups(account: Account) {
           documents: docs.map((d) => ({
             ref: `document:${d.id}`,
             name: d.title,
-            kind: DOCUMENT_LABELS[d.kind],
+            kind: account.t(DOCUMENT_LABELS[d.kind]),
             shop: d.order?.retailer ?? null,
-            added_on: d.createdAt.slice(0, 10),
+            added_on: todayIn(account.timezone, new Date(d.createdAt)),
           })),
         },
         records: docs.map((d) => ({
           ref: `document:${d.id}`,
           href: `/documents/${d.id}`,
           title: d.title,
-          detail: [DOCUMENT_LABELS[d.kind], d.order?.retailer].filter(Boolean).join(", "),
+          detail: [account.t(DOCUMENT_LABELS[d.kind]), d.order?.retailer].filter(Boolean).join(", "),
         })),
       };
     },
@@ -215,7 +219,8 @@ export function createLookups(account: Account) {
       const list = (await listWarranties(account)).filter(
         (w) => w.endsOn >= account.today && (!until || w.endsOn <= until),
       );
-      const label = (kind: string) => WARRANTY_LABELS[kind as keyof typeof WARRANTY_LABELS]?.name ?? kind;
+      const label = (kind: string) =>
+        account.t.known(WARRANTY_LABELS[kind as keyof typeof WARRANTY_LABELS]?.name ?? kind);
       return {
         data: {
           warranties: list.map((w) => ({
@@ -229,8 +234,8 @@ export function createLookups(account: Account) {
         records: list.map((w) => ({
           ref: `order:${w.orderId}`,
           href: `/orders/${w.orderId}`,
-          title: w.item ?? `Order from ${w.retailer}`,
-          detail: `${label(w.kind)} until ${formatDate(w.endsOn, account.locale)}`,
+          title: w.item ?? account.t("Order from {shop}", { shop: w.retailer }),
+          detail: `${label(w.kind)}, ${account.t("until {date}", { date: formatDate(w.endsOn, account.locale) })}`,
         })),
       };
     },

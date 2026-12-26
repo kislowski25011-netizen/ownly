@@ -1,10 +1,15 @@
+import { getT } from "@/i18n/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { LanguageLink } from "@/components/layout/language-link";
 import { Logo } from "@/components/layout/logo";
 import { getAccount } from "@/features/account/context";
 import { Onboarding } from "@/features/settings/components/onboarding";
 
-export const metadata: Metadata = { title: "Welcome", robots: { index: false } };
+export const generateMetadata = async (): Promise<Metadata> => ({
+  title: (await getT())("Welcome"),
+  robots: { index: false },
+});
 
 export default async function WelcomePage() {
   const account = await getAccount();
@@ -17,6 +22,9 @@ export default async function WelcomePage() {
       <main className="my-auto py-10">
         <Onboarding name={account.name ?? ""} />
       </main>
+      <footer className="text-sm text-muted">
+        <LanguageLink />
+      </footer>
     </div>
   );
 }

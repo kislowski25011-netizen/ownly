@@ -55,6 +55,7 @@ export async function loadOverview(account: Account) {
       documentsToReview: review.data ?? [],
       money,
       day: (date) => formatDay(date, account.locale),
+      t: account.t,
     }).filter((n) => !hidden.has(n.key)),
     onTheWay: orders.filter((o) => o.status === "ordered" || o.status === "shipped"),
     recent: orders.filter((o) => o.status === "delivered").slice(0, 5),
@@ -72,11 +73,12 @@ export async function loadOverview(account: Account) {
     spentMinor: totalSpend(spending, range, account.currency),
     months: spendByMonth(spending, month, 6, account.currency),
     insights: buildInsights({
+      t: account.t,
       orders: spending,
       month,
       currency: account.currency,
       today: account.today,
-      categoryName: (id) => names.get(id ?? "") ?? "Uncategorised",
+      categoryName: (id) => names.get(id ?? "") ?? account.t("No category"),
       categories: byCategory,
       money,
       deliveredWithoutInvoice: orders.filter(

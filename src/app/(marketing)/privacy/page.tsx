@@ -1,11 +1,16 @@
+import { getT } from "@/i18n/server";
+import { languageAlternates } from "@/i18n/config";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
-export const metadata: Metadata = {
-  title: "Your data",
-  description: "What OWNLY AI stores, why, where and for how long.",
-  alternates: { canonical: "/privacy" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: t("Your data"),
+    description: t("What OWNLY AI stores, why, where and for how long."),
+    alternates: languageAlternates("/privacy", t.language),
+  };
+}
 
 const Part = ({ id, title, children }: { id?: string; title: string; children: ReactNode }) => (
   <section id={id} className="scroll-mt-8 border-t py-8">
@@ -16,77 +21,90 @@ const Part = ({ id, title, children }: { id?: string; title: string; children: R
   </section>
 );
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const t = await getT();
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8 sm:py-20">
-      <h1 className="text-[2.25rem] leading-tight tracking-[-0.025em]">What happens with your data</h1>
+      <h1 className="text-[2.25rem] leading-tight tracking-[-0.025em]">{t("What happens with your data")}</h1>
       <p className="mt-4 text-lg text-muted">
-        This page describes how the software works today. It is a draft and not yet a complete privacy notice: the
-        operator&apos;s details, the legal bases and the provider contracts still have to be added and reviewed by a
-        lawyer before public launch.
+        {t(
+          "This page describes how the software works today. It is a draft and not yet a complete privacy notice: the operator's details, the legal bases and the provider contracts still have to be added and reviewed by a lawyer before public launch.",
+        )}
       </p>
       <div className="mt-10">
-        <Part title="What is stored">
+        <Part title={t("What is stored")}>
           <ul>
             <li>
-              <strong>Account:</strong> email address, a protected form of your password, first name if you give it,
-              country, currency and time zone.
+              <strong>{t("Account:")}</strong>{" "}
+              {t(
+                "email address, a protected form of your password, first name if you give it, country, currency and time zone.",
+              )}
             </li>
             <li>
-              <strong>Purchases:</strong> shops, products, prices, order and tracking numbers, returns, refunds,
-              warranties, budgets and your notes.
+              <strong>{t("Purchases:")}</strong>{" "}
+              {t(
+                "shops, products, prices, order and tracking numbers, returns, refunds, warranties, budgets and your notes.",
+              )}
             </li>
             <li>
-              <strong>Files:</strong> the invoices and documents you upload.
+              <strong>{t("Files:")}</strong> {t("the invoices and documents you upload.")}
             </li>
             <li>
-              <strong>Conversations:</strong> your questions to the assistant and its answers, until you delete them.
+              <strong>{t("Conversations:")}</strong>{" "}
+              {t("your questions to the assistant and its answers, until you delete them.")}
             </li>
             <li>
-              <strong>Security records:</strong> when an order, return or document was deleted, without its content.
+              <strong>{t("Security records:")}</strong>{" "}
+              {t("when an order, return or document was deleted, without its content.")}
             </li>
           </ul>
           <p>
-            Purchases can reveal sensitive things, for example about health or religion. Leave out anything you do not
-            want to store.
+            {t(
+              "Purchases can reveal sensitive things, for example about health or religion. Leave out anything you do not want to store.",
+            )}
           </p>
         </Part>
-        <Part title="What it is used for">
+        <Part title={t("What it is used for")}>
           <p>
-            To show you your own purchases, work out deadlines, add up spending and answer your questions. It is not
-            sold, not used for advertising and not shared with shops. There are no analytics or advertising cookies. The
-            only cookies keep you logged in.
+            {t(
+              "To show you your own purchases, work out deadlines, add up spending and answer your questions. It is not sold, not used for advertising and not shared with shops. There are no analytics or advertising cookies. The only cookies keep you logged in and remember your language.",
+            )}
           </p>
         </Part>
-        <Part id="ai" title="What the AI receives">
-          <p>Nothing until you allow it in Settings, and nothing if the server has no AI connection. After that:</p>
+        <Part id="ai" title={t("What the AI receives")}>
+          <p>
+            {t("Nothing until you allow it in Settings, and nothing if the server has no AI connection. After that:")}
+          </p>
           <ul>
             <li>
-              <strong>When you ask a question:</strong> the question, the last messages of that conversation, your
-              country and currency, and the records the answer needs. Not your name, email address or files.
+              <strong>{t("When you ask a question:")}</strong>{" "}
+              {t(
+                "the question, the last messages of that conversation, your country and currency, and the records the answer needs. Not your name, email address or files.",
+              )}
             </li>
             <li>
-              <strong>When you ask to have a document read:</strong> that one file.
+              <strong>{t("When you ask to have a document read:")}</strong> {t("that one file.")}
             </li>
           </ul>
           <p>
-            The provider is Anthropic in the United States. For the model used by default, Anthropic keeps requests for
-            up to 30 days and does not train on them without permission. You can switch AI off at any time.
+            {t(
+              "The provider is Anthropic in the United States. For the model used by default, Anthropic keeps requests for up to 30 days and does not train on them without permission. You can switch AI off at any time.",
+            )}
           </p>
         </Part>
-        <Part title="How long">
+        <Part title={t("How long")}>
           <p>
-            Until you delete it. Deleting an order, document or conversation removes it from the live system at once.
-            Deleting your account removes everything that belongs to it. Copies in database backups disappear when those
-            backups expire.
+            {t(
+              "Until you delete it. Deleting an order, document or conversation removes it from the live system at once. Deleting your account removes everything that belongs to it. Copies in database backups disappear when those backups expire.",
+            )}
           </p>
         </Part>
-        <Part title="What you can do yourself">
+        <Part title={t("What you can do yourself")}>
           <ul>
-            <li>See and correct every record in the app.</li>
-            <li>Download your records in Settings.</li>
-            <li>Withdraw AI permission in Settings.</li>
-            <li>Delete your account in Settings.</li>
+            <li>{t("See and correct every record in the app.")}</li>
+            <li>{t("Download your records in Settings.")}</li>
+            <li>{t("Withdraw AI permission in Settings.")}</li>
+            <li>{t("Delete your account in Settings.")}</li>
           </ul>
         </Part>
       </div>

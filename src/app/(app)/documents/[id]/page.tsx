@@ -1,5 +1,5 @@
+import { getT, titled } from "@/i18n/server";
 import { Download } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -11,13 +11,15 @@ import type { Extracted } from "@/features/documents/extraction";
 import { getDocument, signedUrl } from "@/features/documents/queries";
 import { currentOrders } from "@/features/orders/queries";
 import { getAiProvider } from "@/lib/ai";
+import { todayIn } from "@/lib/dates";
 import { formatBytes, formatDate, formatDay } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import { uuid } from "@/lib/validation";
 
-export const metadata: Metadata = { title: "Document" };
+export const generateMetadata = titled("Document");
 
 export default async function DocumentPage({ params }: PageProps<"/documents/[id]">) {
+  const t = await getT();
   const { id } = await params;
   if (!uuid.safeParse(id).success) notFound();
   const account = await getAccount();
@@ -40,7 +42,7 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
       label: `${document.order.retailer} ${document.order.number ?? ""}`,
       items: [],
     });
-  const money = (v: number | null) => (v === null ? "Not found" : formatMoney(v, read!.currency, account.locale));
+  const money = (v: number | null) => (v === null ? t("Not found") : formatMoney(v, read!.currency, account.locale));
 
   return (
     <>
@@ -53,14 +55,17 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
           )
         }
         title={document.title}
-        description={`${formatBytes(document.sizeBytes)}, added ${formatDate(document.createdAt.slice(0, 10), account.locale)}`}
+        description={t("{size}, added {date}", {
+          size: formatBytes(document.sizeBytes, account.locale),
+          date: formatDate(todayIn(account.timezone, new Date(document.createdAt)), account.locale),
+        })}
         actions={
           <>
             {download && (
               <Button asChild variant="secondary">
                 <a href={download}>
                   <Download aria-hidden />
-                  Download
+                  {t("Download")}
                 </a>
               </Button>
             )}
@@ -72,7 +77,7 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
         <div className="min-w-0">
           {!view ? (
             <p role="alert" className="rounded-lg bg-danger-soft p-5 text-danger">
-              The file could not be opened. Reload the page to try again.
+              {t("The file could not be opened. Reload the page to try again.")}
             </p>
           ) : document.mimeType === "application/pdf" ? (
             <iframe
@@ -86,55 +91,59 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
           )}
           {document.mimeType === "application/pdf" && view && (
             <p className="mt-2 text-sm text-muted">
-              No preview?{" "}
-              <a href={view} target="_blank" rel="noreferrer noopener" className="underline underline-offset-4">
-                Open the PDF in a new tab
-              </a>
-              .
+              {t.rich("No preview? {link}.", {
+                link: (
+                  <a href={view} target="_blank" rel="noreferrer noopener" className="underline underline-offset-4">
+                    {t("Open the PDF in a new tab")}
+                  </a>
+                ),
+              })}
             </p>
           )}
         </div>
-        <aside aria-label="Details" className="grid min-w-0 content-start gap-10">
+        <aside aria-label={t("Details")} className="grid min-w-0 content-start gap-10">
           {read ? (
             <section>
-              <h2 className="mb-1 text-lg">Check these details</h2>
-              <p className="mb-4 text-sm text-muted">Read by AI. It can be wrong, so compare it with the document.</p>
+              <h2 className="mb-1 text-lg">{t("Check these details")}</h2>
+              <p className="mb-4 text-sm text-muted">
+                {t("Read by AI. It can be wrong, so compare it with the document.")}
+              </p>
               <Facts
                 items={[
-                  ["Shop", read.retailer ?? "Not found"],
-                  ["Order no.", read.orderNumber ?? "Not found"],
+                  [t("Shop"), read.retailer ?? t("Not found")],
+                  [t("Order no."), read.orderNumber ?? t("Not found")],
                   [
-                    "Date",
+                    t("Date"),
                     (read.orderDate ?? read.invoiceDate)
                       ? formatDate((read.orderDate ?? read.invoiceDate)!, account.locale)
-                      : "Not found",
+                      : t("Not found"),
                   ],
-                  ["Total", money(read.totalMinor)],
-                  ["VAT", money(read.vatMinor)],
+                  [t("Total"), money(read.totalMinor)],
+                  [t("VAT"), money(read.vatMinor)],
                   [
-                    "Products",
-                    read.items.length ? read.items.map((i) => `${i.quantity} x ${i.name}`).join(", ") : "Not found",
+                    t("Products"),
+                    read.items.length ? read.items.map((i) => `${i.quantity} x ${i.name}`).join(", ") : t("Not found"),
                   ],
                 ]}
               />
               {read.checks.length > 0 && (
                 <ul className="mt-4 grid gap-1 rounded-md bg-warning-soft px-3.5 py-2.5 text-sm">
                   {read.checks.map((c) => (
-                    <li key={c}>{c}</li>
+                    <li key={c}>{t.known(c)}</li>
                   ))}
                 </ul>
               )}
               <Button asChild className="mt-4">
-                <Link href={`/orders/new?document=${document.id}`}>Review and add order</Link>
+                <Link href={`/orders/new?document=${document.id}`}>{t("Review and add order")}</Link>
               </Button>
             </section>
           ) : (
             !document.order &&
             !document.isSample && (
               <section>
-                <h2 className="mb-3 flex min-h-9 items-center text-lg">Turn it into an order</h2>
+                <h2 className="mb-3 flex min-h-9 items-center text-lg">{t("Turn it into an order")}</h2>
                 {document.extractionStatus === "failed" && (
-                  <p className="mb-3 text-sm text-danger">The last attempt could not read this file.</p>
+                  <p className="mb-3 text-sm text-danger">{t("The last attempt could not read this file.")}</p>
                 )}
                 <ReadDocument
                   id={document.id}
@@ -144,7 +153,7 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
             )
           )}
           <section>
-            <h2 className="mb-3 flex min-h-9 items-center text-lg">Details</h2>
+            <h2 className="mb-3 flex min-h-9 items-center text-lg">{t("Details")}</h2>
             <DocumentDetails
               key={`${document.title}${document.kind}${document.order?.id}${document.item?.id}`}
               id={document.id}
@@ -160,7 +169,7 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
                   href={`/orders/${document.order.id}`}
                   className="underline decoration-line underline-offset-4 hover:decoration-current"
                 >
-                  Open the order from {document.order.retailer}
+                  {t("Open the order from {shop}", { shop: document.order.retailer })}
                 </Link>
               </p>
             )}

@@ -15,14 +15,7 @@ The list in [data protection](../security/data-protection.md#open-before-launch)
 5. Database, Advisors: no warnings about access rules.
 6. Pro plan before the first real user, because of backups and the pause on the free plan.
 
-**Email links:** with Supabase's standard texts a link only works in the browser that asked for it. People often open mails on another device, so change the link in the templates "Confirm signup" and "Reset password":
-
-```html
-<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Confirm</a>
-<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/update-password">New password</a>
-```
-
-The app understands both kinds. Test sign up and password reset right after that.
+**Account emails:** copy the subjects from `supabase/config.jsonc` and the texts from `supabase/templates/` into the templates "Confirm signup" and "Reset password". Each file holds both languages, the account's language decides. Supabase's standard texts are English and their links only work in the browser that asked for them. Test sign up and password reset right after that.
 
 ## 2. Hosting
 

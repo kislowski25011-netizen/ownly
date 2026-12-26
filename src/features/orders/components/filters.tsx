@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -18,6 +19,7 @@ export function OrderFilterBar({
   retailers: { id: string; name: string }[];
   categories: { id: string; name: string }[];
 }) {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -45,8 +47,8 @@ export function OrderFilterBar({
           <Search aria-hidden className="pointer-events-none absolute top-3 left-3 size-4 text-muted" />
           <Input
             type="search"
-            aria-label="Search orders"
-            placeholder="Search shop, product or order number"
+            aria-label={t("Search orders")}
+            placeholder={t("Search shop, product or order number")}
             className="pl-9"
             value={text}
             onChange={(e) => {
@@ -59,16 +61,16 @@ export function OrderFilterBar({
         </div>
         <Button variant="secondary" aria-expanded={open} aria-controls="order-filters" onClick={() => setOpen(!open)}>
           <SlidersHorizontal aria-hidden />
-          <span className="max-sm:sr-only">Filters</span>
+          <span className="max-sm:sr-only">{t("Filters")}</span>
           {active > 0 && (
             <span>
               {active}
-              <span className="sr-only"> active</span>
+              <span className="sr-only"> {t("active")}</span>
             </span>
           )}
         </Button>
       </div>
-      <div role="group" aria-label="Status" className="-mx-1 flex gap-1 overflow-x-auto px-1 py-1">
+      <div role="group" aria-label={t("Status")} className="-mx-1 flex gap-1 overflow-x-auto px-1 py-1">
         {["", ...ORDER_STATUSES].map((s) => (
           <button
             key={s}
@@ -82,20 +84,20 @@ export function OrderFilterBar({
                 : "text-muted hover:bg-sunken hover:text-ink",
             )}
           >
-            {s ? ORDER_LABELS[s as keyof typeof ORDER_LABELS] : "All"}
+            {s ? t(ORDER_LABELS[s as keyof typeof ORDER_LABELS]) : t("All")}
           </button>
         ))}
       </div>
       {open && (
         <div id="order-filters" className="grid animate-rise items-end gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <Field label="Shop">
+          <Field label={t("Shop")}>
             {(p) => (
               <Select
                 {...p}
                 value={params.get("retailer") ?? ""}
                 onChange={(e) => update({ retailer: e.target.value })}
               >
-                <option value="">Any shop</option>
+                <option value="">{t("Any shop")}</option>
                 {retailers.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.name}
@@ -104,14 +106,14 @@ export function OrderFilterBar({
               </Select>
             )}
           </Field>
-          <Field label="Category">
+          <Field label={t("Category")}>
             {(p) => (
               <Select
                 {...p}
                 value={params.get("category") ?? ""}
                 onChange={(e) => update({ category: e.target.value })}
               >
-                <option value="">Any category</option>
+                <option value="">{t("Any category")}</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -120,7 +122,7 @@ export function OrderFilterBar({
               </Select>
             )}
           </Field>
-          <Field label="Ordered from">
+          <Field label={t("Ordered from")}>
             {(p) => (
               <Input
                 {...p}
@@ -130,7 +132,7 @@ export function OrderFilterBar({
               />
             )}
           </Field>
-          <Field label="Ordered until">
+          <Field label={t("Ordered until")}>
             {(p) => (
               <Input
                 {...p}
@@ -140,12 +142,12 @@ export function OrderFilterBar({
               />
             )}
           </Field>
-          <Field label="Sort">
+          <Field label={t("Sort")}>
             {(p) => (
               <Select {...p} value={params.get("sort") ?? ""} onChange={(e) => update({ sort: e.target.value })}>
-                <option value="">Newest first</option>
-                <option value="oldest">Oldest first</option>
-                <option value="highest">Highest price</option>
+                <option value="">{t("Newest first")}</option>
+                <option value="oldest">{t("Oldest first")}</option>
+                <option value="highest">{t("Highest price")}</option>
               </Select>
             )}
           </Field>
@@ -163,7 +165,7 @@ export function OrderFilterBar({
             }}
           >
             <X aria-hidden />
-            Clear all filters
+            {t("Clear all filters")}
           </Button>
         </div>
       )}

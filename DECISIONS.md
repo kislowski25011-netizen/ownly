@@ -6,7 +6,7 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 |---|---|---|---|---|---|
 | 1 | Start with the time **after** delivery | Tracking first | Google and Apple take over tracking and leave out returns and refunds | High | Google or Apple add returns in Europe |
 | 2 | No mailbox access, not needed for anything | Import from Gmail | Restricted rights, yearly assessment, most common fear in reviews | High | Forwarding is not enough |
-| 3 | Germany first, English texts at the start | Both languages at once | One set of texts while the product still changes. Dates, money and rules are German from the start | Medium | Now: before the closed test |
+| 3 | Germany first, English texts at the start | Both languages at once | One set of texts while the product still changes. Dates, money and rules are German from the start | High | Done on 27 December: 32 |
 | 4 | Next.js and Supabase | Separate backend, Firebase | One project, access rules in the database | High | Work in the background grows |
 | 5 | The database decides about access. Everything a person does runs with their own rights | Checks in the code | One forgotten check must not show another person's purchases | High | One exception since 27 December: 25 |
 | 6 | Return date is calculated, with its reason | Stored | A corrected rule is right everywhere | High | Reminders for very many people |
@@ -35,6 +35,10 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 29 | A changed shop becomes the person's own copy | Editing the shared entry | One person must not change deadlines for others | High | |
 | 30 | Categories are suggested from words in the product name | Asking AI for every order | Instant, free, nothing leaves the server. AI adds its own when it reads an invoice. The person sees and can change both | Medium | Many are corrected |
 | 31 | Search as a dialog with Ctrl or Cmd and K | A search page | Reachable everywhere, works with the keyboard alone | High | |
+| 32 | Own small translation layer (`src/i18n`), the English text is the key | `next-intl` | `next-intl` 4.17 can use the text as the key only in an experimental mode. Ours is about 70 lines, and a missing German text or gap is a type error | High | A third language, or translators who need files |
+| 33 | German at `/`, English at `/en`. Inside the app a cookie and the profile decide | `/de/...` in front of every address | Search engines need both public pages, people do not need two addresses for their orders | High | |
+| 34 | People are addressed with "du", messages to shops use "Sie" | "Sie" everywhere | The first group is 20 to 40 and orders fashion. A letter to a shop stays polite | Medium | Interviews |
+| 35 | Language and country are separate (`en-DE`) | One choice for both | An English speaker in Germany still reads 1.299,00 € | High | |
 
 ## Open
 

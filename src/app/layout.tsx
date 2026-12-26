@@ -1,16 +1,22 @@
 import "@fontsource-variable/schibsted-grotesk";
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
+import { LanguageProvider } from "@/i18n/client";
+import { getLanguage, getT } from "@/i18n/server";
 import { env } from "@/lib/env";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
-  title: { default: "OWNLY AI: everything you buy, in one place", template: "%s | OWNLY AI" },
-  description:
-    "Keep orders, deliveries, return deadlines, refunds, invoices and warranties in one place. Made for people who shop online in Germany and Europe.",
-  applicationName: "OWNLY AI",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
+    title: { default: t("OWNLY AI: everything you buy, in one place"), template: "%s | OWNLY AI" },
+    description: t(
+      "Keep orders, deliveries, return deadlines, refunds, invoices and warranties in one place. Made for people who shop online in Germany and Europe.",
+    ),
+    applicationName: "OWNLY AI",
+  };
+}
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f5f6f4" },
@@ -22,14 +28,15 @@ export const viewport: Viewport = {
 // Runs before the first paint so a chosen theme never flashes.
 const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const language = await getLanguage();
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={language} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        {children}
+        <LanguageProvider language={language}>{children}</LanguageProvider>
         <Toaster
           position="top-center"
           toastOptions={{

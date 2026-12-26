@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
@@ -7,18 +8,19 @@ import { keepValues } from "@/components/ui/use-action";
 import { joinWaitlist } from "../actions";
 
 export function Waitlist() {
+  const t = useT();
   const [state, action, pending] = useActionState(joinWaitlist, null);
   if (state?.ok)
     return (
       <p role="status" className="animate-rise font-medium">
-        You are on the list. We write once, when OWNLY AI opens.
+        {t("You are on the list. We write once, when OWNLY AI opens.")}
       </p>
     );
   const error = state && !state.ok ? (state.fields?.email ?? state.error) : undefined;
   return (
     <form action={action} onSubmit={keepValues(action)} noValidate className="max-w-md">
       <label htmlFor="waitlist-email" className="mb-1.5 block text-sm font-medium">
-        Email
+        {t("Email")}
       </label>
       <div className="flex gap-2">
         <Input
@@ -40,11 +42,11 @@ export function Waitlist() {
           className="absolute -left-[9999px]"
         />
         <Button type="submit" pending={pending} className="h-11">
-          Notify me
+          {t("Notify me")}
         </Button>
       </div>
       <p id="waitlist-note" className={error ? "mt-2 text-sm text-danger" : "mt-2 text-sm text-muted"}>
-        {error ?? "Used for this one message. Nothing else."}
+        {error ? t.known(error) : t("Used for this one message. Nothing else.")}
       </p>
     </form>
   );

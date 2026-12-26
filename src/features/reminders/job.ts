@@ -1,5 +1,7 @@
 import "server-only";
 import type { Account } from "@/features/account/context";
+import { languageOf } from "@/i18n/config";
+import { translator } from "@/i18n/translate";
 import { buildNotices } from "@/features/insights/insights";
 import { currentOrders } from "@/features/orders/queries";
 import { listReturns } from "@/features/returns/queries";
@@ -63,6 +65,7 @@ async function remindOne(db: ServiceClient, mailer: Mailer, secret: string, user
     name: p.display_name,
     country: p.country,
     locale: p.locale,
+    t: translator(languageOf(p.locale)),
     currency: p.currency,
     timezone: p.timezone,
     onboarded: true,
@@ -82,6 +85,7 @@ async function remindOne(db: ServiceClient, mailer: Mailer, secret: string, user
       documentsToReview: [],
       money: (minor, currency) => formatMoney(minor, currency, account.locale),
       day: (date) => formatDay(date, account.locale),
+      t: account.t,
     }).filter((n) => !hidden.has(n.key)),
     new Set(sent.data!.map((s) => s.notice_key)),
   );
@@ -108,7 +112,7 @@ async function remindOne(db: ServiceClient, mailer: Mailer, secret: string, user
     const page = `${env.NEXT_PUBLIC_SITE_URL}/unsubscribe?${query}`;
     await mailer.send({
       to: auth.user.email,
-      ...reminderEmail(ready, { siteUrl: env.NEXT_PUBLIC_SITE_URL, unsubscribeUrl: page }),
+      ...reminderEmail(ready, { t: account.t, siteUrl: env.NEXT_PUBLIC_SITE_URL, unsubscribeUrl: page }),
       unsubscribeUrl: `${env.NEXT_PUBLIC_SITE_URL}/api/reminders/unsubscribe?${query}`,
     });
   } catch (error) {

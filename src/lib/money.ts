@@ -7,15 +7,21 @@ export function minorDigits(currency: string) {
   return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
 }
 
+/** People read amounts the way their country writes them, whatever language the app is in: "en-DE" gives "1.299,95 €". */
+function notation(locale: string) {
+  const { region } = new Intl.Locale(locale);
+  return region ? `${new Intl.Locale(`und-${region}`).maximize().language}-${region}` : locale;
+}
+
 export function formatMoney(
   minor: Minor,
   currency: string,
-  locale = "de-DE",
+  locale: string,
   options: { whole?: boolean; rounded?: boolean } = {},
 ) {
   const digits = minorDigits(currency);
   const fraction = options.rounded || (options.whole && minor % 10 ** digits === 0) ? 0 : digits;
-  return new Intl.NumberFormat(locale, {
+  return new Intl.NumberFormat(notation(locale), {
     style: "currency",
     currency,
     minimumFractionDigits: fraction,
@@ -50,9 +56,9 @@ export function parseMoney(input: string, currency: string): Minor | null {
 }
 
 /** The value shown inside an input field, in the user's own notation. */
-export function moneyInputValue(minor: Minor, currency: string, locale = "de-DE") {
+export function moneyInputValue(minor: Minor, currency: string, locale: string) {
   const digits = minorDigits(currency);
-  return new Intl.NumberFormat(locale, {
+  return new Intl.NumberFormat(notation(locale), {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
     useGrouping: false,

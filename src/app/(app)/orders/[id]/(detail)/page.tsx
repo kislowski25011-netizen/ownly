@@ -1,5 +1,5 @@
+import { getT, titled } from "@/i18n/server";
 import { ExternalLink, FileText } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -21,9 +21,10 @@ import { formatDate } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import { uuid } from "@/lib/validation";
 
-export const metadata: Metadata = { title: "Order" };
+export const generateMetadata = titled("Order");
 
 export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
+  const t = await getT();
   const { id } = await params;
   if (!uuid.safeParse(id).success) notFound();
   const account = await getAccount();
@@ -55,7 +56,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
             {open && <MarkDelivered id={order.id} orderedOn={order.orderedOn} today={account.today} />}
             {canReturn && (
               <Button asChild>
-                <Link href={`/orders/${order.id}/return`}>Return something</Link>
+                <Link href={`/orders/${order.id}/return`}>{t("Return something")}</Link>
               </Button>
             )}
             <OrderMenu id={order.id} title={order.title} />
@@ -65,13 +66,13 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
 
       <Panel className="mb-10 p-5 sm:p-7">
         <LifelineMorph orderId={order.id} size="large">
-          <Lifeline stages={buildLifeline(order, account)} />
+          <Lifeline label={t("Timeline of this purchase")} stages={buildLifeline(order, account)} />
         </LifelineMorph>
       </Panel>
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-12">
         <div className="grid min-w-0 content-start gap-10">
-          <Section title="Products">
+          <Section title={t("Products")}>
             <Panel>
               <ul className="divide-y">
                 {order.items.map((i) => (
@@ -80,7 +81,9 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                       <span className="break-words">{i.name}</span>
                       <span className="block text-sm text-muted">
                         {[
-                          i.quantity > 1 ? `${i.quantity} pieces, ${money(i.unitPriceMinor)} each` : null,
+                          i.quantity > 1
+                            ? t("{n} pieces, {price} each", { n: i.quantity, price: money(i.unitPriceMinor) })
+                            : null,
                           names.get(i.categoryId ?? ""),
                         ]
                           .filter(Boolean)
@@ -94,25 +97,25 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
               <dl className="grid gap-1 border-t px-4 py-3 text-sm sm:px-5">
                 {order.shippingMinor > 0 && (
                   <div className="flex justify-between text-muted">
-                    <dt>Shipping</dt>
+                    <dt>{t("Shipping")}</dt>
                     <dd>{money(order.shippingMinor)}</dd>
                   </div>
                 )}
                 {order.discountMinor > 0 && (
                   <div className="flex justify-between text-muted">
-                    <dt>Discount</dt>
+                    <dt>{t("Discount")}</dt>
                     <dd>-{money(order.discountMinor)}</dd>
                   </div>
                 )}
                 <div className="flex justify-between text-base font-medium">
-                  <dt>You paid</dt>
+                  <dt>{t("You paid")}</dt>
                   <dd>{money(order.totalMinor)}</dd>
                 </div>
               </dl>
             </Panel>
           </Section>
 
-          <Section title="Delivery" action={order.status !== "cancelled" && <AddParcel orderId={order.id} />}>
+          <Section title={t("Delivery")} action={order.status !== "cancelled" && <AddParcel orderId={order.id} />}>
             {order.shipments.length ? (
               <Panel>
                 <ul className="divide-y">
@@ -124,12 +127,12 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                 </ul>
               </Panel>
             ) : (
-              <p className="text-muted">No tracking number saved.</p>
+              <p className="text-muted">{t("No tracking number saved.")}</p>
             )}
           </Section>
 
           {order.returns.length > 0 && (
-            <Section title="Returns">
+            <Section title={t("Returns")}>
               <Panel className="overflow-hidden">
                 <ul className="divide-y">
                   {order.returns.map((r) => {
@@ -140,7 +143,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                           href={`/returns/${r.id}`}
                           className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-sunken/60 focus-visible:-outline-offset-2 sm:px-5"
                         >
-                          <span>{RETURN_LABELS[r.status]}</span>
+                          <span>{t(RETURN_LABELS[r.status])}</span>
                           {refund && (
                             <span className="font-medium">
                               {money(refund.status === "received" ? refund.receivedMinor : refund.expectedMinor)}
@@ -155,7 +158,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
             </Section>
           )}
 
-          <Section title="Warranty" action={<AddWarranty orderId={order.id} items={order.items} start={start} />}>
+          <Section title={t("Warranty")} action={<AddWarranty orderId={order.id} items={order.items} start={start} />}>
             {order.warranties.length ? (
               <Panel>
                 <ul className="divide-y">
@@ -165,18 +168,20 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                       <li key={x.id} className="flex items-start justify-between gap-4 py-3 pr-2 pl-4 sm:pl-5">
                         <div className="min-w-0">
                           <p className="font-medium">
-                            {label.name}
+                            {t(label.name)}
                             {x.provider && `, ${x.provider}`}
                           </p>
                           <p className="text-sm">
-                            {x.endsOn < account.today ? "Ended" : "Until"} {day(x.endsOn)}
+                            {x.endsOn < account.today
+                              ? t("Ended {date}", { date: day(x.endsOn) })
+                              : t("Until {date}", { date: day(x.endsOn) })}
                             {x.itemId &&
                               order.items.length > 1 &&
                               `, ${order.items.find((i) => i.id === x.itemId)?.name}`}
                           </p>
-                          <p className="mt-1 text-xs text-muted">{label.help}</p>
+                          <p className="mt-1 text-xs text-muted">{t(label.help)}</p>
                         </div>
-                        <RemoveWarranty id={x.id} name={label.name} />
+                        <RemoveWarranty id={x.id} name={t(label.name)} />
                       </li>
                     );
                   })}
@@ -184,37 +189,38 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
               </Panel>
             ) : (
               <p className="max-w-prose text-muted">
-                Nothing saved. Legal rights against the shop and a guarantee from the maker are different things, so you
-                can save both.
+                {t(
+                  "Nothing saved. Legal rights against the shop and a guarantee from the maker are different things, so you can save both.",
+                )}
               </p>
             )}
           </Section>
         </div>
 
-        <aside aria-label="Details" className="grid min-w-0 content-start gap-10 md:grid-cols-2 lg:grid-cols-1">
+        <aside aria-label={t("Details")} className="grid min-w-0 content-start gap-10 md:grid-cols-2 lg:grid-cols-1">
           <section>
             <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
-              <h2 className="text-lg">Return window</h2>
+              <h2 className="text-lg">{t("Return window")}</h2>
               {!order.isSample && <ShopDialog key={order.retailer.id} shop={order.retailer} />}
             </div>
             {w.deadline ? (
               <p className="font-medium">
-                {w.state === "passed" ? "Ended" : "Until"} {day(w.deadline)}
-                {w.estimated && <span className="font-normal text-muted"> (estimated)</span>}
+                {w.state === "passed"
+                  ? t("Ended {date}", { date: day(w.deadline) })
+                  : t("Until {date}", { date: day(w.deadline) })}
+                {w.estimated && <span className="font-normal text-muted"> {t("(estimated)")}</span>}
               </p>
             ) : (
               <p className="font-medium">
-                {
-                  { none: "Not needed", waiting: "Not started", unknown: "Not known" }[
-                    w.state as "none" | "waiting" | "unknown"
-                  ]
-                }
+                {w.state === "none" ? t("Not needed") : w.state === "waiting" ? t("Not started") : t("Not known")}
               </p>
             )}
             <p className="mt-1 text-sm text-muted">{w.explanation}</p>
             {w.basis === "retailer" && !order.retailer.own && !order.retailer.checkedOn && (
               <p className="mt-1 text-sm text-muted">
-                Source: {order.retailer.policySource}. Not confirmed with the shop.
+                {t("Source: {source}. Not confirmed with the shop.", {
+                  source: t.known(order.retailer.policySource ?? ""),
+                })}
               </p>
             )}
             {w.estimated && w.state !== "passed" && (
@@ -223,19 +229,19 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                   href={`/orders/${order.id}/edit`}
                   className="underline decoration-line underline-offset-4 hover:decoration-current"
                 >
-                  Enter the shop&apos;s date
+                  {t("Enter the shop's date")}
                 </Link>
               </p>
             )}
           </section>
           <section>
-            <h2 className="mb-3 flex min-h-9 items-center text-lg">Details</h2>
+            <h2 className="mb-3 flex min-h-9 items-center text-lg">{t("Details")}</h2>
             <Facts
               items={[
-                ["Status", ORDER_LABELS[order.status]],
-                ["Order no.", order.orderNumber ?? "Not saved"],
-                ["Ordered", day(order.orderedOn)],
-                ...(order.deliveredOn ? [["Delivered", day(order.deliveredOn)] as [string, string]] : []),
+                [t("Status"), t(ORDER_LABELS[order.status])],
+                [t("Order no."), order.orderNumber ?? t("Not saved")],
+                [t("Ordered"), day(order.orderedOn)],
+                ...(order.deliveredOn ? [[t("Delivered"), day(order.deliveredOn)] as [string, string]] : []),
               ]}
             />
             {order.retailer.website && !order.isSample && (
@@ -253,7 +259,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
             )}
           </section>
           <section>
-            <h2 className="mb-3 flex min-h-9 items-center text-lg">Documents</h2>
+            <h2 className="mb-3 flex min-h-9 items-center text-lg">{t("Documents")}</h2>
             {order.documents.length > 0 && (
               <ul className="mb-3 grid gap-1">
                 {order.documents.map((d) => (
@@ -265,18 +271,22 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                       <FileText aria-hidden className="size-4 shrink-0 text-muted" />
                       <span className="min-w-0">
                         <span className="block truncate">{d.title}</span>
-                        <span className="block text-xs text-muted">{DOCUMENT_LABELS[d.kind as DocumentKind]}</span>
+                        <span className="block text-xs text-muted">{t(DOCUMENT_LABELS[d.kind as DocumentKind])}</span>
                       </span>
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
-            <UploadButton orderId={order.id} label={order.documents.length ? "Add another" : "Add invoice"} small />
+            <UploadButton
+              orderId={order.id}
+              label={order.documents.length ? t("Add another") : t("Add invoice")}
+              small
+            />
           </section>
           {order.notes && (
             <section>
-              <h2 className="mb-3 flex min-h-9 items-center text-lg">Notes</h2>
+              <h2 className="mb-3 flex min-h-9 items-center text-lg">{t("Notes")}</h2>
               <p className="text-sm break-words whitespace-pre-wrap">{order.notes}</p>
             </section>
           )}

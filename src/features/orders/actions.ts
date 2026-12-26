@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import type { Message } from "@/i18n/translate";
 import { databaseError, done, fail, invalid, type ActionResult } from "@/lib/action-result";
 import { requireUser } from "@/lib/supabase/server";
 import { uuid } from "@/lib/validation";
@@ -11,7 +12,7 @@ import { orderInput, type OrderInput } from "./schema";
 export async function saveOrder(
   input: OrderInput,
   id?: string,
-): Promise<ActionResult<{ id: string; warning?: string }>> {
+): Promise<ActionResult<{ id: string; warnings: Message[] }>> {
   const { db } = await requireUser();
   const parsed = orderInput.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
@@ -45,7 +46,7 @@ export async function saveOrder(
   if (error) return databaseError(error, "The order could not be saved. Try again.");
 
   // The order itself is safe at this point. Problems with extras are reported without losing it.
-  const warnings: string[] = [];
+  const warnings: Message[] = [];
   const number = o.tracking ? normalizeTrackingNumber(o.tracking.number) : "";
   if (o.tracking && number) {
     const { error: shipmentError } = await db.from("shipments").insert({
@@ -69,7 +70,7 @@ export async function saveOrder(
     if (documentError) warnings.push("The document could not be linked.");
   }
   revalidatePath("/", "layout");
-  return done({ id: orderId, warning: warnings.join(" ") || undefined });
+  return done({ id: orderId, warnings });
 }
 
 export async function deleteOrder(id: string): Promise<ActionResult> {

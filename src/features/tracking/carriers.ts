@@ -1,3 +1,5 @@
+import type { PlainMessage } from "@/i18n/translate";
+
 export type CarrierId = "dhl" | "hermes" | "dpd" | "gls" | "ups" | "fedex" | "amazon" | "other";
 
 type Carrier = { name: string; trackingUrl?: (number: string) => string };
@@ -49,7 +51,7 @@ export const SHIPMENT_STATUSES = [
   "problem",
 ] as const;
 export type ShipmentStatus = (typeof SHIPMENT_STATUSES)[number];
-export const SHIPMENT_LABELS: Record<ShipmentStatus, string> = {
+export const SHIPMENT_LABELS: Record<ShipmentStatus, PlainMessage> = {
   announced: "Announced",
   in_transit: "On the way",
   out_for_delivery: "Out for delivery",

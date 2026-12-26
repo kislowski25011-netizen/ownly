@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { FileUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -14,7 +15,7 @@ import { ACCEPTED_TYPES, DOCUMENT_KINDS, DOCUMENT_LABELS, MAX_FILE_BYTES, type D
 
 export function UploadButton({
   orderId,
-  label = "Upload document",
+  label,
   small,
   defaultOpen = false,
 }: {
@@ -23,6 +24,7 @@ export function UploadButton({
   small?: boolean;
   defaultOpen?: boolean;
 }) {
+  const t = useT();
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const { run, pending, error } = useAction();
@@ -53,11 +55,11 @@ export function UploadButton({
     <Dialog
       open={open}
       onOpenChange={setOpen}
-      title="Upload a document"
+      title={t("Upload a document")}
       trigger={
         <Button variant={small ? "secondary" : "primary"} size={small ? "sm" : "md"}>
           <FileUp aria-hidden />
-          {label}
+          {label ?? t("Upload document")}
         </Button>
       }
     >
@@ -95,29 +97,31 @@ export function UploadButton({
             {file ? (
               <span>
                 <span className="block font-medium break-all">{file.name}</span>
-                <span className="text-sm text-muted">{formatBytes(file.size)}, choose another</span>
+                <span className="text-sm text-muted">
+                  {formatBytes(file.size, t.language)}, {t("choose another")}
+                </span>
               </span>
             ) : (
               <span>
-                <span className="block font-medium">Choose a file or drop it here</span>
-                <span className="text-sm text-muted">PDF, PNG, JPG or WebP, up to 10 MB</span>
+                <span className="block font-medium">{t("Choose a file or drop it here")}</span>
+                <span className="text-sm text-muted">{t("PDF, PNG, JPG or WebP, up to 10 MB")}</span>
               </span>
             )}
           </label>
-          <Field label="Type">
+          <Field label={t("Type")}>
             {(p) => (
               <Select {...p} value={kind} onChange={(e) => setKind(e.target.value as DocumentKind)}>
                 {DOCUMENT_KINDS.map((k) => (
                   <option key={k} value={k}>
-                    {DOCUMENT_LABELS[k]}
+                    {t(DOCUMENT_LABELS[k])}
                   </option>
                 ))}
               </Select>
             )}
           </Field>
-          <FormError>{tooLarge ? "This file is larger than 10 MB." : error}</FormError>
+          <FormError>{tooLarge ? t("This file is larger than 10 MB.") : error}</FormError>
           <Button type="submit" pending={pending} disabled={!file || tooLarge}>
-            {pending ? "Uploading" : "Upload"}
+            {pending ? t("Uploading") : t("Upload")}
           </Button>
         </form>
       )}

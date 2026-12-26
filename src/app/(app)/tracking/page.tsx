@@ -1,5 +1,5 @@
+import { getT, titled } from "@/i18n/server";
 import { Truck } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Empty, Notice, SampleTag } from "@/components/ui/feedback";
@@ -12,9 +12,10 @@ import { toParcelView } from "@/features/tracking/view";
 import { getTrackingProvider } from "@/features/tracking/provider";
 import { formatDate, formatDay } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Deliveries" };
+export const generateMetadata = titled("Deliveries");
 
 export default async function TrackingPage() {
+  const t = await getT();
   const account = await getAccount();
   const orders = await currentOrders(account);
   const open = orders.filter((o) => o.status === "ordered" || o.status === "shipped");
@@ -32,30 +33,33 @@ export default async function TrackingPage() {
   return (
     <>
       <PageHeader
-        title="Deliveries"
+        title={t("Deliveries")}
         description={
-          open.length ? `${open.length} ${open.length === 1 ? "order has" : "orders have"} not arrived yet.` : undefined
+          open.length
+            ? t.count(open.length, "1 order has not arrived yet.", "{n} orders have not arrived yet.")
+            : undefined
         }
       />
       {!getTrackingProvider("dhl") && open.length > 0 && (
         <div className="mb-6">
           <Notice>
-            Live carrier updates are not connected on this server. Open the carrier&apos;s page to check a parcel, then
-            set the status here.
+            {t(
+              "Live carrier updates are not connected on this server. Open the carrier's page to check a parcel, then set the status here.",
+            )}
           </Notice>
         </div>
       )}
       {open.length === 0 ? (
         <Empty
           icon={Truck}
-          title="Nothing is on its way"
+          title={t("Nothing is on its way")}
           action={
             <Button asChild>
-              <Link href="/orders/new">Add order</Link>
+              <Link href="/orders/new">{t("Add order")}</Link>
             </Button>
           }
         >
-          Orders that are placed or shipped show up here until you mark them as delivered.
+          {t("Orders that are placed or shipped show up here until you mark them as delivered.")}
         </Empty>
       ) : (
         <ul className="grid grid-cols-1 gap-4">
@@ -71,7 +75,7 @@ export default async function TrackingPage() {
                       {o.isSample && <SampleTag />}
                     </h2>
                     <p className="text-sm text-muted">
-                      {o.retailer.name}, ordered {formatDay(o.orderedOn, account.locale)}
+                      {o.retailer.name}, {t("ordered {date}", { date: formatDay(o.orderedOn, account.locale) })}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -94,7 +98,7 @@ export default async function TrackingPage() {
         </ul>
       )}
       {arrived.length > 0 && (
-        <Section title="Delivered recently" className="mt-10">
+        <Section title={t("Delivered recently")} className="mt-10">
           <Panel className="overflow-hidden">
             <ul className="divide-y">
               {arrived.map((o) => (

@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import type { PlainMessage } from "@/i18n/translate";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -10,7 +12,14 @@ import { useAction } from "@/components/ui/use-action";
 import { formatMoney, type Minor } from "@/lib/money";
 import { createReturn } from "../actions";
 
-const REASONS = ["Does not fit", "Not as described", "Damaged or faulty", "Arrived too late", "Changed my mind"];
+/** Stored as written here and translated wherever it is shown. */
+const REASONS: PlainMessage[] = [
+  "Does not fit",
+  "Not as described",
+  "Damaged or faulty",
+  "Arrived too late",
+  "Changed my mind",
+];
 
 export function CreateReturn({
   orderId,
@@ -23,6 +32,7 @@ export function CreateReturn({
   currency: string;
   locale: string;
 }) {
+  const t = useT();
   const router = useRouter();
   const { run, pending, error } = useAction();
   const [chosen, setChosen] = useState<Record<string, number>>(() =>
@@ -54,7 +64,7 @@ export function CreateReturn({
       }}
     >
       <fieldset>
-        <legend className="mb-3 font-medium">What goes back?</legend>
+        <legend className="mb-3 font-medium">{t("What goes back?")}</legend>
         <Panel>
           <ul className="divide-y">
             {items.map((i) => (
@@ -71,7 +81,7 @@ export function CreateReturn({
                 </label>
                 {i.quantity > 1 && (chosen[i.id] ?? 0) > 0 && (
                   <Select
-                    aria-label={`How many of ${i.name}`}
+                    aria-label={t("How many of {product}", { product: i.name })}
                     className="w-24"
                     value={chosen[i.id]}
                     onChange={(e) => setChosen({ ...chosen, [i.id]: Number(e.target.value) })}
@@ -89,7 +99,7 @@ export function CreateReturn({
         </Panel>
       </fieldset>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Refund you expect" hint="Change it if the shop keeps a fee.">
+        <Field label={t("Refund you expect")} hint={t("Change it if the shop keeps a fee.")}>
           {(p) => (
             <MoneyInput
               {...p}
@@ -103,30 +113,32 @@ export function CreateReturn({
             />
           )}
         </Field>
-        <Field label="Reason" optional>
+        <Field label={t("Reason")} optional>
           {(p) => (
             <Select {...p} value={reason} onChange={(e) => setReason(e.target.value)}>
-              <option value="">Not given</option>
+              <option value="">{t("Not given")}</option>
               {REASONS.map((r) => (
-                <option key={r}>{r}</option>
+                <option key={r} value={r}>
+                  {t(r)}
+                </option>
               ))}
             </Select>
           )}
         </Field>
-        <Field label="Note" optional className="sm:col-span-2">
+        <Field label={t("Note")} optional className="sm:col-span-2">
           {(p) => <Input {...p} value={notes} maxLength={500} onChange={(e) => setNotes(e.target.value)} />}
         </Field>
       </div>
       <p className="rounded-md bg-sunken px-3.5 py-2.5 text-sm">
-        OWNLY AI keeps track of the return. You still need to register it with the shop yourself.
+        {t("OWNLY AI keeps track of the return. You still need to register it with the shop yourself.")}
       </p>
       <FormError>{error}</FormError>
       <div className="flex gap-2">
         <Button type="submit" pending={pending} disabled={picked.length === 0}>
-          Start return
+          {t("Start return")}
         </Button>
         <Button asChild variant="quiet">
-          <Link href={`/orders/${orderId}`}>Cancel</Link>
+          <Link href={`/orders/${orderId}`}>{t("Cancel")}</Link>
         </Button>
       </div>
     </form>

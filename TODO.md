@@ -2,8 +2,8 @@
 
 ## Before a closed test
 
-- [ ] German texts. Choose `next-intl`, move texts out of the components, check line lengths on phones
-- [ ] Mail provider: set the four variables, SPF, DKIM and DMARC, confirmation on, templates from [deployment](docs/operations/deployment.md)
+- [ ] Have two or three people read the German texts aloud and mark what sounds odd
+- [ ] Mail provider: set the four variables, SPF, DKIM and DMARC, confirmation on, mail templates from `supabase/templates`, see [deployment](docs/operations/deployment.md)
 - [ ] Check return periods, fill `policy_checked_on` and `return_policy_url`
 - [ ] Hosted Supabase and host, both in Frankfurt
 - [ ] Error reports without content

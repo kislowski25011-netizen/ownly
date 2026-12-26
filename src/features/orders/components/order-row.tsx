@@ -1,3 +1,4 @@
+import type { Account } from "@/features/account/context";
 import { SampleTag, Status } from "@/components/ui/feedback";
 import { LifelineMorph, MiniLifeline } from "@/components/ui/lifeline";
 import { formatDay } from "@/lib/format";
@@ -7,7 +8,7 @@ import type { Order } from "../queries";
 import { OrderLink } from "./order-link";
 
 /** One order in any list: what it is, where it stands, what it cost. */
-export function OrderRow({ order, account }: { order: Order; account: { today: string; locale: string } }) {
+export function OrderRow({ order, account }: { order: Order; account: Pick<Account, "today" | "locale" | "t"> }) {
   const headline = orderHeadline(order, account);
   return (
     <li className="@container">

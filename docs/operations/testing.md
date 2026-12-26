@@ -5,13 +5,13 @@
 | Layer | Command | Count | Checks |
 |---|---|---|---|
 | Types, lint, format | `npm run typecheck`, `lint`, `format` | | |
-| Unit | `npm test` | 99 | Money, dates, categories, reminder emails, return date, steps, lifeline, budget, notices, reading documents, carriers, AI provider, assistant |
+| Unit | `npm test` | 114 | Money, dates, categories, reminder emails, return date, steps, lifeline, budget, notices, reading documents, carriers, AI provider, assistant, choice of language, German texts have the same gaps as the English ones |
 | Database | `npm run test:integration` | 81 | Access for two accounts in every table and in storage, what the server key may do, reminders for three people, workflows, limits, deletion |
-| Journeys and pages | `npm run test:e2e` | 24 | See below |
+| Journeys and pages | `npm run test:e2e` | 30 | See below |
 
 The database tests refuse to run against anything but a local database.
 
-**In the browser:** sign up to refund, forgotten password, upload, budget period, budgets by month, shop rules, a reminder email from sending to unsubscribing, search with the keyboard, assistant, search, a foreign address, landing page and waiting list. Every page in light and dark with axe (WCAG 2.2 AA and best practice), at nine widths, on the phone through the bottom bar, touch targets, reduced motion, no console errors.
+**In the browser:** sign up to refund, forgotten password, upload, budget period, budgets by month, shop rules, a reminder email from sending to unsubscribing, search with the keyboard, assistant, search, a foreign address, landing page and waiting list. A German visitor from the start page to the first answer, both start addresses, and that the language switch never leads to another site. Every page in light and dark with axe (WCAG 2.2 AA and best practice), at nine widths in both languages, on the phone through the bottom bar, touch targets, reduced motion, no console errors.
 
 `.github/workflows/ci.yml` runs all of it for every pull request. It has **not run yet**, since there is no GitHub repository.
 
@@ -21,6 +21,7 @@ The database tests refuse to run against anything but a local database.
 - The currency of an order could change while a refund was expected.
 - Forms emptied themselves after a wrong password.
 - The deliveries page was 9 px too wide at 320 px.
+- The day of a document was counted in London time.
 - Two unnamed page areas confused screen readers, and the logo stood outside of any area.
 - On phones, inputs were 15 px, which makes iOS zoom in.
 
@@ -37,7 +38,7 @@ Measured on 26 December 2026 with the production build on the development machin
 | Spending | 0.6 s | 1.9 s | 0 | 0.2 s | 218 kB |
 | Ask OWNLY | 0.5 s | 0.8 s | 0 | 0.1 s | 220 kB |
 
-Google's limits for "good" are 2.5 s for the largest content and 0.1 for shift. Most of the scripts are React and Next.js.
+Google's limits for "good" are 2.5 s for the largest content and 0.1 for shift. Most of the scripts are React and Next.js. The German texts were added after this measurement. Scripts measured again with them: landing page 192 kB, login 188 kB, orders 233 kB.
 
 ## Not tested
 

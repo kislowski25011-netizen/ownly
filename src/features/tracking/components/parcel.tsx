@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { ExternalLink, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -32,9 +33,10 @@ export type ParcelView = {
 };
 
 export function Parcel({ parcel }: { parcel: ParcelView }) {
+  const t = useT();
   const { run, pending } = useAction();
   const url = parcel.isSample ? null : trackingUrl(parcel.carrier, parcel.trackingNumber);
-  const carrier = carrierName(parcel.carrier);
+  const carrier = t.known(carrierName(parcel.carrier));
   return (
     <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
       <div className="min-w-0">
@@ -42,15 +44,21 @@ export function Parcel({ parcel }: { parcel: ParcelView }) {
           {carrier} <span className="font-normal break-all text-muted">{parcel.trackingNumber}</span>
         </p>
         <p className="text-sm text-muted">
-          {parcel.statusSource === "carrier"
-            ? `Reported by ${carrier}${parcel.synced ? `, checked ${parcel.synced}` : ""}`
-            : "Status entered by you, not live"}
-          {parcel.estimated && `. Expected ${parcel.estimated}`}
+          {[
+            parcel.statusSource === "carrier"
+              ? [t("Reported by {carrier}", { carrier }), parcel.synced && t("checked {time}", { time: parcel.synced })]
+                  .filter(Boolean)
+                  .join(", ")
+              : t("Status entered by you, not live"),
+            parcel.estimated && t("Expected {date}", { date: parcel.estimated }),
+          ]
+            .filter(Boolean)
+            .join(". ")}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Select
-          aria-label={`Status of ${carrier} parcel`}
+          aria-label={t("Status of the {carrier} parcel", { carrier })}
           className="w-44"
           value={parcel.status}
           disabled={pending}
@@ -60,7 +68,7 @@ export function Parcel({ parcel }: { parcel: ParcelView }) {
         >
           {SHIPMENT_STATUSES.map((s) => (
             <option key={s} value={s}>
-              {SHIPMENT_LABELS[s]}
+              {t(SHIPMENT_LABELS[s])}
             </option>
           ))}
         </Select>
@@ -68,43 +76,44 @@ export function Parcel({ parcel }: { parcel: ParcelView }) {
           <Button
             variant="secondary"
             pending={pending}
-            onClick={() =>
-              run(() => refreshShipment(parcel.id), { success: `Updated from ${carrier}`, toastError: true })
-            }
+            onClick={() => run(() => refreshShipment(parcel.id), { success: "Status updated", toastError: true })}
           >
-            {!pending && <RefreshCw aria-hidden />}Refresh
+            {!pending && <RefreshCw aria-hidden />}
+            {t("Refresh")}
           </Button>
         )}
         {url && (
           <Button asChild variant="secondary">
             <a href={url} target="_blank" rel="noreferrer noopener">
-              Track at {carrier}
+              {t("Track at {carrier}", { carrier })}
               <ExternalLink aria-hidden />
             </a>
           </Button>
         )}
         <ConfirmButton
           trigger={
-            <Button variant="quiet" size="icon" aria-label={`Remove ${carrier} parcel`}>
+            <Button variant="quiet" size="icon" aria-label={t("Remove the {carrier} parcel", { carrier })}>
               <Trash2 aria-hidden />
             </Button>
           }
-          title="Remove this parcel?"
-          description="The order stays. Only the tracking entry is removed."
-          confirm="Remove parcel"
+          title={t("Remove this parcel?")}
+          description={t("The order stays. Only the tracking entry is removed.")}
+          confirm={t("Remove parcel")}
           success="Parcel removed"
           action={() => deleteShipment(parcel.id)}
         />
       </div>
       {parcel.events.length > 0 && (
         <details className="text-sm sm:col-span-2">
-          <summary className="w-fit text-muted hover:text-ink">History ({parcel.events.length})</summary>
+          <summary className="w-fit text-muted hover:text-ink">
+            {t("History")} ({parcel.events.length})
+          </summary>
           <ol className="mt-2 grid gap-1.5">
             {parcel.events.map((e) => (
               <li key={e.id} className="flex flex-wrap justify-between gap-x-4">
                 <span>
                   {e.text}
-                  {e.source === "user" && <span className="text-muted"> (you)</span>}
+                  {e.source === "user" && <span className="text-muted"> {t("(you)")}</span>}
                 </span>
                 <span className="text-muted">{e.at}</span>
               </li>
@@ -117,6 +126,7 @@ export function Parcel({ parcel }: { parcel: ParcelView }) {
 }
 
 export function AddParcel({ orderId }: { orderId: string }) {
+  const t = useT();
   const { run, pending, error, fields } = useAction();
   const [s, setS] = useState<{ carrier: CarrierId; number: string; estimatedOn: string }>({
     carrier: "dhl",
@@ -125,11 +135,11 @@ export function AddParcel({ orderId }: { orderId: string }) {
   });
   return (
     <Dialog
-      title="Add parcel"
+      title={t("Add parcel")}
       trigger={
         <Button variant="secondary" size="sm">
           <Plus aria-hidden />
-          Add parcel
+          {t("Add parcel")}
         </Button>
       }
     >
@@ -148,7 +158,7 @@ export function AddParcel({ orderId }: { orderId: string }) {
             });
           }}
         >
-          <Field label="Tracking number" error={fields.number}>
+          <Field label={t("Tracking number")} error={fields.number}>
             {(p) => (
               <Input
                 {...p}
@@ -162,18 +172,18 @@ export function AddParcel({ orderId }: { orderId: string }) {
               />
             )}
           </Field>
-          <Field label="Carrier">
+          <Field label={t("Carrier")}>
             {(p) => (
               <Select {...p} value={s.carrier} onChange={(e) => setS({ ...s, carrier: e.target.value as CarrierId })}>
                 {Object.entries(CARRIERS).map(([id, c]) => (
                   <option key={id} value={id}>
-                    {c.name}
+                    {t.known(c.name)}
                   </option>
                 ))}
               </Select>
             )}
           </Field>
-          <Field label="Expected on" optional>
+          <Field label={t("Expected on")} optional>
             {(p) => (
               <Input
                 {...p}
@@ -185,7 +195,7 @@ export function AddParcel({ orderId }: { orderId: string }) {
           </Field>
           <FormError>{Object.keys(fields).length ? undefined : error}</FormError>
           <Button type="submit" pending={pending}>
-            Add parcel
+            {t("Add parcel")}
           </Button>
         </form>
       )}

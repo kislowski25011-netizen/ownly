@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 ## Unreleased
 
 ### Added, 27 December 2026
+- German version of the whole app, the landing page, the emails and the sample purchases, with a switch in the footer and in Settings
+- Account emails in German and English whose links also work on another device
 - Different budgets for single months, entered together, up to a year ahead
 - Email reminders for return dates and late refunds, off until chosen, with a link to stop them
 - Search from anywhere with Ctrl or Cmd and K
@@ -17,6 +19,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 ### Changed, 27 December 2026
 - The database limits what the server key may read
 - Switches in Settings react at once
+- The start page is German, English lives at `/en`
+
+### Fixed, 27 December 2026
+- A document added after midnight showed the day before
 
 ### Added, 26 December 2026
 - Research on market, 20 products, personas, opportunities and positioning

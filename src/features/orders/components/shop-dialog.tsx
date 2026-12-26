@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -11,6 +12,7 @@ type Shop = { id: string; name: string; website: string | null; windowDays: numb
 
 /** The user's own knowledge about a shop: how long returns are possible and where its site is. */
 export function ShopDialog({ shop }: { shop: Shop }) {
+  const t = useT();
   const { run, pending, error, fields } = useAction();
   const [website, setWebsite] = useState(shop.website ?? "");
   const [days, setDays] = useState(shop.windowDays === null ? "" : String(shop.windowDays));
@@ -18,10 +20,10 @@ export function ShopDialog({ shop }: { shop: Shop }) {
   return (
     <Dialog
       title={shop.name}
-      description={`Applies to all your orders from ${shop.name}. Only you see it.`}
+      description={t("Applies to all your orders from {shop}. Only you see it.", { shop: shop.name })}
       trigger={
         <Button variant="quiet" size="sm" className="-mr-2">
-          Shop rules
+          {t("Shop rules")}
         </Button>
       }
     >
@@ -38,10 +40,10 @@ export function ShopDialog({ shop }: { shop: Shop }) {
           }}
         >
           <Field
-            label="Days to return"
+            label={t("Days to return")}
             optional
             error={fields.days}
-            hint="As written on the shop's website. Leave empty if you don't know."
+            hint={t("As written on the shop's website. Leave empty if you don't know.")}
           >
             {(p) => (
               <Input
@@ -52,16 +54,16 @@ export function ShopDialog({ shop }: { shop: Shop }) {
               />
             )}
           </Field>
-          <Field label="Counted from">
+          <Field label={t("Counted from")}>
             {(p) => (
               <Select {...p} value={basis} onChange={(e) => setBasis(e.target.value as typeof basis)}>
-                <option value="delivery">Delivery</option>
-                <option value="dispatch">Dispatch</option>
-                <option value="order">Order date</option>
+                <option value="delivery">{t("Delivery")}</option>
+                <option value="dispatch">{t("Dispatch")}</option>
+                <option value="order">{t("Order date")}</option>
               </Select>
             )}
           </Field>
-          <Field label="Website" optional error={fields.website}>
+          <Field label={t("Website")} optional error={fields.website}>
             {(p) => (
               <Input
                 {...p}
@@ -77,7 +79,7 @@ export function ShopDialog({ shop }: { shop: Shop }) {
           </Field>
           <FormError>{Object.keys(fields).length ? undefined : error}</FormError>
           <Button type="submit" pending={pending}>
-            Save shop
+            {t("Save shop")}
           </Button>
         </form>
       )}

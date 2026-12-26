@@ -1,4 +1,6 @@
-export const FAQ: { q: string; a: string }[] = [
+import type { PlainMessage } from "@/i18n/translate";
+
+export const FAQ: { q: PlainMessage; a: PlainMessage }[] = [
   {
     q: "Do I have to connect my email?",
     a: "No. You add an order by hand or upload the invoice as PDF or photo. OWNLY AI does not read your inbox, and there is no inbox connection today.",

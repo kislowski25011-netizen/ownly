@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { isLanguage, type Language } from "@/i18n/config";
+import { getLanguage, getT, rememberLanguage } from "@/i18n/server";
 import { databaseError, done, fail, invalid, type ActionResult } from "@/lib/action-result";
 import { requireUser } from "@/lib/supabase/server";
 import { CURRENCIES } from "@/lib/money";
@@ -14,7 +16,6 @@ const profileInput = z.object({
     .max(80)
     .transform((v) => v || null),
   country: z.string().regex(/^[A-Z]{2}$/),
-  locale: z.string().regex(/^[a-z]{2}-[A-Z]{2}$/),
   currency: z.enum(CURRENCIES),
   timezone: z
     .string()
@@ -43,7 +44,7 @@ export async function saveProfile(
     .update({
       display_name: p.displayName,
       country: p.country,
-      locale: p.locale,
+      locale: `${await getLanguage()}-${p.country}`,
       currency: p.currency,
       timezone: p.timezone,
       ...(finishOnboarding ? { onboarded_at: new Date().toISOString() } : {}),
@@ -54,6 +55,24 @@ export async function saveProfile(
     .update({ reminder_days: p.reminderDays })
     .eq("user_id", user.id);
   if (error || prefError) return databaseError(error ?? prefError!, "Your settings could not be saved. Try again.");
+  revalidatePath("/", "layout");
+  return done(undefined);
+}
+
+/** Saved for the pages in a cookie and for emails in the profile. */
+export async function setLanguage(language: Language): Promise<ActionResult> {
+  const { user, db } = await requireUser();
+  if (!isLanguage(language)) return fail("The setting could not be saved. Try again.");
+  const { data, error: readError } = await db.from("profiles").select("country").eq("id", user.id).single();
+  if (readError) return databaseError(readError, "The setting could not be saved. Try again.");
+  const { error } = await db
+    .from("profiles")
+    .update({ locale: `${language}-${data.country}` })
+    .eq("id", user.id);
+  if (error) return databaseError(error, "The setting could not be saved. Try again.");
+  // Mails about the account itself are sent by Supabase, which only knows this copy.
+  await db.auth.updateUser({ data: { language } });
+  await rememberLanguage(language);
   revalidatePath("/", "layout");
   return done(undefined);
 }
@@ -84,7 +103,8 @@ export async function dismissNotice(key: string): Promise<ActionResult> {
 /** Removes stored files first, then the account. Every row goes with it. */
 export async function deleteAccount(confirmation: string): Promise<ActionResult> {
   const { db } = await requireUser();
-  if (confirmation !== "DELETE") return fail("Type DELETE to confirm.");
+  const word = (await getT())("DELETE");
+  if (confirmation.trim() !== word) return fail("Type {word} to confirm", { values: { word } });
   for (;;) {
     const { data: files, error } = await db.from("documents").select("id, storage_path").limit(100);
     if (error) return databaseError(error, "Your account could not be deleted. Try again.");

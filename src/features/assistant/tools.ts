@@ -1,5 +1,7 @@
 import "server-only";
 import { z } from "zod";
+import type { Message } from "@/i18n/translate";
+import { CATEGORY_SLUGS } from "@/features/orders/categories";
 import type { AiTool } from "@/lib/ai/types";
 import type { Lookups } from "./lookups";
 import type { RecordLink } from "./records";
@@ -16,7 +18,7 @@ export function createAssistantTools(lookups: Lookups) {
   const define = <S extends z.ZodObject>(tool: {
     name: string;
     description: string;
-    activity: string;
+    activity: Message;
     schema: S;
     lookup: (input: z.output<S>) => Promise<{ data: unknown; records: RecordLink[] }>;
   }): AiTool => ({
@@ -40,13 +42,7 @@ export function createAssistantTools(lookups: Lookups) {
       schema: z.object({
         query: z.string().max(100).optional(),
         status: z.enum(["ordered", "shipped", "delivered", "cancelled"]).optional(),
-        category: z
-          .string()
-          .max(40)
-          .optional()
-          .describe(
-            "Fashion, Electronics, Home, Beauty & care, Groceries, Kids, Sports & outdoor, Books & media, Hobby & DIY or Other",
-          ),
+        category: z.enum(CATEGORY_SLUGS).optional(),
         from: date.optional(),
         to: date.optional(),
         limit: z.number().int().min(1).max(25).optional(),

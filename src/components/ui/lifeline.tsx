@@ -1,4 +1,5 @@
 import { ViewTransition, type ReactNode } from "react";
+import { Text } from "@/i18n/client";
 import type { Stage, Tone } from "@/features/orders/lifeline";
 import { cn } from "@/lib/utils";
 
@@ -45,12 +46,9 @@ export const LifelineMorph = ({
 );
 
 /** The signature of OWNLY AI: one purchase, drawn from order to warranty. */
-export function Lifeline({ stages, className }: { stages: Stage[]; className?: string }) {
+export function Lifeline({ stages, label, className }: { stages: Stage[]; label: string; className?: string }) {
   return (
-    <ol
-      aria-label="Timeline of this purchase"
-      className={cn("grid gap-0 sm:auto-cols-fr sm:grid-flow-col sm:gap-1.5", className)}
-    >
+    <ol aria-label={label} className={cn("grid gap-0 sm:auto-cols-fr sm:grid-flow-col sm:gap-1.5", className)}>
       {stages.map((stage) => (
         <li key={stage.key} className="grid grid-cols-[6px_minmax(0,1fr)] gap-x-4 sm:block">
           <Bar stage={stage} className="hidden h-2 sm:block" />
@@ -65,7 +63,12 @@ export function Lifeline({ stages, className }: { stages: Stage[]; className?: s
             <span className="block font-medium">{stage.label}</span>
             <span className={cn("block text-sm", TEXT[stage.tone])}>
               {stage.detail}
-              {stage.estimated && <span className="text-muted"> (est.)</span>}
+              {stage.estimated && (
+                <span className="text-muted">
+                  {" "}
+                  <Text of="(est.)" />
+                </span>
+              )}
             </span>
           </span>
         </li>

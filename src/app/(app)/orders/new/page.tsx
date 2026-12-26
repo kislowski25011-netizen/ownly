@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { getT, titled } from "@/i18n/server";
 import { PageHeader } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
 import type { Extracted } from "@/features/documents/extraction";
@@ -7,9 +7,10 @@ import { OrderForm, type OrderDraft } from "@/features/orders/components/order-f
 import { listCategories, listRetailers } from "@/features/orders/queries";
 import { uuid } from "@/lib/validation";
 
-export const metadata: Metadata = { title: "Add order" };
+export const generateMetadata = titled("Add order");
 
 export default async function NewOrderPage({ searchParams }: PageProps<"/orders/new">) {
+  const t = await getT();
   const { document: documentId } = await searchParams;
   const account = await getAccount();
   const [retailers, categories, document] = await Promise.all([
@@ -43,7 +44,7 @@ export default async function NewOrderPage({ searchParams }: PageProps<"/orders/
   };
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader title="Add order" />
+      <PageHeader title={t("Add order")} />
       <OrderForm
         draft={draft}
         retailers={retailers.map((r) => r.name)}

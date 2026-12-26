@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import type { PlainMessage } from "@/i18n/translate";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,7 +15,7 @@ import { saveProfile } from "../actions";
 import { COUNTRIES } from "../options";
 
 type Start = "order" | "sample" | "document";
-const STARTS: { id: Start; title: string; text: string }[] = [
+const STARTS: { id: Start; title: PlainMessage; text: PlainMessage }[] = [
   { id: "order", title: "Add an order", text: "Shop, product and price. About a minute." },
   { id: "document", title: "Upload an invoice", text: "PDF or photo. Keep it, then turn it into an order." },
   { id: "sample", title: "Look around first", text: "Loads example orders you can remove with one click." },
@@ -21,6 +23,7 @@ const STARTS: { id: Start; title: string; text: string }[] = [
 
 /** Two short steps. Nothing here asks for inbox access. */
 export function Onboarding({ name: initialName }: { name: string }) {
+  const t = useT();
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [name, setName] = useState(initialName);
@@ -36,10 +39,7 @@ export function Onboarding({ name: initialName }: { name: string }) {
       async () => {
         // The device knows the time zone best. It decides what "today" means for deadlines.
         const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || chosen.timezone;
-        const saved = await saveProfile(
-          { displayName: name, country, locale: chosen.locale, currency, timezone, reminderDays: 5 },
-          true,
-        );
+        const saved = await saveProfile({ displayName: name, country, currency, timezone, reminderDays: 5 }, true);
         if (!saved.ok) return saved;
         if (budget !== null) {
           const result = await setDefaultBudget({ amountMinor: budget, currency });
@@ -59,7 +59,7 @@ export function Onboarding({ name: initialName }: { name: string }) {
 
   return (
     <div>
-      <p className="mb-2 text-sm text-muted">Step {step} of 2</p>
+      <p className="mb-2 text-sm text-muted">{t("Step {n} of 2", { n: step })}</p>
       {step === 1 ? (
         <form
           className="grid animate-rise gap-5"
@@ -69,10 +69,10 @@ export function Onboarding({ name: initialName }: { name: string }) {
           }}
         >
           <div>
-            <h1 className="text-2xl">Where do you shop from?</h1>
-            <p className="mt-1 text-muted">Your country decides which return rules OWNLY AI assumes.</p>
+            <h1 className="text-2xl">{t("Where do you shop from?")}</h1>
+            <p className="mt-1 text-muted">{t("Your country decides which return rules OWNLY AI assumes.")}</p>
           </div>
-          <Field label="First name" optional>
+          <Field label={t("First name")} optional>
             {(p) => (
               <Input
                 {...p}
@@ -83,7 +83,7 @@ export function Onboarding({ name: initialName }: { name: string }) {
               />
             )}
           </Field>
-          <Field label="Country">
+          <Field label={t("Country")}>
             {(p) => (
               <Select
                 {...p}
@@ -95,13 +95,13 @@ export function Onboarding({ name: initialName }: { name: string }) {
               >
                 {COUNTRIES.map((c) => (
                   <option key={c.code} value={c.code}>
-                    {c.name}
+                    {t(c.name)}
                   </option>
                 ))}
               </Select>
             )}
           </Field>
-          <Field label="Main currency">
+          <Field label={t("Main currency")}>
             {(p) => (
               <Select {...p} value={currency} onChange={(e) => setCurrency(e.target.value as typeof currency)}>
                 {CURRENCIES.map((c) => (
@@ -110,19 +110,19 @@ export function Onboarding({ name: initialName }: { name: string }) {
               </Select>
             )}
           </Field>
-          <Field label="Monthly shopping budget" optional hint="You can add or change this later.">
+          <Field label={t("Monthly shopping budget")} optional hint={t("You can add or change this later.")}>
             {(p) => (
               <MoneyInput
                 {...p}
                 key={currency}
                 value={budget}
                 currency={currency}
-                locale={chosen.locale}
+                locale={`${t.language}-${country}`}
                 onValue={setBudget}
               />
             )}
           </Field>
-          <Button type="submit">Continue</Button>
+          <Button type="submit">{t("Continue")}</Button>
         </form>
       ) : (
         <form
@@ -132,9 +132,9 @@ export function Onboarding({ name: initialName }: { name: string }) {
             finish();
           }}
         >
-          <h1 className="text-2xl">How do you want to start?</h1>
+          <h1 className="text-2xl">{t("How do you want to start?")}</h1>
           <fieldset className="grid gap-2">
-            <legend className="sr-only">First step</legend>
+            <legend className="sr-only">{t("First step")}</legend>
             {STARTS.map((s) => (
               <label
                 key={s.id}
@@ -146,11 +146,11 @@ export function Onboarding({ name: initialName }: { name: string }) {
                   value={s.id}
                   checked={start === s.id}
                   onChange={() => setStart(s.id)}
-                  className="mt-1 size-4 accent-(--accent)"
+                  className="mt-1 size-4 shrink-0 accent-(--accent)"
                 />
                 <span>
-                  <span className="block font-medium">{s.title}</span>
-                  <span className="block text-sm text-muted">{s.text}</span>
+                  <span className="block font-medium">{t(s.title)}</span>
+                  <span className="block text-sm text-muted">{t(s.text)}</span>
                 </span>
               </label>
             ))}
@@ -158,10 +158,10 @@ export function Onboarding({ name: initialName }: { name: string }) {
           <FormError>{error}</FormError>
           <div className="flex justify-between gap-2">
             <Button variant="quiet" onClick={() => setStep(1)}>
-              Back
+              {t("Back")}
             </Button>
             <Button type="submit" pending={pending}>
-              {start === "sample" ? "Load sample data" : "Get started"}
+              {start === "sample" ? t("Load sample data") : t("Get started")}
             </Button>
           </div>
         </form>

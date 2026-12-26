@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { CalendarDays, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -19,15 +20,16 @@ export function DefaultBudget({
   currency: string;
   locale: string;
 }) {
+  const t = useT();
   const { run, pending, error, fields } = useAction();
   const [value, setValue] = useState(amount);
   return (
     <Dialog
-      title="Monthly budget"
-      description="Applies to every calendar month without its own budget."
+      title={t("Monthly budget")}
+      description={t("Applies to every calendar month without its own budget.")}
       trigger={
         <Button variant="secondary" size="sm">
-          {amount === null ? "Set monthly budget" : "Change"}
+          {amount === null ? t("Set monthly budget") : t("Change")}
         </Button>
       }
     >
@@ -43,12 +45,12 @@ export function DefaultBudget({
             });
           }}
         >
-          <Field label="Amount per month" error={fields.amountMinor}>
+          <Field label={t("Amount per month")} error={fields.amountMinor}>
             {(p) => <MoneyInput {...p} value={value} currency={currency} locale={locale} onValue={setValue} />}
           </Field>
           <FormError>{Object.keys(fields).length ? undefined : error}</FormError>
           <Button type="submit" pending={pending}>
-            Save budget
+            {t("Save budget")}
           </Button>
         </form>
       )}
@@ -68,21 +70,22 @@ export function MonthBudgets({
   currency: string;
   locale: string;
 }) {
+  const t = useT();
   const { run, pending, error, fields } = useAction();
   const [amounts, setAmounts] = useState(months);
   return (
     <Dialog
-      title="Budgets by month"
+      title={t("Budgets by month")}
       description={
         usual
-          ? `Enter an amount where a month should differ. Empty months keep your usual ${usual}.`
-          : "Enter an amount for the months you want to limit. Leave the others empty."
+          ? t("Enter an amount where a month should differ. Empty months keep your usual {amount}.", { amount: usual })
+          : t("Enter an amount for the months you want to limit. Leave the others empty.")
       }
       onOpenChange={(open) => open && setAmounts(months)}
       trigger={
         <Button variant="secondary" size="sm">
           <CalendarDays aria-hidden />
-          Plan months
+          {t("Plan months")}
         </Button>
       }
     >
@@ -106,7 +109,7 @@ export function MonthBudgets({
             {amounts.map((m, n) => (
               <Field
                 key={m.month}
-                label={formatMonth(m.month)}
+                label={formatMonth(m.month, "long", locale)}
                 error={fields[`months.${n}.amountMinor`]}
                 className="grid-cols-[minmax(0,1fr)_10rem] items-center"
               >
@@ -126,7 +129,7 @@ export function MonthBudgets({
           </div>
           <FormError>{Object.keys(fields).length ? undefined : error}</FormError>
           <Button type="submit" pending={pending}>
-            Save budgets
+            {t("Save budgets")}
           </Button>
         </form>
       )}
@@ -137,21 +140,24 @@ export function MonthBudgets({
 type Period = { id?: string; label: string; startsOn: string; endsOn: string; amount: Minor | null };
 
 export function PeriodBudget({ period, currency, locale }: { period: Period; currency: string; locale: string }) {
+  const t = useT();
   const { run, pending, error, fields } = useAction();
   const [b, setB] = useState(period);
   return (
     <Dialog
-      title={period.id ? "Edit period" : "Budget for a period"}
-      description="For a holiday, Ramadan, a move or any other dates. It can span several months and replaces the monthly budget while it runs."
+      title={period.id ? t("Edit period") : t("Budget for a period")}
+      description={t(
+        "For a holiday, Ramadan, a move or any other dates. It can span several months and replaces the monthly budget while it runs.",
+      )}
       trigger={
         period.id ? (
-          <Button variant="quiet" size="icon" aria-label={`Edit ${period.label}`}>
+          <Button variant="quiet" size="icon" aria-label={t("Edit {name}", { name: period.label })}>
             <Pencil aria-hidden />
           </Button>
         ) : (
           <Button variant="secondary" size="sm">
             <Plus aria-hidden />
-            Add period
+            {t("Add period")}
           </Button>
         )
       }
@@ -182,20 +188,20 @@ export function PeriodBudget({ period, currency, locale }: { period: Period; cur
             );
           }}
         >
-          <Field label="Name" error={fields.label}>
+          <Field label={t("Name")} error={fields.label}>
             {(p) => (
               <Input
                 {...p}
                 value={b.label}
                 maxLength={60}
-                placeholder="Summer holiday"
+                placeholder={t("Summer holiday")}
                 onChange={(e) => setB({ ...b, label: e.target.value })}
                 required
               />
             )}
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="From" error={fields.startsOn}>
+            <Field label={t("From")} error={fields.startsOn}>
               {(p) => (
                 <Input
                   {...p}
@@ -206,7 +212,7 @@ export function PeriodBudget({ period, currency, locale }: { period: Period; cur
                 />
               )}
             </Field>
-            <Field label="Until" error={fields.endsOn}>
+            <Field label={t("Until")} error={fields.endsOn}>
               {(p) => (
                 <Input
                   {...p}
@@ -219,7 +225,7 @@ export function PeriodBudget({ period, currency, locale }: { period: Period; cur
               )}
             </Field>
           </div>
-          <Field label="Amount" error={fields.amountMinor}>
+          <Field label={t("Amount")} error={fields.amountMinor}>
             {(p) => (
               <MoneyInput
                 {...p}
@@ -232,7 +238,7 @@ export function PeriodBudget({ period, currency, locale }: { period: Period; cur
           </Field>
           <FormError>{Object.keys(fields).length ? undefined : error}</FormError>
           <Button type="submit" pending={pending}>
-            Save budget
+            {t("Save budget")}
           </Button>
         </form>
       )}
@@ -240,17 +246,20 @@ export function PeriodBudget({ period, currency, locale }: { period: Period; cur
   );
 }
 
-export const RemoveBudget = ({ id, name }: { id: string; name: string }) => (
-  <ConfirmButton
-    trigger={
-      <Button variant="quiet" size="icon" aria-label={`Remove ${name}`}>
-        <Trash2 aria-hidden />
-      </Button>
-    }
-    title={`Remove ${name}?`}
-    description="Your orders are not affected."
-    confirm="Remove budget"
-    success="Budget removed"
-    action={() => deleteBudget(id)}
-  />
-);
+export const RemoveBudget = ({ id, name }: { id: string; name: string }) => {
+  const t = useT();
+  return (
+    <ConfirmButton
+      trigger={
+        <Button variant="quiet" size="icon" aria-label={t("Remove {name}", { name })}>
+          <Trash2 aria-hidden />
+        </Button>
+      }
+      title={t("Remove {name}?", { name })}
+      description={t("Your orders are not affected.")}
+      confirm={t("Remove budget")}
+      success="Budget removed"
+      action={() => deleteBudget(id)}
+    />
+  );
+};

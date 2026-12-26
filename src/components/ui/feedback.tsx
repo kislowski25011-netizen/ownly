@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { Text } from "@/i18n/client";
 import type { Tone } from "@/features/orders/lifeline";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +32,11 @@ export const Tag = ({ children, className }: { children: ReactNode; className?: 
     {children}
   </span>
 );
-export const SampleTag = () => <Tag>Sample</Tag>;
+export const SampleTag = () => (
+  <Tag>
+    <Text of="Sample" />
+  </Tag>
+);
 
 export function Empty({
   icon: Icon,
@@ -62,7 +67,10 @@ export const Skeleton = ({ className }: { className?: string }) => (
 
 export function PageSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div role="status" aria-label="Loading" className="grid gap-8">
+    <div role="status" className="grid gap-8">
+      <span className="sr-only">
+        <Text of="Loading" />
+      </span>
       <Skeleton className="h-8 w-48" />
       <div className="grid gap-3">
         {Array.from({ length: rows }, (_, i) => (

@@ -51,7 +51,7 @@ export async function loadBudgets(account: Account): Promise<Budget[]> {
   return data.map((b) => ({
     id: b.id,
     // A month budget stores its month instead of a name, so the name can follow the interface language.
-    label: isMonth(b.label) ? formatMonth(b.label) : b.label,
+    label: isMonth(b.label) ? formatMonth(b.label, "long", account.locale) : b.label,
     month: exactMonth(b.starts_on, b.ends_on),
     startsOn: b.starts_on,
     endsOn: b.ends_on,

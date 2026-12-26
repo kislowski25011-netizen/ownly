@@ -1,8 +1,10 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { X } from "lucide-react";
 import { AlertDialog as Alert, Dialog as Radix } from "radix-ui";
 import { useState, type ReactNode } from "react";
+import type { PlainMessage } from "@/i18n/translate";
 import type { ActionResult } from "@/lib/action-result";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
@@ -31,6 +33,7 @@ export function Dialog({
   onOpenChange?: (open: boolean) => void;
   className?: string;
 }) {
+  const t = useT();
   const [own, setOwn] = useState(false);
   const isOpen = open ?? own;
   const change = (next: boolean) => {
@@ -49,7 +52,7 @@ export function Dialog({
               {description && <Radix.Description className="mt-1 text-sm text-muted">{description}</Radix.Description>}
             </div>
             <Radix.Close asChild>
-              <Button variant="quiet" size="icon" aria-label="Close" className="-mt-2 -mr-2">
+              <Button variant="quiet" size="icon" aria-label={t("Close")} className="-mt-2 -mr-2">
                 <X />
               </Button>
             </Radix.Close>
@@ -77,8 +80,9 @@ export function ConfirmButton({
   confirm: string;
   action: () => Promise<ActionResult>;
   onDone?: () => void;
-  success?: string;
+  success?: PlainMessage;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const { run, pending, error } = useAction();
   return (
@@ -93,7 +97,7 @@ export function ConfirmButton({
             <FormError>{error}</FormError>
             <div className="flex flex-wrap justify-end gap-2">
               <Alert.Cancel asChild>
-                <Button variant="secondary">Keep it</Button>
+                <Button variant="secondary">{t("Keep it")}</Button>
               </Alert.Cancel>
               <Button
                 variant="danger"

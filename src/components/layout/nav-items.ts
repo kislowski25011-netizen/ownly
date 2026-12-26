@@ -10,7 +10,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type NavItem = { href: string; label: string; icon: LucideIcon };
+import type { PlainMessage } from "@/i18n/translate";
+
+export type NavItem = { href: string; label: PlainMessage; icon: LucideIcon };
 export const NAV: NavItem[] = [
   { href: "/overview", label: "Overview", icon: House },
   { href: "/orders", label: "Orders", icon: PackageOpen },

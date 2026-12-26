@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
+import { translator } from "@/i18n/translate";
 import { z } from "zod";
 import { answerBuiltin, detectIntent } from "@/features/assistant/builtin";
 import type { Lookups } from "@/features/assistant/lookups";
@@ -31,7 +32,13 @@ describe("built-in answers", () => {
   it("admits when there is nothing", async () => {
     const lookups = { findOrders: async () => ({ data: { total: 0, orders: [] }, records: [] }) } as unknown as Lookups;
     expect(
-      (await answerBuiltin("Where is my latest order?", lookups, { today: "2026-06-01", locale: "de-DE" })).text,
+      (
+        await answerBuiltin("Where is my latest order?", lookups, {
+          today: "2026-06-01",
+          locale: "en-DE",
+          t: translator("en"),
+        })
+      ).text,
     ).toBe("You have no orders in OWNLY AI yet.");
   });
 });

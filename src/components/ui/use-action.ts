@@ -3,17 +3,20 @@
 import { unstable_rethrow } from "next/navigation";
 import { startTransition, useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
+import { useT } from "@/i18n/client";
+import { message, type PlainMessage } from "@/i18n/translate";
 import type { ActionResult } from "@/lib/action-result";
 
 /** Runs a Server Action with pending, error and success handling, including a lost connection. */
 export function useAction() {
+  const t = useT();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string>();
   const [fields, setFields] = useState<Record<string, string>>({});
 
   function run<T>(
     action: () => Promise<ActionResult<T>>,
-    options: { success?: string; onSuccess?: (data: T) => void; toastError?: boolean } = {},
+    options: { success?: PlainMessage; onSuccess?: (data: T) => void; toastError?: boolean } = {},
   ) {
     setError(undefined);
     setFields({});
@@ -23,16 +26,17 @@ export function useAction() {
         result = await action();
       } catch (cause) {
         unstable_rethrow(cause);
-        result = { ok: false, error: "No connection to the server. Nothing was changed. Try again." };
+        result = { ok: false, error: message("No connection to the server. Nothing was changed. Try again.") };
       }
       if (!result) return; // The action redirected.
       if (result.ok) {
-        if (options.success) toast.success(options.success);
+        if (options.success) toast.success(t(options.success));
         options.onSuccess?.(result.data);
       } else {
-        setError(result.error);
+        const text = t.known(result.error, result.values);
+        setError(text);
         setFields(result.fields ?? {});
-        if (options.toastError) toast.error(result.error);
+        if (options.toastError) toast.error(text);
       }
     });
   }

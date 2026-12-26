@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { getAccount, type Account } from "@/features/account/context";
+import type { PlainMessage } from "@/i18n/translate";
 import { databaseError, done, fail, type ActionResult } from "@/lib/action-result";
 import { addDays, addMonths } from "@/lib/dates";
-import { formatMoney } from "@/lib/money";
+import { moneyInputValue } from "@/lib/money";
 import { textPdf } from "./pdf";
 
 type Sample = {
@@ -14,7 +15,7 @@ type Sample = {
   delivered?: number;
   status: "ordered" | "shipped" | "delivered";
   shipping?: number;
-  items: [name: string, quantity: number, priceMinor: number, category: string][];
+  items: [name: PlainMessage, quantity: number, priceMinor: number, category: string][];
 };
 
 /** Days are counted back from today, so the sample always looks current. */
@@ -98,7 +99,7 @@ async function addOrder(account: Account, sample: Sample, categories: Map<string
       is_sample: true,
     },
     p_items: sample.items.map(([name, quantity, price, category]) => ({
-      name,
+      name: account.t(name),
       quantity,
       unit_price_minor: price,
       category_id: categories.get(category) ?? null,
@@ -126,7 +127,7 @@ async function wipe(account: Account) {
 /** Fills the account with clearly marked example records, using the same functions as real data. */
 export async function loadSampleData(): Promise<ActionResult> {
   const account = await getAccount();
-  const { db, today, userId } = account;
+  const { db, today, userId, t } = account;
   const { count } = await db.from("orders").select("id", { count: "exact", head: true }).eq("is_sample", true);
   if (count) return fail("The sample data is already loaded.");
   try {
@@ -200,7 +201,7 @@ export async function loadSampleData(): Promise<ActionResult> {
         order_id: orders.headphones.id,
         order_item_id: headphones.id,
         kind: "manufacturer",
-        provider: "Sample maker",
+        provider: t("Sample maker"),
         starts_on: bought,
         ends_on: addMonths(bought, 12),
       },
@@ -208,13 +209,13 @@ export async function loadSampleData(): Promise<ActionResult> {
     if (warranties.error) throw warranties.error;
 
     const file = textPdf([
-      "SAMPLE INVOICE, NOT A REAL PURCHASE",
+      t("SAMPLE INVOICE, NOT A REAL PURCHASE"),
       "",
-      "Shop: MediaMarkt (sample)",
-      "Order: SAMPLE-1002",
-      `Date: ${addDays(today, -SAMPLES.headphones.ordered)}`,
+      t("Shop: MediaMarkt (sample)"),
+      `${t("Order no.")}: SAMPLE-1002`,
+      `${t("Date")}: ${addDays(today, -SAMPLES.headphones.ordered)}`,
       "",
-      `1 x Wireless headphones   ${formatMoney(17900, "EUR", "en-GB").replace("€", "EUR ")}`,
+      `1 x ${t("Wireless headphones")}   EUR ${moneyInputValue(17900, "EUR", account.locale)}`,
     ]);
     const id = crypto.randomUUID();
     const path = `${userId}/${id}.pdf`;
@@ -222,7 +223,7 @@ export async function loadSampleData(): Promise<ActionResult> {
     if (upload.error) throw upload.error;
     const document = await db.from("documents").insert({
       id,
-      title: "Sample invoice headphones",
+      title: t("Sample invoice headphones"),
       kind: "invoice",
       order_id: orders.headphones.id,
       storage_path: path,

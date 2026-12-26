@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -49,6 +50,7 @@ export function OrderForm({
   today: string;
   documentTitle?: string;
 }) {
+  const t = useT();
   const router = useRouter();
   const { run, pending, error, fields } = useAction();
   const counter = useRef(draft.items.length);
@@ -107,8 +109,8 @@ export function OrderForm({
         ),
       {
         success: o.id ? "Changes saved" : "Order added",
-        onSuccess: ({ id, warning }) => {
-          if (warning) toast.warning(warning);
+        onSuccess: ({ id, warnings }) => {
+          if (warnings.length) toast.warning(warnings.map((w) => t.known(w)).join(" "));
           router.push(`/orders/${id}`);
         },
       },
@@ -126,12 +128,12 @@ export function OrderForm({
     >
       {documentTitle && (
         <p className="rounded-md bg-accent-soft px-3.5 py-2.5 text-sm">
-          Filled in from {documentTitle}. Compare it with the document before you save.
+          {t("Filled in from {document}. Compare it with the document before you save.", { document: documentTitle })}
         </p>
       )}
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 text-lg font-semibold">Order</legend>
-        <Field label="Shop" error={fields.retailerName}>
+        <legend className="mb-3 text-lg font-semibold">{t("Order||noun")}</legend>
+        <Field label={t("Shop")} error={fields.retailerName}>
           {(p) => (
             <>
               <Input
@@ -151,7 +153,7 @@ export function OrderForm({
             </>
           )}
         </Field>
-        <Field label="Order number" optional error={fields.orderNumber}>
+        <Field label={t("Order number")} optional error={fields.orderNumber}>
           {(p) => (
             <Input
               {...p}
@@ -162,7 +164,7 @@ export function OrderForm({
             />
           )}
         </Field>
-        <Field label="Ordered on" error={fields.orderedOn}>
+        <Field label={t("Ordered on")} error={fields.orderedOn}>
           {(p) => (
             <Input
               {...p}
@@ -174,19 +176,19 @@ export function OrderForm({
             />
           )}
         </Field>
-        <Field label="Status">
+        <Field label={t("Status")}>
           {(p) => (
             <Select {...p} value={o.status} onChange={(e) => set("status", e.target.value as OrderStatus)}>
               {ORDER_STATUSES.map((s) => (
                 <option key={s} value={s}>
-                  {ORDER_LABELS[s]}
+                  {t(ORDER_LABELS[s])}
                 </option>
               ))}
             </Select>
           )}
         </Field>
         {o.status === "delivered" && (
-          <Field label="Delivered on" error={fields.deliveredOn} className="animate-rise">
+          <Field label={t("Delivered on")} error={fields.deliveredOn} className="animate-rise">
             {(p) => (
               <Input
                 {...p}
@@ -200,10 +202,10 @@ export function OrderForm({
           </Field>
         )}
         <Field
-          label="Return deadline"
+          label={t("Return deadline")}
           optional
           error={fields.returnDeadline}
-          hint="Leave empty for an estimate. Enter the shop's date to be sure."
+          hint={t("Leave empty for an estimate. Enter the shop's date to be sure.")}
         >
           {(p) => (
             <Input
@@ -218,8 +220,8 @@ export function OrderForm({
       </fieldset>
 
       <fieldset>
-        <legend className="mb-3 text-lg font-semibold">Products</legend>
-        {fields.items && <p className="mb-2 text-sm text-danger">{fields.items}</p>}
+        <legend className="mb-3 text-lg font-semibold">{t("Products")}</legend>
+        {fields.items && <p className="mb-2 text-sm text-danger">{t.known(fields.items)}</p>}
         <Panel>
           <ul className="divide-y">
             {items.map((item, n) => (
@@ -227,7 +229,7 @@ export function OrderForm({
                 key={item.key}
                 className="grid grid-cols-[4.5rem_minmax(0,1fr)_2.5rem] items-start gap-3 p-4 md:grid-cols-[minmax(0,1fr)_10rem_4.5rem_9rem_2.5rem]"
               >
-                <Field label="Product" error={fields[`items.${n}.name`]} className="col-span-3 md:col-span-1">
+                <Field label={t("Product")} error={fields[`items.${n}.name`]} className="col-span-3 md:col-span-1">
                   {(p) => (
                     <Input
                       {...p}
@@ -243,14 +245,14 @@ export function OrderForm({
                     />
                   )}
                 </Field>
-                <Field label="Category" className="col-span-3 md:col-span-1">
+                <Field label={t("Category")} className="col-span-3 md:col-span-1">
                   {(p) => (
                     <Select
                       {...p}
                       value={item.categoryId}
                       onChange={(e) => setItem(item.key, { categoryId: e.target.value })}
                     >
-                      <option value="">None</option>
+                      <option value="">{t("None")}</option>
                       {categories.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.name}
@@ -259,7 +261,7 @@ export function OrderForm({
                     </Select>
                   )}
                 </Field>
-                <Field label="Qty" error={fields[`items.${n}.quantity`]}>
+                <Field label={t("Qty")} error={fields[`items.${n}.quantity`]}>
                   {(p) => (
                     <Input
                       {...p}
@@ -269,7 +271,7 @@ export function OrderForm({
                     />
                   )}
                 </Field>
-                <Field label="Price each" error={fields[`items.${n}.unitPriceMinor`]}>
+                <Field label={t("Price each")} error={fields[`items.${n}.unitPriceMinor`]}>
                   {(p) => (
                     <MoneyInput
                       {...p}
@@ -284,7 +286,7 @@ export function OrderForm({
                 <Button
                   variant="quiet"
                   size="icon"
-                  aria-label={`Remove ${item.name || `product ${n + 1}`}`}
+                  aria-label={t("Remove {name}", { name: item.name || t("product {n}", { n: n + 1 }) })}
                   disabled={items.length === 1}
                   className="mt-[1.7rem]"
                   onClick={() => setItems((prev) => prev.filter((i) => i.key !== item.key))}
@@ -308,13 +310,13 @@ export function OrderForm({
           }
         >
           <Plus aria-hidden />
-          Add product
+          {t("Add product")}
         </Button>
       </fieldset>
 
       <fieldset className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <legend className="mb-3 text-lg font-semibold">Total</legend>
-        <Field label="Shipping" optional>
+        <legend className="mb-3 text-lg font-semibold">{t("Total")}</legend>
+        <Field label={t("Shipping")} optional>
           {(p) => (
             <MoneyInput
               {...p}
@@ -326,7 +328,7 @@ export function OrderForm({
             />
           )}
         </Field>
-        <Field label="Discount" optional>
+        <Field label={t("Discount")} optional>
           {(p) => (
             <MoneyInput
               {...p}
@@ -339,14 +341,14 @@ export function OrderForm({
           )}
         </Field>
         <Field
-          label="You paid"
+          label={t("You paid")}
           error={fields.totalMinor}
           hint={
             differs ? (
               <>
-                Products add up to {formatMoney(sum, o.currency, locale)}.{" "}
+                {t("Products add up to {amount}.", { amount: formatMoney(sum, o.currency, locale) })}{" "}
                 <button type="button" className="underline underline-offset-2" onClick={() => setOwnTotal(false)}>
-                  Use that
+                  {t("Use that")}
                 </button>
               </>
             ) : undefined
@@ -366,7 +368,7 @@ export function OrderForm({
             />
           )}
         </Field>
-        <Field label="Currency">
+        <Field label={t("Currency")}>
           {(p) => (
             <Select {...p} value={o.currency} onChange={(e) => set("currency", e.target.value)}>
               {CURRENCIES.map((c) => (
@@ -378,10 +380,10 @@ export function OrderForm({
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 text-lg font-semibold">More</legend>
+        <legend className="mb-3 text-lg font-semibold">{t("More")}</legend>
         {!o.id && o.status !== "cancelled" && (
           <>
-            <Field label="Tracking number" optional error={fields["tracking.number"]}>
+            <Field label={t("Tracking number")} optional error={fields["tracking.number"]}>
               {(p) => (
                 <Input
                   {...p}
@@ -390,21 +392,21 @@ export function OrderForm({
                   autoComplete="off"
                   onChange={(e) => {
                     const number = e.target.value;
-                    setTracking((t) => ({ number, carrier: suggestCarrier(number) ?? t.carrier }));
+                    setTracking((prev) => ({ number, carrier: suggestCarrier(number) ?? prev.carrier }));
                   }}
                 />
               )}
             </Field>
-            <Field label="Carrier">
+            <Field label={t("Carrier")}>
               {(p) => (
                 <Select
                   {...p}
                   value={tracking.carrier}
-                  onChange={(e) => setTracking((t) => ({ ...t, carrier: e.target.value as CarrierId }))}
+                  onChange={(e) => setTracking((prev) => ({ ...prev, carrier: e.target.value as CarrierId }))}
                 >
                   {Object.entries(CARRIERS).map(([id, c]) => (
                     <option key={id} value={id}>
-                      {c.name}
+                      {t.known(c.name)}
                     </option>
                   ))}
                 </Select>
@@ -412,7 +414,7 @@ export function OrderForm({
             </Field>
           </>
         )}
-        <Field label="Notes" optional error={fields.notes} className="sm:col-span-2">
+        <Field label={t("Notes")} optional error={fields.notes} className="sm:col-span-2">
           {(p) => <Textarea {...p} value={o.notes} onChange={(e) => set("notes", e.target.value)} maxLength={4000} />}
         </Field>
       </fieldset>
@@ -421,10 +423,10 @@ export function OrderForm({
         <FormError>{error}</FormError>
         <div className="flex flex-wrap gap-2">
           <Button type="submit" pending={pending}>
-            {o.id ? "Save changes" : "Add order"}
+            {o.id ? t("Save changes") : t("Add order")}
           </Button>
           <Button asChild variant="quiet">
-            <Link href={o.id ? `/orders/${o.id}` : "/orders"}>Cancel</Link>
+            <Link href={o.id ? `/orders/${o.id}` : "/orders"}>{t("Cancel")}</Link>
           </Button>
         </div>
       </div>

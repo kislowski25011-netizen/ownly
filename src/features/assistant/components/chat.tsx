@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import type { PlainMessage } from "@/i18n/translate";
 import { ArrowUp, Square, SquarePen, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -10,7 +12,7 @@ import { FormError, Textarea } from "@/components/ui/field";
 import { deleteConversation } from "../actions";
 import type { ChatMessage, RecordLink, StreamEvent } from "../records";
 
-const SUGGESTIONS = [
+const SUGGESTIONS: PlainMessage[] = [
   "Where is my latest order?",
   "Which purchases can I still return?",
   "Which refunds are still open?",
@@ -74,6 +76,7 @@ export function Chat({
   conversationId: string | null;
   initial: ChatMessage[];
 }) {
+  const t = useT();
   const router = useRouter();
   const [messages, setMessages] = useState(initial);
   const [conversationId, setConversationId] = useState(initialId);
@@ -94,7 +97,7 @@ export function Chat({
     setText("");
     setError(undefined);
     setBusy(true);
-    setActivity("Looking it up");
+    setActivity(t("Looking it up"));
     const answerId = crypto.randomUUID();
     setMessages((m) => [
       ...m,
@@ -123,7 +126,7 @@ export function Chat({
       });
       if (!response.ok || !response.body)
         throw new Error(
-          (await response.json().catch(() => null))?.error ?? "The answer could not be loaded. Try again.",
+          t.known((await response.json().catch(() => null))?.error ?? "The answer could not be loaded. Try again."),
         );
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = "";
@@ -136,7 +139,7 @@ export function Chat({
         buffer = lines.pop()!;
         for (const line of lines) {
           const event = JSON.parse(line) as StreamEvent;
-          if (event.type === "activity") setActivity(event.label);
+          if (event.type === "activity") setActivity(t.known(event.label));
           else if (event.type === "text") {
             setActivity(null);
             patch((m) => ({ ...m, content: m.content + event.delta }));
@@ -146,17 +149,17 @@ export function Chat({
             setConversationId(event.conversationId);
           } else {
             finished = true;
-            setError(event.message);
+            setError(t.known(event.message));
           }
         }
       }
-      if (!finished) setError("The connection was interrupted. Ask again to get the full answer.");
+      if (!finished) setError(t("The connection was interrupted. Ask again to get the full answer."));
     } catch (cause) {
       if (!controller.signal.aborted) {
         setError(
           cause instanceof Error && cause.name !== "TypeError"
             ? cause.message
-            : "No connection to the server. Try again.",
+            : t("No connection to the server. Try again."),
         );
         setText(message);
       }
@@ -172,18 +175,19 @@ export function Chat({
         {messages.length === 0 ? (
           <div>
             <p className="max-w-prose text-muted">
-              Ask about your orders, deliveries, returns, spending, documents and warranties. Answers come only from
-              what you saved here.
+              {t(
+                "Ask about your orders, deliveries, returns, spending, documents and warranties. Answers come only from what you saved here.",
+              )}
             </p>
             <ul className="mt-5 grid max-w-md gap-1.5">
               {SUGGESTIONS.map((s) => (
                 <li key={s}>
                   <button
                     type="button"
-                    onClick={() => ask(s)}
+                    onClick={() => ask(t(s))}
                     className="w-full rounded-md border bg-surface px-4 py-2.5 text-left transition-colors hover:border-control"
                   >
-                    {s}
+                    {t(s)}
                   </button>
                 </li>
               ))}
@@ -200,7 +204,7 @@ export function Chat({
                     : "w-full max-w-2xl animate-rise"
                 }
               >
-                <span className="sr-only">{m.role === "user" ? "You: " : "OWNLY AI: "}</span>
+                <span className="sr-only">{m.role === "user" ? `${t("You")}: ` : "OWNLY AI: "}</span>
                 {m.role === "user" ? (
                   m.content
                 ) : (
@@ -228,11 +232,11 @@ export function Chat({
       >
         <div className="flex items-end gap-2 rounded-lg border border-control/70 bg-surface p-1.5 shadow-lift focus-within:border-accent">
           <Textarea
-            aria-label="Your question"
+            aria-label={t("Your question")}
             rows={1}
             maxLength={1000}
             value={text}
-            placeholder="Ask about your purchases"
+            placeholder={t("Ask about your purchases")}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -243,11 +247,11 @@ export function Chat({
             className="field-sizing-content max-h-40 min-h-10 resize-none border-0 focus-visible:outline-none"
           />
           {busy ? (
-            <Button size="icon" variant="secondary" aria-label="Stop" onClick={() => abort.current?.abort()}>
+            <Button size="icon" variant="secondary" aria-label={t("Stop")} onClick={() => abort.current?.abort()}>
               <Square aria-hidden />
             </Button>
           ) : (
-            <Button type="submit" size="icon" aria-label="Send" disabled={!text.trim()}>
+            <Button type="submit" size="icon" aria-label={t("Send")} disabled={!text.trim()}>
               <ArrowUp aria-hidden />
             </Button>
           )}
@@ -259,12 +263,12 @@ export function Chat({
             trigger={
               <Button variant="quiet" size="sm">
                 <Trash2 aria-hidden />
-                Delete conversation
+                {t("Delete conversation")}
               </Button>
             }
-            title="Delete this conversation?"
-            description="Questions and answers are removed. Your orders stay."
-            confirm="Delete conversation"
+            title={t("Delete this conversation?")}
+            description={t("Questions and answers are removed. Your orders stay.")}
+            confirm={t("Delete conversation")}
             success="Conversation deleted"
             action={() => deleteConversation(initialId)}
             onDone={() => router.push("/assistant")}
@@ -277,11 +281,12 @@ export function Chat({
 
 /** The changing address gives the page a new key, so the chat starts empty even when it is already open. */
 export function NewChat() {
+  const t = useT();
   const router = useRouter();
   return (
     <Button variant="secondary" onClick={() => router.push(`/assistant?new=${Date.now()}`)}>
       <SquarePen aria-hidden />
-      New question
+      {t("New question")}
     </Button>
   );
 }

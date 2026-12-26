@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect, type BrowserContext, type Page } from "@playwright/test";
 
 export const SAMPLE_STATE = "tests/.auth/sample-account.json";
 
@@ -22,6 +22,10 @@ export async function newAccount(page: Page, name?: string) {
   await page.waitForURL((url) => url.pathname !== "/welcome");
   return email;
 }
+
+/** Saves a language like the switch in the footer does. */
+export const speak = (context: BrowserContext, language: "de" | "en") =>
+  context.addCookies([{ name: "ownly-language", value: language, url: "http://localhost:3000" }]);
 
 /** Collects what a visitor would never see but a developer should: console errors and crashes. */
 export function watchErrors(page: Page) {

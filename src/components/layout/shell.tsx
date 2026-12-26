@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { ChevronsUpDown, Ellipsis, FilePlus, LogOut, Plus, Search, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -14,6 +15,7 @@ import { Logo } from "./logo";
 import { isActive, NAV, SETTINGS, type NavItem } from "./nav-items";
 
 function SideLink({ item, active }: { item: NavItem; active: boolean }) {
+  const t = useT();
   return (
     <Link
       href={item.href}
@@ -24,12 +26,13 @@ function SideLink({ item, active }: { item: NavItem; active: boolean }) {
       )}
     >
       <item.icon aria-hidden className={cn("size-[18px]", active && "text-accent")} strokeWidth={1.8} />
-      {item.label}
+      {t(item.label)}
     </Link>
   );
 }
 
 function Tab({ item, active }: { item: NavItem; active: boolean }) {
+  const t = useT();
   return (
     <Link
       href={item.href}
@@ -40,7 +43,7 @@ function Tab({ item, active }: { item: NavItem; active: boolean }) {
       )}
     >
       <item.icon aria-hidden className={cn("size-5", active && "text-accent")} strokeWidth={1.8} />
-      {item.label}
+      {t(item.label)}
     </Link>
   );
 }
@@ -49,6 +52,7 @@ const rowStyle =
   "flex min-h-12 w-full items-center gap-3 rounded-md px-3 text-left hover:bg-sunken [&_svg]:size-5 [&_svg]:text-muted";
 
 export function Shell({ name, email, children }: { name: string | null; email: string; children: ReactNode }) {
+  const t = useT();
   const pathname = usePathname();
   const [more, setMore] = useState(false);
   const [add, setAdd] = useState(false);
@@ -63,16 +67,16 @@ export function Shell({ name, email, children }: { name: string | null; email: s
         href="#main"
         className="sr-only z-50 rounded-md bg-ink px-4 py-2 text-canvas focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
-        Skip to content
+        {t("Skip to content")}
       </a>
 
-      <aside aria-label="Sidebar" className="sticky top-0 hidden h-dvh flex-col border-r px-3 py-5 lg:flex">
+      <aside aria-label={t("Sidebar")} className="sticky top-0 hidden h-dvh flex-col border-r px-3 py-5 lg:flex">
         <Link href="/overview" className="mb-6 rounded-md px-3">
           <Logo />
         </Link>
         <Link href="/orders/new" className={cn(buttonStyles(), "mx-1 mb-5")}>
           <Plus aria-hidden />
-          Add order
+          {t("Add order")}
         </Link>
         <button
           type="button"
@@ -81,12 +85,12 @@ export function Shell({ name, email, children }: { name: string | null; email: s
           className="mb-3 flex h-10 items-center gap-3 rounded-md px-3 text-sm text-muted transition-colors hover:bg-sunken hover:text-ink"
         >
           <Search aria-hidden className="size-[18px]" strokeWidth={1.8} />
-          Search
+          {t("Search")}
           <kbd aria-hidden className="ml-auto rounded-sm border px-1.5 font-sans text-xs">
-            Ctrl K
+            {t("Ctrl K")}
           </kbd>
         </button>
-        <nav aria-label="Main" className="relative grid gap-0.5">
+        <nav aria-label={t("Main")} className="relative grid gap-0.5">
           {/* One marker for all links: it slides to the page you open. Each row is 2.5rem plus the gap. */}
           <span
             aria-hidden
@@ -110,7 +114,7 @@ export function Shell({ name, email, children }: { name: string | null; email: s
                 className="flex h-12 w-full items-center gap-2 rounded-md px-3 text-left hover:bg-sunken"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{name || "Your account"}</span>
+                  <span className="block truncate text-sm font-medium">{name || t("Your account")}</span>
                   <span className="block truncate text-xs text-muted">{email}</span>
                 </span>
                 <ChevronsUpDown aria-hidden className="size-4 text-muted" />
@@ -120,13 +124,13 @@ export function Shell({ name, email, children }: { name: string | null; email: s
             <MenuItem asChild>
               <Link href="/settings">
                 <SETTINGS.icon />
-                Settings
+                {t("Settings")}
               </Link>
             </MenuItem>
             <MenuSeparator />
             <MenuItem onSelect={() => void signOut()}>
               <LogOut />
-              Log out
+              {t("Log out")}
             </MenuItem>
           </Menu>
         </div>
@@ -140,7 +144,7 @@ export function Shell({ name, email, children }: { name: string | null; email: s
           <Button
             variant="quiet"
             size="icon"
-            aria-label="Search"
+            aria-label={t("Search")}
             className="-mr-2 ml-auto"
             onClick={() => setSearch(true)}
           >
@@ -159,7 +163,7 @@ export function Shell({ name, email, children }: { name: string | null; email: s
       <SearchDialog open={search} onOpenChange={setSearch} />
 
       <nav
-        aria-label="Main"
+        aria-label={t("Main")}
         className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-canvas/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden"
       >
         {tabs.slice(0, 2).map((item) => (
@@ -169,9 +173,9 @@ export function Shell({ name, email, children }: { name: string | null; email: s
           <Dialog
             open={add}
             onOpenChange={setAdd}
-            title="Add to OWNLY AI"
+            title={t("Add to OWNLY AI")}
             trigger={
-              <Button size="icon" aria-label="Add" className="size-11 rounded-full">
+              <Button size="icon" aria-label={t("Add")} className="size-11 rounded-full">
                 <Plus className="!size-5" />
               </Button>
             }
@@ -180,11 +184,11 @@ export function Shell({ name, email, children }: { name: string | null; email: s
               <div className="-mx-2 grid">
                 <Link href="/orders/new" onClick={close} className={rowStyle}>
                   <ShoppingBag aria-hidden />
-                  Order
+                  {t("Order||noun")}
                 </Link>
                 <Link href="/documents?upload=1" onClick={close} className={rowStyle}>
                   <FilePlus aria-hidden />
-                  Invoice or document
+                  {t("Invoice or document")}
                 </Link>
               </div>
             )}
@@ -194,7 +198,7 @@ export function Shell({ name, email, children }: { name: string | null; email: s
         <Dialog
           open={more}
           onOpenChange={setMore}
-          title="More"
+          title={t("More")}
           trigger={
             <button
               type="button"
@@ -207,7 +211,7 @@ export function Shell({ name, email, children }: { name: string | null; email: s
                 aria-hidden
                 className={cn("size-5", rest.some((r) => isActive(pathname, r.href)) && "text-accent")}
               />
-              More
+              {t("More")}
             </button>
           }
         >
@@ -222,13 +226,13 @@ export function Shell({ name, email, children }: { name: string | null; email: s
                   className={rowStyle}
                 >
                   <item.icon aria-hidden />
-                  {item.label}
+                  {t(item.label)}
                 </Link>
               ))}
               <form action={signOut}>
                 <button type="submit" className={rowStyle}>
                   <LogOut aria-hidden />
-                  Log out
+                  {t("Log out")}
                 </button>
               </form>
             </div>

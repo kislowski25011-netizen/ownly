@@ -3,6 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { languageOf } from "@/i18n/config";
+import { getLanguage, rememberLanguage } from "@/i18n/server";
+import type { Message } from "@/i18n/translate";
 import { done, fail, invalid, type ActionResult } from "@/lib/action-result";
 import { env } from "@/lib/env";
 import { createClient, requireUser } from "@/lib/supabase/server";
@@ -10,7 +13,7 @@ import { safeNextPath } from "@/lib/utils";
 
 const email = z.email("Enter a valid email address.").max(254);
 const password = z.string().min(10, "Use at least 10 characters.").max(72, "Use at most 72 characters.");
-export type AuthState = ActionResult<{ message: string }> | null;
+export type AuthState = ActionResult<{ message: Message; email: string }> | null;
 
 export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const parsed = z
@@ -18,13 +21,20 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
     .safeParse(Object.fromEntries(form));
   if (!parsed.success) return invalid(parsed.error);
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
     if (error.status === 429) return fail("Too many attempts. Wait a few minutes and try again.");
     if (error.code === "email_not_confirmed") return fail("Confirm your email first. The link is in your inbox.");
     if (error.code === "invalid_credentials") return fail("Email or password is not correct.");
     return fail("Sign-in is not available right now. Try again in a moment.");
   }
+  // The account remembers its language, so it is right on a new device too.
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("locale, onboarded_at")
+    .eq("id", data.user.id)
+    .maybeSingle();
+  if (profile?.onboarded_at) await rememberLanguage(languageOf(profile.locale));
   revalidatePath("/", "layout");
   redirect(safeNextPath(form.get("next")));
 }
@@ -38,17 +48,20 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: { data: { display_name: parsed.data.name }, emailRedirectTo: `${env.NEXT_PUBLIC_SITE_URL}/auth/confirm` },
+    options: {
+      data: { display_name: parsed.data.name, language: await getLanguage() },
+      emailRedirectTo: `${env.NEXT_PUBLIC_SITE_URL}/auth/confirm`,
+    },
   });
   if (error) {
     if (error.status === 429) return fail("Too many attempts. Wait a few minutes and try again.");
     if (error.code === "user_already_exists") return fail("This email already has an account. Log in instead.");
     if (error.code === "weak_password")
-      return fail("Choose a stronger password.", { password: "Choose a stronger password." });
+      return fail("Choose a stronger password.", { fields: { password: "Choose a stronger password." } });
     return fail("The account could not be created. Try again in a moment.");
   }
   // With email confirmation switched on there is no session yet.
-  if (!data.session) return done({ message: `We sent a confirmation link to ${parsed.data.email}.` });
+  if (!data.session) return done({ message: "We sent a confirmation link to {email}.", email: parsed.data.email });
   revalidatePath("/", "layout");
   redirect("/welcome");
 }
@@ -61,7 +74,7 @@ export async function requestPasswordReset(_: AuthState, form: FormData): Promis
     redirectTo: `${env.NEXT_PUBLIC_SITE_URL}/auth/confirm?next=/update-password`,
   });
   // Same answer either way, so nobody can test which addresses have an account.
-  return done({ message: `If ${parsed.data.email} has an account, a reset link is on its way.` });
+  return done({ message: "If {email} has an account, a reset link is on its way.", email: parsed.data.email });
 }
 
 export async function updatePassword(_: AuthState, form: FormData): Promise<AuthState> {

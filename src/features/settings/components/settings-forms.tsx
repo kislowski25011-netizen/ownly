@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { LANGUAGES, type Language } from "@/i18n/config";
 import { Download } from "lucide-react";
 import { useOptimistic, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
@@ -9,19 +11,19 @@ import { useAction } from "@/components/ui/use-action";
 import { CURRENCIES } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { setEmailReminders } from "@/features/reminders/actions";
-import { deleteAccount, saveProfile, setAiConsent } from "../actions";
+import { deleteAccount, saveProfile, setAiConsent, setLanguage } from "../actions";
 import { COUNTRIES } from "../options";
 
 type Profile = {
   displayName: string;
   country: string;
-  locale: string;
   currency: (typeof CURRENCIES)[number];
   timezone: string;
   reminderDays: number;
 };
 
 export function ProfileForm({ profile }: { profile: Profile }) {
+  const t = useT();
   const { run, pending, error, fields } = useAction();
   const [p, setP] = useState(profile);
   const zones = Intl.supportedValuesOf("timeZone").filter(
@@ -36,7 +38,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         run(() => saveProfile(p), { success: "Settings saved" });
       }}
     >
-      <Field label="First name" optional error={fields.displayName}>
+      <Field label={t("First name")} optional error={fields.displayName}>
         {(f) => (
           <Input
             {...f}
@@ -47,24 +49,18 @@ export function ProfileForm({ profile }: { profile: Profile }) {
           />
         )}
       </Field>
-      <Field label="Country" hint="Decides which return rules are assumed.">
+      <Field label={t("Country")} hint={t("Decides which return rules are assumed.")}>
         {(f) => (
-          <Select
-            {...f}
-            value={p.country}
-            onChange={(e) =>
-              setP({ ...p, country: e.target.value, locale: COUNTRIES.find((c) => c.code === e.target.value)!.locale })
-            }
-          >
+          <Select {...f} value={p.country} onChange={(e) => setP({ ...p, country: e.target.value })}>
             {COUNTRIES.map((c) => (
               <option key={c.code} value={c.code}>
-                {c.name}
+                {t(c.name)}
               </option>
             ))}
           </Select>
         )}
       </Field>
-      <Field label="Main currency" hint="Spending totals use this one.">
+      <Field label={t("Main currency")} hint={t("Spending totals use this one.")}>
         {(f) => (
           <Select
             {...f}
@@ -77,7 +73,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
           </Select>
         )}
       </Field>
-      <Field label="Time zone">
+      <Field label={t("Time zone")}>
         {(f) => (
           <Select {...f} value={p.timezone} onChange={(e) => setP({ ...p, timezone: e.target.value })}>
             {[...new Set([p.timezone, ...zones])].map((z) => (
@@ -86,7 +82,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
           </Select>
         )}
       </Field>
-      <Field label="Warn me before a return window ends">
+      <Field label={t("Warn me before a return window ends")}>
         {(f) => (
           <Select
             {...f}
@@ -95,7 +91,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
           >
             {[2, 3, 5, 7, 10, 14].map((d) => (
               <option key={d} value={d}>
-                {d} days before
+                {t("{n} days before", { n: d })}
               </option>
             ))}
           </Select>
@@ -104,7 +100,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       <div className="grid gap-3 sm:col-span-2">
         <FormError>{Object.keys(fields).length ? undefined : error}</FormError>
         <Button type="submit" pending={pending} className="justify-self-start">
-          Save
+          {t("Save")}
         </Button>
       </div>
     </form>
@@ -128,22 +124,29 @@ const chooseTheme = (next: string) => {
   window.dispatchEvent(new Event("theme"));
 };
 
+const THEMES = [
+  ["system", "System"],
+  ["light", "Light"],
+  ["dark", "Dark"],
+] as const;
+
 export function ThemePicker() {
+  const t = useT();
   const theme = useSyncExternalStore(listen, read, () => "system");
   return (
-    <div role="group" aria-label="Appearance" className="inline-flex gap-1 rounded-lg bg-sunken p-1">
-      {(["system", "light", "dark"] as const).map((t) => (
+    <div role="group" aria-label={t("Appearance")} className="inline-flex gap-1 rounded-lg bg-sunken p-1">
+      {THEMES.map(([value, label]) => (
         <button
-          key={t}
+          key={value}
           type="button"
-          aria-pressed={theme === t}
-          onClick={() => chooseTheme(t)}
+          aria-pressed={theme === value}
+          onClick={() => chooseTheme(value)}
           className={cn(
-            "h-9 rounded-md px-4 text-sm capitalize",
-            theme === t ? "bg-surface font-medium shadow-lift" : "text-muted hover:text-ink",
+            "h-9 rounded-md px-4 text-sm",
+            theme === value ? "bg-surface font-medium shadow-lift" : "text-muted hover:text-ink",
           )}
         >
-          {t}
+          {t(label)}
         </button>
       ))}
     </div>
@@ -151,6 +154,7 @@ export function ThemePicker() {
 }
 
 export function EmailReminders({ on, available }: { on: boolean; available: boolean }) {
+  const t = useT();
   const { run, pending } = useAction();
   // Shows the new state at once and falls back to the saved one if saving fails.
   const [shown, show] = useOptimistic(on);
@@ -172,12 +176,13 @@ export function EmailReminders({ on, available }: { on: boolean; available: bool
         }}
         className="mt-0.5"
       />
-      <span className="font-medium">Email me before a return window ends and when a refund takes too long</span>
+      <span className="font-medium">{t("Email me before a return window ends and when a refund takes too long")}</span>
     </label>
   );
 }
 
 export function AiConsent({ allowed }: { allowed: boolean }) {
+  const t = useT();
   const { run, pending } = useAction();
   const [shown, show] = useOptimistic(allowed);
   return (
@@ -196,29 +201,59 @@ export function AiConsent({ allowed }: { allowed: boolean }) {
         className="mt-0.5"
       />
       <span className="font-medium">
-        Allow AI processing of my questions, matching records and documents I choose to read
+        {t("Allow AI processing of my questions, matching records and documents I choose to read")}
       </span>
     </label>
   );
 }
 
-export const ExportButton = () => (
-  <Button asChild variant="secondary">
-    <a href="/api/export" download>
-      <Download aria-hidden />
-      Download my data
-    </a>
-  </Button>
-);
+export function LanguagePicker() {
+  const t = useT();
+  const { run, pending } = useAction();
+  return (
+    <div role="group" aria-label={t("Language")} className="inline-flex gap-1 rounded-lg bg-sunken p-1">
+      {(Object.keys(LANGUAGES) as Language[]).map((language) => (
+        <button
+          key={language}
+          type="button"
+          lang={language}
+          disabled={pending}
+          aria-pressed={t.language === language}
+          onClick={() => t.language !== language && run(() => setLanguage(language), { toastError: true })}
+          className={cn(
+            "h-9 rounded-md px-4 text-sm",
+            t.language === language ? "bg-surface font-medium shadow-lift" : "text-muted hover:text-ink",
+          )}
+        >
+          {LANGUAGES[language]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export const ExportButton = () => {
+  const t = useT();
+  return (
+    <Button asChild variant="secondary">
+      <a href="/api/export" download>
+        <Download aria-hidden />
+        {t("Download my data")}
+      </a>
+    </Button>
+  );
+};
 
 export function DeleteAccount() {
+  const t = useT();
   const { run, pending, error } = useAction();
   const [text, setText] = useState("");
+  const word = t("DELETE");
   return (
     <Dialog
-      title="Delete your account?"
-      description="All orders, returns, documents and conversations are deleted for good. This cannot be undone."
-      trigger={<Button variant="danger">Delete account</Button>}
+      title={t("Delete your account?")}
+      description={t("All orders, returns, documents and conversations are deleted for good. This cannot be undone.")}
+      trigger={<Button variant="danger">{t("Delete account")}</Button>}
     >
       {() => (
         <form
@@ -228,12 +263,12 @@ export function DeleteAccount() {
             run(() => deleteAccount(text));
           }}
         >
-          <Field label="Type DELETE to confirm">
+          <Field label={t("Type {word} to confirm", { word })}>
             {(p) => <Input {...p} value={text} autoComplete="off" onChange={(e) => setText(e.target.value)} />}
           </Field>
           <FormError>{error}</FormError>
-          <Button type="submit" variant="danger" pending={pending} disabled={text !== "DELETE"}>
-            Delete my account
+          <Button type="submit" variant="danger" pending={pending} disabled={text.trim() !== word}>
+            {t("Delete my account")}
           </Button>
         </form>
       )}

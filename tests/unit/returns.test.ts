@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { translator } from "@/i18n/translate";
 import { buildLifeline, orderHeadline } from "@/features/orders/lifeline";
 import { demoOrder, MOMENTS } from "@/features/marketing/demo-data";
 import {
@@ -9,7 +10,8 @@ import {
 } from "@/features/returns/lifecycle";
 import { refundMessage } from "@/features/returns/refund-message";
 
-const context = { today: "2026-06-10", country: "DE", reminderDays: 5 };
+const t = translator("en");
+const context = { today: "2026-06-10", country: "DE", reminderDays: 5, t };
 const order = (change: Partial<ReturnPolicyInput> = {}): ReturnPolicyInput => ({
   status: "delivered",
   orderedOn: "2026-06-01",
@@ -75,9 +77,9 @@ describe("return lifecycle", () => {
 
 describe("lifeline", () => {
   it("adds return and refund stages only when something goes back", () => {
-    const kept = demoOrder("keep", 3);
-    const back = demoOrder("return", 4);
-    const c = (today: string) => ({ today, locale: "en-GB" });
+    const kept = demoOrder("keep", 3, t);
+    const back = demoOrder("return", 4, t);
+    const c = (today: string) => ({ today, locale: "en-GB", t });
     expect(buildLifeline(kept.order, c(kept.today)).map((s) => s.key)).toEqual([
       "ordered",
       "delivered",
@@ -97,14 +99,14 @@ describe("lifeline", () => {
   it("tells the landing page story in order, with progress inside 0 to 1", () => {
     for (const path of ["keep", "return"] as const)
       MOMENTS[path].forEach((_, i) => {
-        const { order: o, today } = demoOrder(path, i);
-        for (const stage of buildLifeline(o, { today, locale: "en-GB" })) {
+        const { order: o, today } = demoOrder(path, i, t);
+        for (const stage of buildLifeline(o, { today, locale: "en-GB", t })) {
           expect(stage.progress).toBeGreaterThanOrEqual(0);
           expect(stage.progress).toBeLessThanOrEqual(1);
         }
       });
-    const last = demoOrder("return", MOMENTS.return.length - 1);
-    expect(orderHeadline(last.order, { today: last.today, locale: "en-GB" }).text).toBe("Refunded");
+    const last = demoOrder("return", MOMENTS.return.length - 1, t);
+    expect(orderHeadline(last.order, { today: last.today, locale: "en-GB", t }).text).toBe("Refunded");
   });
 });
 

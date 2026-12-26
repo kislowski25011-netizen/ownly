@@ -24,7 +24,7 @@ async function selectOrders(account: Account, ids: string[]) {
 }
 type OrderRow = Awaited<ReturnType<typeof selectOrders>>[number];
 
-export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country" | "reminderDays">) {
+export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country" | "reminderDays" | "t">) {
   const items = [...row.items]
     .sort((a, b) => a.position - b.position)
     .map((i) => ({
@@ -60,7 +60,10 @@ export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country
     isSample: row.is_sample,
     retailer,
     items,
-    title: items.length > 1 ? `${items[0].name} and ${items.length - 1} more` : (items[0]?.name ?? "Order"),
+    title:
+      items.length > 1
+        ? account.t("{product} and {n} more", { product: items[0].name, n: items.length - 1 })
+        : (items[0]?.name ?? account.t("Order||noun")),
     shipments: row.shipments.map((s) => ({
       id: s.id,
       carrier: s.carrier,
@@ -107,7 +110,7 @@ export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country
         returnDeadline: row.return_deadline,
         retailer,
       },
-      { today: account.today, country: account.country, reminderDays: account.reminderDays },
+      { today: account.today, country: account.country, reminderDays: account.reminderDays, t: account.t },
     ),
   };
 }
@@ -188,5 +191,5 @@ export async function listCategories(account: Account) {
     .order("sort_order")
     .order("name");
   if (error) throw new Error("Could not load categories.");
-  return data;
+  return data.map((c) => ({ ...c, name: account.t.known(c.name) }));
 }

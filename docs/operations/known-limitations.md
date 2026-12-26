@@ -4,7 +4,8 @@
 |---|---|---|
 | Purchases are typed in or uploaded | Work for the user. The largest risk of the product | Forwarding emails |
 | Emails need a mail provider | Until then, deadlines only show inside the app | Choose a provider |
-| English only | Not ready for the German market | German texts |
+| The German texts were written by one author, no reader has checked them | Some phrases may sound odd | Two or three readers |
+| Product names, notes and sample purchases stay in the language they were saved in | After a switch, old sample data is mixed | Load the sample data again |
 | Return periods of 15 shops come from one editorial source, 20 have none | Dates are estimates | Check and enter by hand |
 | Special periods (Christmas, membership, product groups) are unknown | An estimate can be wrong in both directions | User enters the date |
 | Delivery status by hand, DHL only with a key | Can be out of date | Key, later an aggregator |

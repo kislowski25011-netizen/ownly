@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import type { PlainMessage } from "@/i18n/translate";
 import { Check, Copy, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -14,7 +16,7 @@ import { RETURN_TRANSITIONS, TRANSITION_ACTIONS, type ReturnStatus } from "../li
 import { refundMessage, type RefundMessageInput } from "../refund-message";
 
 type Target = Exclude<ReturnStatus, "initiated">;
-const QUESTIONS: Record<Target, { title: string; date: string; description?: string }> = {
+const QUESTIONS: Record<Target, { title: PlainMessage; date: PlainMessage; description?: PlainMessage }> = {
   shipped: { title: "Sent it back?", date: "Sent on", description: "Keep the receipt until the money has arrived." },
   received: { title: "The shop has it?", date: "Received on" },
   refund_pending: { title: "Refund announced?", date: "Announced on" },
@@ -48,6 +50,7 @@ function Advance({
   currency,
   locale,
 }: AdvanceProps & { targets: Target[]; label: string; primary?: boolean }) {
+  const t = useT();
   const { run, pending, error } = useAction();
   const [target, setTarget] = useState(targets[0]);
   const [on, setOn] = useState(today);
@@ -57,8 +60,8 @@ function Advance({
   const q = QUESTIONS[target];
   return (
     <Dialog
-      title={targets.length > 1 ? "What happened?" : q.title}
-      description={targets.length > 1 ? undefined : q.description}
+      title={targets.length > 1 ? t("What happened?") : t(q.title)}
+      description={targets.length > 1 || !q.description ? undefined : t(q.description)}
       trigger={<Button variant={primary ? "primary" : "secondary"}>{label}</Button>}
     >
       {(close) => (
@@ -80,40 +83,42 @@ function Advance({
           }}
         >
           {targets.length > 1 && (
-            <Field label="Update" hint={q.description}>
+            <Field label={t("Update")} hint={q.description && t(q.description)}>
               {(p) => (
                 <Select {...p} value={target} onChange={(e) => setTarget(e.target.value as Target)}>
-                  {targets.map((t) => (
-                    <option key={t} value={t}>
-                      {TRANSITION_ACTIONS[t]}
+                  {targets.map((next) => (
+                    <option key={next} value={next}>
+                      {t(TRANSITION_ACTIONS[next])}
                     </option>
                   ))}
                 </Select>
               )}
             </Field>
           )}
-          <Field label={q.date}>
+          <Field label={t(q.date)}>
             {(p) => (
               <Input {...p} type="date" max={today} value={on} onChange={(e) => setOn(e.target.value)} required />
             )}
           </Field>
           {target === "refunded" && (
-            <Field label="Amount received">
+            <Field label={t("Amount received")}>
               {(p) => <MoneyInput {...p} value={amount} currency={currency} locale={locale} onValue={setAmount} />}
             </Field>
           )}
           {target === "shipped" && (
             <div className="grid gap-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
-              <Field label="Carrier">
+              <Field label={t("Carrier")}>
                 {(p) => (
                   <Select {...p} value={carrier} onChange={(e) => setCarrier(e.target.value)}>
                     {["DHL", "Hermes", "DPD", "GLS", "UPS", "Other"].map((c) => (
-                      <option key={c}>{c}</option>
+                      <option key={c} value={c}>
+                        {t.known(c)}
+                      </option>
                     ))}
                   </Select>
                 )}
               </Field>
-              <Field label="Tracking number" optional>
+              <Field label={t("Tracking number")} optional>
                 {(p) => (
                   <Input
                     {...p}
@@ -128,7 +133,7 @@ function Advance({
           )}
           <FormError>{error}</FormError>
           <Button type="submit" pending={pending}>
-            Save
+            {t("Save")}
           </Button>
         </form>
       )}
@@ -137,17 +142,18 @@ function Advance({
 }
 
 export function ReturnActions({ status, ...rest }: AdvanceProps & { status: ReturnStatus }) {
+  const t = useT();
   const main: Target = status === "initiated" ? "shipped" : status === "rejected" ? "refund_pending" : "refunded";
   // A finished refund can technically be closed, but that would change nothing for the user.
-  const targets = status === "refunded" ? [] : RETURN_TRANSITIONS[status].filter((t): t is Target => t !== "initiated");
-  const others = targets.filter((t) => t !== main);
+  const targets = status === "refunded" ? [] : RETURN_TRANSITIONS[status].filter((s): s is Target => s !== "initiated");
+  const others = targets.filter((s) => s !== main);
   if (targets.length === 0) return null;
   return (
     <>
       <Advance
         key={`${status}-main`}
         targets={[main]}
-        label={status === "rejected" ? "Shop agreed after all" : TRANSITION_ACTIONS[main]}
+        label={status === "rejected" ? t("Shop agreed after all") : t(TRANSITION_ACTIONS[main])}
         primary
         {...rest}
       />
@@ -155,7 +161,7 @@ export function ReturnActions({ status, ...rest }: AdvanceProps & { status: Retu
         <Advance
           key={`${status}-other`}
           targets={others}
-          label={others.length === 1 ? TRANSITION_ACTIONS[others[0]] : "Something else happened"}
+          label={others.length === 1 ? t(TRANSITION_ACTIONS[others[0]]) : t("Something else happened")}
           {...rest}
         />
       )}
@@ -164,6 +170,7 @@ export function ReturnActions({ status, ...rest }: AdvanceProps & { status: Retu
 }
 
 export function RefundReminder({ facts, german }: { facts: RefundMessageInput; german: boolean }) {
+  const t = useT();
   const [language, setLanguage] = useState<"de" | "en">(german ? "de" : "en");
   const [copied, setCopied] = useState(false);
   const text = refundMessage(facts, language);
@@ -173,19 +180,19 @@ export function RefundReminder({ facts, german }: { facts: RefundMessageInput; g
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Copying is blocked. Select the text and copy it yourself.");
+      toast.error(t("Copying is blocked. Select the text and copy it yourself."));
     }
   };
   return (
     <Dialog
-      title="Ask the shop about your refund"
-      description="Copy this into the shop's contact form or an email."
-      trigger={<Button variant="secondary">Write to the shop</Button>}
+      title={t("Ask the shop about your refund")}
+      description={t("Copy this into the shop's contact form or an email.")}
+      trigger={<Button variant="secondary">{t("Write to the shop")}</Button>}
       className="sm:max-w-lg"
     >
       {() => (
         <div className="grid gap-4">
-          <Field label="Language">
+          <Field label={t("Language")}>
             {(p) => (
               <Select
                 {...p}
@@ -193,15 +200,15 @@ export function RefundReminder({ facts, german }: { facts: RefundMessageInput; g
                 value={language}
                 onChange={(e) => setLanguage(e.target.value as "de" | "en")}
               >
-                <option value="de">German</option>
-                <option value="en">English</option>
+                <option value="de">{t("German")}</option>
+                <option value="en">{t("English")}</option>
               </Select>
             )}
           </Field>
-          <Textarea aria-label="Message" readOnly value={text} rows={12} lang={language} />
+          <Textarea aria-label={t("Message")} readOnly value={text} rows={12} lang={language} />
           <Button onClick={copy}>
             {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-            {copied ? "Copied" : "Copy message"}
+            {copied ? t("Copied") : t("Copy message")}
           </Button>
         </div>
       )}
@@ -210,6 +217,7 @@ export function RefundReminder({ facts, german }: { facts: RefundMessageInput; g
 }
 
 export function ReturnNotes({ id, notes }: { id: string; notes: string }) {
+  const t = useT();
   const { run, pending, error } = useAction();
   const [value, setValue] = useState(notes);
   return (
@@ -220,13 +228,13 @@ export function ReturnNotes({ id, notes }: { id: string; notes: string }) {
         run(() => updateReturnNotes(id, value), { success: "Note saved" });
       }}
     >
-      <Field label="Notes">
+      <Field label={t("Notes")}>
         {(p) => (
           <Textarea
             {...p}
             value={value}
             maxLength={4000}
-            placeholder="Return number, who you talked to, what the shop promised"
+            placeholder={t("Return number, who you talked to, what the shop promised")}
             onChange={(e) => setValue(e.target.value)}
           />
         )}
@@ -240,25 +248,26 @@ export function ReturnNotes({ id, notes }: { id: string; notes: string }) {
         pending={pending}
         disabled={value === notes}
       >
-        Save note
+        {t("Save note")}
       </Button>
     </form>
   );
 }
 
 export function DeleteReturn({ id }: { id: string }) {
+  const t = useT();
   const router = useRouter();
   return (
     <ConfirmButton
       trigger={
         <Button variant="quiet" size="sm">
           <Trash2 aria-hidden />
-          Delete return
+          {t("Delete return")}
         </Button>
       }
-      title="Delete this return?"
-      description="Its history and refund entry are deleted too. The order stays."
-      confirm="Delete return"
+      title={t("Delete this return?")}
+      description={t("Its history and refund entry are deleted too. The order stays.")}
+      confirm={t("Delete return")}
       success="Return deleted"
       action={() => deleteReturn(id)}
       onDone={() => router.push("/returns")}

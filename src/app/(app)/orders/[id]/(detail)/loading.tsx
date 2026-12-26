@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/feedback";
 import { LifelineMorph } from "@/components/ui/lifeline";
@@ -7,9 +8,10 @@ import { Panel } from "@/components/ui/page";
 
 /** Has the shape of an order page, so the line from the list already lands in the right place. */
 export default function Loading() {
+  const t = useT();
   const { id } = useParams<{ id: string }>();
   return (
-    <div role="status" aria-label="Loading">
+    <div role="status" aria-label={t("Loading")}>
       <Skeleton className="mb-2 h-5 w-40" />
       <Skeleton className="mb-3 h-8 w-64 max-w-full" />
       <Skeleton className="mb-8 h-5 w-32" />

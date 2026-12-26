@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Message } from "@/i18n/translate";
 import { CATEGORY_SLUGS, suggestCategory, type CategorySlug } from "@/features/orders/categories";
 import { isIsoDate } from "@/lib/dates";
 import { parseMoney } from "@/lib/money";
@@ -62,16 +63,16 @@ export function normalizeExtraction(
   fallbackCurrency: string,
   today: string,
 ): Extracted {
-  const checks: string[] = [];
+  const checks: Message[] = [];
   const code = raw.currency?.trim().toUpperCase() ?? "";
   const currency = /^[A-Z]{3}$/.test(code) ? code : fallbackCurrency;
-  if (currency !== code) checks.push(`No clear currency was found. ${fallbackCurrency} is assumed.`);
+  if (currency !== code) checks.push("No clear currency was found. Your main currency is assumed.");
 
   const money = (value: string | null) => (value === null ? null : parseMoney(value, currency));
-  const day = (value: string | null, label: string) => {
+  const day = (value: string | null, problem: Message) => {
     if (!value) return null;
     if (!isIsoDate(value) || value > today || value < "2000-01-01") {
-      checks.push(`The ${label} could not be read reliably.`);
+      checks.push(problem);
       return null;
     }
     return value;
@@ -81,8 +82,8 @@ export function normalizeExtraction(
     retailer: text(raw.retailer, 80),
     orderNumber: text(raw.order_number, 80),
     invoiceNumber: text(raw.invoice_number, 80),
-    orderDate: day(raw.order_date, "order date"),
-    invoiceDate: day(raw.invoice_date, "invoice date"),
+    orderDate: day(raw.order_date, "The order date could not be read reliably."),
+    invoiceDate: day(raw.invoice_date, "The invoice date could not be read reliably."),
     currency,
     totalMinor: money(raw.total),
     shippingMinor: money(raw.shipping),

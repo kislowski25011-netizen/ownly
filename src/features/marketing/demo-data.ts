@@ -1,3 +1,4 @@
+import type { PlainMessage, Translate } from "@/i18n/translate";
 import { addDays } from "@/lib/dates";
 import type { LifelineOrder } from "@/features/orders/lifeline";
 import { getReturnWindow, type ReturnStatus } from "@/features/returns/lifecycle";
@@ -5,8 +6,8 @@ import { getReturnWindow, type ReturnStatus } from "@/features/returns/lifecycle
 export type Path = "keep" | "return";
 type Moment = {
   day: number;
-  label: string;
-  note: string;
+  label: PlainMessage;
+  note: PlainMessage;
   status: "ordered" | "shipped" | "delivered";
   returned?: ReturnStatus;
 };
@@ -83,7 +84,7 @@ export const DEMO_START = "2027-03-01";
 const DELIVERED = addDays(DEMO_START, 4);
 export const DEMO_AMOUNT = 8990;
 
-export function demoOrder(path: Path, index: number): { order: LifelineOrder; today: string } {
+export function demoOrder(path: Path, index: number, t: Translate): { order: LifelineOrder; today: string } {
   const moment = MOMENTS[path][index];
   const today = addDays(DEMO_START, moment.day);
   const deliveredOn = moment.status === "delivered" ? DELIVERED : null;
@@ -101,9 +102,9 @@ export function demoOrder(path: Path, index: number): { order: LifelineOrder; to
           orderedOn: DEMO_START,
           deliveredOn,
           returnDeadline: null,
-          retailer: { name: "The shop", windowDays: 30, basis: "delivery", checkedOn: null },
+          retailer: { name: t("The shop"), windowDays: 30, basis: "delivery", checkedOn: null },
         },
-        { today, country: "DE", reminderDays: 5 },
+        { today, country: "DE", reminderDays: 5, t },
       ),
       shipments:
         moment.status === "shipped"

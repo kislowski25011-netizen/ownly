@@ -1,5 +1,5 @@
+import { getT, titled } from "@/i18n/server";
 import { Undo2 } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Empty, SampleTag, Status } from "@/components/ui/feedback";
@@ -14,9 +14,10 @@ import { daysBetween } from "@/lib/dates";
 import { formatDay } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 
-export const metadata: Metadata = { title: "Returns" };
+export const generateMetadata = titled("Returns");
 
 export default async function ReturnsPage() {
+  const t = await getT();
   const account = await getAccount();
   const [returns, orders] = await Promise.all([listReturns(account), currentOrders(account)]);
   const open = returns.filter((r) => OPEN_RETURN_STATUSES.includes(r.status));
@@ -43,10 +44,10 @@ export default async function ReturnsPage() {
             </span>
             <span className="block text-sm text-muted">
               {r.order.retailer}
-              {r.shippedOn && `, sent ${formatDay(r.shippedOn, account.locale)}`}
+              {r.shippedOn && `, ${t("sent {date}", { date: formatDay(r.shippedOn, account.locale) })}`}
               {waited !== null &&
                 OPEN_RETURN_STATUSES.includes(r.status) &&
-                ` (${waited === 0 ? "today" : waited === 1 ? "1 day ago" : `${waited} days ago`})`}
+                ` (${waited === 0 ? t("today") : t.count(waited, "1 day ago", "{n} days ago")})`}
             </span>
           </span>
           <span className="text-right">
@@ -59,7 +60,7 @@ export default async function ReturnsPage() {
                 )}
               </span>
             )}
-            <Status tone={returnTone(r.status)}>{RETURN_LABELS[r.status]}</Status>
+            <Status tone={returnTone(r.status)}>{t(RETURN_LABELS[r.status])}</Status>
           </span>
         </Link>
       </li>
@@ -69,39 +70,41 @@ export default async function ReturnsPage() {
   return (
     <>
       <PageHeader
-        title="Returns"
+        title={t("Returns")}
         description={
-          open.length ? (
-            <>
-              {formatMoney(pending, account.currency, account.locale)} still to come back from {open.length} open{" "}
-              {open.length === 1 ? "return" : "returns"}.
-            </>
-          ) : undefined
+          open.length
+            ? t.count(
+                open.length,
+                "{amount} still to come back from 1 open return.",
+                "{amount} still to come back from {n} open returns.",
+                { amount: formatMoney(pending, account.currency, account.locale) },
+              )
+            : undefined
         }
       />
       <div className="grid gap-10">
         {returns.length === 0 && returnable.length === 0 ? (
           <Empty
             icon={Undo2}
-            title="No returns yet"
+            title={t("No returns yet")}
             action={
               <Button asChild variant="secondary">
-                <Link href="/orders">Go to orders</Link>
+                <Link href="/orders">{t("Go to orders")}</Link>
               </Button>
             }
           >
-            When you send something back, start the return from its order. OWNLY AI then watches for the refund.
+            {t("When you send something back, start the return from its order. OWNLY AI then watches for the refund.")}
           </Empty>
         ) : (
           <>
             {open.length > 0 && (
-              <Section title="Open">
+              <Section title={t("Open||not finished")}>
                 <Panel className="overflow-hidden">
                   <ul className="divide-y">{open.map(row)}</ul>
                 </Panel>
               </Section>
             )}
-            <Section title="Can still go back">
+            <Section title={t("Can still go back")}>
               {returnable.length ? (
                 <Panel className="overflow-hidden">
                   <ul className="divide-y">
@@ -111,11 +114,11 @@ export default async function ReturnsPage() {
                   </ul>
                 </Panel>
               ) : (
-                <p className="text-muted">No delivered order has an open return window.</p>
+                <p className="text-muted">{t("No delivered order has an open return window.")}</p>
               )}
             </Section>
             {past.length > 0 && (
-              <Section title="Finished">
+              <Section title={t("Finished")}>
                 <Panel className="overflow-hidden">
                   <ul className="divide-y">{past.map(row)}</ul>
                 </Panel>

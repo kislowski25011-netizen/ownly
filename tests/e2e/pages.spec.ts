@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectAccessible, expectNoOverflow, SAMPLE_STATE, watchErrors } from "./support";
+import { expectAccessible, expectNoOverflow, SAMPLE_STATE, speak, watchErrors } from "./support";
 
 const PUBLIC = ["/", "/privacy", "/login", "/signup", "/forgot-password", "/unsubscribe", "/no-such-page"];
 const APP = [
@@ -50,17 +50,22 @@ for (const group of ["public", "app"] as const) {
       });
     }
 
-    test(`${group} pages fit every width`, async ({ page }) => {
-      test.setTimeout(90_000);
-      for (const path of await all(page))
-        await test.step(path, async () => {
-          await page.goto(path);
-          for (const width of WIDTHS) {
-            await page.setViewportSize({ width, height: 850 });
-            await expectNoOverflow(page);
-          }
-        });
-    });
+    // German words are longer, so both languages are measured.
+    for (const language of ["en", "de"] as const)
+      test(`${group} pages fit every width in ${language}`, async ({ page, context }) => {
+        test.setTimeout(90_000);
+        await speak(context, language);
+        for (const path of await all(page))
+          await test.step(path, async () => {
+            await page.goto(path);
+            await expect(page.locator("html")).toHaveAttribute("lang", language);
+            for (const width of WIDTHS) {
+              await page.setViewportSize({ width, height: 850 });
+              await expectNoOverflow(page);
+            }
+            if (language === "de") await expectAccessible(page);
+          });
+      });
   });
 }
 

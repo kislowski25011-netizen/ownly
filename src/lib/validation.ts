@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { message } from "@/i18n/translate";
 import { isIsoDate } from "./dates";
 
 export const isoDate = z.string().refine(isIsoDate, "Enter a valid date.");
@@ -10,7 +11,7 @@ export const optionalText = (max: number) =>
   z
     .string()
     .trim()
-    .max(max, `Keep this under ${max} characters.`)
+    .max(max, message("This text is too long."))
     .optional()
     .transform((v) => v || null);
 export const currencyCode = z.string().regex(/^[A-Z]{3}$/, "Use a three-letter currency code.");
