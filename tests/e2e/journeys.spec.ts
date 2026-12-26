@@ -239,3 +239,28 @@ test("landing page demo and waitlist", async ({ page }) => {
   await page.getByRole("button", { name: "Notify me" }).click();
   await expect(page.getByText("You are on the list.")).toBeVisible();
 });
+
+test("a forgotten password can be replaced", async ({ page, request }) => {
+  const email = await newAccount(page);
+  await page.context().clearCookies();
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button").first().click();
+  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+
+  // The local Supabase delivers to Mailpit instead of a real inbox.
+  const mailpit = "http://127.0.0.1:54324/api/v1";
+  let id = "";
+  await expect
+    .poll(async () => {
+      const found = await (await request.get(`${mailpit}/search`, { params: { query: `to:${email}` } })).json();
+      return (id = found.messages[0]?.ID ?? "");
+    })
+    .not.toBe("");
+  const { HTML } = await (await request.get(`${mailpit}/message/${id}`)).json();
+  await page.goto(HTML.match(/href="([^"]+)"/)[1].replaceAll("&amp;", "&"));
+  await page.waitForURL("**/update-password");
+  await page.getByLabel("New password").fill("a different horse 2");
+  await page.getByRole("button").first().click();
+  await page.waitForURL("**/overview**");
+});

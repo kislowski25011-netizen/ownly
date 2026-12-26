@@ -1,0 +1,60 @@
+# Project status
+
+As of 26 December 2026.
+
+## Phase
+
+The foundation (phases 0 to 11 of the brief) is built and tested locally. Next is phase 12, going online, which needs decisions and accounts from the owner.
+
+## Works, with saved data
+
+| Area | What |
+|---|---|
+| Landing page | Movable example that uses the app's real rules, questions, waiting list, privacy draft |
+| Account | Sign up, log in, log out, forgotten password, profile, theme, export, deletion |
+| First steps | Country and currency, then order, invoice or labelled sample data |
+| Overview | What needs attention, parcels, last purchases, budget, observations |
+| Orders | Several products, search, filters, sorting, editing, deleting |
+| Deliveries | Several parcels, status by hand, history, link to the carrier |
+| Returns | Return date with reason, choice of products, steps, refund, message to the shop in German and English |
+| Documents | Upload, preview, search, connection to order and product |
+| Warranties | Statutory, manufacturer's, own |
+| Spending | Months, categories, refunds subtracted, currencies apart, monthly and own periods |
+| Ask OWNLY | Eight kinds of question in German and English without AI |
+
+## Built, but not tried with the real service
+
+| What | Missing |
+|---|---|
+| Free questions to the AI | `ANTHROPIC_API_KEY` |
+| Reading invoices | `ANTHROPIC_API_KEY` |
+| Live DHL status | `DHL_API_KEY` |
+| Checks on GitHub | A repository |
+
+## Not built
+
+German interface, email reminders, forwarding emails, mailbox connection, households, price watching, payments, error reports, page statistics. Reasons and order: [ROADMAP.md](ROADMAP.md).
+
+## Checks
+
+77 unit tests, 62 database tests, 19 browser tests, types, lint and production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
+
+## Known problems
+
+No known bug that breaks a function. Limits: [known-limitations.md](docs/operations/known-limitations.md). Security gaps: [security-model.md](docs/security/security-model.md#known-gaps).
+
+## Waiting for the owner
+
+1. GitHub repository
+2. Supabase project in Frankfurt and a host
+3. Anthropic key with a monthly limit, if AI should be tried
+4. Operator's details and a legal review before real people use it
+5. Check of the name OWNLY as trademark and domain
+6. The interviews. Nobody outside has confirmed the problem yet
+
+## Next steps
+
+1. German texts
+2. Email reminders with a mail sender
+3. Check the return periods of 30 German shops
+4. 20 interviews, at the same time as 1 to 3

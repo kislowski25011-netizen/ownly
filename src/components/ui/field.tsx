@@ -44,16 +44,16 @@ export function Field({ label, hint, error, optional, className, children }: Fie
 }
 
 export const Input = ({ className, ...props }: ComponentProps<"input">) => (
-  <input className={cn(control, "h-10 text-base sm:text-sm", className)} {...props} />
+  <input className={cn(control, "h-10 text-[1rem] sm:text-sm", className)} {...props} />
 );
 export const Textarea = ({ className, ...props }: ComponentProps<"textarea">) => (
-  <textarea className={cn(control, "min-h-24 py-2 text-base sm:text-sm", className)} {...props} />
+  <textarea className={cn(control, "min-h-24 py-2 text-[1rem] sm:text-sm", className)} {...props} />
 );
 
 export function Select({ className, children, ...props }: ComponentProps<"select">) {
   return (
     <span className={cn("relative block", className)}>
-      <select className={cn(control, "h-10 appearance-none pr-9 text-base sm:text-sm")} {...props}>
+      <select className={cn(control, "h-10 appearance-none pr-9 text-[1rem] sm:text-sm")} {...props}>
         {children}
       </select>
       <ChevronDown aria-hidden className="pointer-events-none absolute top-3 right-3 size-4 text-muted" />
@@ -77,7 +77,7 @@ export function MoneyInput({ value, currency, locale, onValue, className, onBlur
       <input
         inputMode="decimal"
         autoComplete="off"
-        className={cn(control, "h-10 pr-14 text-right text-base sm:text-sm", className)}
+        className={cn(control, "h-10 pr-14 text-right text-[1rem] sm:text-sm", className)}
         placeholder={moneyInputValue(0, currency, locale)}
         value={draft ?? (value === null ? "" : moneyInputValue(value, currency, locale))}
         onChange={(e) => {

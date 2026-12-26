@@ -1,0 +1,47 @@
+# Security
+
+## What is protected against what
+
+| Risk | Protection | Proof |
+|---|---|---|
+| Someone reads or changes another account's purchases | Access rules in the database for every table, checked with the caller's session | `integration/access`: two accounts, 17 tables, every operation |
+| A mistake in the code links records of two people | Relations include the owner | same |
+| Someone opens another person's invoice | Private storage, folder per person, links valid for a short time | same |
+| A stolen server key | There is no service key in the app | `src/lib/env.ts` lists every variable |
+| A file that pretends to be an invoice | Type is read from the content. PDF, PNG, JPEG, WebP up to 10 MB. SVG and HTML are refused | `unit/documents-tracking`, `e2e/journeys` |
+| Text in documents that gives orders to the AI | Read-only tools, answers as plain text, no tools when reading documents | `unit/assistant` |
+| Another website sends requests with the user's cookie | Server Actions compare the origin, the assistant route does the same | `e2e/journeys` |
+| Being sent to a foreign page after login | Only addresses inside the site | `unit/dates-money` |
+| Guessing passwords | Limits of Supabase Auth, at least 10 characters, one message for wrong email and wrong password | Settings in `supabase/config.jsonc` |
+| Mass use of paid functions | Limits per person and hour, in the database | `integration/workflows` |
+| Private data in logs | Only error codes are logged | Reviewed by reading |
+| Injected scripts | React escapes output, no HTML from users, Content Security Policy | See the gap below |
+
+## Rules
+
+1. The interface never decides who may do something.
+2. Input is checked on the server, always, also when the browser already did.
+3. Secrets are read only in files marked `server-only`. A variable that starts with `NEXT_PUBLIC_` is public.
+4. New tables: access rules, grants and a test in the same change.
+5. A function with extra rights needs a reason in writing.
+
+## Known gaps
+
+| Gap | Weight | Plan |
+|---|---|---|
+| Content Security Policy still allows inline scripts, which Next.js needs without a nonce | Medium | Nonce per request. Makes public pages dynamic, so measure first |
+| No confirmation of the email address in the local settings | **High before launch** | Switch on in the hosted project together with a real mail sender |
+| No second factor | Medium | Supabase supports it. After launch |
+| Uploaded files are not checked for malware | Medium | They are only shown to their owner. Needed before sharing exists |
+| Signup says when an address already has an account | Low | Goes away when confirmation is on |
+| A deleted account's access token stays valid for up to an hour | Low | It finds no rows and cannot create any, because the user no longer exists |
+| No alerts for unusual errors | Medium | Error reporting, see [stack decisions](../architecture/stack-decisions.md#error-reports) |
+| The waiting list has a limit for everyone together, not per visitor | Low | Limit at the hosting provider |
+| No outside security review | Medium | Before the first paying customer |
+
+## If something happens
+
+1. Stop: switch the site to maintenance at the host, rotate keys in Supabase and Anthropic.
+2. Find out: logs in Supabase (login, database) and at the host.
+3. Report: a data breach that is a risk for people has to be reported to the data protection authority within 72 hours (Art. 33 GDPR). The responsible authority depends on the seat of the operator.
+4. Write down what happened, also when no report is needed.
