@@ -1,7 +1,7 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { useState, useTransition } from "react";
+import { startTransition, useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 import type { ActionResult } from "@/lib/action-result";
 
@@ -38,3 +38,13 @@ export function useAction() {
   }
   return { run, pending, error, fields };
 }
+
+/**
+ * React empties a form after its action, also when the action reports a mistake. Submitting by hand keeps what was
+ * typed. The form's `action` stays in place, so it also works before the page's scripts have loaded.
+ */
+export const keepValues = (action: (data: FormData) => void) => (event: FormEvent<HTMLFormElement>) => {
+  event.preventDefault();
+  const data = new FormData(event.currentTarget);
+  startTransition(() => action(data));
+};

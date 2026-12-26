@@ -94,9 +94,7 @@ export function createLookups(account: Account) {
       };
     },
 
-    async returns(input: {
-      onlyOpen: boolean;
-    }): Lookup<{
+    async returns(input: { onlyOpen: boolean }): Lookup<{
       returns: {
         ref: string;
         shop: string;
@@ -143,10 +141,7 @@ export function createLookups(account: Account) {
       };
     },
 
-    async spending(input: {
-      from: string;
-      to: string;
-    }): Lookup<{
+    async spending(input: { from: string; to: string }): Lookup<{
       from: string;
       to: string;
       total: string;

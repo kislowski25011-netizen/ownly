@@ -135,6 +135,7 @@ export function AddParcel({ orderId }: { orderId: string }) {
     >
       {(close) => (
         <form
+          noValidate
           className="grid gap-4"
           onSubmit={(e) => {
             e.preventDefault();

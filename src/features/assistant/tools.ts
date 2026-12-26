@@ -112,7 +112,6 @@ export const assistantInstructions = (context: {
   today: string;
   country: string;
   currency: string;
-  name: string | null;
 }) => `You are the assistant inside OWNLY AI, an app where people keep their purchases, deliveries, returns, documents and spending.
 Answer questions about this user's own records. Today is ${context.today}. Their country is ${context.country} and their currency is ${context.currency}.
 

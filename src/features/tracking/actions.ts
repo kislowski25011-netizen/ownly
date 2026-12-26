@@ -23,15 +23,13 @@ export async function addShipment(input: z.input<typeof addInput>): Promise<Acti
   const parsed = addInput.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const s = parsed.data;
-  const { error } = await db
-    .from("shipments")
-    .insert({
-      order_id: s.orderId,
-      carrier: s.carrier,
-      tracking_number: s.number,
-      estimated_delivery_on: s.estimatedOn,
-      status: "in_transit",
-    });
+  const { error } = await db.from("shipments").insert({
+    order_id: s.orderId,
+    carrier: s.carrier,
+    tracking_number: s.number,
+    estimated_delivery_on: s.estimatedOn,
+    status: "in_transit",
+  });
   if (error)
     return error.code === "23505"
       ? fail("This tracking number is already saved.")

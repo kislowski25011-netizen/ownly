@@ -30,6 +30,7 @@ export function DocumentDetails({
   const changed = d.title !== title || d.kind !== kind || d.target !== `${orderId}|${itemId}`;
   return (
     <form
+      noValidate
       className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault();

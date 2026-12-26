@@ -28,6 +28,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
   );
   return (
     <form
+      noValidate
       className="grid gap-4 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();

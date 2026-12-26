@@ -63,7 +63,7 @@ export function Shell({ name, email, children }: { name: string | null; email: s
         Skip to content
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r px-3 py-5 lg:flex">
+      <aside aria-label="Sidebar" className="sticky top-0 hidden h-dvh flex-col border-r px-3 py-5 lg:flex">
         <Link href="/overview" className="mb-6 rounded-md px-3">
           <Logo />
         </Link>

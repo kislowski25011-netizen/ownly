@@ -32,6 +32,7 @@ export function DefaultBudget({
     >
       {(close) => (
         <form
+          noValidate
           className="grid gap-4"
           onSubmit={(e) => {
             e.preventDefault();
@@ -78,6 +79,7 @@ export function PeriodBudget({ period, currency, locale }: { period: Period; cur
     >
       {(close) => (
         <form
+          noValidate
           className="grid gap-4"
           onSubmit={(e) => {
             e.preventDefault();

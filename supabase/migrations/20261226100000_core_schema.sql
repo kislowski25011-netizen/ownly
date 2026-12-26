@@ -277,6 +277,33 @@ end $$;
 create trigger return_items_guard_quantity before insert or update on public.return_items
   for each row execute function private.guard_return_quantity();
 
+-- The same rule from the other side: an order edit cannot undercut a return that already exists.
+create or replace function private.guard_bought_quantity() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if new.quantity < (
+    select coalesce(sum(ri.quantity), 0) from public.return_items ri join public.returns r on r.id = ri.return_id
+     where ri.order_item_id = new.id and r.status not in ('closed', 'rejected')
+  ) then
+    raise exception 'the quantity is lower than what is being returned' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+create trigger order_items_guard_quantity before update of quantity on public.order_items
+  for each row execute function private.guard_bought_quantity();
+
+-- Refund amounts are stored in the order's currency, so it is fixed once a refund exists.
+create or replace function private.guard_order_currency() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if new.currency <> old.currency and exists (select 1 from public.refunds where order_id = new.id) then
+    raise exception 'the currency cannot change once an order has a return' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+create trigger orders_guard_currency before update of currency on public.orders
+  for each row execute function private.guard_order_currency();
+
 -- ---------------------------------------------------------------- documents and warranties
 create table public.documents (
   id uuid primary key default gen_random_uuid(),

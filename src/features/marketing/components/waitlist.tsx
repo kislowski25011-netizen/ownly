@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
+import { keepValues } from "@/components/ui/use-action";
 import { joinWaitlist } from "../actions";
 
 export function Waitlist() {
@@ -15,7 +16,7 @@ export function Waitlist() {
     );
   const error = state && !state.ok ? (state.fields?.email ?? state.error) : undefined;
   return (
-    <form action={action} noValidate className="max-w-md">
+    <form action={action} onSubmit={keepValues(action)} noValidate className="max-w-md">
       <label htmlFor="waitlist-email" className="mb-1.5 block text-sm font-medium">
         Email
       </label>

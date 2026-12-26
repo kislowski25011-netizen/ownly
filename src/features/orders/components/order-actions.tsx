@@ -110,6 +110,7 @@ export function AddWarranty({
     >
       {(close) => (
         <form
+          noValidate
           className="grid gap-4"
           onSubmit={(e) => {
             e.preventDefault();

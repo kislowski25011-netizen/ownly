@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FormError, Input } from "@/components/ui/field";
+import { keepValues } from "@/components/ui/use-action";
 import { requestPasswordReset, signIn, signUp, updatePassword, type AuthState } from "./actions";
 
 const link = "underline decoration-line underline-offset-4 hover:decoration-current";
@@ -28,7 +29,7 @@ function Sent({ message }: { message: string }) {
 export function LoginForm({ next, notice }: { next?: string; notice?: string }) {
   const [state, action, pending] = useActionState(signIn, null);
   return (
-    <form action={action} className="grid gap-5">
+    <form action={action} onSubmit={keepValues(action)} noValidate className="grid gap-5">
       <h1 className="text-2xl">Log in</h1>
       {notice && (
         <p role="status" className="rounded-md bg-warning-soft px-3 py-2 text-sm">
@@ -63,7 +64,7 @@ export function SignupForm() {
   const message = sent(state);
   if (message) return <Sent message={message} />;
   return (
-    <form action={action} className="grid gap-5">
+    <form action={action} onSubmit={keepValues(action)} noValidate className="grid gap-5">
       <div>
         <h1 className="text-2xl">Create your account</h1>
         <p className="mt-1 text-muted">No inbox access needed. You decide what goes in.</p>
@@ -110,7 +111,7 @@ export function ForgotForm() {
   const message = sent(state);
   if (message) return <Sent message={message} />;
   return (
-    <form action={action} className="grid gap-5">
+    <form action={action} onSubmit={keepValues(action)} noValidate className="grid gap-5">
       <div>
         <h1 className="text-2xl">Reset your password</h1>
         <p className="mt-1 text-muted">We send a link to your email address.</p>
@@ -134,7 +135,7 @@ export function ForgotForm() {
 export function NewPasswordForm() {
   const [state, action, pending] = useActionState(updatePassword, null);
   return (
-    <form action={action} className="grid gap-5">
+    <form action={action} onSubmit={keepValues(action)} noValidate className="grid gap-5">
       <h1 className="text-2xl">Choose a new password</h1>
       <FormError>{formError(state)}</FormError>
       <Field label="New password" hint="At least 10 characters" error={fieldError(state, "password")}>

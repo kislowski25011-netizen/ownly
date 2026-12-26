@@ -146,15 +146,13 @@ export async function loadSampleData(): Promise<ActionResult> {
       return data;
     };
 
-    const shipment = await db
-      .from("shipments")
-      .insert({
-        order_id: orders.shelf.id,
-        carrier: "dhl",
-        tracking_number: "SAMPLE12345",
-        status: "in_transit",
-        estimated_delivery_on: addDays(today, 2),
-      });
+    const shipment = await db.from("shipments").insert({
+      order_id: orders.shelf.id,
+      carrier: "dhl",
+      tracking_number: "SAMPLE12345",
+      status: "in_transit",
+      estimated_delivery_on: addDays(today, 2),
+    });
     if (shipment.error) throw shipment.error;
 
     // One return still waiting for its refund and one that is finished.

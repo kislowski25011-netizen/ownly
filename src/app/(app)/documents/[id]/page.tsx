@@ -94,7 +94,7 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
             </p>
           )}
         </div>
-        <aside className="grid min-w-0 content-start gap-10">
+        <aside aria-label="Details" className="grid min-w-0 content-start gap-10">
           {read ? (
             <section>
               <h2 className="mb-1 text-lg">Check these details</h2>

@@ -117,16 +117,14 @@ export async function addWarranty(input: z.input<typeof warrantyInput>): Promise
   const parsed = warrantyInput.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const w = parsed.data;
-  const { error } = await db
-    .from("warranties")
-    .insert({
-      order_id: w.orderId,
-      order_item_id: w.itemId,
-      kind: w.kind,
-      provider: w.provider,
-      starts_on: w.startsOn,
-      ends_on: w.endsOn,
-    });
+  const { error } = await db.from("warranties").insert({
+    order_id: w.orderId,
+    order_item_id: w.itemId,
+    kind: w.kind,
+    provider: w.provider,
+    starts_on: w.startsOn,
+    ends_on: w.endsOn,
+  });
   if (error) return databaseError(error, "The warranty could not be saved. Try again.");
   revalidatePath("/", "layout");
   return done(undefined);

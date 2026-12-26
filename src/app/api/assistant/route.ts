@@ -84,14 +84,12 @@ export async function POST(request: Request) {
               send(event);
             },
           });
-          await account.db
-            .from("ai_usage")
-            .insert({
-              feature: "assistant",
-              model: provider.model,
-              input_tokens: result.usage.inputTokens,
-              output_tokens: result.usage.outputTokens,
-            });
+          await account.db.from("ai_usage").insert({
+            feature: "assistant",
+            model: provider.model,
+            input_tokens: result.usage.inputTokens,
+            output_tokens: result.usage.outputTokens,
+          });
           if (result.stop !== "complete" || !text.trim()) {
             const note =
               result.stop === "declined"

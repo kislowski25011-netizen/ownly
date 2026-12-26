@@ -58,7 +58,7 @@ export default async function TrackingPage() {
           Orders that are placed or shipped show up here until you mark them as delivered.
         </Empty>
       ) : (
-        <ul className="grid gap-4">
+        <ul className="grid grid-cols-1 gap-4">
           {open.map((o) => (
             <li key={o.id}>
               <Panel>
@@ -74,7 +74,7 @@ export default async function TrackingPage() {
                       {o.retailer.name}, ordered {formatDay(o.orderedOn, account.locale)}
                     </p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <AddParcel orderId={o.id} />
                     <MarkDelivered id={o.id} orderedOn={o.orderedOn} today={account.today} />
                   </div>

@@ -110,14 +110,12 @@ export async function readDocument(id: string): Promise<ActionResult> {
       schema: extractionSchema,
       file: { bytes: new Uint8Array(await blob.arrayBuffer()), mimeType: doc.mime_type as AcceptedType },
     });
-    await account.db
-      .from("ai_usage")
-      .insert({
-        feature: "extraction",
-        model: provider.model,
-        input_tokens: usage.inputTokens,
-        output_tokens: usage.outputTokens,
-      });
+    await account.db.from("ai_usage").insert({
+      feature: "extraction",
+      model: provider.model,
+      input_tokens: usage.inputTokens,
+      output_tokens: usage.outputTokens,
+    });
     if (!data) throw new Error("no usable output");
     const { error } = await account.db
       .from("documents")
