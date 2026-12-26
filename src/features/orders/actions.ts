@@ -97,6 +97,44 @@ export async function markDelivered(id: string, on: string): Promise<ActionResul
   return done(undefined);
 }
 
+const shopInput = z.object({
+  id: uuid,
+  website: z
+    .string()
+    .trim()
+    .max(200)
+    .transform((v) =>
+      v
+        .replace(/^https?:\/\//i, "")
+        .replace(/\/+$/, "")
+        .toLowerCase(),
+    )
+    .refine(
+      (v) => v === "" || /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/[^\s"'<>\\]*)?$/.test(v),
+      "Enter an address like shop.de.",
+    ),
+  days: z.number().int().min(0).max(730, "Enter up to 730 days.").nullable(),
+  basis: z.enum(["delivery", "dispatch", "order"]),
+});
+
+/** Saves the user's own version of a shop. Their other orders from it follow the same rule. */
+export async function saveShop(input: z.input<typeof shopInput>): Promise<ActionResult> {
+  const { db } = await requireUser();
+  const parsed = shopInput.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const s = parsed.data;
+  const { error } = await db.rpc("save_retailer", {
+    p_id: s.id,
+    p_website: s.website,
+    // The generated type leaves out that an empty period is allowed.
+    p_days: s.days as number,
+    p_basis: s.basis,
+  });
+  if (error) return databaseError(error, "The shop could not be saved. Try again.");
+  revalidatePath("/", "layout");
+  return done(undefined);
+}
+
 const warrantyInput = z
   .object({
     orderId: uuid,

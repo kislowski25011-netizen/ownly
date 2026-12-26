@@ -33,7 +33,10 @@ export function Dialog({
 }) {
   const [own, setOwn] = useState(false);
   const isOpen = open ?? own;
-  const change = onOpenChange ?? setOwn;
+  const change = (next: boolean) => {
+    setOwn(next);
+    onOpenChange?.(next);
+  };
   return (
     <Radix.Root open={isOpen} onOpenChange={change}>
       {trigger && <Radix.Trigger asChild>{trigger}</Radix.Trigger>}

@@ -311,6 +311,20 @@ isOneToOne: false
       referencedColumns: ["id","user_id"]
     }
                   ]
+                },"sent_reminders": {
+                  Row: {
+                    "notice_key": string,"sent_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "notice_key": string,"sent_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "notice_key"?: string,"sent_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"shipment_events": {
                   Row: {
                     "description": string | null,"id": string,"location": string | null,"occurred_at": string,"shipment_id": string,"source": string,"status": string,"user_id": string
@@ -367,14 +381,14 @@ isOneToOne: false
                   ]
                 },"user_preferences": {
                   Row: {
-                    "ai_consent_at": string | null,"reminder_days": number,"updated_at": string,"user_id": string
+                    "ai_consent_at": string | null,"email_reminders": boolean,"reminder_days": number,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ai_consent_at"?: string | null,"reminder_days"?: number,"updated_at"?: string,"user_id": string
+                    "ai_consent_at"?: string | null,"email_reminders"?: boolean,"reminder_days"?: number,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "ai_consent_at"?: string | null,"reminder_days"?: number,"updated_at"?: string,"user_id"?: string
+                    "ai_consent_at"?: string | null,"email_reminders"?: boolean,"reminder_days"?: number,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -446,10 +460,16 @@ isOneToOne: false
 "save_order":
 { Args: { "p_id"?: string,"p_items": Json,"p_order": Json }; Returns: string
                            },
+"save_retailer":
+{ Args: { "p_basis": string,"p_days": number,"p_id": string,"p_website": string }; Returns: string
+                           },
 "search_orders":
 { Args: { "p_category"?: string,"p_from"?: string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_retailer"?: string,"p_sort"?: string,"p_status"?: string,"p_to"?: string }; Returns: {
               "id": string,"total_count": number
             }[]
+                           },
+"set_month_budgets":
+{ Args: { "p_currency": string,"p_months": Json }; Returns: undefined
                            }
           }
           Enums: {

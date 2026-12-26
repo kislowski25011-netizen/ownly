@@ -1,0 +1,173 @@
+"use client";
+
+import { CornerDownLeft, FileText, PackageOpen, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Dialog as Radix } from "radix-ui";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { NAV, SETTINGS } from "@/components/layout/nav-items";
+import { cn } from "@/lib/utils";
+import type { SearchHit } from "./types";
+
+const PAGES: SearchHit[] = [
+  { kind: "page", href: "/orders/new", title: "Add order" },
+  { kind: "page", href: "/documents?upload=1", title: "Add document" },
+  ...[...NAV, SETTINGS].map((n) => ({ kind: "page" as const, href: n.href, title: n.label })),
+];
+const ICONS = { order: PackageOpen, document: FileText, page: CornerDownLeft };
+const GROUPS = { order: "Orders", document: "Documents", page: "Go to" };
+
+/** Finds orders, documents and pages from anywhere. Opens with Cmd or Ctrl and K. */
+export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        onOpenChange(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onOpenChange]);
+  return (
+    <Radix.Root open={open} onOpenChange={onOpenChange}>
+      <Radix.Portal>
+        <Radix.Overlay className="fixed inset-0 z-50 animate-fade bg-overlay" />
+        <Radix.Content
+          aria-describedby={undefined}
+          className="fixed inset-x-3 top-3 z-50 mx-auto max-w-xl animate-pop overflow-hidden rounded-lg bg-surface shadow-float sm:top-[14vh]"
+        >
+          <Radix.Title className="sr-only">Search</Radix.Title>
+          <SearchPanel close={() => onOpenChange(false)} />
+        </Radix.Content>
+      </Radix.Portal>
+    </Radix.Root>
+  );
+}
+
+type Found = { query: string; hits: SearchHit[]; failed?: boolean };
+
+function SearchPanel({ close }: { close: () => void }) {
+  const router = useRouter();
+  const id = useId();
+  const list = useRef<HTMLUListElement>(null);
+  const [text, setText] = useState("");
+  const [found, setFound] = useState<Found>({ query: "", hits: [] });
+  const [active, setActive] = useState(0);
+  const query = text.trim();
+  const searching = query.length >= 2 && found.query !== query;
+
+  useEffect(() => {
+    if (query.length < 2) return;
+    const abort = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal: abort.signal });
+        if (!response.ok) throw new Error(String(response.status));
+        setFound({ query, hits: (await response.json()) as SearchHit[] });
+      } catch {
+        if (!abort.signal.aborted) setFound({ query, hits: [], failed: true });
+      }
+    }, 160);
+    return () => {
+      clearTimeout(timer);
+      abort.abort();
+    };
+  }, [query]);
+
+  const pages = PAGES.filter((p) => p.title.toLowerCase().includes(query.toLowerCase()));
+  // Earlier results stay while the next ones load, so the list does not flicker.
+  const hits = [...(query.length < 2 ? [] : found.hits), ...pages];
+  const current = Math.min(active, hits.length - 1);
+
+  const go = (hit: SearchHit | undefined) => {
+    if (!hit) return;
+    close();
+    router.push(hit.href);
+  };
+  const onKeyDown = (e: KeyboardEvent) => {
+    const move = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (move && hits.length) {
+      e.preventDefault();
+      const next = (current + move + hits.length) % hits.length;
+      setActive(next);
+      list.current?.querySelector(`[data-index="${next}"]`)?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      // Enter right after typing must not open a result of the previous search.
+      if (!searching) go(hits[current]);
+    }
+  };
+
+  return (
+    <>
+      <div className="flex items-center gap-3 border-b px-4">
+        <Search aria-hidden className="size-5 shrink-0 text-muted" />
+        <input
+          role="combobox"
+          aria-label="Search orders, documents and pages"
+          aria-expanded={hits.length > 0}
+          aria-controls={`${id}-list`}
+          aria-activedescendant={hits.length ? `${id}-${current}` : undefined}
+          aria-autocomplete="list"
+          autoComplete="off"
+          placeholder="Search product, shop or document"
+          maxLength={100}
+          className="h-14 min-w-0 flex-1 bg-transparent text-[1rem] outline-none placeholder:text-muted"
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            setActive(0);
+          }}
+          onKeyDown={onKeyDown}
+        />
+        <Radix.Close className="rounded-sm px-2 py-1 text-sm text-muted hover:text-ink">Close</Radix.Close>
+      </div>
+      <p role="status" className="sr-only">
+        {searching ? "Searching" : query.length >= 2 ? `${found.hits.length} results` : ""}
+      </p>
+      {!searching && query.length >= 2 && found.hits.length === 0 && (
+        <p className="px-4 pt-4 text-sm text-muted">
+          {found.failed ? "The search did not answer. Check your connection." : `Nothing saved matches "${query}".`}
+        </p>
+      )}
+      <ul
+        ref={list}
+        id={`${id}-list`}
+        role="listbox"
+        aria-label="Results"
+        className="max-h-[60dvh] overflow-y-auto p-2"
+      >
+        {hits.map((hit, n) => {
+          const Icon = ICONS[hit.kind];
+          return (
+            <li key={`${hit.kind}${hit.href}`} role="presentation">
+              {hits[n - 1]?.kind !== hit.kind && (
+                <p aria-hidden className="px-3 pt-2 pb-1 text-xs text-muted">
+                  {GROUPS[hit.kind]}
+                </p>
+              )}
+              <div
+                id={`${id}-${n}`}
+                data-index={n}
+                role="option"
+                aria-selected={n === current}
+                onPointerMove={() => setActive(n)}
+                onClick={() => go(hit)}
+                className={cn(
+                  "flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 py-1.5",
+                  n === current && "bg-sunken",
+                )}
+              >
+                <Icon aria-hidden className="size-4 shrink-0 text-muted" />
+                <span className="min-w-0">
+                  <span className="block truncate">{hit.title}</span>
+                  {hit.detail && <span className="block truncate text-sm text-muted">{hit.detail}</span>}
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}

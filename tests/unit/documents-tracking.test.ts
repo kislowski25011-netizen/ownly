@@ -28,14 +28,14 @@ describe("extraction", () => {
     shipping: "4.90",
     discount: null,
     vat: "16.75",
-    items: [{ name: "Lamp", quantity: 2, unit_price: "50.00" }],
+    items: [{ name: "Lamp", quantity: 2, unit_price: "50.00", category: null }],
   };
   it("turns printed values into cents", () => {
     expect(normalizeExtraction(raw, "EUR", "2026-06-01")).toMatchObject({
       currency: "EUR",
       totalMinor: 10490,
       shippingMinor: 490,
-      items: [{ quantity: 2, unitPriceMinor: 5000 }],
+      items: [{ quantity: 2, unitPriceMinor: 5000, category: "home" }],
       checks: [],
     });
   });
@@ -52,7 +52,7 @@ describe("extraction", () => {
         ...raw,
         order_date: "2031-01-01",
         currency: "Euro",
-        items: [{ name: "x".repeat(500), quantity: -3, unit_price: "free" }],
+        items: [{ name: "x".repeat(500), quantity: -3, unit_price: "free", category: null }],
       },
       "EUR",
       "2026-06-01",

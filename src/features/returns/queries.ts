@@ -11,7 +11,12 @@ const FIELDS = `
 ` as const;
 
 async function select(account: Account, id?: string) {
-  let query = account.db.from("returns").select(FIELDS).order("created_at", { ascending: false }).limit(200);
+  let query = account.db
+    .from("returns")
+    .select(FIELDS)
+    .eq("user_id", account.userId)
+    .order("created_at", { ascending: false })
+    .limit(200);
   if (id) query = query.eq("id", id);
   const { data, error } = await query;
   if (error) throw new Error(`Could not load returns (${error.code}).`);

@@ -12,12 +12,17 @@ import { formatMoney } from "@/lib/money";
 export async function loadOverview(account: Account) {
   const month = monthOf(account.today);
   const range = monthRange(month);
-  const [orders, returns, budgets, categories, review, dismissed] = await Promise.all([
+  const [orders, returns, budgets, categories, review, documents, dismissed] = await Promise.all([
     currentOrders(account),
     listReturns(account),
     loadBudgets(account),
     listCategories(account),
     account.db.from("documents").select("id, title").eq("extraction_status", "extracted").limit(20),
+    account.db
+      .from("documents")
+      .select("id, title, kind, created_at")
+      .order("created_at", { ascending: false })
+      .limit(3),
     account.db.from("dismissed_notices").select("notice_key"),
   ]);
   // A custom budget period can start before the months shown here.
@@ -51,6 +56,11 @@ export async function loadOverview(account: Account) {
     }).filter((n) => !hidden.has(n.key)),
     onTheWay: orders.filter((o) => o.status === "ordered" || o.status === "shipped"),
     recent: orders.filter((o) => o.status === "delivered").slice(0, 5),
+    deadlines: orders
+      .filter((o) => o.returns.length === 0 && (o.returnWindow.state === "open" || o.returnWindow.state === "due_soon"))
+      .sort((a, b) => a.returnWindow.deadline!.localeCompare(b.returnWindow.deadline!))
+      .slice(0, 4),
+    documents: documents.data ?? [],
     openRefundMinor: returns
       .filter((r) => r.refund?.status === "pending" && r.order.currency === account.currency)
       .reduce((s, r) => s + (r.refund?.expectedMinor ?? 0), 0),
@@ -80,4 +90,3 @@ export async function loadOverview(account: Account) {
     hasSamples: orders.some((o) => o.isSample),
   };
 }
-export type Overview = Awaited<ReturnType<typeof loadOverview>>;

@@ -10,6 +10,7 @@ import { getAccount } from "@/features/account/context";
 import { UploadButton } from "@/features/documents/components/upload";
 import { DOCUMENT_LABELS, WARRANTY_LABELS, type DocumentKind, type WarrantyKind } from "@/features/documents/kinds";
 import { AddWarranty, MarkDelivered, OrderMenu, RemoveWarranty } from "@/features/orders/components/order-actions";
+import { ShopDialog } from "@/features/orders/components/shop-dialog";
 import { buildLifeline, orderHeadline } from "@/features/orders/lifeline";
 import { getOrder, listCategories } from "@/features/orders/queries";
 import { ORDER_LABELS } from "@/features/orders/status";
@@ -190,7 +191,10 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
 
         <aside aria-label="Details" className="grid min-w-0 content-start gap-10 md:grid-cols-2 lg:grid-cols-1">
           <section>
-            <h2 className="mb-3 flex min-h-9 items-center text-lg">Return window</h2>
+            <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
+              <h2 className="text-lg">Return window</h2>
+              {!order.isSample && <ShopDialog key={order.retailer.id} shop={order.retailer} />}
+            </div>
             {w.deadline ? (
               <p className="font-medium">
                 {w.state === "passed" ? "Ended" : "Until"} {day(w.deadline)}
@@ -206,7 +210,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
               </p>
             )}
             <p className="mt-1 text-sm text-muted">{w.explanation}</p>
-            {w.basis === "retailer" && !order.retailer.checkedOn && (
+            {w.basis === "retailer" && !order.retailer.own && !order.retailer.checkedOn && (
               <p className="mt-1 text-sm text-muted">
                 Source: {order.retailer.policySource}. Not confirmed with the shop.
               </p>

@@ -1,6 +1,7 @@
 import "server-only";
 import type { Account } from "@/features/account/context";
-import type { IsoDate } from "@/lib/dates";
+import { isMonth, monthOf, monthRange, type IsoDate } from "@/lib/dates";
+import { formatMonth } from "@/lib/format";
 import type { Budget, SpendingOrder } from "./calculations";
 
 const PAGE = 500;
@@ -35,6 +36,12 @@ export async function loadSpendingOrders(account: Account, from: IsoDate, to: Is
   }
 }
 
+function exactMonth(start: IsoDate | null, end: IsoDate | null) {
+  if (!start || !end) return null;
+  const range = monthRange(monthOf(start));
+  return start === range.start && end === range.end ? monthOf(start) : null;
+}
+
 export async function loadBudgets(account: Account): Promise<Budget[]> {
   const { data, error } = await account.db
     .from("budgets")
@@ -43,7 +50,9 @@ export async function loadBudgets(account: Account): Promise<Budget[]> {
   if (error) throw new Error("Could not load budgets.");
   return data.map((b) => ({
     id: b.id,
-    label: b.label,
+    // A month budget stores its month instead of a name, so the name can follow the interface language.
+    label: isMonth(b.label) ? formatMonth(b.label) : b.label,
+    month: exactMonth(b.starts_on, b.ends_on),
     startsOn: b.starts_on,
     endsOn: b.ends_on,
     amountMinor: b.amount_minor,

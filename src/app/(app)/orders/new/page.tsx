@@ -18,6 +18,7 @@ export default async function NewOrderPage({ searchParams }: PageProps<"/orders/
     uuid.safeParse(documentId).success ? getDocument(account, documentId as string) : null,
   ]);
   const read = document?.extractionStatus === "extracted" ? (document.extracted as Extracted | null) : null;
+  const categoryId = (slug?: string | null) => categories.find((c) => c.slug === slug)?.id ?? "";
   const draft: OrderDraft = {
     documentId: document && !document.order ? document.id : undefined,
     retailerName: read?.retailer ?? "",
@@ -32,7 +33,12 @@ export default async function NewOrderPage({ searchParams }: PageProps<"/orders/
     returnDeadline: "",
     notes: "",
     items: read?.items.length
-      ? read.items.map((i) => ({ name: i.name, quantity: i.quantity, price: i.unitPriceMinor, categoryId: "" }))
+      ? read.items.map((i) => ({
+          name: i.name,
+          quantity: i.quantity,
+          price: i.unitPriceMinor,
+          categoryId: categoryId(i.category),
+        }))
       : [{ name: "", quantity: 1, price: null, categoryId: "" }],
   };
   return (

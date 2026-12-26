@@ -69,7 +69,7 @@ export type ReturnPolicyInput = {
   orderedOn: IsoDate;
   deliveredOn: IsoDate | null;
   returnDeadline: IsoDate | null;
-  retailer: { name: string; windowDays: number | null; basis: string; checkedOn: IsoDate | null };
+  retailer: { name: string; windowDays: number | null; basis: string; checkedOn: IsoDate | null; own?: boolean };
 };
 
 export function getReturnWindow(
@@ -94,13 +94,14 @@ export function getReturnWindow(
 
   if (order.returnDeadline) return resolve(order.returnDeadline, "user", "You entered this date from the shop.");
 
-  const { windowDays, basis, name } = order.retailer;
+  const { windowDays, basis, name, own } = order.retailer;
   if (windowDays !== null) {
+    const rule = own ? `Counted with the rule you saved: ${name} allows` : `Estimated: ${name} usually allows`;
     if (basis === "order") {
       return resolve(
         addDays(order.orderedOn, windowDays),
         "retailer",
-        `Estimated: ${name} usually allows ${windowDays} days from the order date. Check the shop's policy for this item.`,
+        `${rule} ${windowDays} days from the order date. Check the shop's policy for this item.`,
       );
     }
     if (order.deliveredOn) {
@@ -110,7 +111,7 @@ export function getReturnWindow(
       return resolve(
         addDays(start, windowDays),
         "retailer",
-        `Estimated: ${name} usually allows ${windowDays} days from ${from}. Check the shop's policy for this item.`,
+        `${rule} ${windowDays} days from ${from}. Check the shop's policy for this item.`,
       );
     }
     return {
@@ -119,7 +120,7 @@ export function getReturnWindow(
       daysLeft: null,
       basis: "retailer",
       estimated: true,
-      explanation: `Starts once the order is delivered. ${name} usually allows ${windowDays} days.`,
+      explanation: `Starts once the order is delivered. ${name} ${own ? "allows" : "usually allows"} ${windowDays} days${own ? ", as you saved" : ""}.`,
     };
   }
 

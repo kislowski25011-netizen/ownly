@@ -1,4 +1,4 @@
-import { PackageOpen } from "lucide-react";
+import { FileText, PackageOpen } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BarChart, Meter } from "@/components/ui/bar-chart";
@@ -12,6 +12,7 @@ import { loadOverview } from "@/features/overview/queries";
 import { LoadSamples, RemoveSamples } from "@/features/samples/buttons";
 import { formatDay, formatMonth } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -114,6 +115,7 @@ export default async function OverviewPage() {
                     ? `${money(budget.remainingMinor, budget.budget.currency)} left of ${money(budget.budget.amountMinor, budget.budget.currency)}`
                     : `${money(-budget.remainingMinor, budget.budget.currency)} over ${money(budget.budget.amountMinor, budget.budget.currency)}`}
                   {budget.budget.label &&
+                    !budget.budget.month &&
                     `, ${budget.budget.label} until ${formatDay(budget.range.end, account.locale)}`}
                 </p>
               </div>
@@ -139,6 +141,32 @@ export default async function OverviewPage() {
           </section>
 
           <div className="grid content-start gap-10">
+            {data.deadlines.length > 0 && (
+              <section>
+                <h2 className="mb-2 text-lg">Return until</h2>
+                <ul className="grid gap-1">
+                  {data.deadlines.map((o) => (
+                    <li key={o.id}>
+                      <Link
+                        href={`/orders/${o.id}`}
+                        className="-mx-2 flex items-baseline justify-between gap-3 rounded-md px-2 py-1.5 hover:bg-sunken"
+                      >
+                        <span className="min-w-0 truncate">{o.title}</span>
+                        <span
+                          className={cn(
+                            "shrink-0 text-sm",
+                            o.returnWindow.state === "due_soon" ? "font-medium text-warning" : "text-muted",
+                          )}
+                        >
+                          {formatDay(o.returnWindow.deadline!, account.locale)}
+                          {o.returnWindow.estimated && " (est.)"}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             {data.openReturns > 0 && (
               <section>
                 <h2 className="mb-1 text-lg">Money coming back</h2>
@@ -153,6 +181,27 @@ export default async function OverviewPage() {
                     Check returns
                   </Link>
                 </p>
+              </section>
+            )}
+            {data.documents.length > 0 && (
+              <section>
+                <h2 className="mb-2 text-lg">New documents</h2>
+                <ul className="grid gap-1">
+                  {data.documents.map((d) => (
+                    <li key={d.id}>
+                      <Link
+                        href={`/documents/${d.id}`}
+                        className="-mx-2 flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-sunken"
+                      >
+                        <FileText aria-hidden className="size-4 shrink-0 text-muted" />
+                        <span className="min-w-0 truncate">{d.title}</span>
+                        <span className="ml-auto shrink-0 text-sm text-muted">
+                          {formatDay(d.created_at.slice(0, 10), account.locale)}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </section>
             )}
             {data.insights.length > 0 && (

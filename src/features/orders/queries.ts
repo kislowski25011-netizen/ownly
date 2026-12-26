@@ -8,7 +8,7 @@ import type { OrderStatus } from "./status";
 const SUMMARY = `
   id, order_number, status, ordered_on, delivered_on, currency, shipping_minor, discount_minor, total_minor,
   return_deadline, notes, source, is_sample, created_at,
-  retailer:retailers (id, name, website, return_window_days, return_window_basis, policy_source, policy_checked_on),
+  retailer:retailers (id, user_id, name, website, return_window_days, return_window_basis, policy_source, policy_checked_on),
   items:order_items (id, position, name, quantity, unit_price_minor, category_id),
   shipments (id, carrier, tracking_number, status, status_source, estimated_delivery_on, last_synced_at, events:shipment_events (id, status, description, location, occurred_at, source)),
   returns (id, status, created_at),
@@ -42,6 +42,7 @@ export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country
     basis: row.retailer.return_window_basis,
     checkedOn: row.retailer.policy_checked_on,
     policySource: row.retailer.policy_source,
+    own: row.retailer.user_id !== null,
   };
   return {
     id: row.id,
@@ -166,6 +167,7 @@ export async function currentOrders(account: Account) {
   const { data, error } = await account.db
     .from("orders")
     .select(SUMMARY)
+    .eq("user_id", account.userId)
     .neq("status", "cancelled")
     .order("ordered_on", { ascending: false })
     .limit(200);
@@ -182,7 +184,7 @@ export async function listRetailers(account: Account) {
 export async function listCategories(account: Account) {
   const { data, error } = await account.db
     .from("spending_categories")
-    .select("id, name")
+    .select("id, slug, name")
     .order("sort_order")
     .order("name");
   if (error) throw new Error("Could not load categories.");

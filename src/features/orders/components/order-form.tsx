@@ -12,6 +12,7 @@ import { useAction } from "@/components/ui/use-action";
 import { CARRIERS, suggestCarrier, type CarrierId } from "@/features/tracking/carriers";
 import { CURRENCIES, formatMoney, type Minor } from "@/lib/money";
 import { saveOrder } from "../actions";
+import { suggestCategory } from "../categories";
 import { suggestedTotal } from "../total";
 import { ORDER_LABELS, ORDER_STATUSES, type OrderStatus } from "../status";
 
@@ -43,7 +44,7 @@ export function OrderForm({
 }: {
   draft: OrderDraft;
   retailers: string[];
-  categories: { id: string; name: string }[];
+  categories: { id: string; slug: string; name: string }[];
   locale: string;
   today: string;
   documentTitle?: string;
@@ -232,6 +233,11 @@ export function OrderForm({
                       {...p}
                       value={item.name}
                       onChange={(e) => setItem(item.key, { name: e.target.value })}
+                      onBlur={() => {
+                        const slug = item.categoryId ? null : suggestCategory(item.name);
+                        const found = categories.find((c) => c.slug === slug);
+                        if (found) setItem(item.key, { categoryId: found.id });
+                      }}
                       maxLength={200}
                       autoComplete="off"
                     />

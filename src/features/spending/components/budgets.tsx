@@ -1,13 +1,14 @@
 "use client";
 
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton, Dialog } from "@/components/ui/dialog";
 import { Field, FormError, Input, MoneyInput } from "@/components/ui/field";
 import { useAction } from "@/components/ui/use-action";
 import type { Minor } from "@/lib/money";
-import { deleteBudget, savePeriodBudget, setDefaultBudget } from "../actions";
+import { formatMonth } from "@/lib/format";
+import { deleteBudget, savePeriodBudget, setDefaultBudget, setMonthBudgets } from "../actions";
 
 export function DefaultBudget({
   amount,
@@ -48,6 +49,84 @@ export function DefaultBudget({
           <FormError>{Object.keys(fields).length ? undefined : error}</FormError>
           <Button type="submit" pending={pending}>
             Save budget
+          </Button>
+        </form>
+      )}
+    </Dialog>
+  );
+}
+
+/** Different amounts for different months, entered together. An empty month keeps the usual budget. */
+export function MonthBudgets({
+  months,
+  usual,
+  currency,
+  locale,
+}: {
+  months: { month: string; amount: Minor | null }[];
+  usual: string | null;
+  currency: string;
+  locale: string;
+}) {
+  const { run, pending, error, fields } = useAction();
+  const [amounts, setAmounts] = useState(months);
+  return (
+    <Dialog
+      title="Budgets by month"
+      description={
+        usual
+          ? `Enter an amount where a month should differ. Empty months keep your usual ${usual}.`
+          : "Enter an amount for the months you want to limit. Leave the others empty."
+      }
+      onOpenChange={(open) => open && setAmounts(months)}
+      trigger={
+        <Button variant="secondary" size="sm">
+          <CalendarDays aria-hidden />
+          Plan months
+        </Button>
+      }
+    >
+      {(close) => (
+        <form
+          noValidate
+          className="grid gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(
+              () =>
+                setMonthBudgets({
+                  currency,
+                  months: amounts.map((m) => ({ month: m.month, amountMinor: m.amount })),
+                }),
+              { success: "Budgets saved", onSuccess: close },
+            );
+          }}
+        >
+          <div className="grid gap-3">
+            {amounts.map((m, n) => (
+              <Field
+                key={m.month}
+                label={formatMonth(m.month)}
+                error={fields[`months.${n}.amountMinor`]}
+                className="grid-cols-[minmax(0,1fr)_10rem] items-center"
+              >
+                {(p) => (
+                  <MoneyInput
+                    {...p}
+                    value={m.amount}
+                    currency={currency}
+                    locale={locale}
+                    onValue={(amount) =>
+                      setAmounts((prev) => prev.map((x) => (x.month === m.month ? { ...x, amount } : x)))
+                    }
+                  />
+                )}
+              </Field>
+            ))}
+          </div>
+          <FormError>{Object.keys(fields).length ? undefined : error}</FormError>
+          <Button type="submit" pending={pending}>
+            Save budgets
           </Button>
         </form>
       )}

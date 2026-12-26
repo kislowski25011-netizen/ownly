@@ -15,6 +15,8 @@ export type SpendingOrder = {
 export type Budget = {
   id: string;
   label: string | null;
+  /** Set when the budget covers exactly one calendar month. */
+  month: Month | null;
   startsOn: IsoDate | null;
   endsOn: IsoDate | null;
   amountMinor: Minor;
@@ -120,12 +122,10 @@ export function activeBudget(budgets: Budget[], orders: SpendingOrder[], day: Is
   return fallback ? measure(fallback, monthRange(day.slice(0, 7)), orders) : null;
 }
 
-/** For a month view: a period that is exactly this month wins over the default. */
+/** For a month view: the budget made for this month wins over the default. */
 export function monthBudget(budgets: Budget[], orders: SpendingOrder[], month: Month): BudgetStatus | null {
   const range = monthRange(month);
-  const match =
-    budgets.find((b) => b.startsOn === range.start && b.endsOn === range.end) ??
-    budgets.find((b) => b.startsOn === null);
+  const match = budgets.find((b) => b.month === month) ?? budgets.find((b) => b.startsOn === null);
   return match ? measure(match, range, orders) : null;
 }
 

@@ -16,7 +16,7 @@ import {
   spendByMonth,
   totalSpend,
 } from "@/features/spending/calculations";
-import { DefaultBudget, PeriodBudget, RemoveBudget } from "@/features/spending/components/budgets";
+import { DefaultBudget, MonthBudgets, PeriodBudget, RemoveBudget } from "@/features/spending/components/budgets";
 import { loadBudgets, loadSpendingOrders } from "@/features/spending/queries";
 import { isMonth, monthOf, monthRange, shiftMonth } from "@/lib/dates";
 import { formatDate, formatDay, formatMonth } from "@/lib/format";
@@ -24,14 +24,21 @@ import { formatMoney } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Spending" };
 
+/** Budgets can be planned this far ahead. */
+const MONTHS_AHEAD = 11;
+
 export default async function SpendingPage({ searchParams }: PageProps<"/spending">) {
   const { month: asked } = await searchParams;
   const account = await getAccount();
   const thisMonth = monthOf(account.today);
-  const month = isMonth(asked) && asked <= thisMonth ? asked : thisMonth;
+  const lastMonth = shiftMonth(thisMonth, MONTHS_AHEAD);
+  const month = isMonth(asked) && asked <= lastMonth ? asked : thisMonth;
   const range = monthRange(month);
   const [budgets, categories] = await Promise.all([loadBudgets(account), listCategories(account)]);
-  const periods = budgets.filter((b) => b.startsOn && b.endsOn);
+  const periods = budgets.filter((b) => b.startsOn && b.endsOn && !b.month);
+  const single = budgets.filter((b) => b.month && b.month >= thisMonth).reverse();
+  // Six months fit in the dialog. It starts at the month on screen when that one would not be included.
+  const planFrom = month < thisMonth || month > shiftMonth(thisMonth, 5) ? month : thisMonth;
   const from = [monthRange(shiftMonth(month, -11)).start, ...periods.map((p) => p.startsOn!)].sort()[0];
   const to = [range.end, ...periods.map((p) => p.endsOn!)].sort().at(-1)!;
   const orders = await loadSpendingOrders(account, from, to);
@@ -73,7 +80,7 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
               </Link>
             </Button>
             <span className="min-w-32 text-center font-medium">{formatMonth(month)}</span>
-            {month < thisMonth ? (
+            {month < lastMonth ? (
               <Button asChild variant="quiet" size="icon">
                 <Link href={`/spending?month=${shiftMonth(month, 1)}`} aria-label="Next month" scroll={false}>
                   <ChevronRight aria-hidden />
@@ -94,7 +101,11 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
             </p>
             <p className="mt-2 text-muted">
               {inMonth.length === 0 ? (
-                "No orders this month."
+                month > thisMonth ? (
+                  "This month has not started yet."
+                ) : (
+                  "No orders this month."
+                )
               ) : (
                 <>
                   {inMonth.length === 1 ? "1 order" : `${inMonth.length} orders`}
@@ -229,7 +240,7 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
                   {defaultBudget ? money(defaultBudget.amountMinor, defaultBudget.currency) : "Not set"}
                 </span>
               </p>
-              <span className="flex">
+              <span className="flex shrink-0">
                 <DefaultBudget
                   amount={defaultBudget?.amountMinor ?? null}
                   currency={account.currency}
@@ -238,6 +249,23 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
                 {defaultBudget && <RemoveBudget id={defaultBudget.id} name="monthly budget" />}
               </span>
             </div>
+            {single.length > 0 && (
+              <ul className="border-b py-2">
+                {single.map((b) => (
+                  <li key={b.id}>
+                    <Link
+                      href={`/spending?month=${b.month}`}
+                      scroll={false}
+                      aria-current={b.month === month ? "true" : undefined}
+                      className="-mx-2 flex justify-between gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-sunken aria-[current]:font-medium"
+                    >
+                      <span>{b.label}</span>
+                      <span>{money(b.amountMinor, b.currency)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
             <ul>
               {periods.map((b) => {
                 const status = periodStatus(b, orders)!;
@@ -273,7 +301,17 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
                 );
               })}
             </ul>
-            <div className="mt-3">
+            <div className="mt-3 flex flex-wrap gap-2">
+              <MonthBudgets
+                key={planFrom}
+                months={Array.from({ length: 6 }, (_, i) => {
+                  const m = shiftMonth(planFrom, i);
+                  return { month: m, amount: budgets.find((b) => b.month === m)?.amountMinor ?? null };
+                })}
+                usual={defaultBudget ? money(defaultBudget.amountMinor, defaultBudget.currency) : null}
+                currency={account.currency}
+                locale={account.locale}
+              />
               <PeriodBudget
                 period={{ label: "", startsOn: account.today, endsOn: monthRange(thisMonth).end, amount: null }}
                 currency={account.currency}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, Ellipsis, FilePlus, LogOut, Plus, ShoppingBag } from "lucide-react";
+import { ChevronsUpDown, Ellipsis, FilePlus, LogOut, Plus, Search, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -8,6 +8,7 @@ import { Button, buttonStyles } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Menu, MenuItem, MenuSeparator } from "@/components/ui/menu";
 import { signOut } from "@/features/auth/actions";
+import { SearchDialog } from "@/features/search/search-dialog";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { isActive, NAV, SETTINGS, type NavItem } from "./nav-items";
@@ -18,8 +19,8 @@ function SideLink({ item, active }: { item: NavItem; active: boolean }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-10 items-center gap-3 rounded-md px-3 text-sm transition-colors",
-        active ? "bg-surface font-medium text-ink shadow-lift" : "text-muted hover:bg-sunken hover:text-ink",
+        "relative flex h-10 items-center gap-3 rounded-md px-3 text-sm transition-colors",
+        active ? "font-medium text-ink" : "text-muted hover:bg-sunken hover:text-ink",
       )}
     >
       <item.icon aria-hidden className={cn("size-[18px]", active && "text-accent")} strokeWidth={1.8} />
@@ -51,6 +52,8 @@ export function Shell({ name, email, children }: { name: string | null; email: s
   const pathname = usePathname();
   const [more, setMore] = useState(false);
   const [add, setAdd] = useState(false);
+  const [search, setSearch] = useState(false);
+  const activeIndex = NAV.findIndex((n) => isActive(pathname, n.href));
   const tabs = [NAV[0], NAV[1], NAV[3]];
   const rest = [...NAV.filter((n) => !tabs.includes(n)), SETTINGS];
 
@@ -71,7 +74,28 @@ export function Shell({ name, email, children }: { name: string | null; email: s
           <Plus aria-hidden />
           Add order
         </Link>
-        <nav aria-label="Main" className="grid gap-0.5">
+        <button
+          type="button"
+          onClick={() => setSearch(true)}
+          aria-keyshortcuts="Control+K Meta+K"
+          className="mb-3 flex h-10 items-center gap-3 rounded-md px-3 text-sm text-muted transition-colors hover:bg-sunken hover:text-ink"
+        >
+          <Search aria-hidden className="size-[18px]" strokeWidth={1.8} />
+          Search
+          <kbd aria-hidden className="ml-auto rounded-sm border px-1.5 font-sans text-xs">
+            Ctrl K
+          </kbd>
+        </button>
+        <nav aria-label="Main" className="relative grid gap-0.5">
+          {/* One marker for all links: it slides to the page you open. Each row is 2.5rem plus the gap. */}
+          <span
+            aria-hidden
+            className={cn(
+              "absolute inset-x-0 top-0 h-10 rounded-md bg-surface shadow-lift transition-[translate,opacity] duration-300 ease-out",
+              activeIndex < 0 && "opacity-0",
+            )}
+            style={{ translate: `0 calc(${Math.max(0, activeIndex)} * 2.625rem)` }}
+          />
           {NAV.map((item) => (
             <SideLink key={item.href} item={item} active={isActive(pathname, item.href)} />
           ))}
@@ -113,6 +137,15 @@ export function Shell({ name, email, children }: { name: string | null; email: s
           <Link href="/overview" className="rounded-md">
             <Logo />
           </Link>
+          <Button
+            variant="quiet"
+            size="icon"
+            aria-label="Search"
+            className="-mr-2 ml-auto"
+            onClick={() => setSearch(true)}
+          >
+            <Search aria-hidden />
+          </Button>
         </header>
         <main
           id="main"
@@ -122,6 +155,8 @@ export function Shell({ name, email, children }: { name: string | null; email: s
           {children}
         </main>
       </div>
+
+      <SearchDialog open={search} onOpenChange={setSearch} />
 
       <nav
         aria-label="Main"

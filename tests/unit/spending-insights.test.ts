@@ -56,10 +56,19 @@ describe("spending", () => {
 });
 
 describe("budgets", () => {
-  const monthly: Budget = { id: "m", label: null, startsOn: null, endsOn: null, amountMinor: 30000, currency: "EUR" };
+  const monthly: Budget = {
+    id: "m",
+    label: null,
+    month: null,
+    startsOn: null,
+    endsOn: null,
+    amountMinor: 30000,
+    currency: "EUR",
+  };
   const ramadan: Budget = {
     id: "r",
     label: "Ramadan",
+    month: null,
     startsOn: "2027-02-08",
     endsOn: "2027-03-09",
     amountMinor: 15000,
@@ -81,7 +90,8 @@ describe("budgets", () => {
   it("lets one month have its own amount", () => {
     const january: Budget = {
       id: "j",
-      label: "January",
+      label: "January 2027",
+      month: "2027-01",
       startsOn: "2027-01-01",
       endsOn: "2027-01-31",
       amountMinor: 25000,

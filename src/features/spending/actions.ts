@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { databaseError, done, fail, invalid, type ActionResult } from "@/lib/action-result";
-import { daysBetween } from "@/lib/dates";
+import { daysBetween, isMonth } from "@/lib/dates";
 import { requireUser } from "@/lib/supabase/server";
 import { currencyCode, minor, uuid } from "@/lib/validation";
 
@@ -64,6 +64,28 @@ export async function savePeriodBudget(input: z.input<typeof periodInput>): Prom
     return error.code === "23505"
       ? fail("You already have a budget for exactly these dates.")
       : databaseError(error, "The budget could not be saved. Try again.");
+  revalidatePath("/", "layout");
+  return done(undefined);
+}
+
+const monthsInput = z.object({
+  currency: currencyCode,
+  months: z
+    .array(z.object({ month: z.string().refine(isMonth), amountMinor: minor.nullable() }))
+    .min(1)
+    .max(24),
+});
+
+/** Saves several months at once. A month without an amount goes back to the usual monthly budget. */
+export async function setMonthBudgets(input: z.input<typeof monthsInput>): Promise<ActionResult> {
+  const { db } = await requireUser();
+  const parsed = monthsInput.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const { error } = await db.rpc("set_month_budgets", {
+    p_months: parsed.data.months.map((m) => ({ month: m.month, amount_minor: m.amountMinor })),
+    p_currency: parsed.data.currency,
+  });
+  if (error) return databaseError(error, "The budgets could not be saved. Try again.");
   revalidatePath("/", "layout");
   return done(undefined);
 }
