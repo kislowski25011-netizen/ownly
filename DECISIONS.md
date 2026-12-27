@@ -24,7 +24,7 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 18 | Ink and green, one typeface, the lifeline | Three other directions | See the design system | Medium | First tests |
 | 19 | CSS and React's own `<ViewTransition>` for motion | Motion, GSAP | Stable since React 19.3 and part of Next.js. Lets the line travel from a list to its order without a library. [One comparison](https://blog.logrocket.com/react-viewtransition-vs-motion-comparing-animation-approaches/) measured 39 kB less script than Motion | High | Dragging |
 | 20 | Radix with own look | shadcn/ui | The look would have been replaced anyway | High | |
-| 21 | No analytics and no error service yet | Adding them now | Nothing is online. Each one processes data | High | Before the closed test |
+| 21 | No analytics and no error service yet | Adding them now | Only the owner uses the app. Each one processes data | High | Before the closed test |
 | 22 | Shops without a confirmed period show none | Copying lists from the web | Amazon and others differ by product | High | Decided for 29 shops, see [the list](docs/research/return-periods.md) |
 | 23 | Households later | Now | Changes every access rule | Medium | Interviews with families |
 | 24 | Manual shipping status is marked "entered by you" | Invented steps | No simulated tracking | High | |
