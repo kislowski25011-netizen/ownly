@@ -64,9 +64,11 @@ export function previewReturn(
   }
   const day = order.orderedOn ?? order.deliveredOn;
   if (!day || (!order.shopName.trim() && !order.returnDeadline)) return null;
-  const input: ReturnPolicyInput = {
+  const input = {
     status: order.status,
     orderedOn: day,
+    orderedOnKnown: order.orderedOn !== null,
+    boughtFromBusiness: order.fromBusiness,
     deliveredOn: order.deliveredOn,
     returnDeadline: order.returnDeadline,
     retailer: order.shop ?? { name: order.shopName.trim(), windowDays: null, basis: "delivery" },

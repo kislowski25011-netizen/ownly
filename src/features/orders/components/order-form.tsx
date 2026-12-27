@@ -195,7 +195,8 @@ export function OrderForm({
       )
     : null;
   const note = (key: keyof Sources) =>
-    sources[key] ? (
+    // The usual currency needs no proof.
+    sources[key] && !(key === "currency" && form.currency === start.currency) ? (
       <span className="block rounded-sm bg-accent-soft px-2 py-1 text-ink">
         {t("Found:")} <q className="break-words whitespace-pre-line">{sources[key]}</q>
       </span>

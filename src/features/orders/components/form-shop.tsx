@@ -45,24 +45,24 @@ export function ShopField({
   };
 
   return (
-    <div className="grid gap-2">
-      {recent.length > 0 && (
-        <div role="group" aria-label={t("Your last shops")} className="flex flex-wrap gap-2">
-          {recent.map((name) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={wanted === name.toLowerCase()}
-              onClick={() => choose(name)}
-              className="h-11 max-w-full truncate rounded-md border border-control bg-surface px-3.5 text-sm transition-colors hover:border-ink/60 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-canvas sm:h-10"
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      )}
-      <Field label={t("Shop")} error={error} hint={hint} className="relative">
-        {(p) => (
+    <Field label={t("Shop")} error={error} hint={hint}>
+      {(p) => (
+        <>
+          {recent.length > 0 && (
+            <div role="group" aria-label={t("Your last shops")} className="mb-1 flex flex-wrap gap-2">
+              {recent.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={wanted === name.toLowerCase()}
+                  onClick={() => choose(name)}
+                  className="h-11 max-w-full truncate rounded-md border border-control bg-surface px-3.5 text-sm transition-colors hover:border-ink/60 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-canvas sm:h-10"
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="relative">
             <Input
               {...p}
@@ -125,8 +125,8 @@ export function ShopField({
                 ))}
             </ul>
           </div>
-        )}
-      </Field>
-    </div>
+        </>
+      )}
+    </Field>
   );
 }

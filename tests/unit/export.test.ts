@@ -1,3 +1,4 @@
+import { exportItem, exportOrder } from "@/features/export/records";
 import { strFromU8, unzipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { archiveNames, zipStream, type ArchiveEntry } from "@/features/export/archive";
@@ -52,5 +53,14 @@ describe("the export archive", () => {
       throw new Error("storage is gone");
     }
     await expect(read(zipStream(entries()))).rejects.toThrow();
+  });
+});
+
+describe("records in the export", () => {
+  it("leave out what nobody entered", () => {
+    expect(exportOrder({ id: "1", ordered_on: "2026-12-25", ordered_on_known: false }).ordered_on).toBeNull();
+    expect(exportOrder({ id: "1", ordered_on: "2026-12-20", ordered_on_known: true }).ordered_on).toBe("2026-12-20");
+    expect(exportItem({ name: "Cup", unit_price_minor: 0, price_known: false }).unit_price_minor).toBeNull();
+    expect(exportItem({ name: "Gift", unit_price_minor: 0, price_known: true }).unit_price_minor).toBe(0);
   });
 });
