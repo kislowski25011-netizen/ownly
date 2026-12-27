@@ -87,7 +87,7 @@ export function ResendForm({ email }: { email?: string }) {
           {(p) => <Input {...p} name="email" type="email" autoComplete="email" required />}
         </Field>
       )}
-      <Button type="submit" variant={email ? "secondary" : "primary"} pending={pending} className="justify-self-start">
+      <Button type="submit" variant={email ? "secondary" : "primary"} pending={pending}>
         {t("Send a new link")}
       </Button>
     </form>
@@ -143,12 +143,12 @@ export function LinkExpired({ reset }: { reset: boolean }) {
   );
 }
 
-function LoginFields({ state }: { state: AuthState }) {
+function LoginFields({ state, focus }: { state: AuthState; focus?: boolean }) {
   const t = useT();
   return (
     <>
       <Field label={t("Email")} error={fieldError(state, "email")}>
-        {(p) => <Input {...p} name="email" type="email" autoComplete="email" required />}
+        {(p) => <Input {...p} name="email" type="email" autoComplete="email" autoFocus={focus} required />}
       </Field>
       <Field label={t("Password")} error={fieldError(state, "password")}>
         {(p) => <Input {...p} name="password" type="password" autoComplete="current-password" required />}
@@ -169,7 +169,7 @@ export function LoginAgainForm({ onDone }: { onDone: () => void }) {
   return (
     <form ref={form} onSubmit={keepValues(action)} noValidate className="grid gap-4">
       <Problem state={state} />
-      <LoginFields state={state} />
+      <LoginFields state={state} focus />
       <Button type="submit" pending={pending}>
         {t("Log in and continue")}
       </Button>

@@ -250,7 +250,7 @@ export function createLookups(account: Account) {
       if (error) throw new Error(`Could not load warranties (${error.code}).`);
       const kindName = (kind: string) =>
         account.t.known(WARRANTY_LABELS[kind as keyof typeof WARRANTY_LABELS]?.name ?? kind);
-      const purchases = data.map((o): Guarantee & { href: string; orderedOn: IsoDate } => {
+      const purchases = data.map((o): Guarantee => {
         const items = [...o.items].sort((a, b) => a.position - b.position);
         const legalSaved = o.warranties.some((w) => w.kind === "statutory");
         const estimate = legalSaved
@@ -265,8 +265,6 @@ export function createLookups(account: Account) {
             });
         return {
           ref: `order:${o.id}`,
-          href: `/orders/${o.id}`,
-          orderedOn: o.ordered_on,
           product:
             items.length > 1
               ? account.t("{product} and {n} more", { product: items[0]!.name, n: items.length - 1 })
@@ -295,15 +293,12 @@ export function createLookups(account: Account) {
         };
       });
       return {
-        data: {
-          total: purchases.length,
-          purchases: purchases.map(({ href: _href, orderedOn: _orderedOn, ...facts }) => facts),
-        },
-        records: purchases.map((p) => ({
-          ref: p.ref,
-          href: p.href,
-          title: p.product,
-          detail: `${p.shop}, ${formatDate(p.orderedOn, account.locale)}`,
+        data: { total: purchases.length, purchases },
+        records: data.map((o, n) => ({
+          ref: `order:${o.id}`,
+          href: `/orders/${o.id}`,
+          title: purchases[n]!.product,
+          detail: `${o.retailer.name}, ${formatDate(o.ordered_on, account.locale)}`,
         })),
       };
     },

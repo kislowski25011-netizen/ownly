@@ -7,9 +7,8 @@ import { translator } from "@/i18n/translate";
 const texts = (["de", "en"] as const).map((language) => translator(language));
 
 /**
- * The last resort when even the frame of the page fails. It is built in advance, so it neither knows the language nor
- * may its scripts run (they have no nonce). Everything on it works without them: both languages and a plain link that
- * loads the same address again.
+ * The last resort when even the frame of the page fails, and with it the language and the styles. So it says everything
+ * in both languages, and a plain link loads the same address again, which works without any script.
  */
 export default function GlobalError({ error }: { error: unknown }) {
   useEffect(() => reportError(error), [error]);

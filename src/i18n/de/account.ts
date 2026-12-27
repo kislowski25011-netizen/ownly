@@ -15,7 +15,7 @@ export const account = {
 
   // Links from emails
   "Open the link from your email": "Link aus deiner E-Mail öffnen",
-  "Confirm your email address": "Bestätige deine E-Mail-Adresse",
+  "Confirm your email address": "E-Mail-Adresse bestätigen",
   "One tap and your account is ready.": "Einmal tippen, dann ist dein Konto bereit.",
   Confirm: "Bestätigen",
   "Continue to choose your new password.": "Geh weiter, um dein neues Passwort zu wählen.",
