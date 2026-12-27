@@ -8,7 +8,7 @@ import { drawHorizon, horizonWeeks, type Drawing } from "@/lib/timeline";
 import { cn } from "@/lib/utils";
 import { DrawOnce } from "./draw-once";
 import { TONE_TEXT } from "./feedback";
-import { Line, Point } from "./line";
+import { Line } from "./line";
 import { LifelineMorph } from "./lifeline";
 
 export type HorizonRow = {
@@ -40,8 +40,8 @@ const textWidth = (label: string) => label.length * 6.9 + 16;
 
 function placeLabel({ point, late, today, unknown }: Drawing, label: string, width: number) {
   const end = unknown || late ? today : (point ?? 100);
-  const fits = !unknown && point !== null && ((100 - end) / 100) * width >= textWidth(label);
-  if (fits || late) return { above: false, style: { left: `${end}%` } };
+  const fits = !unknown && (late || point !== null) && ((100 - end) / 100) * width >= textWidth(label);
+  if (fits) return { above: false, style: { left: `${end}%` } };
   // Right above its end, or from the start of the row when there is no room to the left.
   const target = unknown ? 100 : end;
   return (target / 100) * width >= textWidth(label)
@@ -76,14 +76,14 @@ function Row({ row, today, weeks }: { row: HorizonRow; today: IsoDate; weeks: { 
       <Line drawing={drawing} tone={row.tone} estimated={row.estimated} today={false} />
     </span>
   );
-  const name = [row.name, row.shop, row.amount].filter(Boolean).join(", ");
   const content = (
     <>
       <span className="min-w-0 truncate @4xl:block">
-        <span className="font-medium @4xl:block @4xl:truncate">{row.name}</span>
-        <span className="text-sm text-muted @max-4xl:before:text-ink @max-4xl:before:content-[',_'] @4xl:block @4xl:truncate @4xl:text-xs">
-          {row.shop}
+        <span className="font-medium @4xl:block @4xl:truncate">
+          {row.name}
+          <span className="@4xl:sr-only">, </span>
         </span>
+        <span className="text-sm text-muted @4xl:block @4xl:truncate @4xl:text-xs">{row.shop}</span>
       </span>
       <span className="text-right font-medium @4xl:order-last">{row.amount}</span>
       <span
@@ -104,15 +104,18 @@ function Row({ row, today, weeks }: { row: HorizonRow; today: IsoDate; weeks: { 
         <Label row={row} drawing={drawing} wide={false} />
         <Label row={row} drawing={drawing} wide />
       </span>
+      {/* Says in words what the drawing shows. */}
+      <span className="sr-only">{row.spoken}</span>
     </>
   );
   const grid =
     "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 pt-2 pb-1.5 @4xl:h-14 @4xl:grid-cols-(--horizon) @4xl:gap-x-6 @4xl:py-0";
-  const spoken = `${name}: ${row.spoken}`;
   if (row.href === null)
     return (
       <li className={cn(grid, "text-muted")}>
-        <span className="sr-only">{spoken}</span>
+        <span className="sr-only">
+          {row.name}, {row.shop}: {row.spoken}
+        </span>
         <span aria-hidden className="contents">
           {content}
         </span>
@@ -125,15 +128,7 @@ function Row({ row, today, weeks }: { row: HorizonRow; today: IsoDate; weeks: { 
     ),
     children: content,
   };
-  return (
-    <li>
-      {row.orderId ? (
-        <OrderLink id={row.orderId} label={spoken} {...props} />
-      ) : (
-        <Link href={row.href} aria-label={spoken} {...props} />
-      )}
-    </li>
-  );
+  return <li>{row.orderId ? <OrderLink id={row.orderId} {...props} /> : <Link href={row.href} {...props} />}</li>;
 }
 
 /**

@@ -165,12 +165,12 @@ test("keep it, and find help when it breaks 14 months later", async ({ page }) =
   await test.step("keeping it ends the warnings and can be undone", async () => {
     const order = await addOrder(page, { shop: "Werkhalle", ordered: 15, delivered: 12, products: [["Drill", "99"]] });
     await page.goto("/overview");
-    await expect(page.getByRole("main")).toContainText(/left to return: Drill|Return window ends .*: Drill/);
+    await expect(page.getByRole("main")).toContainText(/You can still return .* until|last day to return/);
     await page.goto(order);
     await page.getByRole("button", { name: "I'm keeping it" }).click();
     await expect(page.getByRole("heading", { name: "You are keeping this." })).toBeFocused();
     await page.goto("/overview");
-    await expect(page.getByRole("main")).not.toContainText(/left to return: Drill|Return window ends .*: Drill/);
+    await expect(page.getByRole("main")).not.toContainText(/You can still return .* until|last day to return/);
     await page.goto(order);
     await page.getByRole("button", { name: "Return it after all" }).click();
     await expect(page.getByRole("heading", { name: /^You can return this until/ })).toBeVisible();
