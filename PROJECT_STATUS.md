@@ -35,7 +35,6 @@ The foundation (phases 0 to 11 of the brief) is built and tested locally. Next i
 | Reading invoices | `ANTHROPIC_API_KEY` |
 | Live DHL status | `DHL_API_KEY` |
 | Email reminders | A mail provider and a scheduler. Tested completely with a local mailbox |
-| Checks on GitHub | A repository |
 
 ## Not built
 
@@ -51,12 +50,11 @@ No known bug that breaks a function. Limits: [known-limitations.md](docs/operati
 
 ## Waiting for the owner
 
-1. GitHub repository
-2. Supabase project in Frankfurt and a host
-3. Anthropic key with a monthly limit, if AI should be tried
-4. Operator's details and a legal review before real people use it
-5. Check of the name OWNLY as trademark and domain
-6. The interviews. Nobody outside has confirmed the problem yet
+1. Supabase and Vercel connected, then a project in Frankfurt and a host
+2. Anthropic key with a monthly limit, if AI should be tried
+3. Operator's details and a legal review before real people use it
+4. Check of the name OWNLY as trademark and domain
+5. The interviews. Nobody outside has confirmed the problem yet
 
 ## Next steps
 

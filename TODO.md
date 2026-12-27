@@ -12,7 +12,7 @@
 - [ ] Install the app on a real iPhone and a real Android phone
 - [ ] Try AI with a key: ten questions, five invoices, note tokens and mistakes
 - [ ] Try DHL with a key
-- [ ] First run of the GitHub checks
+- [x] First run of the GitHub checks
 
 ## Before the public launch
 

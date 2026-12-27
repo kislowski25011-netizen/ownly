@@ -5,6 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 ## Unreleased
 
 ### Added, 27 December 2026
+- Private repository on GitHub, all checks run there
 - Export as one zip with all records and every uploaded file
 - The app can be installed on phone and computer and has its own page without a connection
 - Error reports without personal data

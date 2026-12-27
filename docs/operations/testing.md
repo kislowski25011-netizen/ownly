@@ -13,7 +13,7 @@ The database tests refuse to run against anything but a local database.
 
 **In the browser:** sign up to refund, forgotten password, upload, budget period, budgets by month, shop rules, a reminder email from sending to unsubscribing, search with the keyboard, assistant, search, a foreign address, landing page and waiting list. A German visitor from the start page to the first answer, both start addresses, and that the language switch never leads to another site. Every page in light and dark with axe (WCAG 2.2 AA and best practice), at nine widths in both languages, on the phone through the bottom bar, touch targets, reduced motion, no console errors.
 
-`.github/workflows/ci.yml` runs all of it for every pull request. It has **not run yet**, since there is no GitHub repository.
+`.github/workflows/ci.yml` runs all of it for every pull request and every change on `main`, except changes of documents only. The first run on 27 December 2026 passed in about six minutes. Private repositories have a monthly limit of free minutes.
 
 ## Problems these tests found, all fixed
 
