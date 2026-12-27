@@ -25,9 +25,13 @@ export default async function StartReturnPage({ params, searchParams }: PageProp
   const day = (d: string) => `${formatDate(d, account.locale)}${next.estimated ? ` ${t("(estimated)")}` : ""}`;
   const description =
     next.step === "declare"
-      ? t("Tell the shop by {date} that you are withdrawing. Just sending it back is not enough.", { date: day(next.by) })
+      ? t("Tell the shop by {date} that you are withdrawing. Just sending it back is not enough.", {
+          date: day(next.by),
+        })
       : next.step === "late"
-        ? t("The return window ended on {date}. Ask the shop whether it still accepts the return.", { date: day(next.ended) })
+        ? t("The return window ended on {date}. Ask the shop whether it still accepts the return.", {
+            date: day(next.ended),
+          })
         : next.by
           ? t("Send it back by {date}.", { date: day(next.by) })
           : order.returnWindow.explanation;

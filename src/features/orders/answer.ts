@@ -115,7 +115,10 @@ export function answerFor(
     if (next.step === "declare")
       return {
         ...base,
-        title: t("Tell {shop} by {date} that you are withdrawing.", { shop, date: formatWeekday(next.by, locale, today) }),
+        title: t("Tell {shop} by {date} that you are withdrawing.", {
+          shop,
+          date: formatWeekday(next.by, locale, today),
+        }),
         reason: mark(t("Just sending it back is not enough."), next.estimated),
       };
     if (next.step === "late")
@@ -131,7 +134,8 @@ export function answerFor(
       title: next.by
         ? t("Send your return by {date}.", { date: formatWeekday(next.by, locale, today) })
         : t("Your return has not been sent."),
-      reason: next.estimated && next.by ? t("The date is estimated.") : t("Mark it as sent, then we watch for the money."),
+      reason:
+        next.estimated && next.by ? t("The date is estimated.") : t("Mark it as sent, then we watch for the money."),
     };
   }
 
@@ -202,7 +206,11 @@ export function answerFor(
       })
     : t("If something breaks, contact {shop} first.", { shop });
   if (order.keptOn)
-    return { situation: "kept", title: t("You are keeping this."), reason: `${t("No more reminders about it.")} ${later}` };
+    return {
+      situation: "kept",
+      title: t("You are keeping this."),
+      reason: `${t("No more reminders about it.")} ${later}`,
+    };
   if (order.openPieces === 0)
     return { situation: "nothing", title: t("Everything went back."), reason: t("There is nothing to do.") };
   if (w.askSeller)

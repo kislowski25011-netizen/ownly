@@ -132,7 +132,11 @@ async function remindOne(db: ServiceClient, mailer: Mailer, secret: string, user
     });
   } catch (error) {
     // Free the reminders again, so the next run can try.
-    await db.from("sent_reminders").delete().eq("user_id", userId).in("notice_key", [...mine]);
+    await db
+      .from("sent_reminders")
+      .delete()
+      .eq("user_id", userId)
+      .in("notice_key", [...mine]);
     throw error;
   }
   const { error: confirmError } = await db

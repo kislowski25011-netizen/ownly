@@ -22,7 +22,8 @@ export function OrderRow({ order, account }: { order: Order; account: Pick<Accou
             {order.isSample && <SampleTag />}
           </span>
           <span className="block truncate text-sm text-muted">
-            {order.retailer.name}, {order.orderedOnKnown
+            {order.retailer.name},{" "}
+            {order.orderedOnKnown
               ? formatDay(order.orderedOn, account.locale, account.today)
               : account.t("order date not given")}
           </span>

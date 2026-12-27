@@ -142,7 +142,17 @@ type MoneyProps = Shared & {
   onAskForRest: () => void;
 };
 
-function MoneyForm({ id, today, currency, locale, refund, paidMinor, mode, onAskForRest, close }: MoneyProps & { close: () => void }) {
+function MoneyForm({
+  id,
+  today,
+  currency,
+  locale,
+  refund,
+  paidMinor,
+  mode,
+  onAskForRest,
+  close,
+}: MoneyProps & { close: () => void }) {
   const t = useT();
   const { run, pending, error, fields } = useAction();
   const before = mode === "add" ? refund.receivedMinor : 0;
@@ -177,7 +187,10 @@ function MoneyForm({ id, today, currency, locale, refund, paidMinor, mode, onAsk
         save(isShort);
       }}
     >
-      <Field label={mode === "add" ? t("Amount received") : t("Received in total")} error={empty ? "Enter an amount." : fields.receivedMinor}>
+      <Field
+        label={mode === "add" ? t("Amount received") : t("Received in total")}
+        error={empty ? "Enter an amount." : fields.receivedMinor}
+      >
         {(p) => (
           <MoneyInput
             {...p}
@@ -197,7 +210,9 @@ function MoneyForm({ id, today, currency, locale, refund, paidMinor, mode, onAsk
       </Field>
       <div aria-live="polite" className="empty:hidden">
         {tooMuch && sure ? (
-          <p className="rounded-md bg-warning-soft px-3 py-2 text-sm">{t("That is more than you paid. Is that right?")}</p>
+          <p className="rounded-md bg-warning-soft px-3 py-2 text-sm">
+            {t("That is more than you paid. Is that right?")}
+          </p>
         ) : (
           isShort && (
             <p className="rounded-md bg-warning-soft px-3 py-2 text-sm">
@@ -225,7 +240,11 @@ function MoneyForm({ id, today, currency, locale, refund, paidMinor, mode, onAsk
   );
 }
 
-function Money({ label, variant, ...props }: MoneyProps & { label: string; variant?: "primary" | "secondary" | "quiet" }) {
+function Money({
+  label,
+  variant,
+  ...props
+}: MoneyProps & { label: string; variant?: "primary" | "secondary" | "quiet" }) {
   const t = useT();
   return (
     <Dialog

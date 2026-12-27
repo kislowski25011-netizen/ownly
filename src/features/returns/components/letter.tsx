@@ -45,6 +45,9 @@ export function Letter({ kind, facts, language: preset, today, remember }: Lette
   const letter = writeLetter(kind, language, {
     ...facts,
     ...typed,
+    // An empty date field, also while a date is being typed, must not take a sentence out of the letter.
+    replyBy: own.replyBy || facts.replyBy,
+    noticedOn: own.noticedOn || today,
     ...(isDefect ? { products: facts.products.slice(product, product + 1) } : {}),
   });
   const waiting = isDefect && !own.defect.trim();
@@ -60,7 +63,7 @@ export function Letter({ kind, facts, language: preset, today, remember }: Lette
   };
 
   return (
-    <div className="grid max-w-2xl gap-4 animate-fade">
+    <div className="grid max-w-2xl animate-fade gap-4">
       {isDefect && (
         <div className="grid gap-4 sm:grid-cols-2">
           {facts.products.length > 1 && (
@@ -76,7 +79,11 @@ export function Letter({ kind, facts, language: preset, today, remember }: Lette
               )}
             </Field>
           )}
-          <Field label={t("What is broken?")} hint={t("In your own words, as the shop should read it.")} className="sm:col-span-2">
+          <Field
+            label={t("What is broken?")}
+            hint={t("In your own words, as the shop should read it.")}
+            className="sm:col-span-2"
+          >
             {(p) => (
               <Textarea
                 {...p}
@@ -152,7 +159,7 @@ export function Letter({ kind, facts, language: preset, today, remember }: Lette
                     type="date"
                     min={today}
                     value={own.replyBy}
-                    onChange={(e) => change({ replyBy: e.target.value || (facts.replyBy ?? today) })}
+                    onChange={(e) => change({ replyBy: e.target.value })}
                   />
                 )}
               </Field>
@@ -167,9 +174,7 @@ export function Letter({ kind, facts, language: preset, today, remember }: Lette
             </Field>
           </div>
           <p className="text-sm text-muted">{t("Check the text before you send it. It is not legal advice.")}</p>
-          <Field label={t("Subject")}>
-            {(p) => <Input {...p} readOnly value={letter.subject} lang={language} />}
-          </Field>
+          <Field label={t("Subject")}>{(p) => <Input {...p} readOnly value={letter.subject} lang={language} />}</Field>
           <Field label={t("Message")}>
             {(p) => (
               <Textarea {...p} readOnly value={letter.body} rows={letter.body.split("\n").length + 3} lang={language} />

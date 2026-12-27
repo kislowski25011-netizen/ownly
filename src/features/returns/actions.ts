@@ -93,7 +93,9 @@ export async function recordRefund(input: {
 /** The person told the shop something: that they withdraw, or that the money is missing. We never send anything. */
 export async function rememberMessage(id: string, about: "withdrawal" | "money", on: string): Promise<ActionResult> {
   const { db } = await requireUser();
-  const parsed = z.object({ id: uuid, about: z.enum(["withdrawal", "money"]), on: pastDay }).safeParse({ id, about, on });
+  const parsed = z
+    .object({ id: uuid, about: z.enum(["withdrawal", "money"]), on: pastDay })
+    .safeParse({ id, about, on });
   if (!parsed.success) return invalid(parsed.error);
   const { data, error } = await db
     .from("returns")

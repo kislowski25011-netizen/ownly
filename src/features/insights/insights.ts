@@ -108,10 +108,13 @@ export function buildNotices(input: NoticeInput): Notice[] {
         key: `missing:${order.id}:${late ? DELIVERY_DAYS : ASK_AFTER_DAYS}`,
         kind: "delivery",
         urgency: late ? "high" : "normal",
-        title: t(late ? "{product} has not arrived after {n} days" : "Has {product} arrived? It was ordered {n} days ago", {
-          product: order.title,
-          n: age,
-        }),
+        title: t(
+          late ? "{product} has not arrived after {n} days" : "Has {product} arrived? It was ordered {n} days ago",
+          {
+            product: order.title,
+            n: age,
+          },
+        ),
         detail: late
           ? t("Unless another date was agreed, shops usually have to deliver within 30 days.")
           : t("Mark it as delivered if it has arrived."),
@@ -168,11 +171,12 @@ export function buildNotices(input: NoticeInput): Notice[] {
           next?.step === "declare"
             ? t("Tell {shop} that you are withdrawing", { shop: r.order.retailer })
             : t("Send your return to {shop}", { shop: r.order.retailer }),
-        detail: next?.step === "late"
-          ? t("The return window ended on {date}.", { date: input.day(next.ended) }) + estimated
-          : by && left !== null && left >= 0
-            ? t("By {date}", { date: input.day(by) }) + estimated
-            : t("Not marked as sent yet"),
+        detail:
+          next?.step === "late"
+            ? t("The return window ended on {date}.", { date: input.day(next.ended) }) + estimated
+            : by && left !== null && left >= 0
+              ? t("By {date}", { date: input.day(by) }) + estimated
+              : t("Not marked as sent yet"),
         href: `/returns/${r.id}`,
         date: by,
       });

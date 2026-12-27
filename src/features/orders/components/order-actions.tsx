@@ -33,7 +33,15 @@ function DeliveredForm({ id, orderedOn, today, close }: Arrival & { close: () =>
     >
       <Field label={t("Delivered on")}>
         {(p) => (
-          <Input {...p} type="date" min={orderedOn} max={today} value={on} onChange={(e) => setOn(e.target.value)} required />
+          <Input
+            {...p}
+            type="date"
+            min={orderedOn}
+            max={today}
+            value={on}
+            onChange={(e) => setOn(e.target.value)}
+            required
+          />
         )}
       </Field>
       <FormError>{error}</FormError>
@@ -75,9 +83,7 @@ export function ConfirmArrival({
     <>
       <Button
         pending={pending}
-        onClick={() =>
-          run(() => markDelivered(arrival.id, day), { success: "Marked as delivered", toastError: true })
-        }
+        onClick={() => run(() => markDelivered(arrival.id, day), { success: "Marked as delivered", toastError: true })}
       >
         {t("Yes, on {date}", { date: dayText })}
       </Button>
@@ -112,7 +118,8 @@ export function KeepOrder({ id, kept }: { id: string; kept: boolean }) {
 export function SellerQuestion({ id }: { id: string }) {
   const t = useT();
   const { run, pending } = useAction();
-  const answer = (business: boolean) => () => run(() => setSeller(id, business), { success: "Saved", toastError: true });
+  const answer = (business: boolean) => () =>
+    run(() => setSeller(id, business), { success: "Answer saved", toastError: true });
   return (
     <>
       <Button pending={pending} onClick={answer(true)}>
@@ -200,7 +207,11 @@ function CreditForm({ orderId, today, currency, locale, paidMinor, close }: Cred
         )}
       </Field>
       <FormError>
-        {sure && tooMuch ? t("That is more than you paid. Is that right?") : Object.keys(fields).length ? undefined : error}
+        {sure && tooMuch
+          ? t("That is more than you paid. Is that right?")
+          : Object.keys(fields).length
+            ? undefined
+            : error}
       </FormError>
       <Button type="submit" pending={pending}>
         {sure && tooMuch ? t("Yes, save it") : t("Save")}

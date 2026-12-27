@@ -29,8 +29,7 @@ export type LifelineOrder = Pick<
   })[];
 } & Partial<Pick<Order, "orderedOnKnown" | "openPieces" | "keptOn" | "rights">> & { items?: { quantity: number }[] };
 
-const newest = (order: LifelineOrder) =>
-  [...order.returns].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+const newest = (order: LifelineOrder) => [...order.returns].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
 const sum = (items: { quantity: number }[] = []) => items.reduce((total, i) => total + i.quantity, 0);
 /** Products that can still go back, although others are in a return or came back from one. */
 const restOpen = (order: LifelineOrder) =>

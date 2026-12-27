@@ -9,7 +9,13 @@ import { getAccount } from "@/features/account/context";
 import { UploadButton } from "@/features/documents/components/upload";
 import { DOCUMENT_LABELS, WARRANTY_LABELS, type DocumentKind, type WarrantyKind } from "@/features/documents/kinds";
 import { OrderAnswer } from "@/features/orders/components/answer";
-import { AddCredit, AddWarranty, OrderMenu, RemoveCredit, RemoveWarranty } from "@/features/orders/components/order-actions";
+import {
+  AddCredit,
+  AddWarranty,
+  OrderMenu,
+  RemoveCredit,
+  RemoveWarranty,
+} from "@/features/orders/components/order-actions";
 import { PolicySource } from "@/features/orders/components/policy-source";
 import { LegalRights } from "@/features/orders/components/rights";
 import { ShopDialog } from "@/features/orders/components/shop-dialog";
@@ -66,9 +72,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
             {[
               order.retailer.name,
               money(order.totalMinor),
-              order.orderedOnKnown
-                ? t("ordered on {date}", { date: day(order.orderedOn) })
-                : t("order date not given"),
+              order.orderedOnKnown ? t("ordered on {date}", { date: day(order.orderedOn) }) : t("order date not given"),
             ].join(", ")}
             {order.isSample && <SampleTag />}
           </span>

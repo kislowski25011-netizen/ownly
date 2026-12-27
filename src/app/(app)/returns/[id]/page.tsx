@@ -15,6 +15,7 @@ import {
   type ReturnSituation,
 } from "@/features/returns/components/return-actions";
 import { Steps, type StepLine } from "@/features/returns/components/steps";
+import type { LetterProps } from "@/features/returns/components/letter";
 import { quotesTheLaw, refundLetter, suggestedReplyBy } from "@/features/returns/letters";
 import { nextReturnStep, RETURN_LABELS } from "@/features/returns/lifecycle";
 import { getReturn } from "@/features/returns/queries";
@@ -58,7 +59,9 @@ export default async function ReturnPage({ params, searchParams }: PageProps<"/r
   const inTime =
     record.declaredOn !== null && order.withdrawalUntil !== null && record.declaredOn <= order.withdrawalUntil;
   const lawOfRefunds = inTime
-    ? t("After you withdraw, the shop usually has to refund within 14 days but may wait for the goods or proof of sending.")
+    ? t(
+        "After you withdraw, the shop usually has to refund within 14 days but may wait for the goods or proof of sending.",
+      )
     : "";
   const sentAgo = record.shippedOn ? daysBetween(record.shippedOn, today) : null;
 
@@ -138,7 +141,10 @@ export default async function ReturnPage({ params, searchParams }: PageProps<"/r
           title: refund.receivedOn
             ? t("{amount} arrived on {date}.", { amount: money(refund.receivedMinor), date: day(refund.receivedOn) })
             : t("{amount} arrived.", { amount: money(refund.receivedMinor) }),
-          reason: missing > 0 ? t("That is {amount} less than expected.", { amount: money(missing) }) : t("This return is done."),
+          reason:
+            missing > 0
+              ? t("That is {amount} less than expected.", { amount: money(missing) })
+              : t("This return is done."),
         };
       case "rejected":
         return {
@@ -159,7 +165,7 @@ export default async function ReturnPage({ params, searchParams }: PageProps<"/r
   })();
 
   const letterKind = situation === "declare" ? "withdrawal" : situation === "refunded" ? null : refundLetter(record);
-  const letter = letterKind && {
+  const letter: LetterProps | null = letterKind && {
     kind: letterKind,
     language: ["DE", "AT", "CH"].includes(account.country) ? ("de" as const) : ("en" as const),
     today,

@@ -23,7 +23,9 @@ export function LegalRights({ order, account }: { order: Order; account: Account
       </p>
       <div className="grid gap-1 text-sm text-muted">
         <p>
-          {t("Counted as 2 years from delivery for new goods from a business. Contact {shop}, not the maker.", { shop })}
+          {t("Counted as 2 years from delivery for new goods from a business. Contact {shop}, not the maker.", {
+            shop,
+          })}
         </p>
         {!r.over && r.easierProofUntil >= today && (
           <p>

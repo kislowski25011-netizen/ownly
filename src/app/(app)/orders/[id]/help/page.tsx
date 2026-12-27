@@ -53,7 +53,10 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/ord
     name: account.name,
   };
   const back = (
-    <Link href={`/orders/${order.id}`} className="underline decoration-line underline-offset-4 hover:decoration-current">
+    <Link
+      href={`/orders/${order.id}`}
+      className="underline decoration-line underline-offset-4 hover:decoration-current"
+    >
       {order.title}
     </Link>
   );
@@ -140,7 +143,12 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/ord
       return page(
         t("It is broken or faulty"),
         <NotDelivered text={t("This order is not marked as delivered yet. Your rights count from the delivery.")}>
-          <MarkDelivered id={order.id} orderedOn={order.orderedOn} today={account.today} parcels={order.shipments.length} />
+          <MarkDelivered
+            id={order.id}
+            orderedOn={order.orderedOn}
+            today={account.today}
+            parcels={order.shipments.length}
+          />
         </NotDelivered>,
       );
     const isPrivate = order.returnWindow.askSeller || order.boughtFromBusiness === false;
@@ -151,9 +159,12 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/ord
         <div className="grid max-w-prose gap-2 text-sm">
           {isPrivate ? (
             <p>
-              {t("Private sellers often exclude these rights. Check the listing and what {shop} offers to protect buyers.", {
-                shop,
-              })}
+              {t(
+                "Private sellers often exclude these rights. Check the listing and what {shop} offers to protect buyers.",
+                {
+                  shop,
+                },
+              )}
             </p>
           ) : (
             <p>

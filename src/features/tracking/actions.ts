@@ -79,7 +79,11 @@ const PROVIDER_ERRORS = {
 export async function refreshShipment(id: string): Promise<ActionResult> {
   const { db } = await requireUser();
   if (!uuid.safeParse(id).success) return fail("This record no longer exists.");
-  const { data: shipment } = await db.from("shipments").select("order_id, carrier, tracking_number").eq("id", id).maybeSingle();
+  const { data: shipment } = await db
+    .from("shipments")
+    .select("order_id, carrier, tracking_number")
+    .eq("id", id)
+    .maybeSingle();
   if (!shipment?.tracking_number) return fail("This parcel has no tracking number.");
   const provider = getTrackingProvider(shipment.carrier);
   if (!provider) return fail("Live tracking is not set up for this carrier.");

@@ -24,9 +24,7 @@ export default async function ReturnsPage() {
   const [returns, orders] = await Promise.all([listReturns(account), currentOrders(account)]);
   const open = returns.filter((r) => OPEN_RETURN_STATUSES.includes(r.status));
   const past = returns.filter((r) => !OPEN_RETURN_STATUSES.includes(r.status));
-  const returnable = orders
-    .filter(canStillGoBack)
-    .sort((a, b) => a.returnWindow.daysLeft! - b.returnWindow.daysLeft!);
+  const returnable = orders.filter(canStillGoBack).sort((a, b) => a.returnWindow.daysLeft! - b.returnWindow.daysLeft!);
   // One amount per currency: francs and euros are never added up, and none is left out.
   const pending = openRefunds(open).map((x) => formatMoney(x.minor, x.currency, account.locale));
 

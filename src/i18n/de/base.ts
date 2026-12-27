@@ -44,7 +44,6 @@ export const base = {
     "Trag das Lieferdatum ein. Davon hängt die Rückgabefrist ab.",
   "add the order yourself": "die Bestellung selbst eintragen",
   "Add to OWNLY AI": "Neu in OWNLY AI",
-  "Add warranty": "Garantie hinzufügen",
   "Add what you ordered": "Trag ein, was du bestellt hast",
   "Add your first order": "Erste Bestellung hinzufügen",
   "Adding up your spending": "Deine Ausgaben werden zusammengerechnet",
@@ -101,7 +100,6 @@ export const base = {
   "Ask about your purchases": "Frag nach deinen Einkäufen",
   "Ask instead of searching": "Fragen statt suchen",
   "Ask OWNLY AI": "OWNLY AI fragen",
-  "Ask the shop about your refund": "Frag den Shop nach deiner Erstattung",
   "At least 1.": "Mindestens 1.",
   "At least 10 characters": "Mindestens 10 Zeichen",
   "At most one email a day to {email}, and never twice about the same thing. Every email has a link to stop them.":
@@ -177,8 +175,6 @@ export const base = {
   Cookbook: "Kochbuch",
   Copied: "Kopiert",
   "Copy message": "Nachricht kopieren",
-  "Copy this into the shop's contact form or an email.":
-    "Kopiere das in das Kontaktformular des Shops oder in eine E-Mail.",
   "Copying is blocked. Select the text and copy it yourself.":
     "Das Kopieren ist blockiert. Markiere den Text und kopiere ihn selbst.",
   "Counted by product name.": "Gezählt nach Artikelname.",
@@ -335,7 +331,6 @@ export const base = {
   From: "Von",
   "from 1 open return": "aus einer offenen Rücksendung",
   "from {n} open returns": "aus {n} offenen Rücksendungen",
-  "Order: {order}": "Bestellung: {order}",
   "From “not sent yet” to “money arrived”, with the amount you are still owed.":
     "Von „noch nicht verschickt“ bis „Geld ist da“, mit dem Betrag, der dir noch zusteht.",
   German: "Deutsch",
@@ -526,8 +521,6 @@ export const base = {
     "Im Moment ist nichts zu tun. Fristen und offene Erstattungen erscheinen hier.",
   "Nothing saved": "Nichts gespeichert",
   "Nothing saved matches {query}.": "Nichts gefunden zu {query}.",
-  "Nothing saved. Legal rights against the shop and a guarantee from the maker are different things, so you can save both.":
-    "Nichts gespeichert. Die gesetzliche Gewährleistung des Shops und die Garantie des Herstellers sind zwei verschiedene Dinge, du kannst beides eintragen.",
   "No spending yet.": "Noch keine Ausgaben.",
   "Nothing until you allow it in Settings and AI is connected. After that:":
     "Nichts, bis du es in den Einstellungen erlaubst und die KI verbunden ist. Danach:",
@@ -578,8 +571,6 @@ export const base = {
     "OWNLY AI behält die Rücksendung im Blick. Beim Shop anmelden musst du sie selbst.",
   "OWNLY AI: return deadlines, refunds and invoices in one place":
     "OWNLY AI: Rückgabefristen, Erstattungen und Rechnungen an einem Ort",
-  "Register the return with the shop first, then send it by {date}.":
-    "Melde die Rücksendung zuerst beim Shop an. Schick sie dann bis {date} ab.",
   "Page not found": "Seite nicht gefunden",
   "Page {page} of {count}": "Seite {page} von {count}",
   Pages: "Seiten",
@@ -636,8 +627,6 @@ export const base = {
   "Refund from {shop} is still open": "Erstattung von {shop} steht noch aus",
   "Refund you expect": "Erwartete Erstattung",
   Refunded: "Erstattet",
-  "Register the return with the shop, then send it back.":
-    "Melde die Rücksendung beim Shop an und schick sie dann zurück.",
   Rejected: "Abgelehnt",
   "Rejected on": "Abgelehnt am",
   Reminders: "Erinnerungen",
@@ -747,7 +736,6 @@ export const base = {
   "shops, products, prices, order and tracking numbers, returns, refunds, warranties, budgets and your notes.":
     "Shops, Artikel, Preise, Bestell- und Sendungsnummern, Rücksendungen, Erstattungen, Garantien, Budgets und deine Notizen.",
   "Show as table": "Als Tabelle anzeigen",
-  "Shows when you recorded each step.": "Zeigt, wann du jeden Schritt eingetragen hast.",
   Sidebar: "Seitenleiste",
   "Sign in first.": "Melde dich zuerst an.",
   "Sign-in is not available right now. Try again in a moment.":
@@ -868,11 +856,8 @@ export const base = {
   "the question, the last messages of that conversation, your country and currency, and the records the answer needs. Not your name, email address or files.":
     "die Frage, die letzten Nachrichten dieser Unterhaltung, dein Land und deine Währung und die Einträge, die für die Antwort nötig sind. Nicht dein Name, deine E-Mail-Adresse oder deine Dateien.",
   "The refund": "Die Erstattung",
-  "The refund arrived.": "Die Erstattung ist da.",
   "You sent it back. Where's the money?": "Zurückgeschickt. Und das Geld?",
   "From now on OWNLY AI keeps an eye on the refund.": "Ab jetzt behält OWNLY AI die Erstattung im Blick.",
-  "The refund usually follows once the shop has checked the parcel. If nothing is recorded by {date}, it shows up on your overview.":
-    "Die Erstattung kommt meist, sobald der Shop das Paket geprüft hat. Ist bis {date} nichts eingetragen, siehst du das in deiner Übersicht.",
   "The return could not be created. Try again.":
     "Die Rücksendung konnte nicht angelegt werden. Versuch es noch einmal.",
   "The return could not be deleted. Try again.":
@@ -884,9 +869,6 @@ export const base = {
     "Die Rücksendung bleibt auf deiner Liste, bis du sie als verschickt markierst.",
   "The return window counts from this day.": "Ab diesem Tag zählt die Rückgabefrist.",
   "The return window ended on {date}.": "Die Rückgabefrist endete am {date}.",
-  "The return window ends in {n} days": "Die Rückgabefrist endet in {n} Tagen",
-  "The return window ends today": "Die Rückgabefrist endet heute",
-  "The return window ends tomorrow": "Die Rückgabefrist endet morgen",
   "The sample data could not be loaded. Try again.":
     "Die Beispieldaten konnten nicht geladen werden. Versuch es noch einmal.",
   "The sample data could not be removed. Try again.":
@@ -1009,7 +991,6 @@ export const base = {
   "What exactly is sent": "Was genau gesendet wird",
   "What goes back?": "Was geht zurück?",
   "What happened?": "Was ist passiert?",
-  "What happens next": "Wie es weitergeht",
   "What happens with your data": "Was mit deinen Daten passiert",
   "What is in it today": "Was heute schon drin ist",
   "What is stored": "Was gespeichert wird",
@@ -1078,8 +1059,6 @@ export const base = {
   "You paid": "Du hast bezahlt",
   "Sent back {n} days ago. You could ask the shop now.":
     "Vor {n} Tagen zurückgeschickt. Frag am besten beim Shop nach.",
-  "You sent this {n} days ago and no refund is recorded. In the EU, shops generally have to refund within 14 days of your withdrawal, but may wait until the goods or proof of shipping arrive. It is reasonable to ask now.":
-    "Du hast das vor {n} Tagen zurückgeschickt, eine Erstattung ist noch nicht eingetragen. In der EU müssen Shops in der Regel innerhalb von 14 Tagen nach deinem Widerruf erstatten, dürfen aber warten, bis die Ware oder ein Versandnachweis da ist. Frag jetzt ruhig nach.",
   "You spent {total} in {month} ({orders}).": "Im {month} hast du {total} ausgegeben ({orders}).",
   "You will get no more reminder emails. Deadlines still show up in the app.":
     "Du bekommst keine Erinnerungen per E-Mail mehr. Fristen siehst du weiterhin in der App.",
@@ -1117,8 +1096,6 @@ export const base = {
   "{amount} arrived.": "{amount} sind angekommen.",
   "{amount} expected": "{amount} erwartet",
   "{amount} from {shop} is still open": "{amount} von {shop} stehen noch aus",
-  "{amount} still to come back from 1 open return.": "Du erwartest noch {amount} aus einer offenen Rücksendung.",
-  "{amount} still to come back from {n} open returns.": "Du erwartest noch {amount} aus {n} offenen Rücksendungen.",
   "{budget}: {amount} left": "{budget}: noch {amount} übrig",
   "{budget}: {amount} over": "{budget}: um {amount} überschritten",
   "{carrier} did not answer. The last known status is unchanged.":

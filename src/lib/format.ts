@@ -18,7 +18,9 @@ export const formatDate = (date: IsoDate, locale: string) =>
 export const formatDay = (date: IsoDate, locale: string, today?: IsoDate) =>
   today && today.slice(0, 4) !== date.slice(0, 4)
     ? formatDate(date, locale)
-    : new Intl.DateTimeFormat(dateLocale(locale), { day: "numeric", month: "short", timeZone: "UTC" }).format(utc(date));
+    : new Intl.DateTimeFormat(dateLocale(locale), { day: "numeric", month: "short", timeZone: "UTC" }).format(
+        utc(date),
+      );
 /** For the one date that matters on a page: "Thursday, 31 December", with the year when it is another one. */
 export const formatWeekday = (date: IsoDate, locale: string, today: IsoDate) =>
   new Intl.DateTimeFormat(dateLocale(locale), {

@@ -17,7 +17,11 @@ export async function GET(request: Request) {
   const valid = (id: string | null): id is string => uuid.safeParse(id).success;
 
   const record = valid(returnId) ? await getReturn(account, returnId) : null;
-  const order = record ? await getOrder(account, record.order.id) : valid(orderId) ? await getOrder(account, orderId) : null;
+  const order = record
+    ? await getOrder(account, record.order.id)
+    : valid(orderId)
+      ? await getOrder(account, orderId)
+      : null;
   if (!order || (returnId && !record)) return missing();
 
   const shop = order.retailer.name;
