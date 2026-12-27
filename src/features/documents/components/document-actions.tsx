@@ -95,7 +95,16 @@ export function DocumentDetails({
   );
 }
 
-export function ReadDocument({ id, state }: { id: string; state: "ready" | "no-consent" | "not-configured" }) {
+/** Ways from a file to an order. A PDF can be read on the device, everything else needs AI or typing. */
+export function ReadDocument({
+  id,
+  state,
+  readable,
+}: {
+  id: string;
+  state: "ready" | "no-consent" | "not-configured";
+  readable: boolean;
+}) {
   const t = useT();
   const { run, pending, error } = useAction();
   const byHand = (
@@ -103,6 +112,17 @@ export function ReadDocument({ id, state }: { id: string; state: "ready" | "no-c
       {t("add the order yourself")}
     </Link>
   );
+  if (readable && state !== "ready")
+    return (
+      <div className="grid justify-items-start gap-3">
+        <Button asChild>
+          <Link href={`/orders/new?document=${id}`}>{t("Add as order")}</Link>
+        </Button>
+        <p className="text-sm text-muted">
+          {t("The PDF is read on your device, without AI. You check everything before it is saved.")}
+        </p>
+      </div>
+    );
   if (state === "not-configured")
     return (
       <p className="text-sm text-muted">

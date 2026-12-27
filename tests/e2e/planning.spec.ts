@@ -36,11 +36,11 @@ test("from a product name to a shop rule and an email", async ({ page, request }
   await test.step("the category is suggested and can be changed", async () => {
     await page.goto("/orders/new");
     await page.getByLabel("Shop").fill("Lampenladen");
-    await page.getByLabel("Ordered on").fill(isoDay(-22));
-    await page.getByLabel("Status").selectOption("delivered");
+    await page.getByText("Another day").click();
     await page.getByLabel("Delivered on").fill(isoDay(-18));
     await page.getByLabel("Product", { exact: true }).fill("Stehlampe");
-    await page.getByLabel("Price each").fill("89,90");
+    await page.getByLabel("You paid").fill("89,90");
+    await page.getByText("Add more").click();
     await expect(page.getByLabel("Category").locator("option:checked")).toHaveText("Home");
     await page.getByRole("button", { name: "Add order" }).last().click();
     await page.waitForURL(/orders\/[0-9a-f-]{36}$/);
@@ -91,11 +91,12 @@ test("a period from the shop's own page shows its source, its exceptions and an 
   await page.goto("/orders/new");
   await page.getByLabel("Shop").fill("Nike");
   // Fixed dates: the extension belongs to orders from November and December 2026.
-  await page.getByLabel("Ordered on").fill("2026-11-10");
-  await page.getByLabel("Status").selectOption("delivered");
+  await page.getByText("Another day").click();
   await page.getByLabel("Delivered on").fill("2026-11-13");
+  // Nike extended returns for orders of these weeks, so the form asks for the order date without a detour.
+  await page.getByLabel("Ordered on").fill("2026-11-10");
   await page.getByLabel("Product", { exact: true }).fill("Running shoes");
-  await page.getByLabel("Price each").fill("99,90");
+  await page.getByLabel("You paid").fill("99,90");
   await page.getByRole("button", { name: "Add order" }).last().click();
   await page.waitForURL(/orders\/[0-9a-f-]{36}$/);
   const details = page.getByRole("complementary", { name: "Details" });

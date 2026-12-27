@@ -1,4 +1,5 @@
 import { archiveNames, zipStream, type ArchiveEntry } from "@/features/export/archive";
+import { exportItem, exportOrder } from "@/features/export/records";
 import { requireUser } from "@/lib/supabase/server";
 import type { Tables } from "@/types/database";
 
@@ -63,6 +64,8 @@ export async function GET() {
     }
     result[table] = rows;
   }
+  result.orders = (result.orders as Tables<"orders">[]).map(exportOrder);
+  result.order_items = (result.order_items as Tables<"order_items">[]).map(exportItem);
   const documents = result.documents as Tables<"documents">[];
   const names = archiveNames(documents);
   const now = new Date();

@@ -1,5 +1,5 @@
 import { getT, titled } from "@/i18n/server";
-import { Download } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -8,11 +8,10 @@ import { Facts, PageHeader } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
 import { DeleteDocument, DocumentDetails, ReadDocument } from "@/features/documents/components/document-actions";
 import type { Extracted } from "@/features/documents/extraction";
-import { getDocument, signedUrl } from "@/features/documents/queries";
-import { currentOrders } from "@/features/orders/queries";
+import { fileExists, getDocument, listOrderChoices } from "@/features/documents/queries";
 import { getAiProvider } from "@/lib/ai";
 import { todayIn } from "@/lib/dates";
-import { formatBytes, formatDate, formatDay } from "@/lib/format";
+import { formatBytes, formatDate } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import { uuid } from "@/lib/validation";
 
@@ -25,23 +24,22 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
   const account = await getAccount();
   const document = await getDocument(account, id);
   if (!document) notFound();
-  const [view, download, orders] = await Promise.all([
-    signedUrl(account, document.storagePath),
-    signedUrl(account, document.storagePath, document.title),
-    currentOrders(account),
+  const file = `/api/documents/${document.id}/file`;
+  const [available, orders] = await Promise.all([
+    fileExists(account, document.storagePath),
+    listOrderChoices(account, document.order?.id),
   ]);
   const read = document.extractionStatus === "extracted" ? (document.extracted as Extracted) : null;
-  const options = orders.map((o) => ({
-    id: o.id,
-    label: `${o.retailer.name}: ${o.title} (${formatDay(o.orderedOn, account.locale, account.today)})`,
-    items: o.items.map((i) => ({ id: i.id, name: i.name })),
-  }));
-  if (document.order && !options.some((o) => o.id === document.order!.id))
-    options.unshift({
-      id: document.order.id,
-      label: `${document.order.retailer} ${document.order.number ?? ""}`,
-      items: [],
-    });
+  const options = orders.map((o) => {
+    const more = o.items.length - 1;
+    const product = o.items[0]?.name ?? t("Order||noun");
+    const title = more > 0 ? t("{product} and {n} more", { product, n: more }) : product;
+    return {
+      id: o.id,
+      label: `${o.retailer}: ${title}${o.orderedOn ? ` (${formatDate(o.orderedOn, account.locale)})` : ""}`,
+      items: o.items,
+    };
+  });
   const money = (v: number | null) => (v === null ? t("Not found") : formatMoney(v, read!.currency, account.locale));
 
   return (
@@ -61,9 +59,9 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
         })}
         actions={
           <>
-            {download && (
+            {available && (
               <Button asChild variant="secondary">
-                <a href={download}>
+                <a href={`${file}?download=1`}>
                   <Download aria-hidden />
                   {t("Download")}
                 </a>
@@ -75,30 +73,42 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
       />
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
         <div className="min-w-0">
-          {!view ? (
+          {!available ? (
             <p role="alert" className="rounded-lg bg-danger-soft p-5 text-danger">
               {t("The file could not be opened. Reload the page to try again.")}
             </p>
           ) : document.mimeType === "application/pdf" ? (
             <iframe
-              src={`${view}#navpanes=0&view=FitH`}
+              src={`${file}#navpanes=0&view=FitH`}
               title={document.title}
-              className="h-[70dvh] w-full rounded-lg border bg-surface"
+              className="h-[70dvh] w-full rounded-lg border bg-surface max-sm:hidden"
             />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element -- private, short-lived link that must not pass through the image cache
-            <img src={view} alt={document.title} className="max-h-[80dvh] rounded-lg border bg-surface" />
+            <img src={file} alt={document.title} className="max-h-[80dvh] rounded-lg border bg-surface" />
           )}
-          {document.mimeType === "application/pdf" && view && (
-            <p className="mt-2 text-sm text-muted">
-              {t.rich("No preview? {link}.", {
-                link: (
-                  <a href={view} target="_blank" rel="noreferrer noopener" className="underline underline-offset-4">
-                    {t("Open the PDF in a new tab")}
-                  </a>
-                ),
-              })}
-            </p>
+          {document.mimeType === "application/pdf" && available && (
+            <>
+              {/* A page inside a page is too small to read on a phone, so the PDF opens on its own there. */}
+              <a
+                href={file}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="flex h-14 items-center gap-3 rounded-md border bg-surface px-3.5 font-medium sm:hidden"
+              >
+                <FileText aria-hidden className="size-5 text-muted" strokeWidth={1.7} />
+                {t("Open PDF")}
+              </a>
+              <p className="mt-2 text-sm text-muted max-sm:hidden">
+                {t.rich("No preview? {link}.", {
+                  link: (
+                    <a href={file} target="_blank" rel="noreferrer noopener" className="underline underline-offset-4">
+                      {t("Open the PDF in a new tab")}
+                    </a>
+                  ),
+                })}
+              </p>
+            </>
           )}
         </div>
         <aside aria-label={t("Details")} className="grid min-w-0 content-start gap-10">
@@ -147,6 +157,7 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
                 )}
                 <ReadDocument
                   id={document.id}
+                  readable={document.mimeType === "application/pdf"}
                   state={!getAiProvider() ? "not-configured" : account.aiConsent ? "ready" : "no-consent"}
                 />
               </section>

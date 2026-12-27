@@ -13,11 +13,29 @@ export async function saveOrder(
   input: OrderInput,
   id?: string,
 ): Promise<ActionResult<{ id: string; warnings: Message[] }>> {
-  const { db } = await requireUser();
+  const { user, db } = await requireUser();
   const parsed = orderInput.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   if (id !== undefined && !uuid.safeParse(id).success) return fail("This record no longer exists.");
   const o = parsed.data;
+
+  // The answer to the first try may have been lost, and the person may have corrected something before trying again.
+  let earlier: { id: string; created_at: string; updated_at: string } | null = null;
+  if (!id && o.requestId) {
+    const { data, error } = await db
+      .from("orders")
+      .select("id, created_at, updated_at")
+      .eq("user_id", user.id)
+      .eq("request_id", o.requestId)
+      .maybeSingle();
+    if (error) return databaseError(error, "The order could not be saved. Try again.");
+    earlier = data;
+    if (earlier && earlier.created_at !== earlier.updated_at)
+      return done({
+        id: earlier.id,
+        warnings: ["This order was already saved and changed since. Check that it is right."],
+      });
+  }
 
   const { data: orderId, error } = await db.rpc("save_order", {
     p_order: {
@@ -25,6 +43,7 @@ export async function saveOrder(
       order_number: o.orderNumber,
       status: o.status,
       ordered_on: o.orderedOn,
+      ordered_on_known: o.orderedOnKnown,
       delivered_on: o.deliveredOn,
       currency: o.currency,
       shipping_minor: o.shippingMinor,
@@ -32,16 +51,20 @@ export async function saveOrder(
       total_minor: o.totalMinor,
       return_deadline: o.returnDeadline,
       notes: o.notes,
-      source: o.documentId ? "document" : "manual",
+      bought_from_business: o.fromBusiness ?? null,
+      source: o.documentId || o.fromFile ? "document" : "manual",
+      request_id: o.requestId ?? null,
+      updated_at: id ? (o.seenUpdatedAt ?? null) : (earlier?.updated_at ?? null),
     },
     p_items: o.items.map((i) => ({
       id: i.id ?? null,
       name: i.name,
       quantity: i.quantity,
-      unit_price_minor: i.unitPriceMinor,
+      unit_price_minor: i.unitPriceMinor ?? 0,
+      price_known: i.unitPriceMinor !== null,
       category_id: i.categoryId,
     })),
-    p_id: id,
+    p_id: id ?? earlier?.id,
   });
   if (error) return databaseError(error, "The order could not be saved. Try again.");
 
@@ -55,12 +78,15 @@ export async function saveOrder(
       tracking_number: number,
       status: o.status === "delivered" ? "delivered" : "in_transit",
     });
-    if (shipmentError)
-      warnings.push(
-        shipmentError.code === "23505"
-          ? "This tracking number is already saved on another order."
-          : "The tracking number could not be saved.",
-      );
+    if (shipmentError?.code === "23505") {
+      const { data: own } = await db
+        .from("shipments")
+        .select("id")
+        .eq("order_id", orderId)
+        .eq("tracking_number", number)
+        .limit(1);
+      if (!own?.length) warnings.push("This tracking number is already saved on another order.");
+    } else if (shipmentError) warnings.push("The tracking number could not be saved.");
   }
   if (o.documentId) {
     const { error: documentError } = await db
