@@ -100,6 +100,28 @@ describe("coverage", () => {
     );
     expect(rows).toEqual([]);
   });
+  it("keeps a new table and a new function closed until a migration opens them", async () => {
+    await pg.query("begin");
+    try {
+      await pg.query("create table public.forgotten (id bigint generated always as identity primary key, note text)");
+      await pg.query("create function public.forgotten_call() returns int language sql as 'select 1'");
+      const { rows } = await pg.query(`
+        select role, has_table_privilege(role, 'public.forgotten', 'select, insert, update, delete, truncate') as tables,
+               has_function_privilege(role, 'public.forgotten_call()', 'execute') as functions,
+               has_sequence_privilege(role, 'public.forgotten_id_seq', 'usage, select, update') as sequences
+        from unnest(array['anon', 'authenticated', 'service_role']) as role`);
+      expect(rows).toEqual(
+        ["anon", "authenticated", "service_role"].map((role) => ({
+          role,
+          tables: false,
+          functions: false,
+          sequences: false,
+        })),
+      );
+    } finally {
+      await pg.query("rollback");
+    }
+  });
   it("tests every table that belongs to a user", async () => {
     const { rows } = await pg.query(
       "select table_name from information_schema.columns where table_schema = 'public' and column_name = 'user_id'",
