@@ -16,7 +16,7 @@ Since 27 December 2026 the owner releases the work stage by stage. This file say
 | Stage | State |
 |---|---|
 | 0 Inventory | **Done, 27 December 2026** |
-| 1 Design basis and frame | **Done, 27 December 2026**, waits for the owner to look at it |
+| 1 Design basis and frame | **Done, 27 December 2026**, second round for the landing page after the owner's reference video, waits for the owner to look at it |
 | 2 Overview | Not started |
 | 3 Orders | Not started |
 | 4 Deliveries | Not started |

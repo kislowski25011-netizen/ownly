@@ -233,6 +233,27 @@ export const site = {
   "Closed again. Everything stays inside.": "Wieder zu. Es bleibt alles drin.",
   "Close the parcel": "Paket schließen",
   "Open the parcel": "Paket öffnen",
+  "A parcel on the doorstep in front of a green front door": "Ein Paket auf der Stufe vor einer grünen Haustür",
+  "Unpack it first.": "Pack erst mal aus.",
+  "Buying takes a minute. After that you watch the deadline, look for the invoice and wait for your money. OWNLY AI does the remembering.":
+    "Kaufen dauert eine Minute. Danach passt du auf die Frist auf, suchst die Rechnung und wartest auf dein Geld. Das Merken übernimmt OWNLY AI.",
+  "The box is gone. The deadline is still running.": "Der Karton ist weg. Die Frist läuft weiter.",
+  "The closed parcel from close up, with its label": "Das geschlossene Paket mit seinem Aufkleber aus der Nähe",
+  "What you buy along with everything": "Was du immer mitkaufst",
+  "Send back": "Zurückgeben",
+  "Money back": "Geld zurück",
+  "Invoice||big word": "Rechnung",
+  "Example, estimated": "Beispiel, geschätzt",
+  "You see how many days are left, and whether the date is certain or estimated.":
+    "Du siehst, wie viele Tage bleiben und ob das Datum sicher oder geschätzt ist.",
+  "Nothing after two weeks? Then it is on your overview.":
+    "Nach zwei Wochen nichts da? Dann steht es in deiner Übersicht.",
+  "It is stored with the purchase and not somewhere in your downloads.":
+    "Sie liegt beim Kauf und nicht irgendwo in deinen Downloads.",
+  "If it breaks||big word": "Kaputt?",
+  "Example, usual rule in Germany": "Beispiel, übliche Regel in Deutschland",
+  "You see how long you still have rights against the shop.":
+    "Du siehst, wie lange du noch Rechte gegenüber dem Shop hast.",
   "If the money hasn't come after two weeks, you see it, with a ready-made message to the shop.":
     "Ist das Geld nach zwei Wochen nicht da, siehst du es, mit fertiger Nachricht an den Shop.",
   "If it breaks, you see how long you still have rights against the shop.":

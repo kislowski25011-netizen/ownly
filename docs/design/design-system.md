@@ -79,6 +79,8 @@ The lowest text reaches 5.13 to 1 (needed 4.5), the lowest mark or input border 
 
 The empty track stays below 3 to 1 on purpose: it says "not yet", and the words beside it say the same. The automatic check runs on every page in both themes.
 
+**One dark chapter.** The landing page has one dark part and one evening picture. Their colours stay the same in both themes and are used nowhere else.
+
 **Cardboard.** The kraft tokens are the material of the parcel on the website. They are never a colour of the interface.
 
 **Green and ink.** Green means "in order": money is back, a deadline is far away. It is not the colour of the brand's buttons and not of amounts. The primary button is ink. Spending is ink too, because spending is neither good nor bad; above a budget the person set, the track behind the ink turns amber. Colour never stands alone: every status is a word with a dot on a soft background of the same colour.
@@ -130,9 +132,12 @@ The overview has no heading "Overview". It starts with what needs doing, in ink,
 | A button gives way | 150 ms | Pressing |
 | Placeholder of a page | appears after 200 ms | Only if the page takes longer |
 
-**On the website** two things may move more, because they show what the product does:
+**On the website** some things may move more, because they show what the product does. They stand in this order on the landing page:
 
-- *The parcel* (`parcel.tsx`): CSS 3D without a library. It opens once, turns with the pointer or a finger, and gives out what belongs to a purchase. A button opens and closes it, so nothing depends on dragging. The hidden half of the box is really there: it can be turned all the way round.
+- *The film* (`film.tsx`): the camera drives to a parcel on a doorstep while the page scrolls, it opens and the cards rise. Own renderings, see [film.md](film.md).
+- *Words light up* (`story.tsx`): one sentence, at the pace of reading.
+- *A picture opens wide* and *four large words slide in* (`story.tsx`): driven by the scroll position in CSS, finished state without support.
+- *The parcel* (`parcel.tsx`), on the login: CSS 3D without a library. It opens once, turns with the pointer or a finger, and gives out what belongs to a purchase. A button opens and closes it, so nothing depends on dragging. The hidden half of the box is really there: it can be turned all the way round.
 - *Six notes become one entry* (`gather.tsx`): driven by the scroll position in CSS. Without support, on low screens and with "reduce motion" the finished entry stands there.
 
 Nothing else moves, and nothing loops except loading. One curve for everything: `cubic-bezier(0.22, 1, 0.36, 1)`. Placeholders have the shape of the page that follows, so nothing jumps. With "reduce motion" everything is simply there.

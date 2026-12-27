@@ -30,20 +30,50 @@ test.describe("a visitor from Germany", () => {
     await slider.press("Home");
     await expect(main.getByRole("status")).toContainText("Zu spät zum Zurückgeben.");
     // No money without a return, but the rights for a broken product stay.
-    await expect(main.getByText("Geld zurück", { exact: true })).toHaveCount(0);
+    const demo = main.getByRole("region", { name: "Probier es aus: Wann kam dein letztes Paket?" });
+    await expect(demo.getByText("Zurückschicken", { exact: true })).toBeVisible();
+    await expect(demo.getByText("Geld zurück", { exact: true })).toHaveCount(0);
     await expect(main.getByText(/^mindestens bis/)).toBeVisible();
     expect(errors).toEqual([]);
   });
 
-  test("opens, turns and closes the example parcel", async ({ page }) => {
+  test("scrolls into the open parcel and out again into the page", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("/");
-    const main = page.getByRole("main");
-    await expect(main).toContainText("Beispiel: Regenjacke");
+    const film = page.locator("[data-film]");
+    const card = film.getByText("Die Erstattung", { exact: true });
+    await expect(card).toBeHidden();
+    await expect(page.locator("canvas[data-ready]")).toHaveCSS("opacity", "1");
+    await page.getByRole("button", { name: "Paket öffnen" }).press("Enter");
+    await expect(card).toBeVisible();
+    await expect(page.getByText("Beispiel: Regenjacke, 89,90")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeHidden();
+    await page.keyboard.press("Home");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(card).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test("gets one still picture with reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const frames: string[] = [];
+    page.on("request", (r) => /\/film\/\d+\/(land|port)\//.test(r.url()) && frames.push(r.url()));
+    await page.goto("/", { waitUntil: "load" });
+    await expect(page.locator("[data-film]")).toHaveAttribute("data-still", "true");
+    await expect(page.getByRole("button", { name: "Paket öffnen" })).toBeHidden();
+    const height = await page.locator("[data-film]").evaluate((el) => el.getBoundingClientRect().height);
+    expect(height).toBeLessThanOrEqual(Math.max(page.viewportSize()!.height, 576));
+    expect(frames).toEqual([]);
+  });
+
+  test("opens, turns and closes the example parcel", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("/login");
+    await expect(page.getByText(/Beispiel: Regenjacke/)).toBeVisible();
     const invoice = page.getByRole("button", { name: /^Die Rechnung/ });
     await invoice.click();
     await expect(invoice).toHaveAttribute("aria-pressed", "true");
-    await expect(main).toContainText("Die Rechnung liegt beim Kauf.");
+    await expect(page.getByText("Die Rechnung liegt beim Kauf.")).toBeVisible();
 
     const stage = page.locator("[data-open][data-ready]");
     const angle = () => stage.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue("--ry")));
@@ -71,7 +101,7 @@ test.describe("a visitor from Germany", () => {
     await expect(place).toHaveCSS("opacity", "1");
     // The section ends where the next one begins.
     await page
-      .getByRole("heading", { name: "Zurückgeschickt. Und das Geld?" })
+      .getByRole("heading", { name: "Was du immer mitkaufst" })
       .evaluate((el) =>
         scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight - 160, behavior: "instant" }),
       );

@@ -1,0 +1,115 @@
+/*
+ * The camera drives to the parcel while the page scrolls. Without scripts, with reduced motion or with a saving data plan
+ * the first picture stands there and the page goes on right below it.
+ */
+.track {
+  color-scheme: light;
+  position: relative;
+  margin-top: calc(-1 * var(--header));
+  --header: 3.5rem;
+}
+/* The logo stands above the headline, at the edge of the picture. */
+@media (width >= 64rem) {
+  :global(body):has(.track) :global(.site-header) > div {
+    max-width: 96rem;
+    padding-inline: 3rem;
+  }
+}
+.stage {
+  position: relative;
+  height: max(100svh, 36rem);
+  overflow: clip;
+  background: var(--daylight);
+  color: var(--ink);
+}
+.picture,
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.picture {
+  object-fit: cover;
+  object-position: 70% 100%;
+}
+.canvas {
+  opacity: 0;
+}
+.canvas[data-ready] {
+  opacity: 1;
+}
+.lens {
+  position: absolute;
+  inset: -1.25rem;
+  will-change: transform;
+}
+.white {
+  position: absolute;
+  inset: 0;
+  background: var(--canvas);
+  opacity: 0;
+  pointer-events: none;
+}
+/* The page behind the light is dark in the dark theme, so the end of the film is too. */
+:root[data-theme="dark"] .white {
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .white {
+    color-scheme: dark;
+  }
+}
+.word {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  vertical-align: bottom;
+}
+.word > span {
+  display: inline-block;
+}
+.act {
+  visibility: hidden;
+}
+/* Only where there is a film to scroll to. */
+.track .open {
+  display: none;
+}
+@media (width >= 40rem) {
+  .track {
+    --header: 4.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .word > span {
+    animation: word 900ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+    animation-delay: calc(120ms + var(--i) * 70ms);
+  }
+  .late {
+    animation: late 900ms var(--ease) 640ms both;
+  }
+  @media (scripting: enabled) {
+    .track[data-still="false"] {
+      height: 460vh;
+    }
+    .track[data-still="false"] .stage {
+      position: sticky;
+      top: 0;
+    }
+    .track[data-still="false"] .open {
+      display: inline-flex;
+    }
+  }
+}
+@keyframes word {
+  from {
+    transform: translateY(115%) rotate(4deg);
+  }
+}
+@keyframes late {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

@@ -38,6 +38,17 @@
   --kraft-side: #c3935b;
   --kraft-deep: #8f6535;
   --kraft-line: #b98a54;
+  /* The dark part and the pictures of the landing page. The same in both themes, never used in the app. */
+  --night: #0b1322;
+  --night-ink: #fafbfd;
+  --night-text: #d5dbe6;
+  --night-muted: #a9b4c7;
+  --night-dim: #6d7b95;
+  --night-line: #33405a;
+  --night-green: #5fd3a4;
+  --dusk: #223459;
+  --daylight: #e9ebef;
+  --daylight-ink: #0f1a30;
   /* What sticks on the parcel is paper and print in both themes. */
   --parcel-tape: #0a7350;
   --parcel-paper: #ffffff;
@@ -96,6 +107,12 @@
   --color-danger-mark: var(--danger-mark);
   --color-overlay: var(--overlay);
   --color-kraft: var(--kraft);
+  --color-night-ink: var(--night-ink);
+  --color-night-text: var(--night-text);
+  --color-night-muted: var(--night-muted);
+  --color-night-line: var(--night-line);
+  --color-night-green: var(--night-green);
+  --color-daylight-ink: var(--daylight-ink);
   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.25rem;

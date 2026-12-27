@@ -1,11 +1,12 @@
 import { Check, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { DeliveryDemo } from "@/features/marketing/components/delivery-demo";
-import { EXAMPLE, ExampleParcel, exampleValues } from "@/features/marketing/components/example";
+import { EXAMPLE, exampleValues } from "@/features/marketing/components/example";
+import { Film } from "@/features/marketing/components/film";
 import { Gather } from "@/features/marketing/components/gather";
 import { h2, Out, shareImage, wrap } from "@/features/marketing/components/parts";
+import { BigRows, DoorstepPhoto, Evening, LitWords } from "@/features/marketing/components/story";
 import { Waitlist } from "@/features/marketing/components/waitlist";
 import { questions } from "@/features/marketing/content";
 import { getShopsOrNone } from "@/features/marketing/shop-queries";
@@ -71,30 +72,20 @@ export default async function LandingPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
 
-      <section
-        className={`${wrap} grid items-center gap-x-10 pt-8 sm:pt-12 lg:min-h-[min(46rem,calc(100dvh-4.5rem))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:pt-0`}
-      >
-        <div>
-          <h1 className="text-[2.625rem] leading-[2.75rem] font-semibold tracking-[-0.04em] text-balance sm:text-[3.75rem] sm:leading-[3.875rem] xl:text-[4.375rem] xl:leading-[4.375rem]">
-            <span className="block">{t("Your parcel is here.")}</span>{" "}
-            <span className="block">{t("We'll remember the rest.")}</span>
-          </h1>
-          <p className="mt-5 max-w-[32rem] text-[1.0625rem] leading-[1.625rem] text-muted sm:mt-6 sm:text-[1.1875rem] sm:leading-[1.875rem]">
-            {t(
-              "OWNLY AI remembers how long you can send it back, which refund is still missing and where the invoice is.",
-            )}
-          </p>
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Button asChild size="lg" className="max-sm:w-full">
-              <Link href="/signup">{t("Create account")}</Link>
-            </Button>
-            <span className="text-sm text-muted">{t("Free. No access to your inbox.")}</span>
-          </div>
-        </div>
-        <ExampleParcel t={t} />
+      <Film
+        values={{ return: example.deadline, refund: example.price, invoice: example.invoice, warranty: example.rights }}
+        example={t("Example: {product}, {price}", { product: EXAMPLE.name, price: example.price })}
+      />
+
+      <section className={`${wrap} py-24 sm:py-40`}>
+        <LitWords className="text-[clamp(1.875rem,4.6vw,4.25rem)] leading-[1.12] font-semibold tracking-[-0.035em]">
+          {t(
+            "Buying takes a minute. After that you watch the deadline, look for the invoice and wait for your money. OWNLY AI does the remembering.",
+          )}
+        </LitWords>
       </section>
 
-      <section aria-labelledby="try" className={`${wrap} pt-14 pb-16 sm:pt-20 sm:pb-24`}>
+      <section aria-labelledby="try" className={`${wrap} pb-24 sm:pb-40`}>
         <h2 id="try" className={h2}>
           {t("Try it: when did your last parcel arrive?")}
         </h2>
@@ -107,7 +98,9 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <section className={wrap}>
+      <DoorstepPhoto t={t}>{t("The box is gone. The deadline is still running.")}</DoorstepPhoto>
+
+      <section className={`${wrap} pt-10 sm:pt-20`}>
         <Gather
           t={t}
           name={
@@ -144,34 +137,60 @@ export default async function LandingPage() {
         </Gather>
       </section>
 
-      <section className="mx-auto max-w-[88rem] px-2 sm:px-4">
-        <div className="rounded-xl bg-ink py-14 text-canvas sm:py-24">
-          <div className={`${wrap} grid items-center gap-10 lg:grid-cols-2 lg:gap-20`}>
-            <div>
-              <h2 className={h2}>{t("You sent it back. Where's the money?")}</h2>
-              <p className="mt-5 max-w-[34rem] text-lg opacity-80">
-                {t(
-                  "OWNLY AI remembers the day, the parcel number and the amount. If the money hasn't come after two weeks, you see it on your overview, with a ready-made message to the shop.",
-                )}
-              </p>
-            </div>
-            <figure className="rounded-lg bg-surface p-5 text-ink shadow-float sm:p-8">
-              <figcaption className="mb-4 border-b pb-3 text-sm text-muted">{t("Example message")}</figcaption>
-              <p lang="de" className="whitespace-pre-line">
-                {
-                  writeLetter("refund", "de", {
-                    products: [{ name: EXAMPLE.name, quantity: 1 }],
-                    currency: "EUR",
-                    orderNumber: "4711",
-                    sentOn: addDays(today, -REFUND_CHECK_DAYS - 2),
-                    expectedMinor: EXAMPLE.minor,
-                  }).body
-                }
-              </p>
-            </figure>
+      <BigRows
+        title={t("What you buy along with everything")}
+        rows={[
+          {
+            word: t("Send back"),
+            value: example.deadline,
+            note: t("Example, estimated"),
+            text: t("You see how many days are left, and whether the date is certain or estimated."),
+          },
+          {
+            word: t("Money back"),
+            value: example.price,
+            note: t("Example"),
+            text: t("Nothing after two weeks? Then it is on your overview."),
+          },
+          {
+            word: t("Invoice||big word"),
+            value: example.invoice,
+            note: t("Example"),
+            text: t("It is stored with the purchase and not somewhere in your downloads."),
+          },
+          {
+            word: t("If it breaks||big word"),
+            value: example.rights,
+            note: t("Example, usual rule in Germany"),
+            text: t("You see how long you still have rights against the shop."),
+          },
+        ]}
+      >
+        <div className="mt-20 grid items-center gap-10 sm:mt-32 lg:grid-cols-2 lg:gap-20">
+          <div>
+            <h2 className={h2}>{t("You sent it back. Where's the money?")}</h2>
+            <p className="text-night-text mt-5 max-w-[34rem] text-lg">
+              {t(
+                "OWNLY AI remembers the day, the parcel number and the amount. If the money hasn't come after two weeks, you see it on your overview, with a ready-made message to the shop.",
+              )}
+            </p>
           </div>
+          <figure className="rounded-lg bg-surface p-5 text-ink shadow-float sm:p-8">
+            <figcaption className="mb-4 border-b pb-3 text-sm text-muted">{t("Example message")}</figcaption>
+            <p lang="de" className="whitespace-pre-line">
+              {
+                writeLetter("refund", "de", {
+                  products: [{ name: EXAMPLE.name, quantity: 1 }],
+                  currency: "EUR",
+                  orderNumber: "4711",
+                  sentOn: addDays(today, -REFUND_CHECK_DAYS - 2),
+                  expectedMinor: EXAMPLE.minor,
+                }).body
+              }
+            </p>
+          </figure>
         </div>
-      </section>
+      </BigRows>
 
       <section id="privacy" className={`${wrap} scroll-mt-16 py-16 sm:py-28`}>
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-20">
@@ -217,24 +236,15 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[88rem] px-2 sm:px-4">
-        <div className="rounded-xl bg-frame py-14 sm:py-24">
-          <div className={`${wrap} grid items-center gap-10 lg:grid-cols-2 lg:gap-20`}>
-            <div>
-              <h2 className={h2}>{t("Start with your next parcel")}</h2>
-              <p className="mt-4 text-lg text-muted">{t("One order is enough to see if it helps.")}</p>
-              <Button asChild size="lg" className="mt-7 max-sm:w-full">
-                <Link href="/signup">{t("Create account")}</Link>
-              </Button>
-            </div>
-            <div className="rounded-lg bg-surface p-5 shadow-raise sm:p-8">
-              <h3 className="text-xl font-semibold">{t("Not right now?")}</h3>
-              <p className="mt-1 mb-5 text-muted">{t("We'll email you once, when it opens.")}</p>
-              <Waitlist />
-            </div>
-          </div>
-        </div>
-      </section>
+      <Evening
+        title={t("Start with your next parcel")}
+        lead={t("One order is enough to see if it helps.")}
+        action={t("Create account")}
+      >
+        <h3 className="text-xl font-semibold">{t("Not right now?")}</h3>
+        <p className="mt-1 mb-5 text-muted">{t("We'll email you once, when it opens.")}</p>
+        <Waitlist />
+      </Evening>
     </>
   );
 }

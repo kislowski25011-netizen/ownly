@@ -1,0 +1,127 @@
+/* What the scroll position drives below the film. Everywhere else the finished state stands there from the start. */
+.words {
+  color: var(--ink);
+}
+.photo {
+  overflow: clip;
+  border-radius: var(--radius-xl);
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.chapter {
+  color-scheme: light;
+  background: var(--night);
+  color: var(--night-ink);
+}
+.big {
+  color: var(--night-ink);
+}
+.evening {
+  color-scheme: light;
+  position: relative;
+  overflow: clip;
+  background: var(--dusk);
+  color: var(--night-ink);
+}
+.evening picture {
+  position: absolute;
+  inset: 0;
+}
+.evening img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry) {
+    .words {
+      view-timeline: --words block;
+    }
+    .words > span {
+      animation: light linear both;
+      animation-timeline: --words;
+      animation-range: cover calc(18% + var(--i) * 36%) cover calc(24% + var(--i) * 36%);
+    }
+    .photo {
+      view-timeline: --photo block;
+      animation: widen linear both;
+      animation-timeline: --photo;
+      animation-range: entry 10% entry 90%;
+    }
+    .photo img {
+      animation: pan linear both;
+      animation-timeline: --photo;
+      animation-range: cover;
+    }
+    .photo figcaption {
+      animation: sentence linear both;
+      animation-timeline: --photo;
+      animation-range: entry 55% entry 95%;
+    }
+    .row {
+      view-timeline: --row block;
+    }
+    .big {
+      animation: big linear both;
+      animation-timeline: --row;
+      animation-range: entry 0% cover 42%;
+    }
+    .rule {
+      transform-origin: left;
+      animation: rule linear both;
+      animation-timeline: --row;
+      animation-range: entry 0% cover 34%;
+    }
+    .evening {
+      view-timeline: --evening block;
+    }
+    .evening img {
+      animation: pan linear both;
+      animation-timeline: --evening;
+      animation-range: cover;
+    }
+  }
+}
+/* 3.5:1 on the page, enough for letters of this size before they light up. */
+@keyframes light {
+  from {
+    color: var(--control);
+  }
+}
+@keyframes widen {
+  from {
+    clip-path: inset(9% 16% round 22px);
+  }
+  to {
+    clip-path: inset(0 0 round 22px);
+  }
+}
+@keyframes pan {
+  from {
+    transform: scale(1.16) translateY(-5%);
+  }
+  to {
+    transform: scale(1.04) translateY(1.5%);
+  }
+}
+@keyframes sentence {
+  from {
+    transform: translateY(5rem);
+    opacity: 0;
+  }
+}
+@keyframes big {
+  from {
+    color: var(--night-dim);
+    transform: translateX(-0.22em);
+  }
+}
+@keyframes rule {
+  from {
+    transform: scaleX(0);
+  }
+}

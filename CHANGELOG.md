@@ -4,6 +4,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 
 ## Unreleased
 
+### Stage 1, second round: the landing page as a film, 27 December 2026
+
+**Added**
+- First screen as a drive of the camera: a parcel on the doorstep, scrolling goes closer, it opens, and deadline, refund, invoice and warranty rise out of it. Own renderings, a set for wide windows and one for phones
+- A sentence whose words light up, a close-up that opens wide, a dark part with four large words, and the same door in the evening at the end
+- With "reduce motion", a data saver or without scripts one still picture stands there
+
+**Changed**
+- The parcel made of CSS stands on the login only
+
 ### Stage 1, design basis and frame, 27 December 2026
 
 **Added**

@@ -72,6 +72,8 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 66 | Instrument Sans instead of Schibsted Grotesk | Eight other families | Equal figures without widened commas, narrower for German | High | |
 | 67 | The parcel is CSS 3D, the scroll story is CSS alone | three.js, an animation library | No new dependency, readable without scripts, the text in it stays text | High | A browser breaks it |
 | 68 | 3D only on the website and the login, not in the app | Also in the app | People open the app for an answer, not for a picture | High | |
+| 69 | The film on the landing page is a row of own renderings on a canvas | A 3D scene in the browser, a video, stock photos, an image model | Looks like a photo, no new dependency, follows the scroll position in both directions, costs nothing, no rights of others | High | It loads too slowly on real phones |
+| 70 | The film does not take over scrolling | Smooth scrolling by a library | People keep the speed of their own device | High | |
 
 ## Open
 
