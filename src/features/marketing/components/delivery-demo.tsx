@@ -12,7 +12,8 @@ import { DeadlineLines } from "./deadline-lines";
 
 /** The middle of the 24 px thumb stands exactly on its day, so the lines above grow out of it. */
 const SLIDER = [
-  "absolute inset-y-0 -left-3 w-[calc(50%+1.5rem)] cursor-grab appearance-none rounded-md bg-transparent active:cursor-grabbing",
+  "absolute inset-y-0 -left-3 w-[calc(50%+1.5rem)] cursor-grab appearance-none rounded-md bg-transparent active:cursor-grabbing focus-visible:outline-none",
+  "[&:focus-visible::-webkit-slider-thumb]:outline-2 [&:focus-visible::-webkit-slider-thumb]:outline-offset-2 [&:focus-visible::-webkit-slider-thumb]:outline-accent [&:focus-visible::-moz-range-thumb]:outline-2 [&:focus-visible::-moz-range-thumb]:outline-offset-2 [&:focus-visible::-moz-range-thumb]:outline-accent",
   "[&::-webkit-slider-runnable-track]:h-6 [&::-webkit-slider-runnable-track]:bg-transparent [&::-moz-range-track]:bg-transparent",
   "[&::-webkit-slider-thumb]:size-6 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[5px] [&::-webkit-slider-thumb]:border-ink [&::-webkit-slider-thumb]:bg-canvas",
   "[&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-6 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[5px] [&::-moz-range-thumb]:border-ink [&::-moz-range-thumb]:bg-canvas",

@@ -33,13 +33,13 @@ const STORED: Item[] = [
   ["Conversations:", "your questions to the assistant and its answers, until you delete them."],
   [
     "Usage counters:",
-    "your user ID, the kind of action and the hour or day, for example how many files you uploaded. They limit abuse and cost, and hold no content.",
+    "your user ID, the kind of action and the hour or day, for example how many files you uploaded. They limit abuse and cost, and hold no content. After a day they are removed with your next use.",
   ],
   ["AI use:", "if you use AI: when, for what, which model and how much text in tokens. Not the text itself."],
   ["Security records:", "when an order, return or document was deleted, without its content."],
   [
     "Error reports:",
-    "when something breaks, the kind of error, the page and the position in our code. Not who you are, what you typed or what you bought. An entry is removed when the error has not happened again for 90 days.",
+    "when something breaks, the kind of error, the page and the position in our code. Not who you are, what you typed or what you bought. After 90 days without the error, an entry is removed with the next report.",
   ],
   ["Waiting list:", "your email address and language, if you join it. There is no fixed date yet for deleting it."],
 ];

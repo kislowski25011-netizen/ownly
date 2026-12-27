@@ -7,7 +7,7 @@ export const site = {
   "at least until {date}": "mindestens bis {date}",
   "probably until {date}": "wohl bis {date}",
   "Your return window": "Deine Rückgabefrist",
-  "Ask the shop, some accept it anyway.": "Frag den Shop, manche nehmen es trotzdem.",
+  "You can still ask the shop.": "Fragen kannst du den Shop trotzdem.",
   "Withdraw by law": "Widerruf nach Gesetz",
   "Tell the shop. Just sending it back is not enough.": "Sag es dem Shop. Nur zurückschicken reicht nicht.",
   "Get your money": "Geld zurück",
@@ -120,8 +120,8 @@ export const site = {
   "These are the general rules in Germany, not legal advice. Your purchase can be different.":
     "Das sind die allgemeinen Regeln in Deutschland, keine Rechtsberatung. Bei deinem Kauf kann es anders sein.",
   "Do you want to keep this date?": "Willst du dir den Termin merken?",
-  "In OWNLY AI you save the purchase once. The deadline, the refund and the invoice then stay with it, and your overview shows what is due next.":
-    "In OWNLY AI trägst du den Kauf einmal ein. Frist, Erstattung und Rechnung bleiben dann beim Kauf, und deine Übersicht zeigt, was als Nächstes ansteht.",
+  "In OWNLY AI you save the order once. The deadline, the refund and the invoice then stay with it, and your overview shows what is due next.":
+    "In OWNLY AI trägst du die Bestellung einmal ein. Frist, Erstattung und Rechnung bleiben dann zusammen, und deine Übersicht zeigt, was als Nächstes ansteht.",
 
   // ---------------------------------------------------------------- start page
   "Your parcel is here. OWNLY AI remembers how long you can send it back, which refund is still missing and where the invoice is. No access to your inbox.":
@@ -181,13 +181,13 @@ export const site = {
   "The operator's details are still missing, see {link}. Until they are here, do not enter real purchases.":
     "Die Angaben zum Betreiber fehlen noch, siehe {link}. Trag bis dahin keine echten Einkäufe ein.",
   "Usage counters:": "Nutzungszähler:",
-  "your user ID, the kind of action and the hour or day, for example how many files you uploaded. They limit abuse and cost, and hold no content.":
-    "deine Nutzer-ID, die Art der Aktion und die Stunde oder der Tag, zum Beispiel wie viele Dateien du hochgeladen hast. Sie begrenzen Missbrauch und Kosten und enthalten keine Inhalte.",
+  "your user ID, the kind of action and the hour or day, for example how many files you uploaded. They limit abuse and cost, and hold no content. After a day they are removed with your next use.":
+    "deine Nutzer-ID, die Art der Aktion und die Stunde oder der Tag, zum Beispiel wie viele Dateien du hochgeladen hast. Sie begrenzen Missbrauch und Kosten und enthalten keine Inhalte. Nach einem Tag werden sie bei deiner nächsten Nutzung entfernt.",
   "AI use:": "KI-Nutzung:",
   "if you use AI: when, for what, which model and how much text in tokens. Not the text itself.":
     "wenn du KI nutzt: wann, wofür, welches Modell und wie viel Text in Tokens. Nicht den Text selbst.",
-  "when something breaks, the kind of error, the page and the position in our code. Not who you are, what you typed or what you bought. An entry is removed when the error has not happened again for 90 days.":
-    "wenn etwas nicht funktioniert, die Art des Fehlers, die Seite und die Stelle in unserem Code. Nicht, wer du bist, was du eingegeben oder gekauft hast. Ein Eintrag wird entfernt, wenn der Fehler 90 Tage nicht mehr vorkam.",
+  "when something breaks, the kind of error, the page and the position in our code. Not who you are, what you typed or what you bought. After 90 days without the error, an entry is removed with the next report.":
+    "wenn etwas nicht funktioniert, die Art des Fehlers, die Seite und die Stelle in unserem Code. Nicht, wer du bist, was du eingegeben oder gekauft hast. Kam der Fehler 90 Tage nicht mehr vor, wird der Eintrag beim nächsten Bericht entfernt.",
   "Waiting list:": "Warteliste:",
   "your email address and language, if you join it. There is no fixed date yet for deleting it.":
     "deine E-Mail-Adresse und Sprache, wenn du dich einträgst. Ein festes Datum zum Löschen gibt es noch nicht.",

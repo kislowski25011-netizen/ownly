@@ -83,7 +83,7 @@ export function DeadlineLines({
       key: "return",
       label: t("Send it back"),
       value: until(window.deadline),
-      note: window.state === "passed" ? t("Ask the shop, some accept it anyway.") : t("Your return window"),
+      note: window.state === "passed" ? t("You can still ask the shop.") : t("Your return window"),
       tone: window.state === "passed" ? "neutral" : window.state === "due_soon" ? "warning" : "accent",
       line: [deliveredOn, window.deadline],
     });
@@ -116,7 +116,7 @@ export function DeadlineLines({
       tone: rights.over ? "neutral" : "accent",
       line: [deliveredOn, rights.endsOn],
     });
-  const drawn = isVisible(deliveredOn, today);
+  const drawn = entries.length > 0 && isVisible(deliveredOn, today);
   const line = "relative col-start-2 row-span-2 row-start-1 h-9 sm:h-auto";
   const now = <span className="absolute inset-y-0 left-1/2 -ml-px w-0.5 bg-ink" />;
 

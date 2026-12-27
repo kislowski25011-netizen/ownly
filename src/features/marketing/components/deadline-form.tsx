@@ -185,7 +185,9 @@ function Answer({
       <div role="status">
         <p className="text-[1.375rem] leading-[1.75rem] font-semibold tracking-[-0.015em] text-balance sm:text-[1.625rem] sm:leading-[2.125rem]">
           {deadline === null
-            ? t("Whether you can return it depends on who sold it.")
+            ? entries.fromBusiness === false
+              ? t("No return date is estimated.")
+              : t("Whether you can return it depends on who sold it.")
             : state === "passed"
               ? t("The return window probably ended on {date}.", { date: formatDate(deadline, t.language) })
               : check.orderDateMissing

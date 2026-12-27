@@ -39,6 +39,10 @@ const RULES: { text: PlainMessage; section: string }[] = [
     text: "Some things are excluded, such as made-to-measure items, perishable food and opened hygiene products.",
     section: "312g",
   },
+  {
+    text: "If new goods are defective, you usually have rights against the seller for at least 2 years from delivery, first to repair or replacement.",
+    section: "476",
+  },
 ];
 
 /** The general rules in Germany, each with the section it comes from. Not legal advice, and it says so. */
@@ -70,7 +74,7 @@ export function NextStep({ t, className }: { t: Translate; className?: string })
       <h2 className={h2}>{t("Do you want to keep this date?")}</h2>
       <p className="mt-3 max-w-[36rem] text-muted">
         {t(
-          "In OWNLY AI you save the purchase once. The deadline, the refund and the invoice then stay with it, and your overview shows what is due next.",
+          "In OWNLY AI you save the order once. The deadline, the refund and the invoice then stay with it, and your overview shows what is due next.",
         )}
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
