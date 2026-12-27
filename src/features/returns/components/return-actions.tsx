@@ -388,6 +388,7 @@ export function ReturnNotes({ id, notes }: { id: string; notes: string }) {
       className="grid gap-3"
       onSubmit={(e) => {
         e.preventDefault();
+        if (value === saved || pending) return;
         run(() => updateReturnNotes(id, value), { success: "Note saved", onSuccess: () => setSaved(value) });
       }}
     >
@@ -407,9 +408,10 @@ export function ReturnNotes({ id, notes }: { id: string; notes: string }) {
         type="submit"
         variant="secondary"
         size="sm"
-        className="justify-self-start"
-        pending={pending}
-        disabled={value === saved}
+        className="justify-self-start aria-disabled:opacity-55"
+        // Not disabled: a disabled button loses the keyboard focus right after saving.
+        aria-disabled={value === saved || pending}
+        aria-busy={pending || undefined}
       >
         {t("Save note")}
       </Button>

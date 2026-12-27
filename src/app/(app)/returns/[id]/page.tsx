@@ -5,6 +5,7 @@ import { SampleTag } from "@/components/ui/feedback";
 import { Lifeline } from "@/components/ui/lifeline";
 import { Facts, PageHeader, Section } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
+import { AnswerHeading } from "@/features/orders/components/answer-heading";
 import { ReminderNote } from "@/features/reminders/components/reminder-note";
 import { buildLifeline } from "@/features/orders/lifeline";
 import { getOrder } from "@/features/orders/queries";
@@ -255,7 +256,9 @@ export default async function ReturnPage({ params, searchParams }: PageProps<"/r
         menu={<ReturnMenu id={record.id} />}
       />
       <section aria-label={t("What can I do now?")} className="mb-10">
-        <h2 className="max-w-3xl text-2xl font-semibold text-balance">{answer.title}</h2>
+        <AnswerHeading situation={situation} className="max-w-3xl text-2xl font-semibold text-balance">
+          {answer.title}
+        </AnswerHeading>
         <p className="mt-2 mb-5 max-w-prose text-muted">{answer.reason}</p>
         {situation === "declare" && (
           <p className="mb-5 max-w-prose text-sm text-muted">

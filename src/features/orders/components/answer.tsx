@@ -6,6 +6,7 @@ import { arrivalDay } from "@/features/tracking/arrival";
 import { formatDay } from "@/lib/format";
 import { answerFor } from "../answer";
 import type { Order } from "../queries";
+import { AnswerHeading } from "./answer-heading";
 import { ConfirmArrival, KeepOrder, MarkDelivered, SellerQuestion } from "./order-actions";
 import { PolicySource } from "./policy-source";
 
@@ -73,7 +74,9 @@ export function OrderAnswer({ order, account }: { order: Order; account: Account
 
   return (
     <section aria-label={t("What can I do now?")} className="mb-10 max-w-3xl">
-      <h2 className="text-xl font-semibold text-balance">{answer.title}</h2>
+      <AnswerHeading situation={situation} className="text-xl font-semibold text-balance">
+        {answer.title}
+      </AnswerHeading>
       <p className="mt-2 max-w-prose text-sm text-muted">{answer.reason}</p>
       {situation === "can_return" && w.estimated && (
         <div className="max-w-prose">

@@ -148,6 +148,7 @@ test("a note typed while the last one is being saved is not lost", async ({ page
   await expect(page.getByRole("button", { name: "Save note" })).toBeEnabled();
   await page.getByRole("button", { name: "Save note" }).click();
   await expect(page.getByRole("button", { name: "Save note" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Save note" })).toBeFocused();
   await page.unrouteAll({ behavior: "wait" });
   await page.reload();
   await expect(notes).toHaveValue("Label came by email, box 2");
@@ -162,7 +163,7 @@ test("keep it, and find help when it breaks 14 months later", async ({ page }) =
     await expect(page.getByRole("main")).toContainText(/left to return: Drill|Return window ends .*: Drill/);
     await page.goto(order);
     await page.getByRole("button", { name: "I'm keeping it" }).click();
-    await expect(page.getByRole("heading", { name: "You are keeping this." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "You are keeping this." })).toBeFocused();
     await page.goto("/overview");
     await expect(page.getByRole("main")).not.toContainText(/left to return: Drill|Return window ends .*: Drill/);
     await page.goto(order);
