@@ -1,108 +1,175 @@
 /**
  * Draws any moment of the film, also those between two pictures.
  *
- * The film has few pictures. For each pair of neighbours a file says where every point of one picture is in the other
- * (scripts/film/motion.py). The graphics card lays both pictures on a net, pulls each net towards the wanted moment
- * and fades from one to the other. So everything keeps moving, no matter how slowly someone scrolls.
+ * The film has few pictures. A file from the same 3D scene (scripts/film/motion.py) says how the picture's points move
+ * from one to the next, and what shape the parcel and its flaps have. For the wanted moment the graphics card lays out
+ * the ground as a net and the parcel as plain boards, and looks up every pixel in both pictures. Where something stood in
+ * front of it in one of them, only the other one counts. So edges stay sharp at every pixel of scrolling.
  */
 
 export type Cut = {
   folder: string;
-  /** Size of the net between the pictures, as in scripts/film/motion.py. */
+  /** Size of the net over the ground, as in scripts/film/motion.py. */
   columns: number;
   rows: number;
   /** Where on the way (0 to 1) each picture was taken. */
   places: number[];
 };
 
-const VERTEX = `
-attribute vec2 point;
-attribute vec4 way;
+/** The parcel's parts that turn on their own: the box and its four flaps. */
+const PARTS = 5;
+
+/* Every point is given as it lies in the first and in the second picture: x and y from 0 to 1, then how near it is. */
+const PLACE = `
 uniform float part;
 uniform vec4 cover;
-varying vec2 spot;
-varying float torn;
-void main() {
-  spot = point;
-  torn = way.w;
-  vec2 at = (point + way.xy * part) * cover.xy + cover.zw;
-  gl_Position = vec4(at.x * 2.0 - 1.0, 1.0 - at.y * 2.0, 0.9 - way.z * 1.8, 1.0);
+out vec3 first;
+out vec3 second;
+void place(vec3 one, vec3 two, float depth) {
+  first = one;
+  second = two;
+  vec3 at = mix(one, two, part);
+  at.xy = at.xy * cover.xy + cover.zw;
+  gl_Position = vec4(at.x * 2.0 - 1.0, 1.0 - at.y * 2.0, 1.0 - at.z * 0.4, 1.0) * depth;
 }`;
-/** Where the net tears, the picture below comes through. Towards its edges the upper picture fades out, because the net may end inside the window there. */
-const FRAGMENT = `
+const GROUND_VERTEX = `#version 300 es
+in vec2 point;
+in vec4 way;
+${PLACE}
+void main() {
+  // The net reaches beyond the picture. What comes in from the side is in the second picture only.
+  vec2 wide = point + (step(0.9999, point) - step(point, vec2(0.0001))) * 0.2;
+  place(vec3(wide, way.z), vec3(wide + way.xy, way.w), 1.0);
+}`;
+const PARCEL_VERTEX = `#version 300 es
+in vec4 spot;
+uniform mat4 one[${PARTS}];
+uniform mat4 two[${PARTS}];
+${PLACE}
+vec4 look(vec4 p) { float w = max(p.w, 0.05); return vec4(p.x / w * 0.5 + 0.5, 0.5 - p.y / w * 0.5, 1.0 / w, w); }
+void main() {
+  int which = int(spot.w);
+  vec4 a = look(one[which] * vec4(spot.xyz, 1.0));
+  vec4 b = look(two[which] * vec4(spot.xyz, 1.0));
+  place(a.xyz, b.xyz, mix(a.w, b.w, part));
+}`;
+const FRAGMENT = `#version 300 es
+precision highp float;
+precision highp sampler2D;
+in vec3 first;
+in vec3 second;
+uniform sampler2D before;
+uniform sampler2D after;
+uniform sampler2D depthBefore;
+uniform sampler2D depthAfter;
+uniform float part;
+uniform float known;
+uniform float careful;
+uniform vec2 texel;
+out vec4 color;
+/** 1 if a picture shows this point, 0 if it lies outside or behind something. */
+float shows(sampler2D depths, vec3 at) {
+  vec2 inner = min(at.xy, 1.0 - at.xy);
+  if (min(inner.x, inner.y) < 0.0) return 0.0;
+  // Two centimetres of play.
+  float own = 1.0 - at.z * 0.2 - 0.0006 - 0.004 * at.z * at.z;
+  vec2 p = vec2(at.x, 1.0 - at.y);
+  float free = 0.0;
+  free += step(own, texture(depths, p + texel).r);
+  free += step(own, texture(depths, p - texel).r);
+  free += step(own, texture(depths, p + texel * vec2(1.0, -1.0)).r);
+  free += step(own, texture(depths, p - texel * vec2(1.0, -1.0)).r);
+  // The ground keeps away from the edge of what covers it. The parcel's own edges may lie half outside.
+  return careful > 0.5 ? step(3.5, free) : step(0.5, free);
+}
+void main() {
+  vec3 one = texture(before, first.xy).rgb;
+  vec3 two = texture(after, second.xy).rgb;
+  float share = part;
+  if (known > 0.5) {
+    float a = (1.0 - part) * shows(depthBefore, first);
+    float b = part * shows(depthAfter, second);
+    if (a + b > 0.0001) share = b / (a + b);
+  }
+  color = vec4(mix(one, two, share), 1.0);
+}`;
+const DEPTH_FRAGMENT = `#version 300 es
 precision mediump float;
-varying vec2 spot;
-varying float torn;
-uniform sampler2D picture;
-uniform float strength;
-uniform float soft;
-void main() {
-  vec2 near = min(spot, 1.0 - spot);
-  float edge = mix(1.0, smoothstep(0.0, 0.06, min(near.x, near.y)), soft);
-  edge *= 1.0 - smoothstep(0.1, 0.7, torn);
-  gl_FragColor = vec4(texture2D(picture, spot).rgb, 1.0) * strength * edge;
-}`;
+void main() {}`;
+
+/** What the last step reads, in the order of the texture units. */
+const PICTURES = ["before", "after", "depthBefore", "depthAfter"];
+const PLAIN: Cover = [1, 1, 0, 0];
+
+type Cover = [number, number, number, number];
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 /** So many pictures stay ready on the graphics card around the current place. */
 const KEPT = 20;
 const AHEAD = 8;
 
-/** The whole way of each picture's points, per pair: first picture to second, then second to first. */
 async function readMotion(url: string, { columns, rows, places }: Cut) {
   const answer = await fetch(url);
   if (!answer.ok || !answer.body) throw new Error("no motion");
-  const bytes = new Uint8Array(
-    await new Response(answer.body.pipeThrough(new DecompressionStream("deflate"))).arrayBuffer(),
-  );
+  const data = await new Response(answer.body.pipeThrough(new DecompressionStream("deflate"))).arrayBuffer();
+  const [points, corners, pictures] = new Uint32Array(data, 0, 3);
+  if (pictures !== places.length) throw new Error("another film");
+  let at = 12;
+  const parcel = new Float32Array(data, at, points! * 4);
+  const parcelCorners = new Uint16Array(data, (at += parcel.byteLength), corners!);
+  at += parcelCorners.byteLength;
+  // The numbers before may end between two floats.
+  const matrices = new Float32Array(data.slice(at, (at += places.length * PARTS * 64)));
+
+  const bytes = new Uint8Array(data, at);
   const wide = columns + 1;
   const plane = wide * (rows + 1);
   const net = plane * 4;
   const nets: Float32Array[] = [];
-  for (let start = 0; nets.length < (places.length - 1) * 2; start += net * 2) {
+  for (let start = 0; nets.length < places.length - 1; start += net * 2) {
     const values = new Int16Array(net);
     const ways = new Float32Array(net);
     for (let i = 0; i < net; i++) {
       const inPlane = i % plane;
-      const before = inPlane % wide ? values[i - 1]! : inPlane ? values[i - wide]! : 0;
-      values[i] = before + (bytes[start + i]! | (bytes[start + net + i]! << 8));
-      const kind = (i / plane) | 0;
-      ways[inPlane * 4 + kind] = values[i]! / (kind < 2 ? 8192 : 255);
+      const previous = inPlane % wide ? values[i - 1]! : inPlane ? values[i - wide]! : 0;
+      values[i] = previous + (bytes[start + i]! | (bytes[start + net + i]! << 8));
+      ways[inPlane * 4 + ((i / plane) | 0)] = values[i]! / 8192;
     }
     nets.push(ways);
   }
-  return nets;
+  return { parcel, parcelCorners, matrices, nets };
 }
 
 export function createPainter(canvas: HTMLCanvasElement, folder: string, cut: Cut, onReady: () => void) {
-  const gl = canvas.getContext("webgl", {
-    alpha: false,
-    antialias: false,
-    depth: true,
-    powerPreference: "high-performance",
-  });
+  const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" });
   if (!gl) return null;
-
-  const program = gl.createProgram();
-  for (const [kind, source] of [
-    [gl.VERTEX_SHADER, VERTEX],
-    [gl.FRAGMENT_SHADER, FRAGMENT],
-  ] as const) {
-    const shader = gl.createShader(kind)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  gl.useProgram(program);
-  const uniform = Object.fromEntries(
-    ["part", "cover", "strength", "soft"].map((name) => [name, gl.getUniformLocation(program, name)]),
-  );
-  const pointAt = gl.getAttribLocation(program, "point");
-  const wayAt = gl.getAttribLocation(program, "way");
-  gl.enableVertexAttribArray(pointAt);
-
   const { columns, rows, places } = cut;
+
+  function build(vertex: string, fragment: string) {
+    const program = gl!.createProgram();
+    for (const [kind, source] of [
+      [gl!.VERTEX_SHADER, vertex],
+      [gl!.FRAGMENT_SHADER, fragment],
+    ] as const) {
+      const shader = gl!.createShader(kind)!;
+      gl!.shaderSource(shader, source);
+      gl!.compileShader(shader);
+      gl!.attachShader(program, shader);
+    }
+    gl!.bindAttribLocation(program, 0, vertex === GROUND_VERTEX ? "point" : "spot");
+    gl!.bindAttribLocation(program, 1, "way");
+    gl!.linkProgram(program);
+    if (!gl!.getProgramParameter(program, gl!.LINK_STATUS)) return null;
+    gl!.useProgram(program);
+    PICTURES.forEach((name, i) => gl!.uniform1i(gl!.getUniformLocation(program, name), i));
+    const names = ["part", "cover", "known", "careful", "texel", "one", "two"];
+    return { program, at: Object.fromEntries(names.map((name) => [name, gl!.getUniformLocation(program, name)])) };
+  }
+  const ground = build(GROUND_VERTEX, FRAGMENT);
+  const box = build(PARCEL_VERTEX, FRAGMENT);
+  const boxDepth = build(PARCEL_VERTEX, DEPTH_FRAGMENT);
+  if (!ground || !box || !boxDepth) return null;
+
   const points: number[] = [];
   for (let y = 0; y <= rows; y++) for (let x = 0; x <= columns; x++) points.push(x / columns, y / rows);
   const corners: number[] = [];
@@ -118,17 +185,50 @@ export function createPainter(canvas: HTMLCanvasElement, folder: string, cut: Cu
     gl.bufferData(target, data, gl.STATIC_DRAW);
     return buffer;
   };
-  store(gl.ARRAY_BUFFER, new Float32Array(points));
-  gl.vertexAttribPointer(pointAt, 2, gl.FLOAT, false, 0, 0);
-  store(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(corners));
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  /** One way of reading points: the numbers per point for each of the first places in the shader. */
+  const shape = (indices: Uint16Array, ...parts: [WebGLBuffer | null, number][]) => {
+    const array = gl.createVertexArray();
+    gl.bindVertexArray(array);
+    parts.forEach(([buffer, size], i) => {
+      if (!buffer) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, size, gl.FLOAT, false, 0, 0);
+    });
+    store(gl.ELEMENT_ARRAY_BUFFER, indices);
+    gl.bindVertexArray(null);
+    return { array, count: indices.length };
+  };
+  const netCorners = new Uint16Array(corners);
+  const netPoints = store(gl.ARRAY_BUFFER, new Float32Array(points));
+  const flat = shape(netCorners, [netPoints, 2]);
+
+  /** How near the parcel is in the first and in the second picture. */
+  const depthWidth = columns >= rows ? 1280 : 720;
+  const depthHeight = columns >= rows ? 720 : 1280;
+  const depths = [0, 1].map(() => {
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, depthWidth, depthHeight);
+    for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+      gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST);
+    for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE);
+    const frame = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, texture, 0);
+    gl.drawBuffers([gl.NONE]);
+    return { texture, frame };
+  });
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
 
   const files: (Blob | undefined)[] = [];
   const textures = new Map<number, WebGLTexture>();
   const decoding = new Set<number>();
-  let nets: WebGLBuffer[] = [];
+  let motion: { nets: ReturnType<typeof shape>[]; parcel: ReturnType<typeof shape>; matrices: Float32Array } | null =
+    null;
+  /** The pair whose depths are written. */
+  let measured = -1;
   let around = 0;
   let stopped = false;
 
@@ -142,6 +242,7 @@ export function createPainter(canvas: HTMLCanvasElement, folder: string, cut: Cu
     if (!picture) return;
     if (stopped || !gl) return picture.close();
     const texture = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, picture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -172,22 +273,59 @@ export function createPainter(canvas: HTMLCanvasElement, folder: string, cut: Cu
     return textures.has(i) ? i : -1;
   };
 
-  function lay(index: number, net: number, part: number, strength: number, soft: 0 | 1) {
-    // Within one picture the nearer point wins. The next picture lies on top as a whole.
-    gl!.clear(gl!.DEPTH_BUFFER_BIT);
-    gl!.bindTexture(gl!.TEXTURE_2D, textures.get(index)!);
-    if (nets[net]) {
-      gl!.enableVertexAttribArray(wayAt);
-      gl!.bindBuffer(gl!.ARRAY_BUFFER, nets[net]);
-      gl!.vertexAttribPointer(wayAt, 4, gl!.FLOAT, false, 0, 0);
-    } else {
-      gl!.disableVertexAttribArray(wayAt);
-      gl!.vertexAttrib4f(wayAt, 0, 0, 0, 0);
+  /** Lays out ground or parcel for one moment between the pictures of a pair. */
+  function lay({ program, at }: NonNullable<typeof ground>, pair: number, part: number, cover: Cover) {
+    const { nets, parcel, matrices } = motion!;
+    const onGround = program === ground!.program;
+    const { array, count } = onGround ? nets[pair]! : parcel;
+    const reach = onGround ? 1.2 : 0.7;
+    gl!.useProgram(program);
+    gl!.uniform1f(at.part!, part);
+    gl!.uniform4f(at.cover!, ...cover);
+    gl!.uniform1f(at.known!, 1);
+    gl!.uniform1f(at.careful!, onGround ? 1 : 0);
+    gl!.uniform2f(at.texel!, reach / depthWidth, reach / depthHeight);
+    if (!onGround) {
+      gl!.uniformMatrix4fv(at.one!, false, matrices, pair * PARTS * 16, PARTS * 16);
+      gl!.uniformMatrix4fv(at.two!, false, matrices, (pair + 1) * PARTS * 16, PARTS * 16);
     }
-    gl!.uniform1f(uniform.part!, part);
-    gl!.uniform1f(uniform.strength!, strength);
-    gl!.uniform1f(uniform.soft!, soft);
-    gl!.drawElements(gl!.TRIANGLES, corners.length, gl!.UNSIGNED_SHORT, 0);
+    gl!.bindVertexArray(array);
+    gl!.drawElements(gl!.TRIANGLES, count, gl!.UNSIGNED_SHORT, 0);
+  }
+
+  function show(before: number, after: number, part: number, cover: Cover) {
+    // How things move is known between direct neighbours only. While pictures are missing, they just fade.
+    const known = motion !== null && after === before + 1;
+    if (known && measured !== before) {
+      measured = before;
+      gl!.viewport(0, 0, depthWidth, depthHeight);
+      depths.forEach(({ frame }, i) => {
+        // Nothing may be bound for reading while it is written.
+        gl!.activeTexture(gl!.TEXTURE2 + i);
+        gl!.bindTexture(gl!.TEXTURE_2D, null);
+        gl!.bindFramebuffer(gl!.FRAMEBUFFER, frame);
+        gl!.clear(gl!.DEPTH_BUFFER_BIT);
+        lay(boxDepth!, before, i, PLAIN);
+      });
+    }
+    [textures.get(before)!, textures.get(after)!, depths[0]!.texture, depths[1]!.texture].forEach((texture, i) => {
+      gl!.activeTexture(gl!.TEXTURE0 + i);
+      gl!.bindTexture(gl!.TEXTURE_2D, texture);
+    });
+    gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
+    gl!.viewport(0, 0, canvas.width, canvas.height);
+    gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT);
+    if (known) {
+      lay(ground!, before, part, cover);
+      return lay(box!, before, part, cover);
+    }
+    gl!.useProgram(ground!.program);
+    gl!.uniform1f(ground!.at.part!, part);
+    gl!.uniform4f(ground!.at.cover!, ...cover);
+    gl!.uniform1f(ground!.at.known!, 0);
+    gl!.bindVertexArray(flat.array);
+    gl!.vertexAttrib4f(1, 0, 0, 0, 0);
+    gl!.drawElements(gl!.TRIANGLES, flat.count, gl!.UNSIGNED_SHORT, 0);
   }
 
   return {
@@ -198,7 +336,7 @@ export function createPainter(canvas: HTMLCanvasElement, folder: string, cut: Cu
      * Draws the moment `at` (0 to 1). `cover` is the picture's width and height and its left and upper edge,
      * all as parts of the canvas. Returns false while there is nothing to draw.
      */
-    draw(at: number, cover: [number, number, number, number]) {
+    draw(at: number, cover: Cover) {
       let index = 0;
       while (index < places.length - 2 && places[index + 1]! <= at) index++;
       if (index !== around) {
@@ -208,27 +346,21 @@ export function createPainter(canvas: HTMLCanvasElement, folder: string, cut: Cu
       const before = nearest(index, -1);
       const after = nearest(index + 1, 1);
       if (before < 0 && after < 0) return false;
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform4f(uniform.cover!, ...cover);
-      gl.disable(gl.BLEND);
       if (before < 0 || after < 0) {
-        lay(Math.max(before, after), -1, 0, 1, 0);
-        return true;
-      }
-      const part = Math.min(1, Math.max(0, (at - places[before]!) / (places[after]! - places[before]!)));
-      // The net only knows the way to the direct neighbour. While pictures are missing, they just fade.
-      const pair = after === before + 1 ? before * 2 : -1;
-      lay(before, -1, 0, 1, 0);
-      gl.enable(gl.BLEND);
-      if (pair >= 0) lay(before, pair, part, 1, 0);
-      lay(after, pair < 0 ? -1 : pair + 1, 1 - part, part, pair < 0 ? 0 : 1);
+        const only = Math.max(before, after);
+        show(only, only, 0, cover);
+      } else show(before, after, clamp((at - places[before]!) / (places[after]! - places[before]!)), cover);
       return true;
     },
     async load() {
-      const motion = readMotion(`${folder}/${cut.folder}.bin`, cut)
-        .then((ways) => {
+      const moving = readMotion(`${folder}/${cut.folder}.bin`, cut)
+        .then(({ parcel, parcelCorners, matrices, nets }) => {
           if (stopped) return;
-          nets = ways.map((way) => store(gl.ARRAY_BUFFER, way));
+          motion = {
+            matrices,
+            parcel: shape(parcelCorners, [store(gl.ARRAY_BUFFER, parcel), 4]),
+            nets: nets.map((net) => shape(netCorners, [netPoints, 2], [store(gl.ARRAY_BUFFER, net), 4])),
+          };
           onReady();
         })
         // Without it the pictures only fade into each other.
@@ -248,13 +380,18 @@ export function createPainter(canvas: HTMLCanvasElement, folder: string, cut: Cu
           if (Math.abs(i - around) <= AHEAD) void prepare(i);
         }
       };
-      await Promise.all([motion, ...Array.from({ length: 6 }, worker)]);
+      await Promise.all([moving, ...Array.from({ length: 6 }, worker)]);
     },
     stop() {
       stopped = true;
       for (const texture of textures.values()) gl.deleteTexture(texture);
       textures.clear();
-      for (const net of nets) gl.deleteBuffer(net);
+      for (const { texture, frame } of depths) {
+        gl.deleteTexture(texture);
+        gl.deleteFramebuffer(frame);
+      }
+      motion?.nets.forEach(({ array }) => gl.deleteVertexArray(array));
+      motion = null;
     },
   };
 }

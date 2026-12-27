@@ -1,17 +1,19 @@
-"""Where every point of a picture has moved to in the next and in the previous picture.
+"""What the page needs to know about the scene to draw the places between two pictures.
 
-Run by scene.py in place of a picture, see docs/design/film.md. The page needs it to draw the places between two pictures.
-For each pair of pictures the file holds two grids: the way from the first to the second, then the way back.
-A grid holds the ways to the right, then the ways down, in 1/8192 of the picture as 16 bit numbers,
-then how near each point is (0 far to 255) and how much the net tears there (0 not at all to 255).
-Each number is stored as the difference to its left neighbour (the first in a row to the one above),
-all low bytes of a grid before all high bytes, and the whole file is compressed with zlib.
+Run by scene.py in place of a picture, see docs/design/film.md. The file is compressed with zlib and holds, little-endian:
+1. Three uint32: number of points and of corners of the parcel, number of pictures.
+2. The parcel as nine plain boards: per point the place and the part it turns with (4 x float32), then the corners (uint16).
+   Part 0 stands still, parts 1 to 4 are the flaps.
+3. For each picture and part the matrix from the part to the picture (16 x float32, column by column).
+4. For each pair of pictures a grid over the first one, without the parcel: the way to the second picture to the right
+   and down in 1/8192 of the picture, then how near the point is in the first and in the second picture (8192 / metres).
+   Each number is stored as the difference to its left neighbour (the first in a row to the one above), 16 bit,
+   all low bytes of a grid before all high bytes.
 """
 
 import zlib
 
 import numpy as np
-from mathutils import Matrix
 from mathutils.bvhtree import BVHTree
 
 COLUMNS, ROWS = (128, 72) if W >= H else (54, 96)
@@ -24,38 +26,56 @@ def camera():
     return np.array(co.calc_matrix_camera(deps, x=W, y=H)) @ view
 
 
-def project(matrix, points):
-    q = np.c_[points, np.ones(len(points))] @ matrix.T
-    depth = np.maximum(q[:, 3], 0.02)
-    return np.c_[q[:, 0] / depth * 0.5 + 0.5, 0.5 - q[:, 1] / depth * 0.5]
-
-
-def tree(objects, into=None):
-    """One search tree for many objects, in the space of `into` or of the scene."""
+def tree(objects):
+    """One search tree for many objects."""
     deps = bpy.context.evaluated_depsgraph_get()
     points, faces = [], []
     for o in objects:
-        shape = o.evaluated_get(deps)
-        mesh = shape.to_mesh()
-        matrix = (into.matrix_world.inverted() if into else Matrix()) @ o.matrix_world
+        mesh = o.evaluated_get(deps).to_mesh()
         first = len(points)
-        points += [matrix @ v.co for v in mesh.vertices]
+        points += [o.matrix_world @ v.co for v in mesh.vertices]
         faces += [[first + i for i in f.vertices] for f in mesh.polygons]
-        shape.to_mesh_clear()
+        o.evaluated_get(deps).to_mesh_clear()
     return BVHTree.FromPolygons(points, faces)
+
+
+def board(middle, size, part):
+    """A box of small squares, so that a picture laid on it stays straight."""
+    points, corners = [], []
+    for axis in range(3):
+        a, b = (axis + 1) % 3, (axis + 2) % 3
+        across, along = (max(1, math.ceil(size[k] / 0.05)) for k in (a, b))
+        for side in (-0.5, 0.5):
+            first = len(points)
+            for i in range(across + 1):
+                for j in range(along + 1):
+                    p = [0, 0, 0]
+                    p[axis], p[a], p[b] = side * size[axis], (i / across - 0.5) * size[a], (j / along - 0.5) * size[b]
+                    points.append([m + q for m, q in zip(middle, p)] + [part])
+            for i in range(across):
+                for j in range(along):
+                    k = first + i * (along + 1) + j
+                    corners += [k, k + 1, k + along + 1, k + along + 1, k + 1, k + along + 2]
+    return points, corners
 
 
 pose(0)
 bpy.context.view_layer.update()
-hinges = [h for h, _, _ in fl]
-moving = {o for h in hinges for o in h.children_recursive}
-drawn = [o for o in sc.objects if o.type in ("MESH", "CURVE")]
-still_tree = tree([o for o in drawn if o not in moving])
-trees = [(None, still_tree)] + [(h, tree(h.children_recursive, h)) for h in hinges]
+turning = [root] + [h for h, _, _ in fl]
+boards = [(o, 0) for o in root.children if o.name.split(".")[0] == "b"]
+boards += [(o, i + 1) for i, h in enumerate(turning[1:]) for o in h.children if o.name.split(".")[0] == "f"]
+points, corners = [], []
+for o, part in boards:
+    p, c = board(o.location, [max(v.co[k] for v in o.data.vertices) * 2 for k in range(3)], part)
+    corners += [i + len(points) for i in c]
+    points += p
+parcel = {o for h in turning[1:] for o in h.children} | {o for o, _ in boards} | {lb}
+parcel |= {o for o in root.children if o.name.split(".")[0] == "te"}
+rest = tree([o for o in sc.objects if o.type in ("MESH", "CURVE") and o not in parcel])
 
 
 def look(u):
-    """What each point of the grid shows: how far away it is, the flap it belongs to, if any, and the place on it."""
+    """What each point of the grid shows once the parcel is gone, and how the parts of the parcel lie in the picture."""
     pose(u)
     bpy.context.view_layer.update()
     corners = cam.view_frame(scene=sc)
@@ -63,52 +83,39 @@ def look(u):
     top_right = co.matrix_world @ next(v for v in corners if v.x > 0 and v.y > 0)
     low_left = co.matrix_world @ next(v for v in corners if v.x < 0 and v.y < 0)
     origin = co.matrix_world.translation
-    spaces = [(h, t, h.matrix_world.inverted() if h else Matrix()) for h, t in trees]
     hits = []
     for j in range(ROWS + 1):
         for i in range(COLUMNS + 1):
             # The outermost points look a hair inwards, so they still hit what the picture shows.
             x, y = min(max(i / COLUMNS, 0.001), 0.999), min(max(j / ROWS, 0.001), 0.999)
             to = (top_left + (top_right - top_left) * x + (low_left - top_left) * y - origin).normalized()
-            best = (50, None, origin + to * 50)
-            for h, t, space in spaces:
-                place, _, _, far = t.ray_cast(space @ origin, space.to_3x3() @ to)
-                if place and far < best[0]:
-                    best = (far, h, place)
-            hits.append(best)
-    return hits
+            hits.append((rest.ray_cast(origin, to)[0] or origin + to * 50)[:])
+    return np.array(hits), camera(), [camera() @ np.array(o.matrix_world) for o in turning]
 
 
-def ways(hits, u0, u1):
-    seen = []
-    for u in (u0, u1):
-        pose(u)
-        bpy.context.view_layer.update()
-        seen.append(project(camera(), np.array([(h.matrix_world @ p if h else p)[:] for _, h, p in hits])))
-    way = (seen[1] - seen[0]).reshape(ROWS + 1, COLUMNS + 1, 2)
-    # The net is coarser than the edges in the picture. Next to an edge, everything moves with what is in front,
+def way(one, two):
+    hits = np.c_[one[0], np.ones(len(one[0]))]
+    a, b = hits @ one[1].T, hits @ two[1].T
+    shape = (ROWS + 1, COLUMNS + 1)
+    move = np.stack([b[:, k] / np.maximum(b[:, 3], 0.05) - a[:, k] / a[:, 3] for k in (0, 1)]) * [[0.5], [-0.5]]
+    far = [np.maximum(q[:, 3], 0.25).reshape(shape) for q in (a, b)]
+    planes = [*move.reshape(2, *shape) * 8192, 8192 / far[0], 8192 / far[1]]
+    # The grid is coarser than the edges in the picture. Next to an edge, everything moves with what is in front,
     # otherwise the edge would fray. The ground behind it is plain enough to be pulled along.
-    far = np.array([h[0] for h in hits]).reshape(ROWS + 1, COLUMNS + 1)
-    wide, deep = np.pad(way, ((1, 1), (1, 1), (0, 0)), "edge"), np.pad(far, 1, "edge")
-    front, best = way.copy(), far * 0.97
-    pulled = np.zeros(far.shape, bool)
-    for b in (-1, 0, 1):
+    best, deep = far[0] * 0.97, np.pad(far[0], 1, "edge")
+    wide, planes = [np.pad(p, 1, "edge") for p in planes], [p.copy() for p in planes]
+    for b_ in (-1, 0, 1):
         for c in (-1, 0, 1):
-            part = np.s_[1 + b : 1 + b + ROWS + 1, 1 + c : 1 + c + COLUMNS + 1]
+            part = np.s_[1 + b_ : 2 + b_ + ROWS, 1 + c : 2 + c + COLUMNS]
             nearer = deep[part] < best
-            front[nearer] = wide[part][nearer]
+            for p, w in zip(planes, wide):
+                p[nearer] = w[part][nearer]
             best = np.where(nearer, deep[part], best)
-            pulled |= nearer
-    # Where front and ground go very different ways, the page lets the other picture through.
-    apart = np.hypot(*((front - way) * (W, H)).transpose(2, 0, 1)) / max(W, H)
-    near = np.where(pulled, best, far)
-    return front, np.clip(255 * 0.5 / near, 0, 255), np.clip(apart / 0.012, 0, 1) * 255
+    return planes
 
 
-def pack(net):
-    way, near, torn = net
-    planes = np.stack([way[..., 0] * 8192, way[..., 1] * 8192, near, torn])
-    grid = np.clip(np.round(planes), -32768, 32767).astype(np.int32)
+def pack(planes):
+    grid = np.clip(np.round(np.stack(planes)), -32768, 32767).astype(np.int32)
     step = grid.copy()
     step[:, :, 1:] -= grid[:, :, :-1]
     step[:, 1:, 0] -= grid[:, :-1, 0]
@@ -116,12 +123,12 @@ def pack(net):
     return (raw & 255).astype(np.uint8).tobytes() + (raw >> 8).astype(np.uint8).tobytes()
 
 
-places = [k / FN for k in frames]
-nets = [look(u) for u in places]
-data = b""
-for i in range(len(places) - 1):
-    data += pack(ways(nets[i], places[i], places[i + 1])) + pack(ways(nets[i + 1], places[i + 1], places[i]))
+seen = [look(k / FN) for k in frames]
+data = np.array([len(points), len(corners), len(seen)], "<u4").tobytes()
+data += np.array(points, "<f4").tobytes() + np.array(corners, "<u2").tobytes()
+data += b"".join(m.T.astype("<f4").tobytes() for _, _, parts in seen for m in parts)
+data += b"".join(pack(way(one, two)) for one, two in zip(seen, seen[1:]))
 done = zlib.compress(data, 9)
 open(out, "wb").write(done)
-print("MOTION", COLUMNS, ROWS, len(places), len(data), len(done), flush=True)
+print("MOTION", COLUMNS, ROWS, len(seen), len(points), len(corners) // 3, len(done), flush=True)
 frames = []

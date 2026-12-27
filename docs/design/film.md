@@ -19,7 +19,7 @@ They are cached for a year. Changed pictures get a new folder number, in `film.t
 
 ## How it behaves
 
-- Pictures alone would jump: one per 48 pixels of scrolling, about 15 a second. So `film-painter.ts` calculates every place between two pictures with WebGL. It lays both pictures on a net, pulls each point along its way from `land.bin` and fades from one picture to the other. The camera moves with every pixel, without more pictures.
+- Pictures alone would jump: one per 48 pixels of scrolling, about 15 a second. So `film-painter.ts` calculates every place between two pictures with WebGL 2. `land.bin` holds how the points of the ground move from picture to picture, and the parcel with its flaps as nine plain boards with their exact position in every picture. For the wanted moment both are laid out and every pixel is looked up in the two pictures. Where a flap covered something in one of them, only the other one counts. So the camera moves with every pixel and edges stay sharp, without more pictures.
 - When the scrolling stops, the camera settles on the closest picture, which is sharper than a place in between.
 - The page loads first, then every eighth picture, then the gaps. A missing picture is replaced by its neighbour. Pictures are decoded off the main thread, at most 20 stay on the graphics card.
 - A phone loads only the upright set, a wide window only the wide one.
