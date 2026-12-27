@@ -4,6 +4,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 
 ## Unreleased
 
+### Stage 1, design basis and frame, 27 December 2026
+
+**Added**
+- Landing page with a parcel in 3D that opens, turns and shows what belongs to a purchase, and six notes that become one entry while the page scrolls
+- A line drawing of an empty parcel for empty lists and wrong addresses
+
+**Changed**
+- White is the standard, also on a dark device. "Dark" and "System" can be chosen in the settings
+- New colours, new font (Instrument Sans), three heights, round line ends, status as a soft badge
+- The app is a white sheet on a frame. The menu marks the open page clearly. On phones the bar floats
+- The note about sample data stands at the top of every page
+- Dialogs and menus also close with a movement
+
 ### Online for the owner, 27 December 2026
 - Database and app run in Frankfurt, closed to everyone else
 

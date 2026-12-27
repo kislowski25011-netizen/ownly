@@ -23,16 +23,23 @@ function SideLink({ item, active, children }: { item: NavItem; active: boolean; 
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative flex h-10 items-center gap-3 rounded-md px-3 text-sm transition-colors",
-        active ? "font-medium text-ink" : "text-muted hover:bg-sunken hover:text-ink",
+        "group relative flex h-10 items-center gap-3 rounded-md px-3 text-sm transition-colors",
+        active ? "font-semibold text-ink" : "text-muted hover:bg-ink/5 hover:text-ink",
       )}
     >
-      <item.icon aria-hidden className="size-[18px]" strokeWidth={1.8} />
+      <item.icon
+        aria-hidden
+        className={cn("size-[18px] transition-colors", active && "text-accent")}
+        strokeWidth={1.8}
+      />
       {t(item.label)}
       {children}
     </Link>
   );
 }
+
+const tabStyle =
+  "relative flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-[18px] text-[0.6875rem] transition-[color,transform] duration-150 active:scale-95 min-[430px]:text-[0.75rem]";
 
 function Tab({ item, active }: { item: NavItem; active: boolean }) {
   const t = useT();
@@ -40,12 +47,9 @@ function Tab({ item, active }: { item: NavItem; active: boolean }) {
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={cn(
-        "flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[0.6875rem] min-[360px]:text-[0.75rem]",
-        active ? "font-medium text-ink" : "text-muted",
-      )}
+      className={cn(tabStyle, active ? "font-semibold text-ink" : "text-muted")}
     >
-      <item.icon aria-hidden className="size-5" strokeWidth={1.8} />
+      <item.icon aria-hidden className={cn("size-5 transition-colors", active && "text-accent")} strokeWidth={1.8} />
       {t(item.label)}
     </Link>
   );
@@ -64,11 +68,14 @@ export function Shell({
   name,
   email,
   returnsWaiting,
+  note,
   children,
 }: {
   name: string | null;
   email: string;
   returnsWaiting?: ReactNode;
+  /** Stands at the top of the sheet, on every page. */
+  note?: ReactNode;
   children: ReactNode;
 }) {
   const t = useT();
@@ -79,9 +86,11 @@ export function Shell({
   const activeIndex = NAV.findIndex((n) => isActive(pathname, n.href));
   const tabs = [NAV[0], NAV[1], NAV[3]];
   const rest = [...NAV.filter((n) => !tabs.includes(n)), SETTINGS];
+  // The third place is the button to add something. Everything that is not a tab lives under "More".
+  const tabPlace = [0, 1, 3][tabs.findIndex((n) => isActive(pathname, n.href))] ?? 4;
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:bg-frame">
       <a
         href="#main"
         className="sr-only z-50 rounded-md bg-ink px-4 py-2 text-canvas focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -89,7 +98,7 @@ export function Shell({
         {t("Skip to content")}
       </a>
 
-      <aside aria-label={t("Sidebar")} className="sticky top-0 hidden h-dvh flex-col border-r px-3 py-5 lg:flex">
+      <aside aria-label={t("Sidebar")} className="sticky top-0 hidden h-dvh flex-col px-3 py-5 lg:flex">
         <Link href="/overview" className="mb-6 rounded-md px-3">
           <Logo />
         </Link>
@@ -101,11 +110,11 @@ export function Shell({
           type="button"
           onClick={() => setSearch(true)}
           aria-keyshortcuts="Control+K Meta+K"
-          className="mb-3 flex h-10 items-center gap-3 rounded-md px-3 text-sm text-muted transition-colors hover:bg-sunken hover:text-ink"
+          className="mb-3 flex h-10 items-center gap-3 rounded-md px-3 text-sm text-muted transition-colors hover:bg-ink/5 hover:text-ink"
         >
           <Search aria-hidden className="size-[18px]" strokeWidth={1.8} />
           {t("Search")}
-          <kbd aria-hidden className="ml-auto rounded-sm border px-1.5 font-sans text-xs">
+          <kbd aria-hidden className="ml-auto rounded-sm bg-surface px-1.5 font-sans text-xs shadow-lift">
             {t("Ctrl K")}
           </kbd>
         </button>
@@ -132,7 +141,7 @@ export function Shell({
             trigger={
               <button
                 type="button"
-                className="flex h-12 w-full items-center gap-2 rounded-md px-3 text-left hover:bg-sunken"
+                className="flex h-12 w-full items-center gap-2 rounded-md px-3 text-left transition-colors hover:bg-ink/5 data-[state=open]:bg-surface data-[state=open]:shadow-lift"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{name || t("Your account")}</span>
@@ -157,7 +166,8 @@ export function Shell({
         </div>
       </aside>
 
-      <div className="min-w-0">
+      {/* The page is a sheet that lies on the frame. On a phone the sheet is the whole screen. */}
+      <div className="min-w-0 bg-canvas lg:my-2 lg:mr-2 lg:min-h-[calc(100dvh-1rem)] lg:rounded-xl lg:shadow-raise">
         <header className="flex h-14 items-center px-4 sm:px-6 lg:hidden">
           <Link href="/overview" className="flex rounded-md">
             <Logo />
@@ -172,10 +182,11 @@ export function Shell({
             <Search aria-hidden />
           </Button>
         </header>
+        {note}
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto w-full max-w-[70rem] px-4 pt-2 pb-28 outline-none sm:px-6 lg:px-10 lg:pt-10 lg:pb-16"
+          className="mx-auto w-full max-w-[70rem] px-4 pt-4 pb-32 outline-none sm:px-6 lg:px-10 lg:pt-10 lg:pb-20 2xl:max-w-[76rem]"
         >
           {children}
         </main>
@@ -186,12 +197,17 @@ export function Shell({
 
       <nav
         aria-label={t("Main")}
-        className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-canvas px-1 pb-[env(safe-area-inset-bottom)] lg:hidden [@media(height<25rem)]:static"
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-md grid-cols-5 rounded-xl bg-surface/90 p-1 shadow-float backdrop-blur-lg lg:hidden [@media(height<25rem)]:static [@media(height<25rem)]:mb-3"
       >
+        <span
+          aria-hidden
+          className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/5)] rounded-[18px] bg-sunken transition-transform duration-300 ease-out"
+          style={{ transform: `translateX(${tabPlace * 100}%)` }}
+        />
         {tabs.slice(0, 2).map((item) => (
           <Tab key={item.href} item={item} active={isActive(pathname, item.href)} />
         ))}
-        <div className="flex flex-1 items-center justify-center">
+        <div className="relative flex items-center justify-center">
           <Dialog
             open={add}
             onOpenChange={setAdd}
@@ -231,8 +247,8 @@ export function Shell({
             <button
               type="button"
               className={cn(
-                "flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[0.6875rem] min-[360px]:text-[0.75rem]",
-                rest.some((r) => isActive(pathname, r.href)) ? "font-medium text-ink" : "text-muted",
+                tabStyle,
+                rest.some((r) => isActive(pathname, r.href)) ? "font-semibold text-ink" : "text-muted",
               )}
             >
               <Ellipsis aria-hidden className="size-5" />

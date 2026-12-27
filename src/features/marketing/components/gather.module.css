@@ -1,0 +1,102 @@
+/*
+ * Six scattered notes become one entry while the page scrolls. The scroll position drives it, no script does.
+ * Without support, with reduced motion or on a low screen the finished entry stands there from the start.
+ */
+/* The note itself, and the line that takes its place once it lies in the entry. */
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--raise);
+  opacity: 0;
+}
+.row::after {
+  content: "";
+  position: absolute;
+  inset: 0 0.75rem auto;
+  height: 1px;
+  background: var(--line);
+}
+@media (prefers-reduced-motion: no-preference) and (height >= 44rem) {
+  @supports (animation-timeline: view()) and (animation-range: contain) {
+    .track {
+      height: 230vh;
+      view-timeline: --gather block;
+    }
+    .pin {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      align-content: center;
+    }
+    .row,
+    .row::before,
+    .row::after,
+    .place,
+    .value,
+    .sheet,
+    .row::after {
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+      animation-timeline: --gather;
+    }
+    .row {
+      animation-name: gather;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+      animation-range: contain var(--from) contain var(--to);
+    }
+    .row::before {
+      animation-name: leave;
+      animation-range: contain 52% contain 70%;
+    }
+    .sheet,
+    .row::after {
+      animation-name: arrive;
+      animation-range: contain 46% contain 68%;
+    }
+    .place {
+      animation-name: leave;
+      animation-range: contain 66% contain 74%;
+    }
+    .value {
+      grid-area: 1 / 1;
+      animation-name: arrive;
+      animation-range: contain 74% contain 84%;
+    }
+    .place {
+      grid-area: 1 / 1;
+    }
+  }
+}
+@keyframes gather {
+  from {
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+  }
+}
+@keyframes leave {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+@media (width < 64rem) {
+  .row {
+    --x: var(--sx);
+    --y: calc(var(--ly) * 0.35);
+  }
+}
+@media (width >= 64rem) {
+  .row {
+    --x: var(--lx);
+    --y: var(--ly);
+  }
+}

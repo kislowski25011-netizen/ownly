@@ -8,32 +8,59 @@
  */
 :root {
   color-scheme: light dark;
-  --canvas: light-dark(#f5f6f4, #10161f);
-  --surface: light-dark(#ffffff, #17202c);
-  --sunken: light-dark(#ebeeec, #0c1119);
-  --ink: light-dark(#16233b, #e8ecf1);
-  --muted: light-dark(#5b6679, #9aa6b8);
-  --line: light-dark(#dfe3e1, #26313f);
-  --control: light-dark(#7d8798, #66748a);
-  --track: light-dark(#d5dad8, #2e3a4a);
-  --accent: light-dark(#1f6b4f, #5cc79b);
-  --accent-soft: light-dark(#e2f0e9, #17352b);
-  --transit: light-dark(#3558a8, #8faef0);
-  --transit-soft: light-dark(#e6ecf9, #1c2b48);
-  --warning: light-dark(#9a5200, #e9a84b);
-  --warning-soft: light-dark(#fbf0df, #382a14);
-  --danger: light-dark(#b3382c, #f0897c);
-  --danger-soft: light-dark(#fbebe8, #3d1f1c);
+  /* The page is white. The frame around it is one step darker, so the page lies on top like a sheet of paper. */
+  --frame: light-dark(#f3f5f8, #0c1118);
+  --canvas: light-dark(#ffffff, #141a23);
+  --surface: light-dark(#ffffff, #1b222d);
+  --sunken: light-dark(#f3f5f8, #1f2733);
+  --ink: light-dark(#0f1a30, #eaeef5);
+  --ink-lit: light-dark(#26334d, #ffffff);
+  --muted: light-dark(#566278, #9ea9bc);
+  --line: light-dark(#e4e8ee, #2a3341);
+  --control: light-dark(#7f8aa0, #6f7d95);
+  --track: light-dark(#dce1e9, #313c4d);
+  --accent: light-dark(#0a7350, #5fd3a4);
+  --accent-soft: light-dark(#e3f5ec, #14382b);
+  --transit: light-dark(#2456c4, #93b4ff);
+  --transit-soft: light-dark(#e7eefd, #1c2d52);
+  --warning: light-dark(#965000, #eeb05a);
+  --warning-soft: light-dark(#fdf0db, #3b2b12);
+  --danger: light-dark(#b8322a, #ff9689);
+  --danger-soft: light-dark(#fdeae7, #432019);
   /* Lines and points only, never text: brighter, because a thin line in the text colours looks like dirt. */
-  --accent-mark: light-dark(#1f8a62, #5cc79b);
-  --transit-mark: light-dark(#3f69cf, #8faef0);
-  --warning-mark: light-dark(#c47200, #f0b04f);
-  --danger-mark: light-dark(#d0402f, #f5796a);
-  --overlay: light-dark(rgb(22 35 59 / 0.38), rgb(4 7 12 / 0.66));
-  --lift: light-dark(0 1px 2px rgb(22 35 59 / 0.06), 0 1px 2px rgb(0 0 0 / 0.3));
-  --float: light-dark(0 12px 32px -8px rgb(22 35 59 / 0.22), 0 12px 32px -8px rgb(0 0 0 / 0.7));
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --accent-mark: light-dark(#0f9a6b, #3fc48f);
+  --transit-mark: light-dark(#3b72ee, #7ea4fb);
+  --warning-mark: light-dark(#cb7600, #f0b04f);
+  --danger-mark: light-dark(#dd4132, #f5796a);
+  /* Cardboard. A material for the parcel, never a colour of the interface. */
+  --kraft-light: #e9c79a;
+  --kraft: #d9ae78;
+  --kraft-side: #c3935b;
+  --kraft-deep: #8f6535;
+  --kraft-line: #b98a54;
+  /* What sticks on the parcel is paper and print in both themes. */
+  --parcel-tape: #0a7350;
+  --parcel-paper: #ffffff;
+  --parcel-print: #0f1a30;
+  --parcel-print-soft: #c9d0dc;
+  --parcel-shade: light-dark(rgb(15 26 48 / 0.24), rgb(0 0 0 / 0.55));
+  --overlay: light-dark(rgb(15 26 48 / 0.34), rgb(4 7 12 / 0.66));
+  /*
+   * Three heights: lying on the page, lifted by the pointer or a finger, floating above everything. light-dark() only
+   * takes colours, so the shape of a shadow is the same in both themes and its colours change.
+   */
+  --edge: light-dark(rgb(15 26 48 / 0.08), rgb(255 255 255 / 0.1));
+  --shade-1: light-dark(rgb(15 26 48 / 0.08), rgb(0 0 0 / 0.4));
+  --shade-2: light-dark(rgb(15 26 48 / 0.16), rgb(0 0 0 / 0.6));
+  --shade-3: light-dark(rgb(15 26 48 / 0.3), rgb(0 0 0 / 0.8));
+  --lift: 0 0 0 1px var(--edge), 0 1px 2px var(--shade-1);
+  --raise: 0 0 0 1px var(--edge), 0 2px 4px var(--shade-1), 0 14px 28px -12px var(--shade-2);
+  --float: 0 0 0 1px var(--edge), 0 10px 20px -8px var(--shade-2), 0 36px 72px -24px var(--shade-3);
+  /* Something to press has a lit upper edge. */
+  --key: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px var(--shade-2);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* data-theme="system" follows the device. */
 :root[data-theme="light"] {
   color-scheme: light;
 }
@@ -45,10 +72,12 @@
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
+  --color-frame: var(--frame);
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-sunken: var(--sunken);
   --color-ink: var(--ink);
+  --color-ink-lit: var(--ink-lit);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-control: var(--control);
@@ -66,7 +95,8 @@
   --color-warning-mark: var(--warning-mark);
   --color-danger-mark: var(--danger-mark);
   --color-overlay: var(--overlay);
-  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-kraft: var(--kraft);
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.25rem;
   --text-sm: 0.875rem;
@@ -77,23 +107,29 @@
   --text-lg--line-height: 1.5rem;
   --text-xl: 1.25rem;
   --text-xl--line-height: 1.625rem;
-  --text-2xl: 1.625rem;
-  --text-2xl--line-height: 2rem;
-  /* The first sentence of the overview and of a return: 26/32 on phones, 36/44 from the lg breakpoint up. */
-  --text-answer: 2.25rem;
-  --text-answer--line-height: 2.75rem;
-  --text-answer--letter-spacing: -0.022em;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.125rem;
+  --text-2xl--letter-spacing: -0.024em;
+  /* The first sentence of the overview and of a return: 28/34 on phones, 40/46 from the lg breakpoint up. */
+  --text-answer: 2.5rem;
+  --text-answer--line-height: 2.875rem;
+  --text-answer--letter-spacing: -0.032em;
   --radius-sm: 6px;
-  --radius-md: 9px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
   --shadow-lift: var(--lift);
+  --shadow-raise: var(--raise);
   --shadow-float: var(--float);
+  --shadow-key: var(--key);
   --ease-out: var(--ease);
   --animate-rise: rise 280ms var(--ease) both;
   --animate-fade: fade 160ms ease-out both;
-  --animate-sheet: sheet 260ms var(--ease) both;
-  --animate-pop: pop 180ms var(--ease) both;
+  --animate-fade-out: fade-out 140ms ease-in both;
+  --animate-sheet: sheet 420ms var(--ease) both;
+  --animate-sheet-out: sheet-out 200ms ease-in both;
+  --animate-pop: pop 240ms var(--ease) both;
+  --animate-pop-out: pop-out 140ms ease-in both;
   --animate-draw: draw 500ms var(--ease) both;
   --animate-draw-down: draw-down 500ms var(--ease) both;
   --animate-mark: fade 160ms ease-out 340ms both;
@@ -130,7 +166,23 @@
   @keyframes pop {
     from {
       opacity: 0;
-      transform: translateY(8px) scale(0.985);
+      transform: translateY(10px) scale(0.97);
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes pop-out {
+    to {
+      opacity: 0;
+      transform: translateY(4px) scale(0.985);
     }
   }
   @keyframes pulse {
@@ -144,17 +196,22 @@
   * {
     border-color: var(--line);
   }
+  html,
+  body {
+    overflow-x: clip;
+  }
   html {
+    scrollbar-color: var(--control) transparent;
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 5rem;
   }
   /* The bar at the bottom must not cover the field that has the focus. Some forms have their button above the bar. */
   @media (width < 64rem) and (height >= 25rem) {
     html {
-      scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+      scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
     }
     html:has(#main .sticky) {
-      scroll-padding-bottom: calc(9.5rem + env(safe-area-inset-bottom));
+      scroll-padding-bottom: calc(10.5rem + env(safe-area-inset-bottom));
     }
   }
   body {
@@ -166,8 +223,11 @@
     place-content: center;
     appearance: none;
     border: 1px solid var(--control);
-    border-radius: 4px;
+    border-radius: 5px;
     background: var(--surface);
+    transition:
+      background-color 140ms,
+      border-color 140ms;
   }
   .check:checked {
     border-color: var(--ink);
@@ -190,10 +250,14 @@
   h3 {
     text-wrap: balance;
     font-weight: 600;
-    letter-spacing: -0.012em;
+    letter-spacing: -0.015em;
   }
   p {
     text-wrap: pretty;
+  }
+  /* Amounts stand below each other. Every digit is as wide as the next one. */
+  body {
+    font-variant-numeric: tabular-nums;
   }
   button,
   [role="button"],
@@ -263,11 +327,30 @@
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* The header of the website gets its line once the page has moved under it. */
+.site-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .site-header::after {
+      animation: fade linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 5rem;
+    }
   }
 }

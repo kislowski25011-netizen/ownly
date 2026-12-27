@@ -27,7 +27,7 @@ function StageLine({ stage, vertical }: { stage: Stage; vertical?: boolean }) {
     return (
       <span
         className={cn(
-          "absolute block",
+          "absolute block rounded-full",
           state === "done" ? MARK[tone] : "bg-track",
           vertical ? "inset-y-0 left-1.5 w-1" : "inset-x-0 top-2 h-1",
         )}

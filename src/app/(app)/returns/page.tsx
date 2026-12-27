@@ -11,7 +11,6 @@ import { canStillGoBack } from "@/features/returns/pieces";
 import { listReturns, type ReturnRecord } from "@/features/returns/queries";
 import { openRefunds } from "@/features/returns/refund";
 import { orderRows, returnRows } from "@/features/overview/horizon";
-import { SampleNote } from "@/features/samples/note";
 import { formatDay } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -111,7 +110,6 @@ export default async function ReturnsPage() {
           </>
         )}
       </div>
-      {(returns.some((r) => r.order.isSample) || returnable.some((o) => o.isSample)) && <SampleNote t={t} />}
     </>
   );
 }

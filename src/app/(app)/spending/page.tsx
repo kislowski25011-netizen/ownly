@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { PageHeader, rowStyle, Section } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
 import { listCategories } from "@/features/orders/queries";
-import { SampleNote } from "@/features/samples/note";
 import {
   monthBudget,
   netSpend,
@@ -345,7 +344,6 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
           </p>
         </aside>
       </div>
-      {inMonth.some((o) => o.isSample) && <SampleNote t={t} />}
     </>
   );
 }

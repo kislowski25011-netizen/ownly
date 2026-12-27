@@ -6,14 +6,14 @@ As of 27 December 2026.
 
 The app is online at https://ownly-ai.vercel.app for the owner only (Vercel, free plan, functions in Frankfurt). Everyone else is sent to the Vercel login. The database is in Frankfurt as well (Supabase, free plan). A push to `main` is meant to update the app.
 
-The owner releases further work stage by stage. Stage 0 (inventory) is done, stage 1 waits for an okay: [docs/product/stages.md](docs/product/stages.md).
+The owner releases further work stage by stage. Stage 0 (inventory) and stage 1 (design basis and frame) are done, stage 2 waits for an okay: [docs/product/stages.md](docs/product/stages.md).
 
 ## Works, with saved data
 
 | Area | What |
 |---|---|
 | Languages | German and English everywhere, also in emails, sample data and error messages |
-| Public website | Landing page with a movable delivery day, return date check without an account, one page for each of 29 shops with its source, legal pages that name what is still missing |
+| Public website | Landing page with a parcel that opens and turns, a movable delivery day, return date check without an account, one page for each of 29 shops with its source, legal pages that name what is still missing |
 | Account | Sign up, log in, log out, forgotten password, profile, theme, export of everything, deletion with all files. When a session ends, the login opens on top of the page and typed text stays |
 | First steps | Country and currency, then order, invoice or labelled sample data |
 | Adding an order | Four questions: shop, arrived, what, paid. Everything else is optional. Drafts stay on the device for seven days |

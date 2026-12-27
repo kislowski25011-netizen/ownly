@@ -5,9 +5,9 @@ import type { Language } from "@/i18n/config";
 import type { PlainMessage, Translate } from "@/i18n/translate";
 import { cn } from "@/lib/utils";
 
-export const wrap = "mx-auto w-full max-w-[70rem] px-4 sm:px-6";
+export const wrap = "mx-auto w-full max-w-[76rem] px-4 sm:px-6 lg:px-8";
 export const h2 =
-  "text-[1.625rem] leading-8 font-semibold tracking-[-0.02em] text-balance sm:text-[2rem] sm:leading-[2.5rem]";
+  "text-[1.875rem] leading-[2.125rem] font-semibold tracking-[-0.03em] text-balance sm:text-[2.75rem] sm:leading-[3rem]";
 export const pageTitle =
   "text-[2.125rem] leading-[1.1] font-semibold tracking-[-0.028em] text-balance break-words hyphens-auto sm:text-[3rem]";
 

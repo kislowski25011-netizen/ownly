@@ -7,11 +7,11 @@ import { useOptimistic, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Checkbox, Field, FormError, Input, Select } from "@/components/ui/field";
+import { Segmented } from "@/components/ui/segmented";
 import { useAction } from "@/components/ui/use-action";
 import { signOutEverywhere } from "@/features/auth/actions";
 import { forgetDrafts } from "@/features/orders/draft";
 import { CURRENCIES } from "@/lib/money";
-import { cn } from "@/lib/utils";
 import { setEmailReminders } from "@/features/reminders/actions";
 import { deleteAccount, saveProfile, setAiConsent, setLanguage } from "../actions";
 import { COUNTRIES } from "../options";
@@ -109,49 +109,35 @@ export function ProfileForm({ profile }: { profile: Profile }) {
   );
 }
 
+type Theme = "light" | "dark" | "system";
 const listen = (update: () => void) => {
   window.addEventListener("theme", update);
   return () => window.removeEventListener("theme", update);
 };
-const read = () => document.documentElement.dataset.theme ?? "system";
+const read = () => (document.documentElement.dataset.theme ?? "light") as Theme;
 
-const chooseTheme = (next: string) => {
-  if (next === "system") {
-    delete document.documentElement.dataset.theme;
-    localStorage.removeItem("theme");
-  } else {
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem("theme", next);
-  }
+/** Light is the standard and needs no entry. The script in the root layout reads the other two before the first paint. */
+const chooseTheme = (next: Theme) => {
+  document.documentElement.dataset.theme = next;
+  if (next === "light") localStorage.removeItem("theme");
+  else localStorage.setItem("theme", next);
   window.dispatchEvent(new Event("theme"));
 };
 
-const THEMES = [
-  ["system", "System"],
-  ["light", "Light"],
-  ["dark", "Dark"],
-] as const;
-
 export function ThemePicker() {
   const t = useT();
-  const theme = useSyncExternalStore(listen, read, () => "system");
+  const theme = useSyncExternalStore<Theme>(listen, read, () => "light");
   return (
-    <div role="group" aria-label={t("Appearance")} className="inline-flex gap-1 rounded-lg bg-sunken p-1">
-      {THEMES.map(([value, label]) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={theme === value}
-          onClick={() => chooseTheme(value)}
-          className={cn(
-            "h-9 rounded-md px-4 text-sm",
-            theme === value ? "bg-surface font-medium shadow-lift" : "text-muted hover:text-ink",
-          )}
-        >
-          {t(label)}
-        </button>
-      ))}
-    </div>
+    <Segmented
+      label={t("Appearance")}
+      value={theme}
+      onValue={chooseTheme}
+      options={[
+        { value: "light", label: t("Light") },
+        { value: "dark", label: t("Dark") },
+        { value: "system", label: t("System") },
+      ]}
+    />
   );
 }
 
@@ -213,24 +199,13 @@ export function LanguagePicker() {
   const t = useT();
   const { run, pending } = useAction();
   return (
-    <div role="group" aria-label={t("Language")} className="inline-flex gap-1 rounded-lg bg-sunken p-1">
-      {(Object.keys(LANGUAGES) as Language[]).map((language) => (
-        <button
-          key={language}
-          type="button"
-          lang={language}
-          disabled={pending}
-          aria-pressed={t.language === language}
-          onClick={() => t.language !== language && run(() => setLanguage(language), { toastError: true })}
-          className={cn(
-            "h-9 rounded-md px-4 text-sm",
-            t.language === language ? "bg-surface font-medium shadow-lift" : "text-muted hover:text-ink",
-          )}
-        >
-          {LANGUAGES[language]}
-        </button>
-      ))}
-    </div>
+    <Segmented
+      label={t("Language")}
+      value={t.language}
+      disabled={pending}
+      onValue={(language) => run(() => setLanguage(language), { toastError: true })}
+      options={(Object.keys(LANGUAGES) as Language[]).map((l) => ({ value: l, label: LANGUAGES[l], lang: l }))}
+    />
   );
 }
 

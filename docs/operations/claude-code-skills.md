@@ -35,8 +35,8 @@ All except `hallmark` and `hairline-create` are text only: no scripts, no depend
 | Skill | Reason |
 |---|---|
 | `supabase` (supabase/agent-skills) | Good security list, whose points are in our own rules. It also asks to load changing web pages before each task and to run SQL directly on a database |
-| [facebook/astryx](https://github.com/facebook/astryx) (875e7ef, MIT, beta) | From the owner's list. Not a skill but a library of 150 components with StyleX. It would replace our own controls and look. Its skill also asks to install a global program. Decision with stage 1 |
-| [21st-dev/magic-mcp](https://github.com/21st-dev/magic-mcp) (d64bbc3, ISC) | From the owner's list. Replaced by an online service, https://21st.dev/api/mcp, that needs the owner's sign-in. The files do nothing without it |
+| [facebook/astryx](https://github.com/facebook/astryx) (875e7ef, MIT, beta) | From the owner's list. Not a skill but a library of 150 components with StyleX. It would replace our own controls and look. Its skill also asks to install a global program. Not taken in stage 1: the own controls stay |
+| [21st-dev/magic-mcp](https://github.com/21st-dev/magic-mcp) (d64bbc3, ISC) | From the owner's list. Not copied. The owner connected the online service on 27 December 2026. Used for ideas about structure and to check code, no code taken over |
 | `webapp-testing` (anthropics/skills) | Python scripts. The project tests with Playwright in TypeScript |
 | `composition-patterns` (Vercel) | Not needed now |
 | `deploy-to-vercel`, `vercel-cli-with-tokens`, `vercel-optimize` | Need access to an account. Hosting is not decided |

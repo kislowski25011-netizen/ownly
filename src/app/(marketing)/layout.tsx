@@ -19,33 +19,41 @@ export default async function MarketingLayout({ children }: LayoutProps<"/">) {
       >
         {t("Skip to content")}
       </a>
-      <header className={`${wrap} flex h-14 items-center justify-between gap-4 sm:h-[4.5rem]`}>
-        <Link href={home} className="rounded-md">
-          <Logo />
-        </Link>
-        <nav aria-label={t("Main")} className="flex items-center gap-1 text-sm">
-          <Link
-            href={localPath("/rueckgabefrist", t.language)}
-            className="hidden rounded-md px-3 py-2 text-muted hover:text-ink md:block"
-          >
-            {t("Check a return deadline")}
+      <header className="site-header sticky top-0 z-40 bg-canvas/90 backdrop-blur-lg">
+        <div className={`${wrap} flex h-14 items-center justify-between gap-4 sm:h-[4.5rem]`}>
+          <Link href={home} className="rounded-md">
+            <Logo />
           </Link>
-          <Link href={`${home}#privacy`} className="hidden rounded-md px-3 py-2 text-muted hover:text-ink md:block">
-            {t("Privacy")}
-          </Link>
-          <Link href={`${home}#questions`} className="hidden rounded-md px-3 py-2 text-muted hover:text-ink md:block">
-            {t("Questions")}
-          </Link>
-          <Link href="/login" className="rounded-md px-3 py-2 hover:bg-sunken">
-            {t("Log in")}
-          </Link>
-          <Button asChild size="sm" variant="secondary" className="max-sm:hidden">
-            <Link href="/signup">{t("Create account")}</Link>
-          </Button>
-        </nav>
+          <nav aria-label={t("Main")} className="flex items-center gap-1 text-sm">
+            <Link
+              href={localPath("/rueckgabefrist", t.language)}
+              className="hidden rounded-md px-3 py-2 text-muted transition-colors hover:bg-sunken hover:text-ink md:block"
+            >
+              {t("Check a return deadline")}
+            </Link>
+            <Link
+              href={`${home}#privacy`}
+              className="hidden rounded-md px-3 py-2 text-muted transition-colors hover:bg-sunken hover:text-ink md:block"
+            >
+              {t("Privacy")}
+            </Link>
+            <Link
+              href={`${home}#questions`}
+              className="hidden rounded-md px-3 py-2 text-muted transition-colors hover:bg-sunken hover:text-ink md:block"
+            >
+              {t("Questions")}
+            </Link>
+            <Link href="/login" className="rounded-md px-3 py-2 transition-colors hover:bg-sunken">
+              {t("Log in")}
+            </Link>
+            <Button asChild size="sm" variant="secondary" className="max-sm:hidden">
+              <Link href="/signup">{t("Create account")}</Link>
+            </Button>
+          </nav>
+        </div>
       </header>
       <main id="main">{children}</main>
-      <footer className="mt-8 border-t">
+      <footer className="mt-10">
         <div className={`${wrap} grid gap-6 py-8 text-sm text-muted sm:py-10`}>
           {unknownOperator && (
             <p className="max-w-prose text-ink">

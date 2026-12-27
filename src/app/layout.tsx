@@ -1,4 +1,4 @@
-import "@fontsource-variable/schibsted-grotesk";
+import "@fontsource-variable/instrument-sans";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Toaster } from "sonner";
@@ -23,20 +23,16 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f6f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#10161f" },
-  ],
   viewportFit: "cover",
 };
 
-// Runs before the first paint so a chosen theme never flashes.
-const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+// Light is the standard. Runs before the first paint, so another choice never flashes.
+const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||t==="system")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [language, t, head] = await Promise.all([getLanguage(), getT(), headers()]);
   return (
-    <html lang={language} suppressHydrationWarning>
+    <html lang={language} data-theme="light" suppressHydrationWarning>
       <head>
         {/* Browsers hide the nonce from the page after loading, so React must not compare it. */}
         <script
@@ -55,7 +51,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           position="top-center"
           containerAriaLabel={t("Notifications")}
           toastOptions={{
-            classNames: { toast: "!rounded-md !border-line !bg-surface !text-ink !shadow-float !font-sans" },
+            classNames: { toast: "!rounded-lg !border-0 !bg-ink !text-canvas !shadow-float !font-sans !text-sm" },
           }}
         />
       </body>

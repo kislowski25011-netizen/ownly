@@ -6,7 +6,6 @@ import { PageHeader, rowStyle, Section } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
 import { ConfirmArrival, MarkDelivered } from "@/features/orders/components/order-actions";
 import { currentOrders } from "@/features/orders/queries";
-import { SampleNote } from "@/features/samples/note";
 import { allArrived, arrivalDay } from "@/features/tracking/arrival";
 import { AddParcel, Parcel } from "@/features/tracking/components/parcel";
 import { toParcelView } from "@/features/tracking/view";
@@ -149,7 +148,6 @@ export default async function TrackingPage() {
           </ul>
         </Section>
       )}
-      {[...open, ...arrived].some((o) => o.isSample) && <SampleNote t={t} />}
     </>
   );
 }

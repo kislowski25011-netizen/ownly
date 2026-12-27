@@ -25,8 +25,13 @@ export function RemoveSamples({ quiet }: { quiet?: boolean }) {
   return (
     <ConfirmButton
       trigger={
-        <Button variant={quiet ? "quiet" : "secondary"} size={quiet ? "sm" : undefined}>
-          {t("Remove sample data")}
+        <Button
+          variant={quiet ? "quiet" : "secondary"}
+          size={quiet ? "sm" : undefined}
+          aria-label={quiet ? t("Remove sample data") : undefined}
+        >
+          {quiet && <span className="sm:hidden">{t("Remove")}</span>}
+          <span className={quiet ? "max-sm:hidden" : undefined}>{t("Remove sample data")}</span>
         </Button>
       }
       title={t("Remove the sample data?")}

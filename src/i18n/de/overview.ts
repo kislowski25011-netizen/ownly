@@ -82,6 +82,7 @@ export const overview = {
   "Enter something you might send back.": "Trag etwas ein, das du vielleicht zurückschickst.",
   "You will see until when it can go back and which money is still missing.":
     "Dann siehst du, bis wann es zurück kann und welches Geld noch fehlt.",
+  "Sample data": "Beispieldaten",
   "Sample data. None of these purchases are real.": "Beispieldaten. Keiner dieser Einkäufe ist echt.",
   "Check the details from a document": "Prüfe die Angaben aus einem Dokument",
   "Check the details from {n} documents": "Prüfe die Angaben aus {n} Dokumenten",

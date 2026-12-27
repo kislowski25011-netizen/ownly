@@ -36,9 +36,17 @@ export function watchErrors(page: Page) {
 }
 
 export async function expectAccessible(page: Page) {
-  // Entrance animations change opacity, which would distort the contrast measurement.
+  // Entrance animations change opacity, which would distort the contrast measurement. What follows the scroll position
+  // counts as running for ever, but stands still as long as nobody scrolls.
   await page.waitForFunction(() =>
-    document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity),
+    document
+      .getAnimations()
+      .every(
+        (a) =>
+          a.playState !== "running" ||
+          a.timeline !== document.timeline ||
+          a.effect?.getTiming().iterations === Infinity,
+      ),
   );
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])

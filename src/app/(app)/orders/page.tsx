@@ -10,7 +10,6 @@ import { OrderRow } from "@/features/orders/components/order-row";
 import { listCategories, listRetailers, searchOrders } from "@/features/orders/queries";
 import { isOrderStatus } from "@/features/orders/status";
 import { LoadSamples } from "@/features/samples/buttons";
-import { SampleNote } from "@/features/samples/note";
 import { isIsoDate, monthOf } from "@/lib/dates";
 import { formatMonth } from "@/lib/format";
 import { uuid } from "@/lib/validation";
@@ -120,7 +119,6 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
               )}
             </nav>
           )}
-          {orders.some((o) => o.isSample) && <SampleNote t={t} />}
         </>
       )}
     </>

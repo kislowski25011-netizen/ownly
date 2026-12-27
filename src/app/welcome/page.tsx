@@ -16,17 +16,19 @@ export default async function WelcomePage() {
   const account = await getAccount();
   if (account.onboarded) redirect("/overview");
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 py-6">
-      <header>
-        <Logo />
-      </header>
-      <main className="my-auto py-10">
-        <PageOwner id={account.userId} />
-        <Onboarding name={account.name ?? ""} />
-      </main>
-      <footer className="text-sm text-muted">
-        <LanguageLink />
-      </footer>
+    <div className="sm:bg-frame">
+      <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-5 py-6">
+        <header>
+          <Logo />
+        </header>
+        <main className="my-auto rounded-xl bg-canvas py-10 sm:my-8 sm:p-8 sm:shadow-raise">
+          <PageOwner id={account.userId} />
+          <Onboarding name={account.name ?? ""} />
+        </main>
+        <footer className="text-sm text-muted">
+          <LanguageLink />
+        </footer>
+      </div>
     </div>
   );
 }

@@ -56,12 +56,18 @@ for (const group of ["public", "app"] as const) {
     for (const colorScheme of ["light", "dark"] as const) {
       test(`${group} pages are accessible in ${colorScheme} mode`, async ({ browser, storageState }) => {
         test.setTimeout(90_000);
-        const page = await (await browser.newContext({ colorScheme, storageState })).newPage();
+        const context = await browser.newContext({ colorScheme, storageState });
+        // Light is the standard, also on a dark device. Whoever chooses "System" gets the colours of the device.
+        await context.addInitScript(() => {
+          if (window === window.top) localStorage.setItem("theme", "system");
+        });
+        const page = await context.newPage();
         const errors = watchErrors(page);
         for (const path of await all(page))
           await test.step(path, async () => {
             await page.goto(path);
             await expect(page.locator("h1").first()).toBeVisible();
+            await expect(page.locator("html")).toHaveCSS("color-scheme", "light dark");
             await expectAccessible(page);
           });
         // A 404 is logged by the browser for the pages that are meant to be missing.

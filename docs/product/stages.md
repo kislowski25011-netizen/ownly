@@ -16,7 +16,7 @@ Since 27 December 2026 the owner releases the work stage by stage. This file say
 | Stage | State |
 |---|---|
 | 0 Inventory | **Done, 27 December 2026** |
-| 1 Design basis and frame | Proposed, waits for the owner's okay |
+| 1 Design basis and frame | **Done, 27 December 2026**, waits for the owner to look at it |
 | 2 Overview | Not started |
 | 3 Orders | Not started |
 | 4 Deliveries | Not started |
@@ -26,6 +26,8 @@ Since 27 December 2026 the owner releases the work stage by stage. This file say
 | 8 Ask OWNLY AI | Not started |
 | 9 Further areas, each one released on its own | Not started |
 | 10 Final polish | Not started |
+
+Stage 1 changed colours, type, depth, motion, the frame of the app, all shared controls, empty and loading states, the landing page, the login and the first steps. It solved three findings below: the sample note (now on top of every page), the light start, and the weak menu and empty wide screens. The areas themselves keep their content and order until their own stage.
 
 Functions exist in most areas already. A stage counts as done only when the owner has seen it.
 

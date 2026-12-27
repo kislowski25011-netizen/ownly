@@ -27,7 +27,7 @@ export function BarChart({
           >
             <span
               className={cn(
-                "block w-full max-w-9 transition-colors",
+                "block w-full max-w-9 rounded-t-[5px] transition-colors",
                 bar.highlight ? "bg-ink" : "bg-track group-hover:bg-control group-focus:bg-control",
               )}
               style={{ height: `${bar.value === 0 ? 0 : Math.max(2, (bar.value / max) * 82)}%` }}
@@ -76,14 +76,14 @@ export function Meter({
       aria-valuemax={100}
       aria-valuenow={Math.min(100, Math.round(ratio * 100))}
       aria-valuetext={text}
-      className={cn("relative h-1", over ? "bg-warning-mark" : "bg-track", className)}
+      className={cn("relative h-1.5 rounded-full", over ? "bg-warning-mark" : "bg-track", className)}
     >
       <div
-        className="h-full origin-left bg-ink transition-transform duration-500 ease-out"
+        className="h-full origin-left rounded-full bg-ink transition-transform duration-500 ease-out"
         style={{ transform: `scaleX(${over ? 1 / ratio : Math.max(0, ratio)})` }}
       />
       {today !== undefined && !over && (
-        <span aria-hidden className="absolute -top-1 -ml-px h-3 w-0.5 bg-ink" style={{ left: `${today * 100}%` }} />
+        <span aria-hidden className="absolute -top-[3px] -ml-px h-3 w-0.5 bg-ink" style={{ left: `${today * 100}%` }} />
       )}
     </div>
   );

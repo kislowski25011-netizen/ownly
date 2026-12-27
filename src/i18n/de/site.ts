@@ -230,4 +230,21 @@ export const site = {
     "Bis du sie löschst. Löschst du eine Bestellung, ein Dokument oder eine Unterhaltung, verschwindet der Eintrag sofort aus dem laufenden System. Löschst du dein Konto, werden deine Dateien, Einträge und Zähler entfernt.",
   "Technical logs of the sign-in service and the host, and copies in database backups, can remain for a time after that. We have not verified for how long.":
     "Technische Protokolle des Anmeldedienstes und des Hosters sowie Kopien in Datenbank-Sicherungen können danach noch eine Zeit lang bestehen. Wie lange, haben wir nicht geprüft.",
+  "Closed again. Everything stays inside.": "Wieder zu. Es bleibt alles drin.",
+  "Close the parcel": "Paket schließen",
+  "Open the parcel": "Paket öffnen",
+  "If the money hasn't come after two weeks, you see it, with a ready-made message to the shop.":
+    "Ist das Geld nach zwei Wochen nicht da, siehst du es, mit fertiger Nachricht an den Shop.",
+  "If it breaks, you see how long you still have rights against the shop.":
+    "Geht etwas kaputt, siehst du, wie lange du noch Rechte gegenüber dem Shop hast.",
+  "The return window usually depends on the day the parcel arrives. You see how many days are left.":
+    "Die Rückgabefrist hängt meist vom Tag ab, an dem das Paket kommt. Du siehst, wie viele Tage bleiben.",
+  "The invoice stays with the purchase, so you find it when you need it.":
+    "Die Rechnung liegt beim Kauf. So findest du sie, wenn du sie brauchst.",
+  "Example: {product}, {price}": "Beispiel: {product}, {price}",
+  "arrived on {date}": "angekommen am {date}",
+  "not asked for": "noch keine nötig",
+  Example: "Beispiel",
+  Remove: "Entfernen",
+  "What OWNLY AI keeps for you": "Was OWNLY AI für dich aufbewahrt",
 } as const;

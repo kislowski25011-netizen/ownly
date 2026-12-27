@@ -61,10 +61,10 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   return (
     <Radix.Root open={open} onOpenChange={onOpenChange}>
       <Radix.Portal>
-        <Radix.Overlay className="fixed inset-0 z-50 animate-fade bg-overlay" />
+        <Radix.Overlay className="fixed inset-0 z-50 animate-fade bg-overlay data-[state=closed]:animate-fade-out" />
         <Radix.Content
           aria-describedby={undefined}
-          className="fixed inset-x-3 top-3 z-50 mx-auto max-w-xl animate-pop overflow-hidden rounded-lg bg-surface shadow-float sm:top-[14vh]"
+          className="fixed inset-x-3 top-3 z-50 mx-auto max-w-xl animate-pop overflow-hidden rounded-xl bg-surface shadow-float data-[state=closed]:animate-pop-out sm:top-[14vh]"
         >
           <Radix.Title className="sr-only">{t("Search")}</Radix.Title>
           <SearchPanel close={() => onOpenChange(false)} />

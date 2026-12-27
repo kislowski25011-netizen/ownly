@@ -10,7 +10,6 @@ import { orderHeadline } from "@/features/orders/lifeline";
 import { OverviewAnswerView } from "@/features/overview/components/answer";
 import { loadOverview } from "@/features/overview/queries";
 import { LoadSamples } from "@/features/samples/buttons";
-import { SampleNote } from "@/features/samples/note";
 import { addDays } from "@/lib/dates";
 import { formatDay, formatMonth, formatNear } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
@@ -140,7 +139,6 @@ export default async function OverviewPage() {
           )}
         </section>
       </div>
-      {data.hasSamples && <SampleNote t={t} />}
     </div>
   );
 }

@@ -35,6 +35,50 @@ test.describe("a visitor from Germany", () => {
     expect(errors).toEqual([]);
   });
 
+  test("opens, turns and closes the example parcel", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("/");
+    const main = page.getByRole("main");
+    await expect(main).toContainText("Beispiel: Regenjacke");
+    const invoice = page.getByRole("button", { name: /^Die Rechnung/ });
+    await invoice.click();
+    await expect(invoice).toHaveAttribute("aria-pressed", "true");
+    await expect(main).toContainText("Die Rechnung liegt beim Kauf.");
+
+    const stage = page.locator("[data-open][data-ready]");
+    const angle = () => stage.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue("--ry")));
+    const box = (await stage.boundingBox())!;
+    const y = box.y + box.height * 0.75;
+    await page.mouse.move(box.x + box.width / 2, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 150, y, { steps: 5 });
+    await expect.poll(angle).toBeGreaterThan(20);
+    await page.mouse.up();
+    await page.mouse.move(5, 5);
+    await expect.poll(angle).toBeCloseTo(-32, 0);
+
+    await page.getByRole("button", { name: "Paket schließen" }).press("Enter");
+    await expect(invoice).toBeHidden();
+    await page.getByRole("button", { name: "Paket öffnen" }).press("Enter");
+    await expect(invoice).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("the six notes become one entry while the page scrolls", async ({ page }) => {
+    await page.goto("/");
+    const place = page.getByText("in deinem Download-Ordner");
+    const entry = page.locator("dl", { has: place });
+    await expect(place).toHaveCSS("opacity", "1");
+    // The section ends where the next one begins.
+    await page
+      .getByRole("heading", { name: "Zurückgeschickt. Und das Geld?" })
+      .evaluate((el) =>
+        scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight - 160, behavior: "instant" }),
+      );
+    await expect(place).toHaveCSS("opacity", "0");
+    await expect(entry.getByText("Regenjacke.pdf")).toHaveCSS("opacity", "1");
+  });
+
   test("checks a deadline and saves it as a calendar file", async ({ page }) => {
     await page.goto("/rueckgabefrist");
     await page.getByLabel("Gekauft bei").selectOption({ label: "Zalando" });

@@ -428,7 +428,7 @@ export function OrderForm({
         note={note}
       />
 
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 grid gap-3 border-t bg-canvas px-4 py-3 sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:border-0 lg:px-0 lg:py-0">
+      <div className="sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 -mx-1 grid gap-3 rounded-xl bg-surface p-2 shadow-float lg:static lg:mx-0 lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none">
         <FormError>{unreadable ? t("An amount can't be read. Nothing was saved yet.") : error}</FormError>
         <div className="flex gap-2">
           <Button type="submit" pending={pending} className="h-12 flex-1 lg:h-10 lg:flex-none">

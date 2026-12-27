@@ -1,0 +1,183 @@
+/*
+ * A parcel out of flat pieces in CSS 3D. Four walls stand around the middle, each carries the flap that hinges on its
+ * upper edge. Everything opens with transitions, and @starting-style plays the first opening without a script.
+ */
+.stage {
+  --size: 1;
+  --rx: -22deg;
+  --ry: -32deg;
+  --w: 290px;
+  --h: 184px;
+  --d: 214px;
+  position: relative;
+  height: calc(520px * var(--size));
+  perspective: 1500px;
+  perspective-origin: 50% 30%;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+.stage[data-drag="true"] {
+  cursor: grabbing;
+}
+.scene,
+.scene * {
+  transform-style: preserve-3d;
+}
+.scene {
+  position: absolute;
+  top: 68%;
+  left: 49%;
+  width: 0;
+  height: 0;
+  transform: scale3d(var(--size), var(--size), var(--size)) rotateX(var(--rx)) rotateY(var(--ry));
+}
+
+/* Each side stands with its own width at its own distance from the middle. */
+.side {
+  position: absolute;
+  width: var(--span);
+  height: var(--h);
+  top: calc(var(--h) / -2);
+  left: calc(var(--span) / -2);
+  transform: rotateY(var(--turn)) translateZ(var(--out));
+}
+.wall,
+.inside,
+.flap,
+.flap > span {
+  position: absolute;
+  inset: 0;
+}
+.wall {
+  background: var(--shade);
+  border-radius: 2px;
+  backface-visibility: hidden;
+}
+.inside {
+  background: linear-gradient(to bottom, var(--kraft-side), var(--kraft-deep));
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+}
+.floor {
+  position: absolute;
+  width: var(--w);
+  height: var(--d);
+  top: calc(var(--d) / -2);
+  left: calc(var(--w) / -2);
+  background: var(--kraft-deep);
+  transform: translateY(calc(var(--h) / 2)) rotateX(90deg);
+}
+.ground {
+  position: absolute;
+  pointer-events: none;
+  width: 520px;
+  height: 440px;
+  top: -220px;
+  left: -260px;
+  background: radial-gradient(closest-side, var(--parcel-shade), transparent);
+  transform: translateY(calc(var(--h) / 2 + 1px)) rotateX(90deg);
+}
+
+/* 270deg lies on the box, 180deg stands upright, 0deg hangs down in front of the wall. */
+.flap {
+  bottom: auto;
+  height: calc(var(--d) / 2);
+  transform-origin: top;
+  transform: rotateX(var(--closed));
+  transition: transform 900ms var(--ease) var(--late);
+}
+.flap > span {
+  backface-visibility: hidden;
+  border-radius: 0 0 3px 3px;
+}
+.flapInside {
+  background: var(--lit);
+  border: 1px solid var(--kraft-line);
+}
+.flapOutside {
+  background: var(--kraft-light);
+  transform: rotateY(180deg);
+}
+.stage[data-open="true"] .flap {
+  transform: rotateX(var(--opened));
+  transition-delay: var(--soon);
+}
+@starting-style {
+  .stage[data-open="true"] .flap {
+    transform: rotateX(var(--closed));
+  }
+}
+/* The tape runs over the seam in the middle. Opening cuts it in two. */
+.tape {
+  position: absolute;
+  inset: auto 0 0;
+  height: 17px;
+  overflow: hidden;
+  background: var(--parcel-tape);
+}
+.tapeEnd {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 17px);
+  width: 34px;
+  height: 46px;
+  background: var(--parcel-tape);
+  clip-path: polygon(0 0, 100% 0, 100% 94%, 83% 100%, 67% 94%, 50% 100%, 33% 94%, 17% 100%, 0 94%);
+}
+
+/*
+ * What lies inside. The first half of the transform undoes the turn of the box, so a card always faces the reader.
+ * The second half moves it on the screen: from the middle of the box to its place above it.
+ */
+.card {
+  position: absolute;
+  width: 214px;
+  margin: -44px 0 0 -107px;
+  transform: rotateY(calc(var(--ry) * -1)) rotateX(calc(var(--rx) * -1)) translate3d(0, 20px, 0) scale(0.3);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 520ms var(--ease),
+    opacity 160ms ease-in 160ms,
+    visibility 0s 420ms;
+}
+.stage[data-open="true"] .card {
+  transform: rotateY(calc(var(--ry) * -1)) rotateX(calc(var(--rx) * -1)) translate3d(var(--x), var(--y), var(--z));
+  opacity: 1;
+  visibility: visible;
+  transition:
+    transform 900ms var(--ease) var(--wait),
+    opacity 200ms ease-out var(--wait),
+    visibility 0s var(--wait);
+}
+.stage[data-ready="true"][data-open="true"] .card {
+  transition:
+    transform 420ms var(--ease),
+    opacity 200ms ease-out;
+}
+.stage[data-open="true"] .card[aria-pressed="true"] {
+  --z: 190px;
+}
+@starting-style {
+  .stage[data-open="true"] .card {
+    transform: rotateY(calc(var(--ry) * -1)) rotateX(calc(var(--rx) * -1)) translate3d(0, 20px, 0) scale(0.3);
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (width < 30rem) {
+  .stage {
+    --size: 0.74;
+  }
+}
+@media (width >= 30rem) and (width < 40rem) {
+  .stage {
+    --size: 0.9;
+  }
+}
+@media (width >= 80rem) {
+  .stage {
+    --size: 1.08;
+  }
+}

@@ -9,15 +9,15 @@ import { isVisible, position, VIEW_DAYS, type DeadlineCheck } from "../shops";
 
 type Tone = "accent" | "warning" | "transit" | "neutral";
 const LINE: Record<Tone, string> = {
-  accent: "bg-accent",
-  warning: "bg-warning",
-  transit: "bg-transit",
+  accent: "bg-accent-mark",
+  warning: "bg-warning-mark",
+  transit: "bg-transit-mark",
   neutral: "bg-control",
 };
 const RING: Record<Tone, string> = {
-  accent: "border-accent",
-  warning: "border-warning",
-  transit: "border-transit",
+  accent: "border-accent-mark",
+  warning: "border-warning-mark",
+  transit: "border-transit-mark",
   neutral: "border-control",
 };
 const TEXT: Record<Tone, string> = {
@@ -36,8 +36,10 @@ function Line({ from, to, today, tone }: { from: IsoDate; to: IsoDate; today: Is
   const percent = (v: { left: number; width: number }) => ({ left: `${v.left}%`, width: `${v.width}%` });
   return (
     <>
-      {passed && <span className="absolute top-[calc(50%-2px)] h-1 bg-ink" style={percent(passed)} />}
-      {left && <span className={cn("absolute top-[calc(50%-2px)] h-1", LINE[tone])} style={percent(left)} />}
+      {passed && <span className="absolute top-[calc(50%-2px)] h-1 rounded-full bg-ink" style={percent(passed)} />}
+      {left && (
+        <span className={cn("absolute top-[calc(50%-2px)] h-1 rounded-full", LINE[tone])} style={percent(left)} />
+      )}
       {isVisible(to, today) && (
         <span
           className={cn(

@@ -12,7 +12,7 @@ const Rows = ({ n, className }: { n: number; className: string }) => (
     {Array.from({ length: n }, (_, i) => (
       <div key={i} className={cn("flex items-center gap-6", className)}>
         <Skeleton className="h-4 w-40 shrink-0" />
-        <Skeleton className={cn("h-1 max-w-xs rounded-none", WIDTHS[i % WIDTHS.length])} />
+        <Skeleton className={cn("h-1 max-w-xs rounded-full", WIDTHS[i % WIDTHS.length])} />
       </div>
     ))}
   </div>

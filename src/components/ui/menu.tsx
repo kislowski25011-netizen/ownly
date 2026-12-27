@@ -23,7 +23,7 @@ export const Menu = ({
         side={side}
         sideOffset={6}
         collisionPadding={12}
-        className="z-40 min-w-52 animate-pop rounded-md border bg-surface p-1 shadow-float"
+        className="z-40 min-w-52 animate-pop rounded-lg bg-surface p-1.5 shadow-float data-[state=closed]:animate-pop-out"
       >
         {children}
       </DropdownMenu.Content>
@@ -33,7 +33,7 @@ export const Menu = ({
 export const MenuItem = ({ className, ...props }: ComponentProps<typeof DropdownMenu.Item>) => (
   <DropdownMenu.Item
     className={cn(
-      "flex min-h-10 cursor-pointer items-center gap-2.5 rounded-sm px-2.5 text-sm outline-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-55 data-[highlighted]:bg-sunken [&_svg]:size-4 [&_svg]:text-muted",
+      "flex min-h-10 cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors outline-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-55 data-[highlighted]:bg-sunken [&_svg]:size-4 [&_svg]:text-muted",
       className,
     )}
     {...props}

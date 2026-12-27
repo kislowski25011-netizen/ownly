@@ -68,6 +68,10 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 62 | A defect leads to a repair, not into a return | One path for both | Different rights and different money | High | Repairs are tracked |
 | 63 | One service worker for both languages | One per language | Two could reload each other without end | High | |
 | 64 | Work goes in stages, each released by the owner. Findings of other stages are only written down | Working through all phases at once | The owner wants to see each area finished before the next | High | The owner says so |
+| 65 | White is the standard on every device | Following the device | The owner asked for it. "System" can still be chosen | High | |
+| 66 | Instrument Sans instead of Schibsted Grotesk | Eight other families | Equal figures without widened commas, narrower for German | High | |
+| 67 | The parcel is CSS 3D, the scroll story is CSS alone | three.js, an animation library | No new dependency, readable without scripts, the text in it stays text | High | A browser breaks it |
+| 68 | 3D only on the website and the login, not in the app | Also in the app | People open the app for an answer, not for a picture | High | |
 
 ## Open
 

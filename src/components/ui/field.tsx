@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * Text in fields stays at 16 px wherever a finger types: iPhones zoom into anything smaller, also in landscape.
  */
 const control =
-  "w-full rounded-md border border-control bg-surface px-3 text-ink transition-colors placeholder:text-muted hover:border-ink/60 focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 aria-invalid:border-danger disabled:bg-sunken disabled:text-muted";
+  "w-full rounded-md border border-control bg-surface px-3 text-ink transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-muted hover:border-ink/60 focus-visible:border-accent focus-visible:shadow-[0_0_0_4px_var(--accent-soft)] focus-visible:outline-2 focus-visible:-outline-offset-1 aria-invalid:border-danger disabled:bg-sunken disabled:text-muted";
 
 type FieldProps = {
   label: ReactNode;

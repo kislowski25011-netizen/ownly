@@ -11,10 +11,10 @@ import { Button } from "./button";
 import { FormError } from "./field";
 import { useAction } from "./use-action";
 
-const overlay = "fixed inset-0 z-50 bg-overlay animate-fade";
+const overlay = "fixed inset-0 z-50 bg-overlay animate-fade data-[state=closed]:animate-fade-out";
 /** A sheet from the bottom on phones, a centred panel from the sm breakpoint up. */
 const panel =
-  "fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto rounded-t-xl bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-float animate-sheet sm:inset-0 sm:m-auto sm:h-fit sm:w-full sm:max-w-md sm:animate-pop sm:rounded-lg sm:p-6";
+  "fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto rounded-t-xl bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-float animate-sheet data-[state=closed]:animate-sheet-out sm:inset-0 sm:m-auto sm:h-fit sm:w-full sm:max-w-md sm:animate-pop sm:rounded-xl sm:p-7 sm:data-[state=closed]:animate-pop-out";
 
 export function Dialog({
   trigger,

@@ -261,7 +261,7 @@ function Conversation({
         <div ref={end} className="scroll-mb-40" />
       </div>
       <form
-        className="sticky bottom-20 mt-6 max-w-2xl lg:bottom-6"
+        className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] mt-6 max-w-2xl lg:bottom-6"
         onSubmit={(e) => {
           e.preventDefault();
           void ask(text);

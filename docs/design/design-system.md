@@ -18,7 +18,7 @@ The same grammar is used on the overview, in every list, on the order page, on t
 
 | Sign | Means |
 |---|---|
-| Ink line, 4 px, square ends | Time that has passed |
+| Ink line, 4 px, round ends | Time that has passed |
 | Coloured line | Time that is left. The colour says for what: green nothing urgent, blue on its way, amber decide soon, red late |
 | Upright ink mark | Today |
 | Ring | The day is estimated: it follows from a usual rule or from our own expectation |
@@ -38,6 +38,8 @@ Rules that keep it honest:
 
 ## Colour
 
+White is the standard since stage 1, also on a dark device: `data-theme` is "light" unless someone chooses "Dark" or "System". The page is a white sheet on a slightly darker frame.
+
 Four directions were compared.
 
 | Direction | For | Against |
@@ -51,41 +53,39 @@ Colours have a job, not a decoration role:
 
 | Token | Light | Dark | Job |
 |---|---|---|---|
-| canvas | #f5f6f4 | #10161f | Page |
-| surface | #ffffff | #17202c | Things that belong together, inputs |
-| sunken | #ebeeec | #0c1119 | Quiet areas, hover |
-| ink | #16233b | #e8ecf1 | Text and the primary button |
-| muted | #5b6679 | #9aa6b8 | Secondary text |
-| line | #dfe3e1 | #26313f | Dividers |
-| control | #7d8798 | #66748a | Border of inputs |
-| track | #d5dad8 | #2e3a4a | Empty part of a lifeline |
-| accent | #1f6b4f | #5cc79b | Done, open window, focus |
-| transit | #3558a8 | #8faef0 | On the way |
-| warning | #9a5200 | #e9a84b | Needs a decision soon |
-| danger | #b3382c | #f0897c | Problem, deletion |
-| accent-mark | #1f8a62 | #5cc79b | Lines and points only |
-| transit-mark | #3f69cf | #8faef0 | Lines and points only |
-| warning-mark | #c47200 | #f0b04f | Lines and points only |
-| danger-mark | #d0402f | #f5796a | Lines and points only |
+| frame | #f3f5f8 | #0c1118 | What the page lies on: side bar, quiet panels |
+| canvas | #ffffff | #141a23 | Page |
+| surface | #ffffff | #1b222d | Fields, buttons, things that lie higher |
+| sunken | #f3f5f8 | #1f2733 | Quiet areas |
+| ink | #0f1a30 | #eaeef5 | Text and the primary button |
+| muted | #566278 | #9ea9bc | Secondary text |
+| line | #e4e8ee | #2a3341 | Dividers |
+| control | #7f8aa0 | #6f7d95 | Border of inputs |
+| track | #dce1e9 | #313c4d | Empty part of a line |
+| accent | #0a7350 | #5fd3a4 | Done, open window, focus |
+| transit | #2456c4 | #93b4ff | On the way |
+| warning | #965000 | #eeb05a | Needs a decision soon |
+| danger | #b8322a | #ff9689 | Problem, deletion |
+| accent-mark | #0f9a6b | #3fc48f | Lines and points only |
+| transit-mark | #3b72ee | #7ea4fb | Lines and points only |
+| warning-mark | #cb7600 | #f0b04f | Lines and points only |
+| danger-mark | #dd4132 | #f5796a | Lines and points only |
 
 The four mark colours are brighter than the text colours, because a thin line in dark green or brown looks like dirt on a light page. They reach 3 to 1 and not 4.5 in light mode, so they are never used for text.
 
-**Contrast, calculated on canvas, surface and sunken; the lowest of the three counts:**
+**Contrast, calculated on frame, canvas, surface and sunken; the lowest counts.**
 
-| | Light | Dark | Needed |
-|---|---|---|---|
-| Text (muted is the weakest) | 4.96 | 6.66 | 4.5 |
-| Status words | 5.02 | 6.70 | 4.5 |
-| Marks | 3.12 | 6.12 | 3 |
-| Border of inputs | 3.10 | 3.46 | 3 |
+The lowest text reaches 5.13 to 1 (needed 4.5), the lowest mark or input border 3.14 (needed 3), both in light mode. Status words were also measured on their own soft background.
 
 The empty track stays below 3 to 1 on purpose: it says "not yet", and the words beside it say the same. The automatic check runs on every page in both themes.
 
-**Green and ink.** Green means "in order": money is back, a deadline is far away. It is not the colour of the brand's buttons and not of amounts. The primary button is ink. Spending is ink too, because spending is neither good nor bad; above a budget the person set, the track behind the ink turns amber. Colour never stands alone: every status is a word with a dot.
+**Cardboard.** The kraft tokens are the material of the parcel on the website. They are never a colour of the interface.
+
+**Green and ink.** Green means "in order": money is back, a deadline is far away. It is not the colour of the brand's buttons and not of amounts. The primary button is ink. Spending is ink too, because spending is neither good nor bad; above a budget the person set, the track behind the ink turns amber. Colour never stands alone: every status is a word with a dot on a soft background of the same colour.
 
 ## Type
 
-One family, **Schibsted Grotesk**, made for a news publisher: clear figures, some character in large sizes, open licence, hosted by us so no request goes to a font service. Compared with Geist and Inter (seen on most software pages), Hanken Grotesk (softer, weaker figures) and a second serif for headlines (looked like a magazine, not a tool).
+One family, **Instrument Sans**: narrow enough for German words, some character in large sizes, open licence, hosted by us so no request goes to a font service. It replaced Schibsted Grotesk in stage 1 after ten families were set side by side with German headlines and amounts. The reason was money: Schibsted's tabular figures widen commas and points, those of Instrument Sans do not. So figures now have equal widths everywhere.
 
 | Name | Size and line | Use |
 |---|---|---|
@@ -94,22 +94,22 @@ One family, **Schibsted Grotesk**, made for a news publisher: clear figures, som
 | base | 15/24 | Text |
 | lg | 17/24 | Section headings |
 | xl | 20/26 | Key figures |
-| 2xl | 26/32 | Page heading, the first sentence on phones |
-| answer | 36/44 | The first sentence of the overview from 1024 px |
-| Landing | 40 to 76 | Headline only |
+| 2xl | 28/34 | Page heading, the first sentence on phones |
+| answer | 40/46 | The first sentence of the overview from 1024 px |
+| Landing | 42 to 70 | Headline only |
 
-Weights 400, 500 and 600. Sentence case. No all-caps labels and no coloured single words in headlines. Tabular figures were tried and removed: in this family they also widen commas and points, which made amounts look broken. Amounts are aligned to the right instead.
+Weights 400, 500 and 600. Sentence case. No all-caps labels and no coloured single words in headlines. Amounts are aligned to the right.
 
 ## Space, shape and depth
 
 - Steps of 4 px. Inside a group 8 to 16, between sections 40.
-- Radii: 6 small parts, 9 controls, 14 panels, 20 dialogs. Bigger things have bigger corners.
-- Two shadows: a barely visible one for panels, a clear one for things that float. Nothing else casts a shadow.
+- Radii: 6 small parts, 10 controls, 16 panels, 22 the sheet, dialogs and the bar on phones. Bigger things have bigger corners.
+- Three heights: `lift` for what lies on the page and can be pressed, `raise` for the sheet and what the pointer lifts, `float` for what floats above everything. `key` is the lit upper edge of a filled button. No coloured shadows, no glow.
 - Lists stand on the page with dividers between the rows. No white box around them. Hover reaches 12 px over the edges, so the text keeps the line of the headings.
 - A frame is only for something you fill in, pick up or that floats: fields, choices, a file, a dialog.
-- Bars are 4 px high with square ends, like the line.
+- Bars are 4 to 6 px high with round ends, like the line.
 - One primary button per view. The button in the side bar is a secondary one for that reason. An answer sentence has one primary action, everything else beside it is quieter.
-- The word "sample" stands once per page: in a line at the end of lists, as a tag beside the title of a single purchase.
+- Sample data is announced at the top of the sheet on every page, before the first sentence can be read as a real debt. A single purchase also has a tag beside its title.
 
 ## The first sentence
 
@@ -125,10 +125,21 @@ The overview has no heading "Overview". It starts with what needs doing, in ink,
 |---|---|---|
 | Lines draw from the left, points follow | 500 ms, points after 340 | Once per visit of the app |
 | The line travels from the list to the order page | 340 ms | Opening and going back |
-| Dialog, sheet | 180 to 260 ms | Opening |
+| Dialog, sheet, menu | 240 to 420 ms in, 140 to 200 out | Opening and closing |
+| The marker of the navigation and of a choice slides | 300 ms | Another entry is chosen |
+| A button gives way | 150 ms | Pressing |
 | Placeholder of a page | appears after 200 ms | Only if the page takes longer |
 
-Nothing else moves, and nothing loops except loading. Placeholders have the shape of the page that follows, so nothing jumps. With "reduce motion" everything is simply there.
+**On the website** two things may move more, because they show what the product does:
+
+- *The parcel* (`parcel.tsx`): CSS 3D without a library. It opens once, turns with the pointer or a finger, and gives out what belongs to a purchase. A button opens and closes it, so nothing depends on dragging. The hidden half of the box is really there: it can be turned all the way round.
+- *Six notes become one entry* (`gather.tsx`): driven by the scroll position in CSS. Without support, on low screens and with "reduce motion" the finished entry stands there.
+
+Nothing else moves, and nothing loops except loading. One curve for everything: `cubic-bezier(0.22, 1, 0.36, 1)`. Placeholders have the shape of the page that follows, so nothing jumps. With "reduce motion" everything is simply there.
+
+## Empty places
+
+An empty list shows an open, empty parcel as a line drawing (`empty-parcel.tsx`), drawn after the rules of the Hairline skill. The flap next to the pointer lifts. It stands only where something can be added and on the pages for wrong addresses, not after a search without results.
 
 ## Keyboard and focus
 

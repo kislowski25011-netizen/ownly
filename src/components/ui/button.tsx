@@ -5,16 +5,21 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export const buttonStyles = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-[background-color,border-color,transform,opacity] duration-150 active:translate-y-px disabled:opacity-55 disabled:active:translate-y-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-55 aria-disabled:active:translate-y-0 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-[background-color,color,box-shadow,transform,opacity] duration-150 active:scale-[0.975] disabled:opacity-55 disabled:active:scale-100 aria-disabled:cursor-not-allowed aria-disabled:opacity-55 aria-disabled:active:scale-100 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-ink text-canvas hover:opacity-88",
-        secondary: "border border-line bg-surface text-ink hover:border-control",
+        primary: "bg-ink text-canvas shadow-key hover:bg-ink-lit",
+        secondary: "bg-surface text-ink shadow-lift hover:shadow-raise",
         quiet: "text-ink hover:bg-sunken",
-        danger: "bg-danger text-canvas hover:opacity-88",
+        danger: "bg-danger text-canvas shadow-key hover:opacity-90",
       },
-      size: { md: "h-10 px-4 text-sm", sm: "h-9 px-3 text-sm", lg: "h-12 px-6 text-base", icon: "size-10" },
+      size: {
+        md: "h-10 px-4 text-sm",
+        sm: "h-9 px-3 text-sm",
+        lg: "h-12 rounded-[12px] px-6 text-base",
+        icon: "size-10",
+      },
     },
     defaultVariants: { variant: "primary", size: "md" },
   },

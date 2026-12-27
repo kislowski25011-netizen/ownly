@@ -6,9 +6,9 @@ const SIZE = { width: 1200, height: 630 };
 
 /** The three things a delivery starts, drawn like on the start page: ink is past, colour is left, a ring is an estimate. */
 const LINES: { label: PlainMessage; color: string; from: number; to: number; open?: boolean }[] = [
-  { label: "Send it back", color: "#1f6b4f", from: 24, to: 74 },
-  { label: "Get your money", color: "#3558a8", from: 50, to: 66 },
-  { label: "If it breaks", color: "#1f6b4f", from: 24, to: 100, open: true },
+  { label: "Send it back", color: "#0a7350", from: 24, to: 74 },
+  { label: "Get your money", color: "#2456c4", from: 50, to: 66 },
+  { label: "If it breaks", color: "#0a7350", from: 24, to: 100, open: true },
 ];
 const TODAY = 50;
 
@@ -29,8 +29,8 @@ export async function GET(_: Request, { params }: RouteContext<"/share/[language
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#f5f6f4",
-        color: "#16233b",
+        background: "#ffffff",
+        color: "#0f1a30",
         padding: 80,
       }}
     >
@@ -44,7 +44,7 @@ export async function GET(_: Request, { params }: RouteContext<"/share/[language
           <div key={label} style={{ display: "flex", alignItems: "center", height: 48, fontSize: 28 }}>
             <div style={{ display: "flex", width: 270 }}>{t(label)}</div>
             <div style={{ display: "flex", position: "relative", flex: 1, height: 48 }}>
-              <div style={bar(from, TODAY, "#16233b")} />
+              <div style={bar(from, TODAY, "#0f1a30")} />
               <div style={bar(TODAY, to, color)} />
               {!open && (
                 <div
@@ -57,12 +57,12 @@ export async function GET(_: Request, { params }: RouteContext<"/share/[language
                     marginLeft: -13,
                     borderRadius: 13,
                     border: `6px solid ${color}`,
-                    background: "#f5f6f4",
+                    background: "#ffffff",
                   }}
                 />
               )}
               <div
-                style={{ position: "absolute", left: `${TODAY}%`, top: 0, width: 4, height: 48, background: "#16233b" }}
+                style={{ position: "absolute", left: `${TODAY}%`, top: 0, width: 4, height: 48, background: "#0f1a30" }}
               />
             </div>
           </div>

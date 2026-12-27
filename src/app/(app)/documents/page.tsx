@@ -9,7 +9,6 @@ import { DocumentSearch } from "@/features/documents/components/search";
 import { UploadButton } from "@/features/documents/components/upload";
 import { DOCUMENT_KINDS, DOCUMENT_LABELS, WARRANTY_LABELS, type WarrantyKind } from "@/features/documents/kinds";
 import { searchDocuments, warrantyList } from "@/features/documents/queries";
-import { SampleNote } from "@/features/samples/note";
 import { todayIn } from "@/lib/dates";
 import { formatDate, formatDay } from "@/lib/format";
 
@@ -168,7 +167,6 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
           </p>
         )}
       </Section>
-      {documents.some((d) => d.isSample) && <SampleNote t={t} />}
     </>
   );
 }

@@ -63,7 +63,7 @@ export function Line({
   const { passed, rest, unknown, point, late } = drawing;
   const place = ({ from, to }: { from: number; to: number }) =>
     vertical ? { top: `${from}%`, height: `${to - from}%` } : { left: `${from}%`, width: `${to - from}%` };
-  const bar = cn("absolute", vertical ? "left-1/2 -ml-0.5 w-1" : "top-1/2 -mt-0.5 h-1");
+  const bar = cn("absolute", "rounded-full", vertical ? "left-1/2 -ml-0.5 w-1" : "top-1/2 -mt-0.5 h-1");
   return (
     <span aria-hidden className="absolute inset-0 block">
       {passed && <span className={cn(bar, "bg-ink")} style={place(passed)} />}
