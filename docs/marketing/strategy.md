@@ -59,7 +59,7 @@ Not now: paid ads (no known value per user), a newsletter (nothing to say every 
 
 1. Three parcels by the door. Which one has to go back today?
 2. "Your money is on its way." Day 1, day 9, day 16.
-3. Find the invoice for your headphones. The clock is running.
+3. Find the invoice for your backpack. The clock is running.
 4. 14, 30, 100, 365 days: how long you can return at which shop. Only checked numbers.
 5. What happens when you put a parcel back in the wardrobe.
 6. Statutory warranty and guarantee are not the same. In 20 seconds. Checked by a lawyer first.

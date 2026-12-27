@@ -1,6 +1,7 @@
 import { Check, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Book } from "@/features/marketing/components/book";
 import { DeliveryDemo } from "@/features/marketing/components/delivery-demo";
 import { EXAMPLE, exampleValues } from "@/features/marketing/components/example";
 import { Film } from "@/features/marketing/components/film";
@@ -8,7 +9,6 @@ import { Gather } from "@/features/marketing/components/gather";
 import { h2, Out, shareImage, wrap } from "@/features/marketing/components/parts";
 import { ScrollReveal } from "@/features/marketing/components/react-bits/scroll-reveal";
 import { Scroll } from "@/features/marketing/components/scroll";
-import { Headphones } from "@/features/marketing/components/headphones";
 import { DoorstepPhoto, Evening, Waiting } from "@/features/marketing/components/story";
 import { Waitlist } from "@/features/marketing/components/waitlist";
 import { questions } from "@/features/marketing/content";
@@ -141,8 +141,8 @@ export default async function LandingPage() {
         </Gather>
       </section>
 
-      <Headphones
-        hint={t("Drag to turn")}
+      <Book
+        hint={t("Click to turn the page, drag to turn the book")}
         label={t("What comes with a purchase")}
         title={t("What you buy along with everything")}
         steps={[

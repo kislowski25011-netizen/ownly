@@ -10,13 +10,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 - First screen as a drive of the camera: a parcel on the doorstep, scrolling goes closer, it opens, and deadline, refund, invoice and warranty rise out of it. Own renderings, a set for wide windows and one for phones
 - A sentence whose words light up, a close-up that opens wide, and the same door in the evening at the end
 - GSAP for the movements, Lenis for gliding scrolling with the mouse wheel, three adapted components of React Bits. Only on the landing page
-- Further down the headphones from the parcel stand in front of four large words. They fold, turn and come apart while the page scrolls, and can be turned by hand
+- Further down a book opens and turns its pages while the page scrolls, one double page for each thing one buys along. A click turns a page, dragging turns the book
 - The six notes give way to the mouse and can be picked up and thrown. A light follows the mouse over the door in the evening
 - With "reduce motion", a data saver or without scripts one still picture stands there
 
 **Changed**
 - The film moves with every pixel of scrolling instead of jumping from picture to picture, and the side flaps no longer cut through the front one
-- Headphones lie in the parcel, the example purchase on the landing page is the same
+- The film has more than twice as many pixels and stays sharp while it moves. The example purchase on the landing page is a backpack
 - The parcel made of CSS stands on the login only
 
 ### Stage 1, design basis and frame, 27 December 2026

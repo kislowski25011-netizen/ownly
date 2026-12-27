@@ -80,6 +80,9 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 74 | Headphones are the example purchase on the landing page | A rain jacket on white paper | The owner wanted something real in the parcel. Headphones can be recognised at once from above, and all four cards fit them. Own model, no brand | High | |
 | 75 | The headphones further down are a real model, drawn by about 250 lines of our own WebGL | three.js, a row of pictures, a video made by an AI service | They must follow the hand, a video cannot. No new dependency. 380 KB, loaded one screen before they are needed | Medium | More models are needed, then three.js |
 | 76 | That section holds the page for almost four screens | A list of four rows | The owner found the lower part boring. Each word gets one clear movement: folded for the way back, worn while waiting, in parts when broken | Medium | People skip it |
+| 77 | White paper in the parcel and a backpack as the example purchase. Replaces 74 | Another product in the parcel | The owner rejected the headphones and asked for the paper again. No product is shown, so none can look wrong | High | |
+| 78 | A book tells what one buys along, drawn by about 600 lines of our own WebGL. Replaces 75 | three.js, a rendered row of pictures | The owner suggested a book. Turning pages fit four facts one after the other, and the pages can carry real text. No model file to load and no new dependency | High | People skip it |
+| 79 | The film has fewer pictures with 2.25 times the pixels, and shows one at a time except for a short change-over | The earlier 51 pictures at 1440 x 810, always two of them mixed | The owner saw that door, wall and plant had become softer. Mixing two pictures was the cause. The film weighs more than before | Medium | It loads too slowly on phones |
 
 ## Open
 

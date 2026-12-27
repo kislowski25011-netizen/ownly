@@ -6,7 +6,7 @@ import { checkDeadline } from "../shops";
 import { Parcel } from "./parcel";
 
 /** A made-up purchase, marked as an example wherever it stands. */
-export const EXAMPLE = { name: "Kopfhörer", minor: 8990 };
+export const EXAMPLE = { name: "Rucksack", minor: 8990 };
 
 /** It arrives today and counts with the same rules as everything else. */
 export function exampleValues(t: Translate) {

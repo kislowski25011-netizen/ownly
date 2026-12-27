@@ -17,9 +17,9 @@ export function DoorstepPhoto({ t, children }: { t: Translate; children: ReactNo
       className={cn(styles.photo, "relative mx-2 h-[min(80svh,125vw)] sm:mx-4 lg:h-[min(88svh,52vw)]")}
     >
       <picture>
-        <source media="(max-width: 63.99rem)" srcSet="/film/2/label-tall.webp" />
+        <source media="(max-width: 63.99rem)" srcSet="/film/3/label-tall.webp" />
         <img
-          src="/film/2/label.webp"
+          src="/film/3/label.webp"
           alt={t("The closed parcel from close up, with its label")}
           loading="lazy"
           className="object-right"
@@ -64,8 +64,8 @@ export function Evening({
   return (
     <section data-scene="evening" className={cn(styles.evening, "mx-2 rounded-xl sm:mx-4")}>
       <picture>
-        <source media="(max-aspect-ratio: 4/5)" srcSet="/film/2/evening-tall.webp" />
-        <img src="/film/2/evening.webp" alt="" loading="lazy" />
+        <source media="(max-aspect-ratio: 4/5)" srcSet="/film/3/evening-tall.webp" />
+        <img src="/film/3/evening.webp" alt="" loading="lazy" />
       </picture>
       <Lamp className={styles.lamp!} />
       <div

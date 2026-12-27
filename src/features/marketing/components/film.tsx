@@ -15,18 +15,25 @@ import styles from "./film.module.css";
 gsap.registerPlugin(ScrollTrigger);
 
 /** Rendered for this page, see docs/design/film.md. The folder's number changes with the pictures, so they can be kept for good. */
-const FOLDER = "/film/2";
-/** The camera's way has `last` steps, a picture was taken at each of `at`. */
+const FOLDER = "/film/3";
+/** The camera's way has `last` steps, a picture was taken at each of `at`, more of them while the flaps move. */
 const taken = (last: number, at: number[]) => at.map((step) => step / last);
-const upTo = (end: number) => Array.from({ length: end + 1 }, (_, i) => i);
+/** Every `by`th step from one to another, both included. */
+const steps = (from: number, to: number, by: number) =>
+  Array.from({ length: (to - from) / by + 1 }, (_, i) => from + i * by);
 const CUTS = {
   wide: {
     folder: "land",
     columns: 128,
     rows: 72,
-    places: taken(63, [...upTo(38), 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 63]),
+    places: taken(63, [...steps(0, 16, 2), ...steps(17, 42, 1), ...steps(45, 63, 3)]),
   },
-  tall: { folder: "port", columns: 54, rows: 96, places: taken(47, [...upTo(28), 30, 32, 34, 36, 38, 40, 42, 44, 47]) },
+  tall: {
+    folder: "port",
+    columns: 54,
+    rows: 96,
+    places: taken(47, [...steps(0, 12, 2), ...steps(13, 32, 1), ...steps(35, 47, 3)]),
+  },
 } satisfies Record<string, Cut>;
 const TALL = "(max-aspect-ratio: 4/5)";
 /** The last picture is reached here, the rest of the way belongs to the light. */
@@ -88,30 +95,55 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
     const canvas = root.querySelector("canvas")!;
     const lens = part("lens");
     const tall = matchMedia(TALL);
-    const camera = { at: 0, settling: 0 };
+    const camera = { at: 0, calm: 0 };
     let painter: ReturnType<typeof createPainter> = null;
     let ratio = 1;
+    // A slow graphics card gets fewer points while the camera moves. As soon as it stands still, it is all there again.
+    let share = 1;
+    let slow = 0;
+    let last = 0;
+
+    function fit(points: number) {
+      // The pictures are not sharper than this, more points would only cost time.
+      const density = Math.min(devicePixelRatio, 2, 2560 / lens.offsetWidth) * points;
+      const width = Math.round(lens.offsetWidth * density);
+      if (width === canvas.width) return;
+      canvas.width = width;
+      canvas.height = Math.round(lens.offsetHeight * density);
+    }
 
     function draw() {
+      const now = performance.now();
+      const took = now - last;
+      last = now;
+      // Longer than this was a pause, not a slow picture.
+      if (camera.calm < 0.5 && took < 900) {
+        // Without a graphics card a picture takes far longer. Then there is no point in waiting for proof.
+        slow = took > 80 ? slow + 3 : took > 30 ? slow + 1 : Math.max(0, slow - 1);
+        if (slow > 5 && share > 0.35) {
+          share *= 0.7;
+          slow = 0;
+        }
+      }
+      fit(camera.calm > 0.99 ? 1 : share);
       const { at } = camera;
       const width = Math.max(canvas.width, canvas.height * ratio);
       const height = width / ratio;
       // On a narrow window the door stays in the picture. Further in the parcel is in the middle.
       const x = 0.7 - 0.2 * between(0.15, 0.5, at);
       const y = 1 - 0.5 * between(0.2, 0.5, at);
-      // Standing still, the camera settles on the picture next to it, which is sharper than a place in between.
-      const settled = clamp(at / FILM_ENDS) + camera.settling;
-      const drawn = painter?.draw(settled, [
+      const cover: Parameters<NonNullable<typeof painter>["draw"]>[1] = [
         width / canvas.width,
         height / canvas.height,
         (1 - width / canvas.width) * x,
         (1 - height / canvas.height) * y,
-      ]);
+      ];
+      const drawn = painter?.draw(clamp(at / FILM_ENDS), cover, camera.calm);
       if (drawn) canvas.dataset.ready = "";
     }
 
     // One time line for the whole section, its length is 1. The scroll position moves it back and forth.
-    const rest = gsap.quickTo(camera, "settling", { duration: 0.6, ease: "power2.out", onUpdate: draw });
+    const rest = gsap.quickTo(camera, "calm", { duration: 0.4, ease: "power2.out", onUpdate: draw });
     const story = gsap.context(() => {
       const line = gsap.timeline({
         defaults: { ease: "power1.inOut" },
@@ -121,10 +153,7 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
           end: "bottom bottom",
           scrub: 0.3,
           onUpdate: () => rest(0),
-          onScrubComplete: () => {
-            const place = clamp(camera.at / FILM_ENDS);
-            rest(painter ? painter.closest(place) - place : 0);
-          },
+          onScrubComplete: () => rest(1),
         },
       });
       line
@@ -166,10 +195,7 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
       else root.dataset.still = "true";
     }
     const resize = () => {
-      // The pictures are not sharper than this, more points would only cost time.
-      const density = Math.min(devicePixelRatio, 2, 2560 / lens.offsetWidth);
-      canvas.width = Math.round(lens.offsetWidth * density);
-      canvas.height = Math.round(lens.offsetHeight * density);
+      canvas.height = Math.round((lens.offsetHeight * canvas.width) / lens.offsetWidth);
       draw();
     };
     const move = (event: PointerEvent) => {

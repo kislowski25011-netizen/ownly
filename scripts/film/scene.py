@@ -10,7 +10,6 @@ import sys
 import time
 
 import bpy
-from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Quaternion, Vector
 
 a = sys.argv
@@ -100,10 +99,7 @@ M = dict(
     bark=mat("bark", "#6d5a48", 0.9, 0.5, 80),
     leaf=mat("leaf", "#5d7a4e", 0.5, trans=0.3),
     leaf2=mat("leaf2", "#8ba377", 0.55, trans=0.3),
-    paper=mat("paper", "#2f8f6c", 0.8, trans=0.3),
-    shell=mat("shell", "#efe6d6", 0.34, coat=0.35),
-    leather=mat("leather", "#a8622f", 0.5, 0.25, 260, 0.12),
-    mesh=mat("mesh", "#3a2a20", 0.9, 0.6, 420),
+    paper=mat("paper", "#ffffff", 0.85, trans=0.35),
     dark=mat("dark", "#1a1f22", 0.5),
 )
 
@@ -165,6 +161,9 @@ bpy.ops.mesh.primitive_cylinder_add(
     radius=0.013, depth=0.06, location=(DX - 0.43, 0.07, Z + 1.02), rotation=(math.pi / 2, 0, 0)
 )
 bpy.context.object.data.materials.append(M["brass"])
+# Closes the joints behind the step and under the slabs, otherwise the sky shines through them as blue lines.
+cube("sill", (DX, 0.2, Z - 0.03), (1.2, 0.3, 0.064), "stone", 0)
+cube("under", (0, -2.4, -0.1), (16, 5.4, 0.07), "pave", 0)
 # step, pavement, mat
 cube("step", (DX, -0.55, Z / 2), (2.3, 1.3, Z), "stone", 0.012)
 random.seed(2)
@@ -196,6 +195,9 @@ wall((0, bd / 2, bh / 2), (bw, t, bh))
 wall((-bw / 2, 0, bh / 2), (t, bd, bh))
 wall((bw / 2, 0, bh / 2), (t, bd, bh))
 wall((0, 0, t / 2), (bw, bd, t))
+# The fold of the long flaps. Without it the sun draws a line across the paper.
+for s in (-1, 1):
+    cube("b", (0, s * bd / 2, bh + t / 2), (bw, t, t * 1.1), "kraft", 0.0015, root, 2)
 fl = []
 
 
@@ -237,7 +239,7 @@ m.node_tree.links.new(im.outputs[0], n["Principled BSDF"].inputs["Base Color"])
 n["Principled BSDF"].inputs["Roughness"].default_value = 0.5
 lb.data.materials.append(m)
 # tissue paper inside
-bpy.ops.mesh.primitive_grid_add(x_subdivisions=200, y_subdivisions=150, size=1, location=(0, 0, 0.185))
+bpy.ops.mesh.primitive_grid_add(x_subdivisions=200, y_subdivisions=150, size=1, location=(0, 0, 0.22))
 g = bpy.context.object
 g.scale = (bw * 0.965, bd * 0.955, 1)
 g.parent = root
@@ -253,93 +255,6 @@ for nm, ty, sc_, st in (("a", "VORONOI", 0.16, 0.07), ("b", "CLOUDS", 0.14, 0.07
 g.modifiers.new("s", "SMOOTH").iterations = 2
 g.data.materials.append(M["paper"])
 [setattr(p, "use_smooth", True) for p in g.data.polygons]
-
-
-# headphones on the paper, lying on their side with the cups up
-hp = bpy.data.objects.new("headphones", None)
-C.objects.link(hp)
-hp.parent = root
-hp.location = (0, -0.064, 0.274)
-hp.rotation_euler = (math.radians(9), 0, math.radians(9))
-
-
-def turned(name, profile, m, parent, oval=1.16):
-    """A body turned around the z axis, a little longer than wide. The profile runs from the middle outwards and down."""
-    n = 96
-    vs = [(r * math.cos(i / n * math.tau), r * oval * math.sin(i / n * math.tau), z) for r, z in profile for i in range(n)]
-    fs = [
-        (j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i)
-        for j in range(len(profile) - 1)
-        for i in range(n)
-    ]
-    me = bpy.data.meshes.new(name)
-    me.from_pydata(vs, [], fs)
-    me.flip_normals()
-    [setattr(q, "use_smooth", True) for q in me.polygons]
-    o = bpy.data.objects.new(name, me)
-    C.objects.link(o)
-    me.materials.append(M[m])
-    o.parent = parent
-    return o
-
-
-def arc(cx, cz, r, a0, a1, n=10):
-    return [
-        (cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cz + r * math.sin(math.radians(a0 + (a1 - a0) * i / n)))
-        for i in range(n + 1)
-    ]
-
-
-def rod(name, pts, r, m, parent, flat=1):
-    cu = bpy.data.curves.new(name, "CURVE")
-    cu.dimensions = "3D"
-    cu.resolution_u = 24
-    cu.bevel_depth = r
-    cu.bevel_resolution = 10
-    cu.use_fill_caps = True
-    sp = cu.splines.new("NURBS")
-    sp.points.add(len(pts) - 1)
-    sp.use_endpoint_u = True
-    sp.order_u = 4
-    for i, q in enumerate(pts):
-        sp.points[i].co = (*q, 1)
-    o = bpy.data.objects.new(name, cu)
-    cu.materials.append(M[m])
-    C.objects.link(o)
-    o.scale = (1, 1, flat)
-    o.parent = parent
-    return o
-
-
-for sgn in (-1, 1):
-    cup = bpy.data.objects.new("cup", None)
-    C.objects.link(cup)
-    cup.parent = hp
-    cup.location = (sgn * 0.122, -0.03, 0)
-    cup.rotation_euler = (math.radians(-4), sgn * math.radians(17), 0)
-    # cap with a shallow dish, brass ring, shell, cushion
-    turned("cap", [(0.0001, 0.03), (0.03, 0.0302), (0.046, 0.032), (0.05, 0.0335)], "shell", cup)
-    turned("ring", arc(0.0535, 0.0325, 0.0035, 180, -40), "brass", cup)
-    turned("shell", [(0.056, 0.031)] + arc(0.058, 0.015, 0.016, 80, -10) + [(0.072, -0.004), (0.066, -0.01)], "shell", cup)
-    turned("cushion", arc(0.054, -0.026, 0.021, 80, -170, 16), "leather", cup)
-    # fork and slider
-    rod(
-        "fork",
-        [(-0.079, 0.0, 0.004), (-0.082, 0.05, 0.004), (-0.05, 0.1, 0.004), (0, 0.108, 0.004)]
-        + [(0.05, 0.1, 0.004), (0.082, 0.05, 0.004), (0.079, 0.0, 0.004)],
-        0.0048,
-        "brass",
-        cup,
-        1.5,
-    )
-    for e in (-1, 1):
-        pin = turned("pin", [(0.0001, 0.006), (0.007, 0.006), (0.0085, 0.004), (0.0085, -0.004)], "brass", cup, 1)
-        pin.location = (e * 0.079, -0.002, 0.006)
-W0, L0 = 0.122, 0.225
-band = [(W0 * math.cos(math.radians(d)) * 1.06, 0.066 + L0 * 0.86 * math.sin(math.radians(d)), 0.004) for d in range(0, 181, 12)]
-rod("band", band, 0.0125, "shell", hp, 1.9)
-inner = [(x * 0.9, 0.066 + (y - 0.066) * 0.93, z) for x, y, z in band[3:-3]]
-rod("pad", inner, 0.0145, "leather", hp, 1.6)
 
 
 # plants
@@ -519,7 +434,8 @@ def pose(u):
     co.rotation_quaternion = (tg - p).to_track_quat("-Z", "Y")
     cam.lens = ln
     for i, (h, ax, sg) in enumerate(fl):
-        e = ss(0.49, 0.72, u) if ax == "x" else ss(0.28 if sg > 0 else 0.32, 0.56 if sg > 0 else 0.6, u)
+        # The short flaps wait until both long ones stand upright, otherwise they cut through them.
+        e = ss(0.465, 0.68, u) if ax == "x" else ss(0.28 if sg > 0 else 0.3, 0.54 if sg > 0 else 0.56, u)
         A = math.radians(118 if ax == "x" else 128) * e
         h.rotation_euler = (0, sg * A, 0) if ax == "x" else (-sg * A, 0, 0)
     bg.inputs[1].default_value = 0.95 + 1.6 * ss(0.7, 1, u)
@@ -559,20 +475,6 @@ for f in frames:
     t0 = time.time()
     if not still:
         pose(f / FN)
-        if os.environ.get("ONLY_PARCEL"):
-            # Only the open parcel is drawn again. The rest comes from the picture that is there already.
-            bpy.context.view_layer.update()
-            seen = []
-            for o in list(root.children_recursive):
-                if o.type != "EMPTY" and o.name[0] in "bf" and not o.name.startswith("band"):
-                    seen += [world_to_camera_view(sc, co, o.matrix_world @ Vector(c)) for c in o.bound_box]
-            # While the flaps move, their shadow does too, so the whole picture is new.
-            sc.render.use_border = not 0.39 < f / FN < 0.73
-            sc.render.border_min_x = max(0, min(q.x for q in seen) - 0.03)
-            sc.render.border_max_x = min(1, max(q.x for q in seen) + 0.03)
-            sc.render.border_min_y = max(0, min(q.y for q in seen) - 0.04)
-            sc.render.border_max_y = min(1, max(q.y for q in seen) + 0.04)
-            sc.render.image_settings.color_mode = "RGBA"
     sc.render.filepath = fn
     bpy.ops.render.render(write_still=True)
     print("F", f, round(time.time() - t0, 1), flush=True)

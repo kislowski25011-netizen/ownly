@@ -46,7 +46,7 @@ test.describe("a visitor from Germany", () => {
     await expect(page.locator("canvas[data-ready]")).toHaveCSS("opacity", "1");
     await page.getByRole("button", { name: "Paket öffnen" }).press("Enter");
     await expect(card).toBeVisible();
-    await expect(page.getByText("Beispiel: Kopfhörer, 89,90")).toBeVisible();
+    await expect(page.getByText("Beispiel: Rucksack, 89,90")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toBeHidden();
     await page.keyboard.press("Home");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -69,7 +69,7 @@ test.describe("a visitor from Germany", () => {
   test("opens, turns and closes the example parcel", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("/login");
-    await expect(page.getByText(/Beispiel: Kopfhörer/)).toBeVisible();
+    await expect(page.getByText(/Beispiel: Rucksack/)).toBeVisible();
     const invoice = page.getByRole("button", { name: /^Die Rechnung/ });
     await invoice.click();
     await expect(invoice).toHaveAttribute("aria-pressed", "true");
@@ -106,7 +106,7 @@ test.describe("a visitor from Germany", () => {
         scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight - 160, behavior: "instant" }),
       );
     await expect(place).toHaveCSS("opacity", "0");
-    await expect(entry.getByText("Kopfhörer.pdf")).toHaveCSS("opacity", "1");
+    await expect(entry.getByText("Rucksack.pdf")).toHaveCSS("opacity", "1");
   });
 
   test("a note can be picked up and swings back", async ({ page }) => {
@@ -126,7 +126,7 @@ test.describe("a visitor from Germany", () => {
     await expect.poll(moved).toBeLessThan(2);
   });
 
-  test("the headphones go through four words, by button and by hand", async ({ page }) => {
+  test("the book opens at four words, by button and by hand", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("/");
     const choice = page.getByRole("navigation", { name: "Was zu einem Kauf gehört" });

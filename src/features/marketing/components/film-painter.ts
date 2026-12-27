@@ -65,6 +65,7 @@ uniform sampler2D depthAfter;
 uniform float part;
 uniform float known;
 uniform float careful;
+uniform float calm;
 uniform vec2 texel;
 out vec4 color;
 /** 1 if a picture shows this point, 0 if it lies outside or behind something. */
@@ -82,16 +83,53 @@ float shows(sampler2D depths, vec3 at) {
   // The ground keeps away from the edge of what covers it. The parcel's own edges may lie half outside.
   return careful > 0.5 ? step(3.5, free) : step(0.5, free);
 }
+/** How much room a face takes here. The sign says which of its sides is seen. */
+float room(vec2 at) {
+  vec2 x = dFdx(at);
+  vec2 y = dFdy(at);
+  return x.x * y.y - x.y * y.x;
+}
+/** Reads between the points of a picture without making it soft (Catmull-Rom, in five steps). */
+vec3 crisp(sampler2D picture, vec2 at) {
+  vec2 size = vec2(textureSize(picture, 0));
+  vec2 p = at * size;
+  vec2 middle = floor(p - 0.5) + 0.5;
+  vec2 f = p - middle;
+  vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
+  vec2 w3 = f * f * (-0.5 + 0.5 * f);
+  vec2 w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+  vec2 w12 = 1.0 - w0 - w3;
+  vec2 near = (middle + (w12 - w1) / w12) / size;
+  vec2 low = (middle - 1.0) / size;
+  vec2 high = (middle + 2.0) / size;
+  vec4 sum = vec4(textureLod(picture, near, 0.0).rgb, 1.0) * w12.x * w12.y;
+  sum += vec4(textureLod(picture, vec2(near.x, low.y), 0.0).rgb, 1.0) * w12.x * w0.y;
+  sum += vec4(textureLod(picture, vec2(near.x, high.y), 0.0).rgb, 1.0) * w12.x * w3.y;
+  sum += vec4(textureLod(picture, vec2(low.x, near.y), 0.0).rgb, 1.0) * w0.x * w12.y;
+  sum += vec4(textureLod(picture, vec2(high.x, near.y), 0.0).rgb, 1.0) * w3.x * w12.y;
+  return clamp(sum.rgb / sum.a, 0.0, 1.0);
+}
 void main() {
-  vec3 one = texture(before, first.xy).rgb;
-  vec3 two = texture(after, second.xy).rgb;
   float share = part;
   if (known > 0.5) {
-    float a = (1.0 - part) * shows(depthBefore, first);
-    float b = part * shows(depthAfter, second);
+    // Two pictures on top of each other are softer than one. So the nearer one is taken alone, except around the middle,
+    // where one fades into the other. Once the camera stands still, only one of them is left.
+    float turn = mix(smoothstep(0.32, 0.68, part), step(0.5, part), calm);
+    float a = (1.0 - turn + 0.0002) * shows(depthBefore, first);
+    float b = (turn + 0.0002) * shows(depthAfter, second);
+    if (careful < 0.5) {
+      // A flap that shows its other side in one of the pictures, or only its edge, has nothing to read there.
+      float now = room(mix(first.xy, second.xy, part));
+      a *= smoothstep(0.05, 0.3, room(first.xy) / now);
+      b *= smoothstep(0.05, 0.3, room(second.xy) / now);
+    }
     if (a + b > 0.0001) share = b / (a + b);
   }
-  color = vec4(mix(one, two, share), 1.0);
+  // Most of the way only one picture counts. The other one is not read then, which halves the work.
+  vec3 seen = vec3(0.0);
+  if (share < 0.998) seen += crisp(before, first.xy) * (share < 0.002 ? 1.0 : 1.0 - share);
+  if (share > 0.002) seen += crisp(after, second.xy) * (share < 0.998 ? share : 1.0);
+  color = vec4(seen, 1.0);
 }`;
 const DEPTH_FRAGMENT = `#version 300 es
 precision mediump float;
@@ -105,8 +143,8 @@ type Cover = [number, number, number, number];
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 /** So many pictures stay ready on the graphics card around the current place. */
-const KEPT = 20;
-const AHEAD = 8;
+const KEPT = 12;
+const AHEAD = 5;
 
 async function readMotion(url: string, { columns, rows, places }: Cut) {
   const answer = await fetch(url);
@@ -162,7 +200,7 @@ export function createPainter(canvas: HTMLCanvasElement, folder: string, cut: Cu
     if (!gl!.getProgramParameter(program, gl!.LINK_STATUS)) return null;
     gl!.useProgram(program);
     PICTURES.forEach((name, i) => gl!.uniform1i(gl!.getUniformLocation(program, name), i));
-    const names = ["part", "cover", "known", "careful", "texel", "one", "two"];
+    const names = ["part", "cover", "known", "careful", "calm", "texel", "one", "two"];
     return { program, at: Object.fromEntries(names.map((name) => [name, gl!.getUniformLocation(program, name)])) };
   }
   const ground = build(GROUND_VERTEX, FRAGMENT);
@@ -274,7 +312,7 @@ export function createPainter(canvas: HTMLCanvasElement, folder: string, cut: Cu
   };
 
   /** Lays out ground or parcel for one moment between the pictures of a pair. */
-  function lay({ program, at }: NonNullable<typeof ground>, pair: number, part: number, cover: Cover) {
+  function lay({ program, at }: NonNullable<typeof ground>, pair: number, part: number, cover: Cover, calm = 0) {
     const { nets, parcel, matrices } = motion!;
     const onGround = program === ground!.program;
     const { array, count } = onGround ? nets[pair]! : parcel;
@@ -284,6 +322,7 @@ export function createPainter(canvas: HTMLCanvasElement, folder: string, cut: Cu
     gl!.uniform4f(at.cover!, ...cover);
     gl!.uniform1f(at.known!, 1);
     gl!.uniform1f(at.careful!, onGround ? 1 : 0);
+    gl!.uniform1f(at.calm!, calm);
     gl!.uniform2f(at.texel!, reach / depthWidth, reach / depthHeight);
     if (!onGround) {
       gl!.uniformMatrix4fv(at.one!, false, matrices, pair * PARTS * 16, PARTS * 16);
@@ -293,7 +332,7 @@ export function createPainter(canvas: HTMLCanvasElement, folder: string, cut: Cu
     gl!.drawElements(gl!.TRIANGLES, count, gl!.UNSIGNED_SHORT, 0);
   }
 
-  function show(before: number, after: number, part: number, cover: Cover) {
+  function show(before: number, after: number, part: number, cover: Cover, calm: number) {
     // How things move is known between direct neighbours only. While pictures are missing, they just fade.
     const known = motion !== null && after === before + 1;
     if (known && measured !== before) {
@@ -316,8 +355,8 @@ export function createPainter(canvas: HTMLCanvasElement, folder: string, cut: Cu
     gl!.viewport(0, 0, canvas.width, canvas.height);
     gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT);
     if (known) {
-      lay(ground!, before, part, cover);
-      return lay(box!, before, part, cover);
+      lay(ground!, before, part, cover, calm);
+      return lay(box!, before, part, cover, calm);
     }
     gl!.useProgram(ground!.program);
     gl!.uniform1f(ground!.at.part!, part);
@@ -329,14 +368,11 @@ export function createPainter(canvas: HTMLCanvasElement, folder: string, cut: Cu
   }
 
   return {
-    /** The place of the picture closest to `at`. */
-    closest: (at: number) =>
-      places.reduce((best, place) => (Math.abs(place - at) < Math.abs(best - at) ? place : best)),
     /**
      * Draws the moment `at` (0 to 1). `cover` is the picture's width and height and its left and upper edge,
-     * all as parts of the canvas. Returns false while there is nothing to draw.
+     * all as parts of the canvas. `calm` goes to 1 when the camera stands still. Returns false while there is nothing to draw.
      */
-    draw(at: number, cover: Cover) {
+    draw(at: number, cover: Cover, calm: number) {
       let index = 0;
       while (index < places.length - 2 && places[index + 1]! <= at) index++;
       if (index !== around) {
@@ -348,8 +384,8 @@ export function createPainter(canvas: HTMLCanvasElement, folder: string, cut: Cu
       if (before < 0 && after < 0) return false;
       if (before < 0 || after < 0) {
         const only = Math.max(before, after);
-        show(only, only, 0, cover);
-      } else show(before, after, clamp((at - places[before]!) / (places[after]! - places[before]!)), cover);
+        show(only, only, 0, cover, calm);
+      } else show(before, after, clamp((at - places[before]!) / (places[after]! - places[before]!)), cover, calm);
       return true;
     },
     async load() {

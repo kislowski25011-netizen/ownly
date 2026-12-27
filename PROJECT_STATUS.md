@@ -13,7 +13,7 @@ The owner releases further work stage by stage. Stage 0 (inventory) and stage 1 
 | Area | What |
 |---|---|
 | Languages | German and English everywhere, also in emails, sample data and error messages |
-| Public website | Landing page with a film that follows the scrolling, headphones in 3D that can be turned and come apart, notes to throw, a movable delivery day, return date check without an account, one page for each of 29 shops with its source, legal pages that name what is still missing |
+| Public website | Landing page with a film that follows the scrolling, a book that opens and can be leafed through and turned, notes to throw, a movable delivery day, return date check without an account, one page for each of 29 shops with its source, legal pages that name what is still missing |
 | Account | Sign up, log in, log out, forgotten password, profile, theme, export of everything, deletion with all files. When a session ends, the login opens on top of the page and typed text stays |
 | First steps | Country and currency, then order, invoice or labelled sample data |
 | Adding an order | Four questions: shop, arrived, what, paid. Everything else is optional. Drafts stay on the device for seven days |
