@@ -1,5 +1,5 @@
 import { suggestCategory } from "@/features/orders/categories";
-import type { FormState } from "@/features/orders/form-state";
+import { emptyItem, type FormState } from "@/features/orders/form-state";
 import type { Capture } from "./parse";
 
 /** Fields of the form that a document can fill, each with the line the value came from. */
@@ -52,6 +52,10 @@ export function applyCapture(
       categoryId: categories.find((c) => c.slug === suggestCategory(value.name))?.id ?? "",
     }));
     from.items = capture.items.map((i) => i.source).join("\n");
+  } else if ("items" in sources) {
+    // Products of the document before this one.
+    next.items = [emptyItem("first")];
+    delete from.items;
   }
   return { form: next, sources: from };
 }

@@ -33,13 +33,14 @@ test("from signup to a refunded return", async ({ page }) => {
 
   await test.step("add an order with two products", async () => {
     await page.getByLabel("Shop").fill("Zalando");
-    await page.getByLabel("Ordered on").fill(daysAgo(10));
-    await page.getByLabel("Status").selectOption("delivered");
+    await page.getByText("Another day").click();
     await page.getByLabel("Delivered on").fill(daysAgo(6));
     await page.getByRole("textbox", { name: "Product" }).fill("Linen shirt");
-    await page.getByLabel("Price each").fill("49,95");
     await page.getByRole("button", { name: "Add product" }).click();
     await page.getByRole("textbox", { name: "Product" }).nth(1).fill("Wool scarf");
+    await page.getByText("Add more").click();
+    await page.getByLabel("Ordered on").fill(daysAgo(10));
+    await page.getByLabel("Price each").first().fill("49,95");
     await page.getByLabel("Price each").nth(1).fill("30");
     await page.getByLabel("Price each").nth(1).blur();
     await expect(page.getByLabel("You paid")).toHaveValue("79,95");
