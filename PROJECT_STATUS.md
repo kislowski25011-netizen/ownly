@@ -4,7 +4,7 @@ As of 27 December 2026.
 
 ## Phase
 
-The app is built and tested locally. The database exists online in Frankfurt (Supabase, free plan, empty). The app itself is not online yet: Vercel has no access to the repository, which only the owner can give.
+The app is built and tested locally. The database exists online in Frankfurt (Supabase, free plan, empty), but five newer migrations are still missing there. The app itself is not online yet: Vercel has no access to the repository, which only the owner can give.
 
 ## Works, with saved data
 
@@ -52,12 +52,13 @@ No known bug that breaks a function. Limits: [known-limitations.md](docs/operati
 ## Waiting for the owner
 
 1. Connect GitHub with Vercel and allow it to read this repository
-2. Settings in Supabase that only the owner can change, see [deployment](docs/operations/deployment.md#1-supabase)
-3. Mail provider, otherwise nobody outside the Supabase team gets a confirmation email
-4. Anthropic key with a monthly limit, if AI should be tried
-5. Operator's details and a legal review before real people use it
-6. Check of the name OWNLY as trademark and domain
-7. The interviews. Nobody outside has confirmed the problem yet
+2. Confirm the update of the online database when Supabase asks
+3. Settings in Supabase that only the owner can change, see [deployment](docs/operations/deployment.md#1-supabase)
+4. Mail provider, otherwise nobody outside the Supabase team gets a confirmation email
+5. Anthropic key with a monthly limit, if AI should be tried
+6. Operator's details and a legal review before real people use it
+7. Check of the name OWNLY as trademark and domain
+8. The interviews. Nobody outside has confirmed the problem yet
 
 ## Next steps
 

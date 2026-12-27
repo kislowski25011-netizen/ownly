@@ -8,7 +8,7 @@ The list in [data protection](../security/data-protection.md#open-before-launch)
 
 ## 1. Supabase
 
-The project `ownly-ai` (`ycyoivrbjfaqyuzldrdo`) is in Frankfurt, on the free plan, with all migrations applied. New migrations: `npx supabase link --project-ref ycyoivrbjfaqyuzldrdo`, `npx supabase db push`. Never change tables in the dashboard.
+The project `ownly-ai` (`ycyoivrbjfaqyuzldrdo`) is in Frankfurt, on the free plan, empty. The first eight migrations are applied. **The five from `20261227200000` on are still missing there** and have to be applied before the app goes online. Missing and new migrations: `npx supabase link --project-ref ycyoivrbjfaqyuzldrdo`, `npx supabase db push`. Never change tables in the dashboard.
 
 These settings are not transferred by `db push`. The owner sets them once, with `supabase/config.jsonc` as the model:
 
