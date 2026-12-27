@@ -11,7 +11,7 @@ import type { Extracted } from "@/features/documents/extraction";
 import { fileExists, getDocument, listOrderChoices } from "@/features/documents/queries";
 import { getAiProvider } from "@/lib/ai";
 import { todayIn } from "@/lib/dates";
-import { formatBytes, formatDate } from "@/lib/format";
+import { formatBytes, formatDate, formatDay } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import { uuid } from "@/lib/validation";
 
@@ -45,18 +45,16 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
   return (
     <>
       <PageHeader
-        above={
-          document.isSample && (
-            <div className="mb-1">
-              <SampleTag />
-            </div>
-          )
-        }
         title={document.title}
-        description={t("{size}, added {date}", {
-          size: formatBytes(document.sizeBytes, account.locale),
-          date: formatDate(todayIn(account.timezone, new Date(document.createdAt)), account.locale),
-        })}
+        description={
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {t("{size}, added {date}", {
+              size: formatBytes(document.sizeBytes, account.locale),
+              date: formatDay(todayIn(account.timezone, new Date(document.createdAt)), account.locale, account.today),
+            })}
+            {document.isSample && <SampleTag />}
+          </span>
+        }
         actions={
           <>
             {available && (

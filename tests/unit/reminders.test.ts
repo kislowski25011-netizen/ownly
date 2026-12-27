@@ -8,6 +8,7 @@ import { readUnsubscribe, unsubscribeQuery } from "@/features/reminders/token";
 const notice = (change: Partial<Notice>): Notice => ({
   key: "deadline:o1:2026-06-10",
   kind: "return_deadline",
+  topic: "window",
   urgency: "normal",
   title: "Return window for Shoes ends in 5 days",
   detail: "Shop, estimated date",

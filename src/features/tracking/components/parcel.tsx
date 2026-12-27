@@ -200,13 +200,13 @@ function ParcelForm({ orderId, close }: { orderId: string; close: () => void }) 
   );
 }
 
-export function AddParcel({ orderId }: { orderId: string }) {
+export function AddParcel({ orderId, quiet }: { orderId: string; quiet?: boolean }) {
   const t = useT();
   return (
     <Dialog
       title={t("Add parcel")}
       trigger={
-        <Button variant="secondary" size="sm">
+        <Button variant={quiet ? "quiet" : "secondary"} size={quiet ? "md" : "sm"}>
           <Plus aria-hidden />
           {t("Add parcel")}
         </Button>

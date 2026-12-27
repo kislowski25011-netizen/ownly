@@ -125,17 +125,17 @@ describe("lifeline", () => {
       "refund",
       "warranty",
     ]);
-    expect(orderHeadline(kept.order, c(kept.today))).toEqual({ text: "Return window ends in 3 days", tone: "warning" });
+    expect(orderHeadline(kept.order, c(kept.today))).toEqual({ text: "3 days left to return", tone: "warning" });
     expect(orderHeadline(back.order, c(back.today)).text).toBe("Waiting for refund");
   });
-  it("tells the landing page story in order, with progress inside 0 to 1", () => {
+  it("tells the landing page story in order, and only fills a line between two known days", () => {
     for (const path of ["keep", "return"] as const)
       MOMENTS[path].forEach((_, i) => {
         const { order: o, today } = demoOrder(path, i, t);
-        for (const stage of buildLifeline(o, { today, locale: "en-GB", t })) {
-          expect(stage.progress).toBeGreaterThanOrEqual(0);
-          expect(stage.progress).toBeLessThanOrEqual(1);
-        }
+        const stages = buildLifeline(o, { today, locale: "en-GB", t });
+        expect(stages.filter((s) => s.state === "now").length).toBeLessThanOrEqual(1);
+        for (const stage of stages)
+          if (stage.line) expect([stage.state, Boolean(stage.start), Boolean(stage.end)]).toEqual(["now", true, true]);
       });
     const last = demoOrder("return", MOMENTS.return.length - 1, t);
     expect(orderHeadline(last.order, { today: last.today, locale: "en-GB", t }).text).toBe("Refunded");

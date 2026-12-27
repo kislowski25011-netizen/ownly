@@ -1,4 +1,3 @@
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Text } from "@/i18n/client";
 import type { Tone } from "@/features/orders/lifeline";
@@ -38,48 +37,20 @@ export const SampleTag = () => (
   </Tag>
 );
 
-export function Empty({
-  icon: Icon,
-  title,
-  children,
-  action,
-}: {
-  icon: LucideIcon;
-  title: string;
-  children: ReactNode;
-  action?: ReactNode;
-}) {
+/** An empty list says what to do first. No box and no picture: there is nothing to frame. */
+export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-4 rounded-lg border border-dashed border-control/50 p-6 sm:flex-row sm:p-8">
-      <Icon aria-hidden className="size-6 shrink-0 text-muted" strokeWidth={1.6} />
-      <div className="grid gap-1">
-        <h2 className="text-lg">{title}</h2>
-        <p className="max-w-prose text-muted">{children}</p>
-        {action && <div className="mt-3 flex flex-wrap gap-2">{action}</div>}
-      </div>
+    <div className="max-w-xl py-2">
+      <h2 className="text-lg">{title}</h2>
+      <p className="mt-1 text-muted">{children}</p>
+      {action && <div className="mt-5 flex flex-wrap gap-2">{action}</div>}
     </div>
   );
 }
 
 export const Skeleton = ({ className }: { className?: string }) => (
-  <div aria-hidden className={cn("animate-pulse rounded-md bg-sunken", className)} />
+  <div aria-hidden className={cn("animate-pulse rounded-sm bg-track/60", className)} />
 );
-
-export function PageSkeleton({ rows = 5 }: { rows?: number }) {
-  return (
-    <div role="status" className="grid gap-8">
-      <span className="sr-only">
-        <Text of="Loading" />
-      </span>
-      <Skeleton className="h-8 w-48" />
-      <div className="grid gap-3">
-        {Array.from({ length: rows }, (_, i) => (
-          <Skeleton key={i} className="h-16" />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export const Notice = ({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "warning" }) => (
   <div

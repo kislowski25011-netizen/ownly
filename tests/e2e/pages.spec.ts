@@ -85,7 +85,10 @@ test.describe("phone", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Orders" })).toBeVisible();
     await bar.getByRole("button", { name: "Add" }).click();
     await expectAccessible(page);
-    await page.getByRole("dialog").getByRole("link", { name: "Order", exact: true }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("link", { name: /^Order/ })
+      .click();
     await page.waitForURL("**/orders/new");
     for (const [name, url] of [
       ["Deliveries", "tracking"],

@@ -1,31 +1,26 @@
 import "server-only";
 import type { Account } from "@/features/account/context";
+import { buildAnswer } from "@/features/insights/answer";
 import { buildInsights, buildNotices } from "@/features/insights/insights";
 import { currentOrders, listCategories } from "@/features/orders/queries";
-import { canStillGoBack } from "@/features/returns/pieces";
 import { listReturns } from "@/features/returns/queries";
-import { openAmount } from "@/features/returns/refund";
-import { activeBudget, spendByCategory, spendByMonth, totalSpend } from "@/features/spending/calculations";
+import { activeBudget, spendByCategory, totalSpend } from "@/features/spending/calculations";
 import { loadBudgets, loadSpendingOrders } from "@/features/spending/queries";
 import { addDays, monthOf, monthRange, shiftMonth } from "@/lib/dates";
 import { formatDay } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
+import { alsoOpen, orderRows } from "./horizon";
 
 /** Everything the start page shows, loaded in parallel. */
 export async function loadOverview(account: Account) {
   const month = monthOf(account.today);
   const range = monthRange(month);
-  const [orders, returns, budgets, categories, review, documents, dismissed] = await Promise.all([
+  const [orders, returns, budgets, categories, review, dismissed] = await Promise.all([
     currentOrders(account),
     listReturns(account),
     loadBudgets(account),
     listCategories(account),
     account.db.from("documents").select("id, title").eq("extraction_status", "extracted").limit(20),
-    account.db
-      .from("documents")
-      .select("id, title, kind, created_at")
-      .order("created_at", { ascending: false })
-      .limit(3),
     account.db.from("dismissed_notices").select("notice_key"),
   ]);
   // A custom budget period can start before the months shown here.
@@ -47,33 +42,30 @@ export async function loadOverview(account: Account) {
   const hidden = new Set(dismissed.data?.map((d) => d.notice_key));
   const byCategory = spendByCategory(spending, range, account.currency);
 
+  const documents = review.data ?? [];
+  const notices = buildNotices({
+    today: account.today,
+    orders,
+    returns,
+    budget,
+    documentsToReview: documents,
+    money,
+    day: (date) => formatDay(date, account.locale, account.today),
+    t: account.t,
+  });
+  const answer = buildAnswer({ notices, hidden, orders, today: account.today, locale: account.locale, t: account.t });
+  const rows = orderRows(orders, account);
+
   return {
     orders,
-    notices: buildNotices({
-      today: account.today,
-      orders,
-      returns,
-      budget,
-      documentsToReview: review.data ?? [],
-      money,
-      day: (date) => formatDay(date, account.locale, account.today),
-      t: account.t,
-    }).filter((n) => !hidden.has(n.key)),
-    onTheWay: orders.filter((o) => o.status === "ordered" || o.status === "shipped"),
-    recent: orders.filter((o) => o.status === "delivered").slice(0, 5),
-    deadlines: orders
-      .filter(canStillGoBack)
-      .sort((a, b) => a.returnWindow.deadline!.localeCompare(b.returnWindow.deadline!))
-      .slice(0, 4),
-    documents: documents.data ?? [],
-    openRefundMinor: returns
-      .filter((r) => openAmount(r.refund) > 0 && r.order.currency === account.currency)
-      .reduce((s, r) => s + openAmount(r.refund), 0),
-    openReturns: returns.filter((r) => ["initiated", "shipped", "received", "refund_pending"].includes(r.status))
-      .length,
+    answer,
+    rows: rows.filter((r) => r.end !== null),
+    alsoOpen: alsoOpen(answer, rows),
+    carrierDates: orders.some((o) => o.shipments.some((s) => s.statusSource === "carrier" && s.estimatedOn)),
+    recent: orders.slice(0, 3),
+    toReview: documents.map((d) => d.id),
     budget,
     spentMinor: totalSpend(spending, range, account.currency),
-    months: spendByMonth(spending, month, 6, account.currency),
     insights: buildInsights({
       t: account.t,
       orders: spending,

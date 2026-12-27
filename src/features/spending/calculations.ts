@@ -11,6 +11,7 @@ export type SpendingOrder = {
   totalMinor: Minor;
   refundedMinor: Minor;
   retailer: string;
+  isSample?: boolean;
   /** refundedMinor: money that came back for exactly this line, through a return. */
   items: { categoryId: string | null; lineMinor: Minor; refundedMinor?: Minor }[];
 };

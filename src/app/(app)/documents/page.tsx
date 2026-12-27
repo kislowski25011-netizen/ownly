@@ -1,5 +1,4 @@
 import { getT, titled } from "@/i18n/server";
-import { SearchX } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -10,8 +9,9 @@ import { DocumentSearch } from "@/features/documents/components/search";
 import { UploadButton } from "@/features/documents/components/upload";
 import { DOCUMENT_KINDS, DOCUMENT_LABELS, WARRANTY_LABELS, type WarrantyKind } from "@/features/documents/kinds";
 import { searchDocuments, warrantyList } from "@/features/documents/queries";
+import { SampleNote } from "@/features/samples/note";
 import { todayIn } from "@/lib/dates";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDay } from "@/lib/format";
 
 export const generateMetadata = titled("Documents");
 
@@ -40,7 +40,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
     return `/documents${params.size ? `?${params}` : ""}`;
   };
   if (documents.length === 0 && page > 1) redirect(address({}));
-  const day = (at: string) => formatDate(todayIn(account.timezone, new Date(at)), account.locale);
+  const day = (at: string) => formatDay(todayIn(account.timezone, new Date(at)), account.locale, account.today);
 
   return (
     <>
@@ -61,7 +61,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
                   {t(DOCUMENT_LABELS.invoice)}, {t("your shop")}
                 </span>
               </span>
-              <span className="text-sm">{formatDate(account.today, account.locale)}</span>
+              <span className="text-sm">{formatDay(account.today, account.locale, account.today)}</span>
             </div>
           </div>
           <div>
@@ -75,9 +75,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
             {t.count(total, "1 document", "{n} documents")}
           </p>
           {documents.length === 0 ? (
-            <Empty icon={SearchX} title={t("No document matches")}>
-              {t("Try a shorter word or another type.")}
-            </Empty>
+            <Empty title={t("No document matches")}>{t("Try a shorter word or another type.")}</Empty>
           ) : (
             <ul className="divide-y">
               {documents.map((d) => {
@@ -170,6 +168,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
           </p>
         )}
       </Section>
+      {documents.some((d) => d.isSample) && <SampleNote t={t} />}
     </>
   );
 }

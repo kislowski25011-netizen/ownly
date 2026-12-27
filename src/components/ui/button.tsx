@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export const buttonStyles = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-[background-color,border-color,transform,opacity] duration-150 active:translate-y-px disabled:opacity-55 disabled:active:translate-y-0 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-[background-color,border-color,transform,opacity] duration-150 active:translate-y-px disabled:opacity-55 disabled:active:translate-y-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-55 aria-disabled:active:translate-y-0 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -22,10 +22,21 @@ export const buttonStyles = cva(
 
 type Props = ComponentProps<"button"> & VariantProps<typeof buttonStyles> & { asChild?: boolean; pending?: boolean };
 
-export function Button({ className, variant, size, asChild, pending, disabled, children, type, ...props }: Props) {
+export function Button({
+  className,
+  variant,
+  size,
+  asChild,
+  pending,
+  disabled,
+  children,
+  type,
+  onClick,
+  ...props
+}: Props) {
   if (asChild)
     return (
-      <Slot.Root className={cn(buttonStyles({ variant, size }), className)} {...props}>
+      <Slot.Root className={cn(buttonStyles({ variant, size }), className)} onClick={onClick} {...props}>
         {children}
       </Slot.Root>
     );
@@ -33,9 +44,12 @@ export function Button({ className, variant, size, asChild, pending, disabled, c
     <button
       type={type ?? "button"}
       className={cn(buttonStyles({ variant, size }), className)}
-      disabled={disabled || pending}
+      disabled={disabled}
       aria-busy={pending || undefined}
       {...props}
+      // Not disabled while it works: a disabled button loses the keyboard focus, and the page starts again at the top.
+      aria-disabled={pending || props["aria-disabled"]}
+      onClick={pending ? (e) => e.preventDefault() : onClick}
     >
       {pending && <LoaderCircle className="animate-spin" aria-hidden />}
       {children}

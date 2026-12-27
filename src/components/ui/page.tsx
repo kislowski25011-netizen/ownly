@@ -6,29 +6,29 @@ export function PageHeader({
   description,
   actions,
   menu,
-  above,
 }: {
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
   /** One small button that stays beside the title, also on a phone. */
   menu?: ReactNode;
-  above?: ReactNode;
 }) {
   return (
-    <header
-      className={cn("mb-6 flex justify-between gap-x-6 gap-y-4 sm:mb-8", menu ? "items-start" : "flex-wrap items-end")}
-    >
+    <header className={cn("mb-6 flex items-start justify-between gap-x-6 gap-y-4 sm:mb-8", !menu && "flex-wrap")}>
       <div className="min-w-0">
-        {above}
-        <h1 className="text-2xl break-words">{title}</h1>
-        {description && <div className="mt-1 max-w-prose text-muted">{description}</div>}
+        {/* The first line is as high as a button, so headings stand at the same height with and without one. */}
+        <h1 className="py-1 text-2xl break-words">{title}</h1>
+        {description && <div className="max-w-prose text-muted">{description}</div>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       {menu && <div className="shrink-0">{menu}</div>}
     </header>
   );
 }
+
+/** Rows stand on the page itself. Hover reaches a little over the edges, so the text stays in line with the headings. */
+export const rowStyle = "-mx-3 rounded-md px-3 transition-colors hover:bg-sunken focus-visible:-outline-offset-2";
+export const linkStyle = "underline decoration-line underline-offset-4 hover:text-ink hover:decoration-current";
 
 export function Section({
   title,
@@ -52,7 +52,7 @@ export function Section({
   );
 }
 
-/** The one container for grouped rows. Not used for single facts. */
+/** Only for inputs that belong together. Lists stand on the page with dividers. */
 export const Panel = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div className={cn("rounded-lg border bg-surface", className)} {...props} />
 );

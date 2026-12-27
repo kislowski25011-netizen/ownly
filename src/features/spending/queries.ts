@@ -12,7 +12,7 @@ export async function loadSpendingOrders(account: Account, from: IsoDate, to: Is
     const { data, error } = await account.db
       .from("orders")
       .select(
-        "id, ordered_on, ordered_on_known, currency, status, total_minor, retailer:retailers (name), refunds (received_minor, return_id), items:order_items (id, category_id, quantity, unit_price_minor, price_known), returns (id, items:return_items!return_items_return_id_user_id_fkey (order_item_id, quantity))",
+        "id, ordered_on, ordered_on_known, is_sample, currency, status, total_minor, retailer:retailers (name), refunds (received_minor, return_id), items:order_items (id, category_id, quantity, unit_price_minor, price_known), returns (id, items:return_items!return_items_return_id_user_id_fkey (order_item_id, quantity))",
       )
       .gte("ordered_on", from)
       .lte("ordered_on", to)
@@ -48,6 +48,7 @@ export async function loadSpendingOrders(account: Account, from: IsoDate, to: Is
         status: o.status,
         totalMinor: o.total_minor,
         retailer: o.retailer.name,
+        isSample: o.is_sample,
         // Money that arrived counts at once, also while the rest is still expected.
         refundedMinor: o.refunds.reduce((sum, r) => sum + r.received_minor, 0),
         items: o.items.map((i) => ({

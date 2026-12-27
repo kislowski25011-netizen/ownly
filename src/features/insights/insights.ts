@@ -13,6 +13,24 @@ import { allArrived, DELIVERY_DAYS } from "@/features/tracking/arrival";
 export type Notice = {
   key: string;
   kind: "return_deadline" | "refund" | "return_to_send" | "delivery" | "budget" | "review";
+  /** What exactly happened. The first sentence of the overview is chosen by it. */
+  topic:
+    | "window"
+    | "arrived"
+    | "missing"
+    | "ask_arrival"
+    | "problem"
+    | "pickup"
+    | "late_parcel"
+    | "declare"
+    | "send"
+    | "refund"
+    | "budget"
+    | "review";
+  orderId?: string;
+  returnId?: string;
+  /** The date was worked out, not entered or given by the shop. */
+  estimated?: boolean;
   urgency: "high" | "normal";
   title: string;
   detail: string;
@@ -68,6 +86,8 @@ export function buildNotices(input: NoticeInput): Notice[] {
       notices.push({
         key: `deadline:${order.id}:${w.deadline}`,
         kind: "return_deadline",
+        topic: "window",
+        orderId: order.id,
         urgency: w.daysLeft <= 2 ? "high" : "normal",
         title: isRest
           ? w.daysLeft === 0
@@ -96,6 +116,8 @@ export function buildNotices(input: NoticeInput): Notice[] {
       notices.push({
         key: `arrived:${order.id}`,
         kind: "delivery",
+        topic: "arrived",
+        orderId: order.id,
         urgency: "normal",
         title: t("Has everything from {shop} arrived?", { shop: order.retailer.name }),
         detail: t("The parcel is delivered. The return window starts once you confirm it."),
@@ -107,6 +129,8 @@ export function buildNotices(input: NoticeInput): Notice[] {
       notices.push({
         key: `missing:${order.id}:${late ? DELIVERY_DAYS : ASK_AFTER_DAYS}`,
         kind: "delivery",
+        topic: late ? "missing" : "ask_arrival",
+        orderId: order.id,
         urgency: late ? "high" : "normal",
         title: t(
           late ? "{product} has not arrived after {n} days" : "Has {product} arrived? It was ordered {n} days ago",
@@ -128,6 +152,8 @@ export function buildNotices(input: NoticeInput): Notice[] {
         notices.push({
           key: `shipment:${s.id}:${s.status}`,
           kind: "delivery",
+          topic: s.status === "problem" ? "problem" : "pickup",
+          orderId: order.id,
           urgency: s.status === "problem" ? "high" : "normal",
           title: t(s.status === "problem" ? "Delivery problem with {product}" : "{product} is ready for pickup", {
             product: order.title,
@@ -141,6 +167,8 @@ export function buildNotices(input: NoticeInput): Notice[] {
         notices.push({
           key: `late:${s.id}:${s.estimatedOn}`,
           kind: "delivery",
+          topic: "late_parcel",
+          orderId: order.id,
           urgency: "normal",
           title: t.count(
             late,
@@ -166,6 +194,10 @@ export function buildNotices(input: NoticeInput): Notice[] {
       notices.push({
         key: next?.step === "declare" ? `declare:${r.id}` : `send:${r.id}`,
         kind: "return_to_send",
+        topic: next?.step === "declare" ? "declare" : "send",
+        orderId: order?.id,
+        returnId: r.id,
+        estimated: next?.estimated,
         urgency: left !== null && left <= 5 ? "high" : "normal",
         title:
           next?.step === "declare"
@@ -190,6 +222,9 @@ export function buildNotices(input: NoticeInput): Notice[] {
         // Asking the shop starts a new round, so it may be mentioned (and mailed) once more.
         key: `refund:${r.id}${r.askedOn ? `@${r.askedOn}` : money === "short" ? "@short" : ""}:${Math.floor(waiting / 7)}`,
         kind: "refund",
+        topic: "refund",
+        orderId: order?.id,
+        returnId: r.id,
         urgency: "high",
         title:
           refund && order
@@ -215,6 +250,7 @@ export function buildNotices(input: NoticeInput): Notice[] {
     notices.push({
       key: `budget:${budget.id}:${range.start}:${over ? "over" : "near"}`,
       kind: "budget",
+      topic: "budget",
       urgency: "normal",
       title: t(over ? "{budget}: {amount} over" : "{budget}: {amount} left", {
         budget: budget.label ?? t("Monthly budget"),
@@ -229,6 +265,7 @@ export function buildNotices(input: NoticeInput): Notice[] {
     notices.push({
       key: `review:${d.id}`,
       kind: "review",
+      topic: "review",
       urgency: "normal",
       title: t("Check the details read from {document}", { document: d.title }),
       detail: t("Nothing is saved to an order until you confirm"),
