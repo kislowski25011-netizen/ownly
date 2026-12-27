@@ -2,6 +2,10 @@
 /* Skill files are full of class names the app does not use. */
 @source not "../../.claude";
 
+/* Enough height for the large first sentence and the parcels below it. */
+@custom-variant tall (@media (height >= 52rem));
+@custom-variant short (@media (height < 52rem) and (width >= 64rem));
+
 /*
  * Design tokens. docs/design/design-system.md explains the choices.
  * Every colour has one light and one dark value, picked by the page's color-scheme.
@@ -352,6 +356,121 @@
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+/* What stands on the floor of the overview. The scene moves these signs, the same words are in the list beside it. */
+.stage-sign {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: opacity 220ms ease-out var(--wait, 0s);
+  will-change: transform;
+}
+.stage-sign > span {
+  display: block;
+  width: max-content;
+  max-width: 11rem;
+  transform: translateX(-50%);
+  font-size: var(--text-xs);
+  line-height: 1.125rem;
+  text-align: center;
+  color: var(--muted);
+}
+.stage-sign[data-kind="date"] > span {
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--lift);
+  padding: 0.125rem 0.5rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+/* The same ring and dot as in the legend: worked out, or given. */
+.stage-sign[data-known] > span::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.3125rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+}
+.stage-sign[data-known="given"] > span::before {
+  background: currentColor;
+}
+.stage-sign[data-tone="accent"] > span {
+  color: var(--accent);
+}
+.stage-sign[data-tone="transit"] > span {
+  color: var(--transit);
+}
+.stage-sign[data-tone="warning"] > span {
+  color: var(--warning);
+}
+.stage-sign[data-tone="danger"] > span {
+  color: var(--danger);
+}
+.stage-sign[data-state="neutral1"] > span {
+  color: var(--muted);
+}
+.stage-sign[data-kind="group"] strong {
+  display: block;
+  font-size: var(--text-lg);
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.stage-sign[data-kind="value"] > span {
+  transform: translate(-50%, -100%);
+  padding-bottom: 0.25rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.stage-sign[data-kind="more"] > span {
+  transform: translate(-50%, -100%);
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  padding: 0.1875rem 0.5rem;
+  color: var(--canvas);
+}
+.stage-sign[data-now] > span {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Time that can be pulled ahead. */
+.time-range {
+  appearance: none;
+  height: 1.5rem;
+  background: transparent;
+  cursor: grab;
+}
+.time-range::-webkit-slider-runnable-track {
+  height: 0.25rem;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--ink) var(--share), var(--track) var(--share));
+}
+.time-range::-moz-range-track {
+  height: 0.25rem;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--ink) var(--share), var(--track) var(--share));
+}
+.time-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: -0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--raise);
+}
+.time-range::-moz-range-thumb {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--raise);
 }
 
 /* The header of the website gets its line once the page has moved under it. */

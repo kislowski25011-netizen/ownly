@@ -4,28 +4,34 @@ import { buildAnswer } from "@/features/insights/answer";
 import { buildInsights, buildNotices } from "@/features/insights/insights";
 import { currentOrders, listCategories } from "@/features/orders/queries";
 import { listReturns } from "@/features/returns/queries";
-import { activeBudget, spendByCategory, totalSpend } from "@/features/spending/calculations";
+import { activeBudget, spendByCategory } from "@/features/spending/calculations";
 import { loadBudgets, loadSpendingOrders } from "@/features/spending/queries";
-import { addDays, monthOf, monthRange, shiftMonth } from "@/lib/dates";
+import { addDays, monthOf, monthRange, shiftMonth, todayIn } from "@/lib/dates";
 import { formatDay } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
-import { alsoOpen, orderRows } from "./horizon";
+import { waitingWithoutParcel, orderRows } from "./horizon";
+import { buildScene, PERIODS } from "./scene";
 
 /** Everything the start page shows, loaded in parallel. */
 export async function loadOverview(account: Account) {
   const month = monthOf(account.today);
   const range = monthRange(month);
-  const [orders, returns, budgets, categories, review, dismissed] = await Promise.all([
+  const [orders, returns, budgets, categories, review, dismissed, added] = await Promise.all([
     currentOrders(account),
     listReturns(account),
     loadBudgets(account),
     listCategories(account),
     account.db.from("documents").select("id, title").eq("extraction_status", "extracted").limit(20),
     account.db.from("dismissed_notices").select("notice_key"),
+    account.db
+      .from("documents")
+      .select("id, title, kind, created_at")
+      .order("created_at", { ascending: false })
+      .limit(8),
   ]);
   // A custom budget period can start before the months shown here.
   const from = [
-    monthRange(shiftMonth(month, -5)).start,
+    monthRange(shiftMonth(month, 1 - Math.max(...PERIODS))).start,
     ...budgets.flatMap((b) => (b.startsOn && b.endsOn && b.endsOn >= account.today ? [b.startsOn] : [])),
   ].sort()[0];
   const to = [
@@ -60,12 +66,27 @@ export async function loadOverview(account: Account) {
     orders,
     answer,
     rows: rows.filter((r) => r.end !== null),
-    alsoOpen: alsoOpen(answer, rows),
+    also: waitingWithoutParcel(answer, rows),
     carrierDates: orders.some((o) => o.shipments.some((s) => s.statusSource === "carrier" && s.estimatedOn)),
-    recent: orders.slice(0, 3),
+    scene: buildScene({
+      orders,
+      spending,
+      documents: (added.data ?? []).map((d) => ({
+        id: d.id,
+        title: d.title,
+        kind: d.kind,
+        createdOn: todayIn(account.timezone, new Date(d.created_at)),
+      })),
+      toReview: documents.length,
+      answer,
+      today: account.today,
+      locale: account.locale,
+      currency: account.currency,
+      dayOf: (moment) => todayIn(account.timezone, new Date(moment)),
+      t: account.t,
+    }),
     toReview: documents.map((d) => d.id),
     budget,
-    spentMinor: totalSpend(spending, range, account.currency),
     insights: buildInsights({
       t: account.t,
       orders: spending,

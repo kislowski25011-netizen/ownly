@@ -167,7 +167,7 @@ export function Shell({
       </aside>
 
       {/* The page is a sheet that lies on the frame. On a phone the sheet is the whole screen. */}
-      <div className="min-w-0 bg-canvas lg:my-2 lg:mr-2 lg:min-h-[calc(100dvh-1rem)] lg:rounded-xl lg:shadow-raise">
+      <div className="min-w-0 bg-canvas lg:my-2 lg:mr-2 lg:min-h-[calc(100dvh-1rem)] lg:rounded-xl lg:shadow-raise lg:has-data-desk:flex lg:has-data-desk:flex-col">
         <header className="flex h-14 items-center px-4 sm:px-6 lg:hidden">
           <Link href="/overview" className="flex rounded-md">
             <Logo />
@@ -186,7 +186,7 @@ export function Shell({
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto w-full max-w-[70rem] px-4 pt-4 pb-32 outline-none sm:px-6 lg:px-10 lg:pt-10 lg:pb-20 2xl:max-w-[76rem]"
+          className="mx-auto w-full max-w-[70rem] px-4 pt-4 pb-32 outline-none sm:px-6 lg:px-10 lg:pt-10 lg:pb-20 lg:has-data-desk:relative lg:has-data-desk:min-h-[38rem] lg:has-data-desk:max-w-none lg:has-data-desk:flex-1 lg:has-data-desk:p-0 2xl:max-w-[76rem] 2xl:has-data-desk:max-w-none"
         >
           {children}
         </main>

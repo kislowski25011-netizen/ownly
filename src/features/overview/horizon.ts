@@ -162,15 +162,10 @@ export function returnRows(returns: ReturnRow[], orders: HorizonOrder[], context
 /** What a line on the horizon already tells. Other notices need words of their own. */
 const DRAWN: readonly Notice["topic"][] = ["window", "refund", "declare", "send", "late_parcel"];
 
-/** What neither the sentences nor a line can show: purchases without a date, and questions about a delivery. */
-export function alsoOpen(answer: Pick<OverviewAnswer, "rest" | "about">, rows: HorizonRow[]) {
-  const dated = new Set(rows.filter((r) => r.end !== null).map((r) => r.id));
-  const notices = answer.rest.filter((n) => !(DRAWN.includes(n.topic) && n.orderId && dated.has(n.orderId)));
-  const said = new Set([...answer.about, ...notices.flatMap((n) => n.orderId ?? [])]);
-  return [
-    ...notices.map((n) => ({ id: n.key, text: n.title, href: n.href })),
-    ...rows
-      .filter((r) => r.end === null && !said.has(r.id))
-      .map((r) => ({ id: r.id, text: `${r.name}, ${r.shop}: ${r.label}`, href: r.href! })),
-  ];
+/** What is waiting and cannot be seen on a line: questions about a delivery, documents, a budget. */
+export function waitingWithoutParcel(answer: Pick<OverviewAnswer, "rest">, rows: HorizonRow[]) {
+  const standing = new Set(rows.map((r) => r.id));
+  return answer.rest
+    .filter((n) => !(DRAWN.includes(n.topic) && n.orderId && standing.has(n.orderId)))
+    .map((n) => ({ id: n.key, text: n.title, href: n.href }));
 }

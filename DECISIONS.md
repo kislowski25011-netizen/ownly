@@ -83,6 +83,9 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 77 | White paper in the parcel and a backpack as the example purchase. Replaces 74 | Another product in the parcel | The owner rejected the headphones and asked for the paper again. No product is shown, so none can look wrong | High | |
 | 78 | A book tells what one buys along, drawn by about 600 lines of our own WebGL. Replaces 75 | three.js, a rendered row of pictures | The owner suggested a book. Turning pages fit four facts one after the other, and the pages can carry real text. No model file to load and no new dependency | High | People skip it |
 | 79 | The film has fewer pictures with 2.25 times the pixels, and shows one at a time except for a short change-over | The earlier 51 pictures at 1440 x 810, always two of them mixed | The owner saw that door, wall and plant had become softer. Mixing two pictures was the cause. The film weighs more than before | Medium | It loads too slowly on phones |
+| 80 | The overview shows purchases as 3D parcels, drawn by our own WebGL. Replaces 68 for the overview only | A flat time line as before, three.js, a rendered video | The owner wants the overview as strong as the landing page and not as a page to scroll. A parcel has a purpose here: its place is its day or its state, its height its price. No new dependency. The list beside it says the same, so nothing depends on the picture | Medium | It is slow on real phones, or people read the list only |
+| 81 | GSAP also moves the overview. Widens 71 | CSS, React's own transitions | Parcels, camera and time have to move together and be interruptible at any moment. It is loaded after the page can be used | High | |
+| 82 | Time can be pulled ahead, but only shows what follows from saved dates | A forecast | "If you change nothing" needs no guess: a window is over, a parcel or money should have come. New purchases are never predicted | High | |
 
 ## Open
 

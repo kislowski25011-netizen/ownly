@@ -28,14 +28,16 @@ export function OverviewAnswerView({
         <AnswerHeading
           level="h1"
           situation={first}
-          className="max-w-3xl text-2xl tracking-[-0.022em] break-words lg:text-answer"
+          className="max-w-3xl text-2xl tracking-[-0.022em] break-words tall:lg:text-answer short:text-xl"
         >
           {first}
-          {second && <span className="block text-muted max-lg:mt-1"> {second}</span>}
+          {second && (
+            <span className="block text-muted max-lg:mt-1 max-lg:text-lg max-lg:tracking-normal"> {second}</span>
+          )}
         </AnswerHeading>
       </div>
       {(reason || keys.length > 0) && (
-        <p className="mt-3 max-w-[64ch] text-muted">
+        <p className="mt-3 max-w-[64ch] text-muted short:mt-2 short:text-sm">
           {keys.length > 0 ? (
             <Hide keys={keys} notice={first}>
               {reason}
@@ -46,7 +48,7 @@ export function OverviewAnswerView({
         </p>
       )}
       {gap && (
-        <p className="mt-3 max-w-[64ch] text-muted">
+        <p className="mt-3 max-w-[64ch] text-muted short:mt-2 short:text-sm">
           {gap.text}{" "}
           <Link href={gap.href} className={more}>
             {gap.href.endsWith("/edit") ? t("Enter date") : t("See orders")}
@@ -54,7 +56,7 @@ export function OverviewAnswerView({
         </p>
       )}
       {answer.action && (
-        <div className="mt-5 flex flex-wrap gap-2 sm:mt-6 max-sm:[&>*:first-child]:flex-1">
+        <div className="mt-5 flex flex-wrap gap-2 sm:mt-6 short:mt-3 max-sm:[&>*:first-child]:flex-1">
           <Actions action={answer.action} orders={orders} account={account} />
         </div>
       )}

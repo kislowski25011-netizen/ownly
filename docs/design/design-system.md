@@ -121,6 +121,18 @@ The overview has no heading "Overview". It starts with what needs doing, in ink,
 - If a deadline is not known, the sentence says so. "Nothing is due" appears only when that is known.
 - Someone who hides a sentence gets the next one, not a false all-clear.
 
+## The parcels on the overview
+
+One parcel is one purchase, and it stays the same parcel in all five views: it flies to its new place, so nobody has to search for it. Its place always means something.
+
+- **Up next**: the parcel stands on its day. The line between it and today is the time that is left. A ring is a day we worked out, a dot is a known one. Pulling the time ahead shows what happens if nothing is changed.
+- **Deliveries, returns and money, documents**: stations. The figure in front of each one counts what stands on it.
+- **Spending**: the height of a parcel is its price. Small ones at the top share one parcel, so a column is always as high as its sum. Other currencies are named, never drawn.
+
+`scene.ts` works out every text and figure on the server, `stage/arrange.ts` every place (both without a browser, tested). The picture is hidden from screen readers, because the list beside it says the same. Without WebGL 2 the time line of the other pages takes its place. It draws only while something moves, and lowers its resolution when a device is too slow.
+
+Texts and figures never wait for a movement. On windows lower than 52 rem the first sentence gets smaller (`short:`), so that the parcels keep their room.
+
 ## Motion
 
 | What | How long | When |
@@ -137,7 +149,7 @@ The overview has no heading "Overview". It starts with what needs doing, in ink,
 - *The film* (`film.tsx`): the camera drives to a parcel on a doorstep while the page scrolls, it opens and the cards rise. Own renderings, see [film.md](film.md).
 - *Words come into focus* (`react-bits/scroll-reveal.tsx`): one sentence, at the pace of reading.
 - *A picture opens wide* (`scroll.tsx`) and *the letters of a heading rise* (`react-bits/scroll-float.tsx`). The last button leans towards the mouse (`react-bits/magnet.tsx`).
-- GSAP and Lenis are for the landing page only. The app keeps CSS and React's own transitions.
+- GSAP moves the landing page and the parcels on the overview. Everything else in the app keeps CSS and React's own transitions. Lenis is for the landing page only: the overview does not scroll.
 - *The parcel* (`parcel.tsx`), on the login: CSS 3D without a library. It opens once, turns with the pointer or a finger, and gives out what belongs to a purchase. A button opens and closes it, so nothing depends on dragging. The hidden half of the box is really there: it can be turned all the way round.
 - *What you buy along* (`book.tsx`, `book-painter.ts`): the page holds still while a clothbound book opens and its pages turn, one double page per word. A click turns a page, dragging turns the book, four buttons lead to each word. Drawn by our own WebGL code, the shape of the paper is calculated for every moment, and the pages are printed with the page's own typeface and texts. Only while visible. Without WebGL the words stand alone, with "reduce motion", on very low windows or without scripts there is a plain list.
 - *A light follows the mouse* over the evening picture (`lamp.tsx`). Touch screens get it while scrolling.

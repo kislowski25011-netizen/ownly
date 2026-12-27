@@ -27,17 +27,15 @@ export function PageSkeleton() {
     <div role="status" className="animate-wait">
       <span className="sr-only">{t("Loading")}</span>
       {area === "overview" ? (
-        <div className="lg:pt-2">
-          <Skeleton className="my-1 h-6 w-4/5 max-w-lg lg:h-9" />
-          <Skeleton className="mt-3 h-6 w-3/5 max-w-md lg:h-9" />
-          <Skeleton className="mt-5 h-4 w-64" />
-          <Skeleton className="mt-6 h-10 w-44" />
-          <div className="mt-16 sm:mt-20">
-            <Rows
-              n={6}
-              className="h-[60px] max-sm:flex-col max-sm:items-start max-sm:justify-center max-sm:gap-3 lg:h-14"
-            />
+        <div data-desk="" className="lg:absolute lg:inset-0">
+          <div className="lg:mr-[21rem] lg:px-8 lg:pt-7 xl:mr-[23.5rem]">
+            <Skeleton className="my-1 h-6 w-4/5 max-w-lg" />
+            <Skeleton className="mt-3 h-6 w-3/5 max-w-md" />
+            <Skeleton className="mt-5 h-4 w-64" />
+            <Skeleton className="mt-6 h-10 w-44" />
           </div>
+          <Skeleton className="mt-5 h-14 rounded-lg lg:absolute lg:inset-x-4 lg:bottom-4 lg:mt-0 lg:h-17" />
+          <Skeleton className="mt-[22rem] h-80 rounded-lg lg:absolute lg:top-4 lg:right-4 lg:bottom-24 lg:mt-0 lg:h-auto lg:w-[19rem] xl:w-[21.5rem]" />
         </div>
       ) : area === "orders" || area === "documents" ? (
         <>

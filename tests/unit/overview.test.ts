@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildAnswer, type OverviewOrder } from "@/features/insights/answer";
 import { buildNotices } from "@/features/insights/insights";
-import { alsoOpen, orderRows, returnRows } from "@/features/overview/horizon";
+import { waitingWithoutParcel, orderRows, returnRows } from "@/features/overview/horizon";
 import { buildLifeline, orderHeadline } from "@/features/orders/lifeline";
 import { nextEvent, valueOfRest } from "@/features/orders/next-event";
 import { getReturnWindow, withdrawalEnd } from "@/features/returns/lifecycle";
@@ -237,10 +237,9 @@ describe("the horizon", () => {
       ["none", "Noch kein Liefertermin", "transit", false],
     ]);
     expect(rows[2]!.spoken).toBe("Rückgabe bis Mittwoch, 30. Dezember, geschätzt");
-    expect(alsoOpen({ rest: [], about: [] }, rows).map((o) => o.text)).toEqual([
-      "Leinenhemd, Zalando: Noch kein Liefertermin",
-    ]);
-    expect(alsoOpen({ rest: [], about: ["none"] }, rows)).toEqual([]);
+    expect(rows.map((r) => r.end)).toContain(null);
+    // They stand in the list and in the scene, so they are not said a second time.
+    expect(waitingWithoutParcel({ rest: [] }, rows)).toEqual([]);
   });
   it("shows a return without its order", () => {
     const record = {
