@@ -91,6 +91,11 @@
   backface-visibility: hidden;
   border-radius: 0 0 3px 3px;
 }
+/* Label, print and tape lie on one side of the cardboard and must not shine through the other. */
+.wall *,
+.flap span * {
+  backface-visibility: hidden;
+}
 .flapInside {
   background: var(--lit);
   border: 1px solid var(--kraft-line);

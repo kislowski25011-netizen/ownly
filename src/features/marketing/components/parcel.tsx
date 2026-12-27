@@ -37,7 +37,7 @@ const SIDES: { name: string; style: Vars }[] = [
       "--span": "var(--d)",
       "--turn": "-90deg",
       "--out": "calc(var(--w) / 2)",
-      "--shade": "var(--kraft-side)",
+      "--shade": "var(--kraft)",
       "--lit": "var(--kraft)",
       "--closed": "271.5deg",
       "--opened": "104deg",
