@@ -6,6 +6,8 @@ As of 27 December 2026.
 
 The app is online at https://ownly-ai.vercel.app for the owner only (Vercel, free plan, functions in Frankfurt). Everyone else is sent to the Vercel login. The database is in Frankfurt as well (Supabase, free plan). A push to `main` is meant to update the app.
 
+The owner releases further work stage by stage. Stage 0 (inventory) is done, stage 1 waits for an okay: [docs/product/stages.md](docs/product/stages.md).
+
 ## Works, with saved data
 
 | Area | What |
@@ -47,7 +49,7 @@ Six independent reviews (product, design, texts, rules and law, code and securit
 
 ## Known problems
 
-No known bug that breaks a function. Limits: [known-limitations.md](docs/operations/known-limitations.md). Security gaps: [security-model.md](docs/security/security-model.md#known-gaps).
+The answers of the assistant without AI have two known mistakes, see [stages](docs/product/stages.md#findings-of-stage-0). Limits: [known-limitations.md](docs/operations/known-limitations.md). Security gaps: [security-model.md](docs/security/security-model.md#known-gaps).
 
 ## Waiting for the owner
 

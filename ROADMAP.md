@@ -1,5 +1,7 @@
 # Roadmap
 
+The order of work comes from the stages in [docs/product/stages.md](docs/product/stages.md). Each needs the owner's okay. The list below says what the product needs before testers and the public can use it.
+
 No dates, because the pace depends on the interviews and the accounts. Each step has a condition for going on.
 
 ## Now: ready for a closed test

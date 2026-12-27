@@ -67,6 +67,7 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 61 | A public page only for shops whose period we read on their own site | All shops people search for | A guess on a public page costs trust | High | |
 | 62 | A defect leads to a repair, not into a return | One path for both | Different rights and different money | High | Repairs are tracked |
 | 63 | One service worker for both languages | One per language | Two could reload each other without end | High | |
+| 64 | Work goes in stages, each released by the owner. Findings of other stages are only written down | Working through all phases at once | The owner wants to see each area finished before the next | High | The owner says so |
 
 ## Open
 
