@@ -36,7 +36,7 @@ export default async function StartReturnPage({ params, searchParams }: PageProp
           ? t("Send it back by {date}.", { date: day(next.by) })
           : order.returnWindow.explanation;
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <PageHeader title={t("Return to {shop}", { shop: order.retailer.name })} description={description} />
       <CreateReturn
         orderId={order.id}

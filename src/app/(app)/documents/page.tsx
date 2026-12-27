@@ -61,7 +61,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
                   {t(DOCUMENT_LABELS.invoice)}, {t("your shop")}
                 </span>
               </span>
-              <span className="text-sm">{formatDate(account.today, account.locale)}</span>
+              <span className="text-sm">{formatDay(account.today, account.locale, account.today)}</span>
             </div>
           </div>
           <div>

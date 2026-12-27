@@ -81,7 +81,7 @@ The four mark colours are brighter than the text colours, because a thin line in
 
 The empty track stays below 3 to 1 on purpose: it says "not yet", and the words beside it say the same. The automatic check runs on every page in both themes.
 
-**Green and ink.** Green means "in order": money is back, a deadline is far away. It is not the colour of the brand's buttons and not of amounts. The primary button is ink. Spending is ink too, because spending is neither good nor bad; it turns red only above a budget the person set. Colour never stands alone: every status is a word with a dot.
+**Green and ink.** Green means "in order": money is back, a deadline is far away. It is not the colour of the brand's buttons and not of amounts. The primary button is ink. Spending is ink too, because spending is neither good nor bad; above a budget the person set, the track behind the ink turns amber. Colour never stands alone: every status is a word with a dot.
 
 ## Type
 
