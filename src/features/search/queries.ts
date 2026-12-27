@@ -19,7 +19,7 @@ export async function findEverywhere(account: Account, query: string): Promise<S
       kind: "order" as const,
       href: `/orders/${o.id}`,
       title: o.title,
-      detail: `${o.retailer.name}, ${formatDay(o.orderedOn, account.locale)}, ${formatMoney(o.totalMinor, o.currency, account.locale)}`,
+      detail: `${o.retailer.name}, ${o.orderedOnKnown ? formatDay(o.orderedOn, account.locale, account.today) : account.t("order date not given")}, ${formatMoney(o.totalMinor, o.currency, account.locale)}`,
     })),
     ...documents.slice(0, PER_GROUP).map((d) => ({
       kind: "document" as const,

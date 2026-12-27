@@ -333,14 +333,14 @@ isOneToOne: false
                   ]
                 },"sent_reminders": {
                   Row: {
-                    "notice_key": string,"sent_at": string,"user_id": string
+                    "notice_key": string,"pending": boolean,"sent_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "notice_key": string,"sent_at"?: string,"user_id": string
+                    "notice_key": string,"pending"?: boolean,"sent_at"?: string,"user_id": string
                   }
                   Update: {
-                    "notice_key"?: string,"sent_at"?: string,"user_id"?: string
+                    "notice_key"?: string,"pending"?: boolean,"sent_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     

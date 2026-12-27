@@ -22,7 +22,9 @@ export function OrderRow({ order, account }: { order: Order; account: Pick<Accou
             {order.isSample && <SampleTag />}
           </span>
           <span className="block truncate text-sm text-muted">
-            {order.retailer.name}, {formatDay(order.orderedOn, account.locale)}
+            {order.retailer.name}, {order.orderedOnKnown
+              ? formatDay(order.orderedOn, account.locale, account.today)
+              : account.t("order date not given")}
           </span>
         </span>
         <span className="text-right font-medium @2xl:order-last">

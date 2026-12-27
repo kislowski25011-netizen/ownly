@@ -1,8 +1,10 @@
 import type { Translate } from "@/i18n/translate";
 import { daysBetween, monthRange, shiftMonth, type IsoDate, type Month } from "@/lib/dates";
 import { netSpend, totalSpend, type BudgetStatus, type SpendingOrder } from "@/features/spending/calculations";
-import type { ReturnWindow } from "@/features/returns/lifecycle";
-import type { ReturnStatus } from "@/features/returns/lifecycle";
+import { nextReturnStep, type ReturnStatus, type ReturnWindow } from "@/features/returns/lifecycle";
+import { canStillGoBack } from "@/features/returns/pieces";
+import { moneyState, openAmount } from "@/features/returns/refund";
+import { allArrived, DELIVERY_DAYS } from "@/features/tracking/arrival";
 
 /**
  * Attention items and insights are plain rules over the user's own records. No model writes them, so every
@@ -27,12 +29,24 @@ export type NoticeInput = {
     retailer: { name: string };
     returnWindow: ReturnWindow;
     orderedOn: IsoDate;
+    orderedOnKnown?: boolean;
+    /** Pieces that are not in a return. */
+    openPieces: number;
+    keptOn: IsoDate | null;
+    withdrawalUntil: IsoDate | null;
     returns: { id: string; status: ReturnStatus }[];
     shipments: { id: string; status: string; estimatedOn: IsoDate | null }[];
-    refunds: { returnId: string | null; status: string; expectedMinor: number }[];
+    refunds: { returnId: string | null; status: string; expectedMinor: number; receivedMinor: number }[];
     currency: string;
   }[];
-  returns: { id: string; status: ReturnStatus; shippedOn: IsoDate | null; order: { retailer: string } }[];
+  returns: {
+    id: string;
+    status: ReturnStatus;
+    declaredOn: IsoDate | null;
+    shippedOn: IsoDate | null;
+    askedOn: IsoDate | null;
+    order: { retailer: string };
+  }[];
   budget: BudgetStatus | null;
   documentsToReview: { id: string; title: string }[];
   money: (minor: number, currency: string) => string;
@@ -40,22 +54,31 @@ export type NoticeInput = {
   t: Translate;
 };
 
-/** After this many days without money we suggest asking the shop. EU law generally expects refunds within 14 days. */
-export const REFUND_CHECK_DAYS = 14;
+/** Without an announced date we ask whether it has arrived. A choice of ours, not a legal period. */
+const ASK_AFTER_DAYS = 14;
 
 export function buildNotices(input: NoticeInput): Notice[] {
   const { t } = input;
   const notices: Notice[] = [];
   for (const order of input.orders) {
     const w = order.returnWindow;
-    const hasReturn = order.returns.length > 0;
-    if (w.state === "due_soon" && w.daysLeft !== null && !hasReturn) {
+    const isRest = order.returns.some((r) => r.status !== "closed" && r.status !== "rejected");
+    if (w.state === "due_soon" && w.daysLeft !== null && canStillGoBack(order)) {
+      const shop = order.retailer.name;
       notices.push({
         key: `deadline:${order.id}:${w.deadline}`,
         kind: "return_deadline",
         urgency: w.daysLeft <= 2 ? "high" : "normal",
-        title:
-          w.daysLeft === 0
+        title: isRest
+          ? w.daysLeft === 0
+            ? t("Rest of your {shop} order: return window ends today", { shop })
+            : t.count(
+                w.daysLeft,
+                "Rest of your {shop} order: return window ends tomorrow",
+                "Rest of your {shop} order: return window ends in {n} days",
+                { shop },
+              )
+          : w.daysLeft === 0
             ? t("Return window ends today: {product}", { product: order.title })
             : t.count(w.daysLeft, "Return window ends tomorrow: {product}", "{n} days left to return: {product}", {
                 product: order.title,
@@ -65,7 +88,39 @@ export function buildNotices(input: NoticeInput): Notice[] {
         date: w.deadline,
       });
     }
+    const age = daysBetween(order.orderedOn, input.today);
+    const open = order.status === "ordered" || order.status === "shipped";
+    // Parcels with a date of their own, a problem or a pickup speak for themselves below.
+    const silent = !order.shipments.some((s) => s.estimatedOn || ["problem", "ready_for_pickup"].includes(s.status));
+    if (allArrived(order)) {
+      notices.push({
+        key: `arrived:${order.id}`,
+        kind: "delivery",
+        urgency: "normal",
+        title: t("Has everything from {shop} arrived?", { shop: order.retailer.name }),
+        detail: t("The parcel is delivered. The return window starts once you confirm it."),
+        href: `/orders/${order.id}`,
+        date: null,
+      });
+    } else if (open && silent && order.orderedOnKnown !== false && age > ASK_AFTER_DAYS) {
+      const late = age > DELIVERY_DAYS;
+      notices.push({
+        key: `missing:${order.id}:${late ? DELIVERY_DAYS : ASK_AFTER_DAYS}`,
+        kind: "delivery",
+        urgency: late ? "high" : "normal",
+        title: t(late ? "{product} has not arrived after {n} days" : "Has {product} arrived? It was ordered {n} days ago", {
+          product: order.title,
+          n: age,
+        }),
+        detail: late
+          ? t("Unless another date was agreed, shops usually have to deliver within 30 days.")
+          : t("Mark it as delivered if it has arrived."),
+        href: `/orders/${order.id}`,
+        date: null,
+      });
+    }
     for (const s of order.shipments) {
+      if (order.status === "delivered") break;
       if (s.status === "problem" || s.status === "ready_for_pickup") {
         notices.push({
           key: `shipment:${s.id}:${s.status}`,
@@ -101,40 +156,53 @@ export function buildNotices(input: NoticeInput): Notice[] {
     const order = input.orders.find((o) => o.returns.some((x) => x.id === r.id));
     if (r.status === "initiated") {
       const w = order?.returnWindow;
-      const soon = w?.daysLeft != null && w.daysLeft <= 5;
+      const next = w ? nextReturnStep(r, w, order.withdrawalUntil, input.today) : null;
+      const by = next && next.step !== "late" ? next.by : null;
+      const left = by ? daysBetween(input.today, by) : null;
+      const estimated = next?.estimated ? ` ${t("(estimated)")}` : "";
       notices.push({
-        key: `send:${r.id}`,
+        key: next?.step === "declare" ? `declare:${r.id}` : `send:${r.id}`,
         kind: "return_to_send",
-        urgency: soon ? "high" : "normal",
-        title: t("Send your return to {shop}", { shop: r.order.retailer }),
-        detail:
-          w?.daysLeft != null && w.daysLeft >= 0
-            ? `${w.daysLeft === 0 ? t("The return window ends today") : t.count(w.daysLeft, "The return window ends tomorrow", "The return window ends in {n} days")}${w.estimated ? ` ${t("(estimated)")}` : ""}`
+        urgency: left !== null && left <= 5 ? "high" : "normal",
+        title:
+          next?.step === "declare"
+            ? t("Tell {shop} that you are withdrawing", { shop: r.order.retailer })
+            : t("Send your return to {shop}", { shop: r.order.retailer }),
+        detail: next?.step === "late"
+          ? t("The return window ended on {date}.", { date: input.day(next.ended) }) + estimated
+          : by && left !== null && left >= 0
+            ? t("By {date}", { date: input.day(by) }) + estimated
             : t("Not marked as sent yet"),
         href: `/returns/${r.id}`,
-        date: w?.deadline ?? null,
+        date: by,
       });
     }
-    if (["shipped", "received", "refund_pending"].includes(r.status) && r.shippedOn) {
-      const waiting = daysBetween(r.shippedOn, input.today);
-      if (waiting > REFUND_CHECK_DAYS) {
-        const refund = order?.refunds.find((x) => x.returnId === r.id);
-        notices.push({
-          key: `refund:${r.id}:${Math.floor(waiting / 7)}`,
-          kind: "refund",
-          urgency: "high",
-          title:
-            refund && order
-              ? t("{amount} from {shop} is still open", {
-                  amount: input.money(refund.expectedMinor, order.currency),
-                  shop: r.order.retailer,
-                })
-              : t("Refund from {shop} is still open", { shop: r.order.retailer }),
-          detail: t("Sent back {n} days ago. You could ask the shop now.", { n: waiting }),
-          href: `/returns/${r.id}`,
-          date: r.shippedOn,
-        });
-      }
+    const refund = order?.refunds.find((x) => x.returnId === r.id) ?? null;
+    const money = moneyState({ ...r, refund }, input.today);
+    if (money === "late" || money === "short") {
+      const since = r.askedOn ?? r.shippedOn;
+      const waiting = since ? daysBetween(since, input.today) : 0;
+      notices.push({
+        // Asking the shop starts a new round, so it may be mentioned (and mailed) once more.
+        key: `refund:${r.id}${r.askedOn ? `@${r.askedOn}` : money === "short" ? "@short" : ""}:${Math.floor(waiting / 7)}`,
+        kind: "refund",
+        urgency: "high",
+        title:
+          refund && order
+            ? t("{amount} from {shop} is still open", {
+                amount: input.money(openAmount(refund), order.currency),
+                shop: r.order.retailer,
+              })
+            : t("Refund from {shop} is still open", { shop: r.order.retailer }),
+        detail:
+          money === "short"
+            ? t("Less arrived than you expected. You could ask the shop now.")
+            : r.askedOn
+              ? t("You asked the shop {n} days ago. A second message with a date can help.", { n: waiting })
+              : t("Sent back {n} days ago. You could ask the shop now.", { n: waiting }),
+        href: `/returns/${r.id}`,
+        date: since,
+      });
     }
   }
   if (input.budget && input.budget.ratio >= 0.9) {

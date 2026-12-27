@@ -17,8 +17,10 @@ import { unsubscribeQuery } from "./token";
 
 const PAGE = 200;
 const AT_ONCE = 5;
+/** A claim older than this belongs to a run that broke off. */
+const CLAIM_MS = 60 * 60 * 1000;
 
-/** Emails everyone who asked for it about deadlines and open refunds. Safe to run twice: nothing is sent again. */
+/** Emails everyone who asked for it about deadlines and open refunds. Safe to run twice at the same time: nothing is sent again. */
 export async function sendReminders(db: ServiceClient, mailer: Mailer, secret: string) {
   const result = { checked: 0, sent: 0, failed: 0 };
   for (let last = "00000000-0000-0000-0000-000000000000"; ;) {
@@ -50,10 +52,11 @@ export async function sendReminders(db: ServiceClient, mailer: Mailer, secret: s
 }
 
 async function remindOne(db: ServiceClient, mailer: Mailer, secret: string, userId: string, reminderDays: number) {
+  const stale = new Date(Date.now() - CLAIM_MS).toISOString();
   const [profile, dismissed, sent] = await Promise.all([
     db.from("profiles").select("display_name, country, locale, currency, timezone").eq("id", userId).single(),
     db.from("dismissed_notices").select("notice_key").eq("user_id", userId),
-    db.from("sent_reminders").select("notice_key").eq("user_id", userId),
+    db.from("sent_reminders").select("notice_key, pending, sent_at").eq("user_id", userId),
   ]);
   const failed = profile.error ?? dismissed.error ?? sent.error;
   if (failed) throw failed;
@@ -84,10 +87,10 @@ async function remindOne(db: ServiceClient, mailer: Mailer, secret: string, user
       budget: null,
       documentsToReview: [],
       money: (minor, currency) => formatMoney(minor, currency, account.locale),
-      day: (date) => formatDay(date, account.locale),
+      day: (date) => formatDay(date, account.locale, account.today),
       t: account.t,
     }).filter((n) => !hidden.has(n.key)),
-    new Set(sent.data!.map((s) => s.notice_key)),
+    new Set(sent.data!.filter((s) => !s.pending || s.sent_at > stale).map((s) => s.notice_key)),
   );
   if (reminders.length === 0) return false;
 
@@ -95,15 +98,27 @@ async function remindOne(db: ServiceClient, mailer: Mailer, secret: string, user
   if (authError) throw authError;
   if (!auth.user.email || !auth.user.email_confirmed_at) return false;
 
-  // Marked as sent first. If two runs overlap, only one of them gets the row and sends the email.
-  const { data: claimed, error: claimError } = await db
-    .from("sent_reminders")
-    .upsert(
-      reminders.map((r) => ({ user_id: userId, notice_key: r.key })),
-      { onConflict: "user_id,notice_key", ignoreDuplicates: true },
-    )
-    .select("notice_key");
-  if (claimError) throw claimError;
+  // Claimed first: if two runs overlap, only one of them gets the row and sends the email.
+  const keys = reminders.map((r) => r.key);
+  const [fresh, takenOver] = [
+    await db
+      .from("sent_reminders")
+      .upsert(
+        keys.map((key) => ({ user_id: userId, notice_key: key, pending: true })),
+        { onConflict: "user_id,notice_key", ignoreDuplicates: true },
+      )
+      .select("notice_key"),
+    await db
+      .from("sent_reminders")
+      .update({ sent_at: new Date().toISOString() })
+      .eq("user_id", userId)
+      .eq("pending", true)
+      .lt("sent_at", stale)
+      .in("notice_key", keys)
+      .select("notice_key"),
+  ];
+  if (fresh.error ?? takenOver.error) throw fresh.error ?? takenOver.error;
+  const claimed = [...fresh.data!, ...takenOver.data!];
   const mine = new Set(claimed.map((c) => c.notice_key));
   const ready = reminders.filter((r) => mine.has(r.key));
   if (ready.length === 0) return false;
@@ -117,15 +132,15 @@ async function remindOne(db: ServiceClient, mailer: Mailer, secret: string, user
     });
   } catch (error) {
     // Free the reminders again, so the next run can try.
-    await db
-      .from("sent_reminders")
-      .delete()
-      .eq("user_id", userId)
-      .in(
-        "notice_key",
-        ready.map((r) => r.key),
-      );
+    await db.from("sent_reminders").delete().eq("user_id", userId).in("notice_key", [...mine]);
     throw error;
   }
+  const { error: confirmError } = await db
+    .from("sent_reminders")
+    .update({ pending: false, sent_at: new Date().toISOString() })
+    .eq("user_id", userId)
+    .in("notice_key", [...mine]);
+  // The email is out. Without the confirmation it could go out once more, so this has to be visible.
+  if (confirmError) console.error("reminder not confirmed", { code: confirmError.code });
   return true;
 }

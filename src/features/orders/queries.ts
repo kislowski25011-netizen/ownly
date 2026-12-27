@@ -1,18 +1,27 @@
 import "server-only";
 import type { Account } from "@/features/account/context";
-import { getReturnWindow, type ReturnStatus, type SpecialPeriod } from "@/features/returns/lifecycle";
+import {
+  getReturnWindow,
+  soldByBusiness,
+  withdrawalEnd,
+  type ReturnStatus,
+  type Sellers,
+  type SpecialPeriod,
+} from "@/features/returns/lifecycle";
+import { piecesGoingBack } from "@/features/returns/pieces";
+import { statutoryEstimate } from "@/features/returns/rights";
 import type { ShipmentStatus } from "@/features/tracking/carriers";
 import type { OrderStatus } from "./status";
 
 const SUMMARY = `
-  id, order_number, status, ordered_on, delivered_on, currency, shipping_minor, discount_minor, total_minor,
+  id, order_number, status, ordered_on, ordered_on_known, delivered_on, kept_on, bought_from_business, currency, shipping_minor, discount_minor, total_minor,
   return_deadline, notes, source, is_sample, created_at,
-  retailer:retailers (id, user_id, name, website, return_window_days, return_window_basis, return_policy_url, policy_source, policy_checked_on, policy_note,
+  retailer:retailers (id, user_id, name, website, return_window_days, return_window_basis, return_policy_url, policy_source, policy_checked_on, policy_note, sellers,
     special:retailer_special_periods (counted_on, from_on, to_on, until_on, days)),
-  items:order_items (id, position, name, quantity, unit_price_minor, category_id),
+  items:order_items (id, position, name, quantity, unit_price_minor, category_id, category:spending_categories (slug)),
   shipments (id, carrier, tracking_number, status, status_source, estimated_delivery_on, last_synced_at, events:shipment_events (id, status, description, location, occurred_at, source)),
-  returns (id, status, created_at),
-  refunds (id, return_id, status, expected_minor, received_minor, received_on),
+  returns (id, status, created_at, declared_on, shipped_on, asked_on, items:return_items!return_items_return_id_user_id_fkey (order_item_id, quantity)),
+  refunds (id, return_id, status, expected_minor, received_minor, received_on, note),
   warranties (id, order_item_id, kind, provider, starts_on, ends_on, notes),
   documents (id, title, kind, created_at)
 ` as const;
@@ -25,6 +34,17 @@ async function selectOrders(account: Account, ids: string[]) {
 type OrderRow = Awaited<ReturnType<typeof selectOrders>>[number];
 
 export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country" | "reminderDays" | "t">) {
+  const returns = row.returns.map((r) => ({
+    id: r.id,
+    status: r.status as ReturnStatus,
+    createdAt: r.created_at,
+    declaredOn: r.declared_on,
+    shippedOn: r.shipped_on,
+    askedOn: r.asked_on,
+    items: r.items.map((i) => ({ orderItemId: i.order_item_id, quantity: i.quantity })),
+  }));
+  const goingBack = piecesGoingBack(returns);
+  const refunded = piecesGoingBack(returns, "refunded");
   const items = [...row.items]
     .sort((a, b) => a.position - b.position)
     .map((i) => ({
@@ -33,6 +53,10 @@ export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country
       quantity: i.quantity,
       unitPriceMinor: i.unit_price_minor,
       categoryId: i.category_id,
+      categorySlug: i.category?.slug ?? null,
+      /** Pieces that are not in a return. */
+      openQuantity: Math.max(0, i.quantity - (goingBack[i.id] ?? 0)),
+      refundedQuantity: refunded[i.id] ?? 0,
     }));
   const retailer = {
     id: row.retailer.id,
@@ -52,13 +76,27 @@ export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country
       days: p.days,
     })),
     own: row.retailer.user_id !== null,
+    sellers: row.retailer.sellers as Sellers,
+  };
+  const facts = {
+    status: row.status,
+    orderedOn: row.ordered_on,
+    orderedOnKnown: row.ordered_on_known,
+    deliveredOn: row.delivered_on,
+    returnDeadline: row.return_deadline,
+    boughtFromBusiness: row.bought_from_business,
+    retailer,
   };
   return {
     id: row.id,
     orderNumber: row.order_number,
     status: row.status as OrderStatus,
+    /** Only a stand-in when orderedOnKnown is false. Never show it as the order date then. */
     orderedOn: row.ordered_on,
+    orderedOnKnown: row.ordered_on_known,
     deliveredOn: row.delivered_on,
+    keptOn: row.kept_on,
+    boughtFromBusiness: row.bought_from_business,
     currency: row.currency,
     shippingMinor: row.shipping_minor,
     discountMinor: row.discount_minor,
@@ -92,7 +130,8 @@ export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country
           source: e.source as "user" | "carrier",
         })),
     })),
-    returns: row.returns.map((r) => ({ id: r.id, status: r.status as ReturnStatus, createdAt: r.created_at })),
+    returns,
+    openPieces: items.reduce((sum, i) => sum + i.openQuantity, 0),
     refunds: row.refunds.map((r) => ({
       id: r.id,
       returnId: r.return_id,
@@ -100,6 +139,7 @@ export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country
       expectedMinor: r.expected_minor,
       receivedMinor: r.received_minor,
       receivedOn: r.received_on,
+      note: r.note,
     })),
     warranties: row.warranties.map((w) => ({
       id: w.id,
@@ -111,16 +151,17 @@ export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country
       notes: w.notes,
     })),
     documents: row.documents.map((d) => ({ id: d.id, title: d.title, kind: d.kind })),
-    returnWindow: getReturnWindow(
-      {
-        status: row.status,
-        orderedOn: row.ordered_on,
-        deliveredOn: row.delivered_on,
-        returnDeadline: row.return_deadline,
-        retailer,
-      },
-      { today: account.today, country: account.country, reminderDays: account.reminderDays, t: account.t },
-    ),
+    returnWindow: getReturnWindow(facts, account),
+    /** The last day to declare a withdrawal, also while the shop allows longer. */
+    withdrawalUntil: withdrawalEnd(facts, account.country),
+    rights: statutoryEstimate({
+      ...facts,
+      today: account.today,
+      country: account.country,
+      privateSeller: !soldByBusiness(facts),
+      items,
+      hasSavedStatutory: row.warranties.some((w) => w.kind === "statutory"),
+    }),
   };
 }
 export type Order = ReturnType<typeof toOrder>;

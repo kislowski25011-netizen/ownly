@@ -9,7 +9,7 @@ import { Waitlist } from "@/features/marketing/components/waitlist";
 import { FAQ } from "@/features/marketing/content";
 import { languageAlternates, localPath } from "@/i18n/config";
 import type { PlainMessage } from "@/i18n/translate";
-import { refundMessage } from "@/features/returns/refund-message";
+import { writeLetter } from "@/features/returns/letters";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -193,19 +193,15 @@ export default async function LandingPage() {
           <figure className="rounded-xl bg-surface p-6 text-ink sm:p-7">
             <figcaption className="mb-3 text-sm text-muted">{t("Example message")}</figcaption>
             <p lang="de" className="text-sm whitespace-pre-line sm:text-base">
-              {refundMessage(
-                {
-                  shop: "Shop",
+              {
+                writeLetter("refund", "de", {
+                  products: [{ name: "Regenjacke", quantity: 1 }],
+                  currency: "EUR",
                   orderNumber: "4711",
-                  products: ["Regenjacke"],
-                  sentOn: "9. März",
-                  amount: "89,90 €",
-                  carrier: "DHL",
-                  trackingNumber: null,
-                  name: null,
-                },
-                "de",
-              )}
+                  sentOn: "2027-03-09",
+                  expectedMinor: 8990,
+                }).body
+              }
             </p>
           </figure>
         </div>

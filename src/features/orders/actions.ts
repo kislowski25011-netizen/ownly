@@ -87,11 +87,16 @@ export async function markDelivered(id: string, on: string): Promise<ActionResul
   const { db } = await requireUser();
   const parsed = z.object({ id: uuid, on: z.iso.date() }).safeParse({ id, on });
   if (!parsed.success) return invalid(parsed.error);
-  const { error } = await db.from("orders").update({ status: "delivered", delivered_on: on }).eq("id", id);
+  const { data, error } = await db
+    .from("orders")
+    .update({ status: "delivered", delivered_on: on })
+    .eq("id", id)
+    .select("id");
   if (error)
     return error.code === "23514"
       ? fail("Delivery cannot be before the order date.")
       : databaseError(error, "The order could not be updated. Try again.");
+  if (!data.length) return fail("This record no longer exists.");
   // Parcels already reported by the carrier keep the carrier's status.
   await db.from("shipments").update({ status: "delivered" }).eq("order_id", id).eq("status_source", "user");
   revalidatePath("/", "layout");
@@ -172,8 +177,9 @@ export async function addWarranty(input: z.input<typeof warrantyInput>): Promise
 export async function deleteWarranty(id: string): Promise<ActionResult> {
   const { db } = await requireUser();
   if (!uuid.safeParse(id).success) return fail("This record no longer exists.");
-  const { error } = await db.from("warranties").delete().eq("id", id);
+  const { error, count } = await db.from("warranties").delete({ count: "exact" }).eq("id", id);
   if (error) return databaseError(error, "The warranty could not be removed. Try again.");
+  if (!count) return fail("This record no longer exists.");
   revalidatePath("/", "layout");
   return done(undefined);
 }
