@@ -77,7 +77,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
             {order.isSample && <SampleTag />}
           </span>
         }
-        actions={<OrderMenu id={order.id} title={order.title} />}
+        menu={<OrderMenu id={order.id} title={order.title} />}
       />
       <OrderAnswer order={order} account={account} />
       <div className="mb-10 border-y py-6">

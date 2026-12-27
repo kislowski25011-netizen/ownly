@@ -5,7 +5,7 @@ import type { PlainMessage } from "@/i18n/translate";
 import { Ellipsis, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/dialog";
 import { Menu, MenuItem } from "@/components/ui/menu";
@@ -29,11 +29,12 @@ export function MoreMenu({
   const t = useT();
   const router = useRouter();
   const [asking, setAsking] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
   return (
     <>
       <Menu
         trigger={
-          <Button variant="secondary" size="icon" aria-label={t("More actions")}>
+          <Button ref={button} variant="secondary" size="icon" aria-label={t("More actions")}>
             <Ellipsis aria-hidden />
           </Button>
         }
@@ -54,6 +55,7 @@ export function MoreMenu({
       <ConfirmButton
         open={asking}
         onOpenChange={setAsking}
+        returnFocus={() => button.current?.focus()}
         title={remove.title}
         description={remove.description}
         confirm={remove.label}

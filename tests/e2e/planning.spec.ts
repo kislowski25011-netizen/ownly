@@ -36,9 +36,9 @@ test("from a product name to a shop rule and an email", async ({ page, request }
   await test.step("the category is suggested and can be changed", async () => {
     await page.goto("/orders/new");
     await page.getByLabel("Shop").fill("Lampenladen");
-    await page.getByLabel("Ordered on").fill(isoDay(-12));
+    await page.getByLabel("Ordered on").fill(isoDay(-22));
     await page.getByLabel("Status").selectOption("delivered");
-    await page.getByLabel("Delivered on").fill(isoDay(-8));
+    await page.getByLabel("Delivered on").fill(isoDay(-18));
     await page.getByLabel("Product", { exact: true }).fill("Stehlampe");
     await page.getByLabel("Price each").fill("89,90");
     await expect(page.getByLabel("Category").locator("option:checked")).toHaveText("Home");
@@ -49,13 +49,13 @@ test("from a product name to a shop rule and an email", async ({ page, request }
     await page.getByRole("button", { name: "Shop rules" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Website").fill("not a site");
-    await dialog.getByLabel("Days to return").fill("10");
+    await dialog.getByLabel("Days to return").fill("20");
     await dialog.getByRole("button", { name: "Save shop" }).click();
     await expect(dialog.getByLabel("Website")).toHaveAttribute("aria-invalid", "true");
     await dialog.getByLabel("Website").fill("https://Lampenladen.example/");
     await expectAccessible(page);
     await dialog.getByRole("button", { name: "Save shop" }).click();
-    await expect(page.getByText(/rule you saved: Lampenladen allows 10 days/)).toBeVisible();
+    await expect(page.getByText(/rule you saved: Lampenladen allows 20 days/)).toBeVisible();
     await expect(page.getByRole("link", { name: "lampenladen.example" })).toBeVisible();
   });
   await test.step("one email arrives, links to the order and is not repeated", async () => {
@@ -100,9 +100,11 @@ test("a period from the shop's own page shows its source, its exceptions and an 
   await page.waitForURL(/orders\/[0-9a-f-]{36}$/);
   const details = page.getByRole("complementary", { name: "Details" });
   await expect(details).toContainText(/(Until|Ended) 12 Jan 2027 \(estimated\)/);
-  await expect(details).toContainText("Nike allows 60 days for orders from 1 Nov 2026 to 31 Dec 2026.");
-  await expect(details).toContainText("Personalised items are excluded.");
-  await expect(details.getByRole("link", { name: "shop's own page" })).toHaveAttribute(
+  // Where the deadline comes from stands with the answer to "What can I do now?".
+  const answer = page.getByRole("region", { name: "What can I do now?" });
+  await expect(answer).toContainText("Nike allows 60 days for orders from 1 Nov 2026 to 31 Dec 2026.");
+  await expect(answer).toContainText("Personalised items are excluded.");
+  await expect(answer.getByRole("link", { name: "shop's own page" })).toHaveAttribute(
     "href",
     /^https:\/\/www\.nike\.com\//,
   );

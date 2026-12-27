@@ -177,7 +177,14 @@ export function Letter({ kind, facts, language: preset, today, remember }: Lette
           <Field label={t("Subject")}>{(p) => <Input {...p} readOnly value={letter.subject} lang={language} />}</Field>
           <Field label={t("Message")}>
             {(p) => (
-              <Textarea {...p} readOnly value={letter.body} rows={letter.body.split("\n").length + 3} lang={language} />
+              <Textarea
+                {...p}
+                className="field-sizing-content"
+                readOnly
+                value={letter.body}
+                rows={letter.body.split("\n").length + 3}
+                lang={language}
+              />
             )}
           </Field>
           <div className="flex flex-wrap gap-2">

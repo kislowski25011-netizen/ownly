@@ -24,7 +24,13 @@ async function details(page: Page) {
     await page.goto(list);
     const href = await page.locator(`main a[href^="${list}/"]:not([href$="/new"])`).first().getAttribute("href");
     found.push(href!);
-    if (list === "/orders") found.push(`${href}/edit`, `${href}/return`);
+    if (list === "/orders")
+      found.push(
+        `${href}/edit`,
+        `${href}/return`,
+        `${href}/help`,
+        ...["broken", "missing", "money"].map((about) => `${href}/help?about=${about}`),
+      );
   }
   return found;
 }
@@ -59,6 +65,7 @@ for (const group of ["public", "app"] as const) {
           await test.step(path, async () => {
             await page.goto(path);
             await expect(page.locator("html")).toHaveAttribute("lang", language);
+            await expect(page.locator("h1").first()).toBeVisible();
             for (const width of WIDTHS) {
               await page.setViewportSize({ width, height: 850 });
               await expectNoOverflow(page);

@@ -75,11 +75,14 @@ export function ConfirmButton({
   success,
   open: shown,
   onOpenChange,
+  returnFocus,
 }: {
   /** Left out when something else opens it, such as a menu entry. */
   trigger?: ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Where the keyboard goes on after closing when there is no trigger. */
+  returnFocus?: () => void;
   title: string;
   description: string;
   confirm: string;
@@ -100,7 +103,14 @@ export function ConfirmButton({
       {trigger && <Alert.Trigger asChild>{trigger}</Alert.Trigger>}
       <Alert.Portal>
         <Alert.Overlay className={overlay} />
-        <Alert.Content className={panel}>
+        <Alert.Content
+          className={panel}
+          onCloseAutoFocus={(e) => {
+            if (!returnFocus) return;
+            e.preventDefault();
+            returnFocus();
+          }}
+        >
           <Alert.Title className="text-lg font-semibold">{title}</Alert.Title>
           <Alert.Description className="mt-2 text-sm text-muted">{description}</Alert.Description>
           <div className="mt-4 grid gap-4">

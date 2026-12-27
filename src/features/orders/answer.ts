@@ -119,7 +119,7 @@ export function answerFor(
           shop,
           date: formatWeekday(next.by, locale, today),
         }),
-        reason: mark(t("Just sending it back is not enough."), next.estimated),
+        reason: `${next.estimated ? `${t("The date is estimated.")} ` : ""}${t("Just sending it back is not enough.")}`,
       };
     if (next.step === "late")
       return {
@@ -214,7 +214,11 @@ export function answerFor(
   if (order.openPieces === 0)
     return { situation: "nothing", title: t("Everything went back."), reason: t("There is nothing to do.") };
   if (w.askSeller)
-    return { situation: "ask_seller", title: t("Did you buy this from a business?"), reason: w.explanation };
+    return {
+      situation: "ask_seller",
+      title: t("Did you buy this from a business?"),
+      reason: t("There is no right of withdrawal with private sellers."),
+    };
   if (w.state === "unknown")
     return { situation: "unknown_period", title: t("The return window is not known."), reason: w.explanation };
   return {

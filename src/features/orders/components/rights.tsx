@@ -4,7 +4,15 @@ import { formatDate } from "@/lib/format";
 import type { Order } from "../queries";
 
 /** What the law usually gives, always as an estimate and always against the shop. Nothing is shown when it is not known. */
-export function LegalRights({ order, account }: { order: Order; account: Account }) {
+export function LegalRights({
+  order,
+  account,
+  heading: Heading = "h3",
+}: {
+  order: Order;
+  account: Account;
+  heading?: "h2" | "h3";
+}) {
   const { t, locale, today } = account;
   const r = order.rights;
   const day = (d: string) => formatDate(d, locale);
@@ -15,7 +23,7 @@ export function LegalRights({ order, account }: { order: Order; account: Account
   if (!r) return used ? <div className="grid max-w-prose gap-1 text-sm text-muted">{used}</div> : null;
   return (
     <div className="grid max-w-prose gap-1">
-      <h3 className="font-medium">{t("Your legal rights")}</h3>
+      <Heading className="text-base font-medium">{t("Your legal rights")}</Heading>
       <p>
         {r.over
           ? t("The estimated 2 years ended on {date}. In some cases it is longer.", { date: day(r.endsOn) })

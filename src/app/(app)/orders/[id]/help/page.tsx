@@ -155,7 +155,7 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/ord
     return page(
       t("It is broken or faulty"),
       <>
-        <LegalRights order={order} account={account} />
+        <LegalRights order={order} account={account} heading="h2" />
         <div className="grid max-w-prose gap-2 text-sm">
           {isPrivate ? (
             <p>

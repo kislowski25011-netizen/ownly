@@ -13,6 +13,7 @@ export const returns = {
     "Geschätzt nach dem allgemeinen EU-Widerrufsrecht von 14 Tagen. {shop} zählt {n} Tage ab Bestellung, aber das Bestelldatum fehlt. Manche Artikel sind ausgenommen.",
   "{shop} counts {n} days from the order. Add the order date to see the deadline.":
     "{shop} zählt {n} Tage ab Bestellung. Trag das Bestelldatum ein, dann siehst du die Frist.",
+  "There is no right of withdrawal with private sellers.": "Bei privaten Verkäufern gibt es kein Widerrufsrecht.",
   "Date not given": "Datum nicht angegeben",
   "order date not given": "Bestelldatum nicht angegeben",
   "ordered on {date}": "bestellt am {date}",
@@ -153,7 +154,7 @@ export const returns = {
   "Write to {shop}": "An {shop} schreiben",
 
   // ---------------------------------------------------------------- money
-  "Got money back": "Geld zurückbekommen",
+  "Got money back": "Geld zurück eintragen",
   "Credit from the shop": "Gutschrift vom Shop",
   "Price reduction": "Preisnachlass",
   "Other reason": "Anderer Grund",

@@ -252,7 +252,7 @@ export default async function ReturnPage({ params, searchParams }: PageProps<"/r
             {record.order.isSample && <SampleTag />}
           </span>
         }
-        actions={<ReturnMenu id={record.id} />}
+        menu={<ReturnMenu id={record.id} />}
       />
       <section aria-label={t("What can I do now?")} className="mb-10">
         <h2 className="max-w-3xl text-2xl font-semibold text-balance">{answer.title}</h2>
