@@ -83,7 +83,7 @@ export default async function TrackingPage() {
                       : t("order date not given")}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2 max-sm:w-full sm:flex-row-reverse">
+                <div className="flex flex-wrap gap-2 max-sm:w-full sm:flex-row-reverse max-sm:[&>*]:grow">
                   {!allArrived(o) && (
                     <MarkDelivered
                       id={o.id}

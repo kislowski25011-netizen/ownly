@@ -31,7 +31,9 @@ The page shows which one answers. If the model fails, the person sees an error, 
 
 ## Reading a document
 
-1. The person opens an uploaded file and presses "Read details with AI". Consent and an hourly limit are checked.
+PDFs with text and pasted text are read on the device, without AI (`src/features/capture`). This part is for photos and scans.
+
+1. The person opens an uploaded file and presses "Read details with AI". Consent and the daily limit are checked.
 2. The file goes to the model with a fixed schema. The text in it counts as data.
 3. Amounts come back as printed text and are turned into cents by our own code, not by the model.
 4. Checks: possible date, known currency, products against total. What does not fit is named, not corrected.
@@ -50,7 +52,7 @@ Point 4 alone would not be protection.
 
 ## Limits and costs
 
-Per person and hour: 40 questions, 20 documents. `ai_usage` stores the tokens per use without content. There is **no monthly cost limit for the whole app** yet. Set one in the Anthropic console before launch.
+Per day: 20 calls for one person and 200 for everybody together, changed with `OWNLY_AI_DAILY_PER_PERSON` and `OWNLY_AI_DAILY_TOTAL`. The database counts before the call and never allows one person more than 50. `ai_usage` stores the tokens per use without content. Also set a monthly limit in the Anthropic console. When a limit is reached, the built-in answers go on.
 
 ## Tests
 

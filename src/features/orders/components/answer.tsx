@@ -95,7 +95,7 @@ export function OrderAnswer({ order, account }: { order: Order; account: Account
           </p>
         </div>
       )}
-      <div className="mt-5 flex flex-wrap gap-2 max-sm:[&>*:first-child]:w-full">
+      <div className="mt-5 flex flex-wrap gap-2 max-sm:[&>*:first-child]:w-full max-sm:[&>*:last-child]:grow">
         {actions?.()}
         {situation !== "cancelled" && link(help, t("Something is wrong"), "quiet")}
       </div>

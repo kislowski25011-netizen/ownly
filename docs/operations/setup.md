@@ -27,6 +27,8 @@ Create an account in the app and choose "Look around first" for sample purchases
 | `NEXT_PUBLIC_SITE_URL` | yes | no | Address of the app, used in emails and for search engines |
 | `ANTHROPIC_API_KEY` | no | **yes** | Switches on AI for people who agree |
 | `OWNLY_AI_MODEL` | no | no | Default `claude-opus-5-6` |
+| `OWNLY_AI_DAILY_PER_PERSON`, `OWNLY_AI_DAILY_TOTAL` | no | no | AI calls per day, default 20 and 200 |
+| `OPERATOR_NAME`, `OPERATOR_ADDRESS`, `OPERATOR_EMAIL` and four more | before launch | no | Who runs the site, see `.env.example` |
 | `DHL_API_KEY` | no | **yes** | Live DHL status |
 | `SUPABASE_SECRET_KEY` | for reminders | **yes** | Skips the access rules. Only the reminder job uses it |
 | `CRON_SECRET` | for reminders | **yes** | Protects the job and signs the unsubscribe links |

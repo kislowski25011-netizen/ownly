@@ -4,6 +4,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 
 ## Unreleased
 
+### The second version, 27 December 2026
+
+**Added**
+- Adding an order with four answers, drafts, and reading PDF invoices or pasted text on the device without AI
+- "What can I do now?" on every order, a page for when something is wrong, six messages to shops in German and English
+- Refunds in parts, corrected amounts, money back without a return, calendar file for a deadline
+- Estimated rights when something breaks, with source
+- Return date check without an account, and a page for each of 29 shops
+- Legal notice and contact page that say what is still missing, share image, a real page for wrong addresses
+- Login on top of the page when a session ends, so nothing typed is lost
+- Daily limits for AI per person and for everybody
+
+**Changed**
+- Overview: one sentence and five weeks on one line instead of cards
+- One rule for all lines: dark is past, colour is left, a ring is estimated
+- Search finds every word in any order, also in documents, and says why something was found
+- A price or date that nobody gave is shown as unknown, never as 0,00 or today
+- The 14-day withdrawal period also counts as the minimum for a person's own shop rule
+- Files go straight to storage, up to 10 MB each, 500 files and 100 MB per person
+- Session cookies cannot be read by scripts, scripts need a nonce
+
+**Fixed**
+- A purchase, a credit or an upload sent twice is saved once
+- Changes made in two windows no longer overwrite each other
+- Deleting an account also removes files that no entry mentions
+- A second person who logs in on an open page gets their own page
+- Reminders that broke off while sending are sent by the next run
+- 142 texts
+
 ### Added, 27 December 2026
 - Private repository on GitHub, all checks run there
 - Export as one zip with all records and every uploaded file

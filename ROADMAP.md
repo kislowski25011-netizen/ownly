@@ -18,8 +18,6 @@ No dates, because the pace depends on the interviews and the accounts. Each step
 - Forward an order email to a personal address
 - DHL live
 - Legal texts reviewed, public start in Germany
-- Install on the home screen
-- Export with files
 
 **Go on when:** 200 people use it for four weeks.
 

@@ -1,6 +1,6 @@
 # Going online
 
-Nothing has been deployed. These steps have not been carried out, so expect small differences.
+The database is online, the app is not. Steps marked "owner" need the account of the person the project belongs to.
 
 ## Before real people
 
@@ -8,18 +8,22 @@ The list in [data protection](../security/data-protection.md#open-before-launch)
 
 ## 1. Supabase
 
-1. New project, region **Frankfurt (eu-central-1)**. The region cannot be changed later.
-2. `npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase db push`. This applies the migrations. Never change tables in the dashboard.
-3. Authentication: site address and `https://<domain>/**` as allowed redirect, **confirm email on**, password length 10, own mail sender.
-4. Compare the settings with `supabase/config.jsonc`. They are not transferred by `db push`.
-5. Database, Advisors: no warnings about access rules.
-6. Pro plan before the first real user, because of backups and the pause on the free plan.
+The project `ownly-ai` (`ycyoivrbjfaqyuzldrdo`) is in Frankfurt, on the free plan, with all migrations applied. New migrations: `npx supabase link --project-ref ycyoivrbjfaqyuzldrdo`, `npx supabase db push`. Never change tables in the dashboard.
+
+These settings are not transferred by `db push`. The owner sets them once, with `supabase/config.jsonc` as the model:
+
+1. [Addresses](https://supabase.com/dashboard/project/ycyoivrbjfaqyuzldrdo/auth/url-configuration): the site address, and `https://<domain>/**` as allowed redirect
+2. [Sign in](https://supabase.com/dashboard/project/ycyoivrbjfaqyuzldrdo/auth/providers): confirm email on, password length 10
+3. [Email templates](https://supabase.com/dashboard/project/ycyoivrbjfaqyuzldrdo/auth/templates), see below, and an own mail sender. The built-in one only reaches members of the Supabase team
+4. Switch off writing sign-in logs to the database, they hold addresses and are not needed
+
+Before the first real user: Pro plan, because of backups and because the free plan pauses unused projects.
 
 **Account emails:** copy the subjects from `supabase/config.jsonc` and the texts from `supabase/templates/` into the templates "Confirm signup" and "Reset password". Each file holds both languages, the account's language decides. Supabase's standard texts are English and their links only work in the browser that asked for them. Test sign up and password reset right after that.
 
 ## 2. Hosting
 
-With Vercel: import the repository, set the variables, region `fra1`, connect the domain. With a server: `npm ci && npm run build && npm start` behind a proxy with HTTPS that passes on the `Host` header.
+With Vercel (owner: connect GitHub in the [account settings](https://vercel.com/account/authentication) and allow the [Vercel app](https://github.com/apps/vercel/installations/new) for this repository only): project `ownly-ai`, region `fra1`, protection for all deployments until the public start, then the variables. The free plan is only for private, non-commercial use. With a server: `npm ci && npm run build && npm start` behind a proxy with HTTPS that passes on the `Host` header.
 
 **Email reminders:** set `SUPABASE_SECRET_KEY`, `CRON_SECRET` (at least 16 random characters), `SMTP_URL` and `MAIL_FROM`. `vercel.json` calls the job daily at 7:00 UTC. With another host, call `/api/jobs/reminders` once a day with `Authorization: Bearer <CRON_SECRET>`. Until all four are set, the switch in Settings is off and says why. The sender's domain needs SPF, DKIM and DMARC, otherwise mails land in spam.
 

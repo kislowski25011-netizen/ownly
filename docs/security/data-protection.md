@@ -16,7 +16,8 @@
 | Counters for limits | Protection against abuse | Legitimate interest | One day, removed with the next use |
 | Kind of error, page, position in the code | Finding mistakes | Legitimate interest. No person in it | 90 days after the last time |
 | Waiting list address | One message at the start | Consent | **No deletion date yet** |
-| Session cookies | Staying logged in | Necessary, § 25(2) TDDDG (lawyer) | Session |
+| Session cookies | Staying logged in | Necessary, § 25(2) TDDDG (lawyer) | 90 days after the last visit, or until logging out |
+| Unfinished order form, on the device only | Not losing what was typed | Necessary for the form, § 25(2) TDDDG (lawyer) | Seven days, or until logging out |
 
 **Sensitive data:** purchases can point to health, religion or sexuality (Art. 9). The app does not ask for it, does not sort by it and says so on the privacy page. Whether storing what a user types needs explicit consent is a question for a lawyer.
 
@@ -26,6 +27,7 @@
 
 - No mailbox, no bank account, no location, no address field, no phone number, no contacts.
 - The first name is optional.
+- PDF invoices and pasted text are read on the device. The text goes nowhere.
 - The AI does not get name, email address or account id.
 - No tracking and no third-party scripts, fonts or images. The privacy page has no hidden exceptions.
 - Usage counters hold numbers, no content.
@@ -34,7 +36,7 @@
 
 | Right | How | State |
 |---|---|---|
-| Information and copy | Settings, "Download my data" (JSON). Files one by one | Built |
+| Information and copy | Settings, "Download my data": one archive with all records and files | Built |
 | Correction | Everything can be edited | Built |
 | Deletion | Settings, "Delete account": rows, files and login | Built and tested |
 | Withdraw consent | Switch for AI in Settings | Built |
@@ -60,7 +62,7 @@ Off at the start. Switched on in Settings next to a text that names the receiver
 
 ## Open before launch
 
-- [ ] Operator's details and an Impressum (§ 5 DDG) (lawyer)
+- [ ] Operator's details. The pages for them exist (`/impressum`, `/kontakt`) and name what is missing (§ 5 DDG) (lawyer)
 - [ ] Complete privacy notice with legal bases, periods, recipients, authority (lawyer)
 - [ ] Terms of use (lawyer)
 - [ ] Processing agreements signed and filed

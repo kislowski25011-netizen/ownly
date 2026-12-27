@@ -4,7 +4,7 @@
 
 | Risk | Protection | Proof |
 |---|---|---|
-| Someone reads or changes another account's purchases | Access rules in the database for every table, checked with the caller's session | `integration/access`: two accounts, 17 tables, every operation |
+| Someone reads or changes another account's purchases | Access rules in the database for every table, checked with the caller's session | `integration/access`: two accounts, every table, every operation |
 | A mistake in the code links records of two people | Relations include the owner | same |
 | Someone opens another person's invoice | Private storage, folder per person, links valid for a short time | same |
 | A stolen server key | One key skips the access rules, for the reminder job only. The database limits it: it reads purchases and returns, but no chats, budgets or logs, and in the tables it changes nothing but the reminder setting. See the first known gap | `tests/integration/reminders.test.ts` |
@@ -12,12 +12,15 @@
 | A file that pretends to be an invoice | Type is read from the content. PDF, PNG, JPEG, WebP up to 10 MB. SVG and HTML are refused | `unit/documents-tracking`, `e2e/journeys` |
 | Text in documents that gives orders to the AI | Read-only tools, answers as plain text, no tools when reading documents | `unit/assistant` |
 | Another website sends requests with the user's cookie | Server Actions compare the origin, the assistant route does the same | `e2e/journeys` |
+| A stolen session through a script | Session cookies are closed to scripts | `e2e/platform` |
 | Being sent to a foreign page after login | Only addresses inside the site | `unit/dates-money` |
 | Guessing passwords | Limits of Supabase Auth, at least 10 characters, one message for wrong email and wrong password | Settings in `supabase/config.jsonc` |
-| Mass use of paid functions | Limits per person and hour, in the database | `integration/workflows` |
+| Mass use of paid functions | Limits per day for one person and for everybody, counted in the database before the call | `integration` |
+| One account fills the disk for everybody | At most 500 files and 100 MB, and a number of rows per table far above real use | `integration` |
+| Someone else logs in on a page that was left open | The page is loaded anew for the second person | `e2e/platform` |
 | Private data in logs and error reports | Only error codes are logged. Reports have no message, no ids and no person, checked in the browser, on the server and in the database | unit/errors, integration/errors, e2e/device |
-| Purchases left on a shared device | The service worker stores one page without data | e2e/device |
-| Injected scripts | React escapes output, no HTML from users, Content Security Policy | See the gap below |
+| Purchases left on a shared device | The service worker stores pages without data. An unfinished order form is deleted after seven days and on logging out | e2e/device, e2e/adding |
+| Injected scripts | React escapes output, no HTML from users, Content Security Policy with a new nonce for every page | `e2e/platform` |
 
 ## Rules
 
@@ -33,8 +36,7 @@
 
 | Gap | Weight | Plan |
 |---|---|---|
-| Content Security Policy still allows inline scripts, which Next.js needs without a nonce | Medium | Nonce per request. Makes public pages dynamic, so measure first |
-| No confirmation of the email address in the local settings | **High before launch** | Switch on in the hosted project together with a real mail sender |
+| No confirmation of the email address in the local settings | **High before launch** | The owner switches it on in the hosted project, together with a real mail sender |
 | No second factor | Medium | Supabase supports it. After launch |
 | Uploaded files are not checked for malware | Medium | They are only shown to their owner. Needed before sharing exists |
 | Signup says when an address already has an account | Low | Goes away when confirmation is on |

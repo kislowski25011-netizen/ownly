@@ -1,6 +1,6 @@
 # Decisions
 
-Newest questions can reopen any of these. "Sure" says how much we know. All made on 26 December 2026.
+Newest questions can reopen any of these. "Sure" says how much we know. All made on 26 and 27 December 2026.
 
 | Nr | Decision | Instead of | Because | Sure | Look again when |
 |---|---|---|---|---|---|
@@ -44,10 +44,33 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 38 | Error reports in our own table, without the message | Sentry or another service | A message can contain what someone typed. No further company gets data. Grouped and limited, so nobody can fill it | Medium | More errors than one person can read |
 | 39 | Offline there is one page, no purchases are stored on the device | Full offline mode | Shared phones, and logging out has to leave nothing behind | High | Interviews show people need it in the shop |
 | 40 | The export is a zip written while it downloads, with `fflate` | Building it completely first, or our own zip code | Only one file in memory at a time. Small, no further dependencies, MIT licence | High | Exports above 4 GB |
+| 41 | New tables and functions are closed until a migration opens them | Supabase's open default | A forgotten line must not show data | High | |
+| 42 | German texts are split by area, each text in exactly one file | One large file | Several people can work at once, a test finds doubles | High | A third language |
+| 43 | A price that nobody gave is saved as unknown (`price_known`), and an unknown order date as well (`ordered_on_known`) | 0,00 and today | People know the total, not each price. A wrong number would spread into refunds and spending | High | |
+| 44 | PDF invoices are read on the device with `pdfjs-dist` (Apache-2.0, Mozilla). About 156 kB plus a 396 kB worker, compressed, loaded only when a PDF is chosen | Sending every invoice to an AI | Free, instant, nothing leaves the device. Products are only filled in when they explain the total to the cent | High | Photos turn out to be most of what people have |
+| 45 | An unfinished order stays on the device for seven days, per account, and goes with logging out | Nothing on the device (39) | Losing a typed order is worse. Only the form, no saved purchases | Medium | Shared phones cause trouble |
+| 46 | Files go from the browser straight to storage with a signed address. The server checks the first bytes afterwards | Through our server | Hosts limit the size of a request to a few megabytes | High | |
+| 47 | Every form carries a number of its own (`request_id`) | Blocking the button only | A lost answer on a train must not create a second order or credit | High | |
+| 48 | The 14-day minimum also applies to a person's own shop rule. Changes 37 | Leaving their rule untouched | People enter the shop's days, not the law's | Medium | Legal review |
+| 49 | A last day on a weekend or a holiday moves to the next working day only in Germany and only for holidays of the whole country | Everywhere, or nowhere | § 193 BGB. Holidays of single states would need the address | Medium | Austria |
+| 50 | With private sellers there is no return period until the person says it was a business | 14 days for all | There is no right of withdrawal between private people | High | |
+| 51 | Rights when something breaks are worked out when shown, never stored | A saved warranty for each order | A corrected rule is right everywhere, same as 6 | Medium | Legal review |
+| 52 | A message quotes the law only in the second reminder | Always | The first message should be friendly. Most shops pay then | Medium | Interviews |
+| 53 | After writing to the shop, the overview stays quiet for 14 days | Reminding every day | The next step is the shop's | Medium | |
+| 54 | A reminder is claimed, sent, then confirmed | Marked as sent first | If the job breaks off, the next one sends it | High | |
+| 55 | An ended session opens the login on top of the page. If someone else logs in there, the page is loaded anew | Sending to the login page | Typed text stays. The second person must not see the first one's page | High | |
+| 56 | Session cookies are closed to scripts and last 90 days | Supabase's standard, readable by scripts | No script needs them | High | |
+| 57 | AI calls are counted before the call, per person and for everybody | After it | Costs have a ceiling even when many calls run at once | High | Many real users |
+| 58 | No login limit of our own per address | Locking an account after wrong passwords | Anyone could lock others out. Supabase limits by sender | Medium | |
+| 59 | One rule for lines: dark is past, colour is what is left, a ring is estimated, a filled dot is certain | Different bars per page | Learned once, read everywhere | High | First tests |
+| 60 | Headline "Dein Paket ist da. Den Rest merken wir uns." | "Everything you buy. Finally organized." | Says when the product helps | Medium | Five people read it |
+| 61 | A public page only for shops whose period we read on their own site | All shops people search for | A guess on a public page costs trust | High | |
+| 62 | A defect leads to a repair, not into a return | One path for both | Different rights and different money | High | Repairs are tracked |
+| 63 | One service worker for both languages | One per language | Two could reload each other without end | High | |
 
 ## Open
 
-- Vercel or another host. Leaning to Vercel Pro in Frankfurt.
+- Vercel or another host. Vercel is prepared for the closed test. Its free plan is not for commercial use, so a public start needs Pro or another host in Frankfurt.
 - Stripe or a seller of record, if there is ever a plan. Leaning to a seller of record.
 - Mail provider. Any with SMTP works, preferably in the EU.
 - Whether OWNLY AI stays the name, after the trademark check.

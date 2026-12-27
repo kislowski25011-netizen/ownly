@@ -5,13 +5,13 @@
 | Layer | Command | Count | Checks |
 |---|---|---|---|
 | Types, lint, format | `npm run typecheck`, `lint`, `format` | | |
-| Unit | `npm test` | 123 | Money, dates, categories, reminder emails, return date, steps, lifeline, budget, notices, reading documents, carriers, AI provider, assistant, choice of language, German texts have the same gaps as the English ones |
-| Database | `npm run test:integration` | 88 | Access for two accounts in every table and in storage, what the server key may do, reminders for three people, workflows, limits, deletion |
-| Journeys and pages | `npm run test:e2e` | 35 | See below |
+| Unit | `npm test` | 365 | Rights and deadlines with weekends and holidays, reading invoices, letters to shops, money, dates, categories, reminder emails, return date, steps, lifeline, budget, notices, reading documents, carriers, AI provider, assistant, choice of language, German texts have the same gaps as the English ones |
+| Database | `npm run test:integration` | 121 | Access for two accounts in every table and in storage, what the server key may do, reminders for three people, workflows, limits, deletion |
+| Journeys and pages | `npm run test:e2e` | 78 | See below |
 
 The database tests refuse to run against anything but a local database.
 
-**In the browser:** sign up to refund, forgotten password, upload, budget period, budgets by month, shop rules, a reminder email from sending to unsubscribing, search with the keyboard, assistant, search, a foreign address, landing page and waiting list. A German visitor from the start page to the first answer, both start addresses, and that the language switch never leads to another site. Every page in light and dark with axe (WCAG 2.2 AA and best practice), at nine widths in both languages, on the phone through the bottom bar, touch targets, reduced motion, no console errors.
+**In the browser:** adding an order with four answers, from an invoice and from pasted text, drafts, double clicks and lost connections, everything after delivery, an ended session, another person on an open page, the public return date check, sign up to refund, forgotten password, upload, budget period, budgets by month, shop rules, a reminder email from sending to unsubscribing, search with the keyboard, assistant, search, a foreign address, landing page and waiting list. A German visitor from the start page to the first answer, both start addresses, and that the language switch never leads to another site. Every page in light and dark with axe (WCAG 2.2 AA and best practice), at nine widths in both languages, on the phone through the bottom bar, touch targets, reduced motion, no console errors.
 
 `.github/workflows/ci.yml` runs all of it for every pull request and every change on `main`, except changes of documents only. The first run on 27 December 2026 passed in about six minutes. Private repositories have a monthly limit of free minutes.
 
@@ -46,4 +46,7 @@ Google's limits for "good" are 2.5 s for the largest content and 0.1 for shift. 
 - Safari, Firefox and real phones, including installing the app there. A test only plays the browser's offer to install.
 - Screen readers by hand. axe finds only a part of all problems.
 - Many users at once, and accounts with thousands of orders.
-- A hosted project: mail delivery, HTTPS, backups.
+- The app on a host: mail delivery, HTTPS, backups. The hosted database has the same structure and rights as the local one, compared by a fingerprint.
+- Real invoices. The tests use invoices we wrote ourselves.
+
+The speed was measured before the second version and has to be measured again on the host.
