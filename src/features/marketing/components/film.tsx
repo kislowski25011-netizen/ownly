@@ -1,5 +1,7 @@
 "use client";
 
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FileText, HandCoins, ShieldCheck, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
@@ -8,6 +10,8 @@ import { useT } from "@/i18n/client";
 import type { PlainMessage } from "@/i18n/translate";
 import { cn } from "@/lib/utils";
 import styles from "./film.module.css";
+
+gsap.registerPlugin(ScrollTrigger);
 
 /** Rendered for this page, see docs/design/film.md. The folder's number changes with the pictures, so they can be kept for good. */
 const FOLDER = "/film/1";
@@ -76,84 +80,87 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
     }
     const part = (name: string) => root.querySelector<HTMLElement>(`[data-part="${name}"]`)!;
     const canvas = root.querySelector("canvas")!;
-    const [lens, title, pause, note, white] = ["lens", "title", "pause", "note", "white"].map(part) as HTMLElement[];
-    const cards = [...root.querySelectorAll<HTMLElement>("[data-from]")];
+    const lens = part("lens");
     const context = canvas.getContext("2d")!;
     const tall = matchMedia(TALL);
+    const camera = { at: 0 };
     let pictures: (HTMLImageElement | undefined)[] = [];
     let run = 0;
     let shown = -1;
-    let position = 0;
-    let frame = 0;
-    const pointer = { x: 0, y: 0, atX: 0, atY: 0 };
 
-    const progress = () => {
-      const box = root.getBoundingClientRect();
-      return clamp(-box.top / (box.height - innerHeight));
-    };
-    const show = (element: HTMLElement, opacity: number, transform: string) => {
-      element.style.opacity = String(opacity);
-      element.style.transform = transform;
-      element.style.visibility = opacity > 0.01 ? "visible" : "hidden";
+    /** The finished picture closest to `index` in one direction, or -1. */
+    const nearest = (index: number, direction: 1 | -1) => {
+      let i = index;
+      while (i >= 0 && i < pictures.length && !pictures[i]) i += direction;
+      return pictures[i] ? i : -1;
     };
 
-    function draw(at: number) {
-      const wanted = Math.round(clamp(at / FILM_ENDS) * (pictures.length - 1));
-      let best = -1;
-      for (let i = 0; i < pictures.length; i++)
-        if (pictures[i] && (best < 0 || Math.abs(i - wanted) < Math.abs(best - wanted))) best = i;
-      if (best < 0 || best === shown) return;
-      const picture = pictures[best]!;
+    function paint(index: number, at: number, opacity: number) {
+      const picture = pictures[index]!;
       const scale = Math.max(canvas.width / picture.naturalWidth, canvas.height / picture.naturalHeight);
       const width = picture.naturalWidth * scale;
       const height = picture.naturalHeight * scale;
       // On a narrow window the door stays in the picture. Further in the parcel is in the middle.
       const x = 0.7 - 0.2 * between(0.15, 0.5, at);
-      context.drawImage(
-        picture,
-        (canvas.width - width) * x,
-        (canvas.height - height) * (1 - 0.5 * between(0.2, 0.5, at)),
-        width,
-        height,
-      );
-      shown = best;
+      const y = 1 - 0.5 * between(0.2, 0.5, at);
+      context.globalAlpha = opacity;
+      context.drawImage(picture, (canvas.width - width) * x, (canvas.height - height) * y, width, height);
+    }
+
+    function draw() {
+      const { at } = camera;
+      const wanted = clamp(at / FILM_ENDS) * (pictures.length - 1);
+      if (wanted === shown) return;
+      const before = nearest(Math.floor(wanted), -1);
+      const after = nearest(Math.ceil(wanted), 1);
+      if (before < 0 && after < 0) return;
+      const base = before < 0 ? after : before;
+      paint(base, at, 1);
+      // Between two pictures one goes over into the other, so slow scrolling shows no steps.
+      if (after > base) paint(after, at, between(0.2, 0.8, (wanted - base) / (after - base)));
+      shown = wanted;
       canvas.dataset.ready = "";
     }
 
-    function step() {
-      frame = 0;
-      const target = progress();
-      position += (target - position) * 0.16;
-      if (Math.abs(target - position) < 0.0004) position = target;
-      pointer.atX += (pointer.x - pointer.atX) * 0.07;
-      pointer.atY += (pointer.y - pointer.atY) * 0.07;
-      draw(position);
-      lens!.style.transform = `translate(${pointer.atX * -14}px, ${pointer.atY * -9}px)`;
-      const gone = between(0.05, 0.17, position);
-      show(title!, 1 - gone, `translateY(${gone * -70}px)`);
-      const pauseIn = between(0.19, 0.26, position);
-      const pauseOut = between(0.34, 0.41, position);
-      show(pause!, pauseIn * (1 - pauseOut), `translateY(${(1 - pauseIn) * 50 - pauseOut * 50}px)`);
-      const past = between(0.72, 0.84, position);
-      cards.forEach((card, i) => {
-        const up = between(Number(card.dataset.from), Number(card.dataset.from) + 0.09, position);
-        const side = i % 2 ? 1 : -1;
-        const drift = 6 + i * 3;
-        show(
-          card,
-          up * (1 - past),
-          `translate(${(1 - up) * -side * 90 + past * side * 260 + pointer.atX * drift}px, ${(1 - up) * 190 - past * 120 + pointer.atY * drift}px) scale(${0.45 + 0.55 * up + past * 0.9}) rotate(${(1 - up) * side * 14}deg)`,
-        );
-      });
-      show(note!, between(0.6, 0.64, position) * (1 - past), "none");
-      white!.style.opacity = String(between(0.8, 0.95, position));
-      const resting =
-        position === target && Math.abs(pointer.x - pointer.atX) + Math.abs(pointer.y - pointer.atY) < 0.002;
-      if (!resting) wake();
-    }
-    const wake = () => {
-      frame ||= requestAnimationFrame(step);
+    const redraw = () => {
+      shown = -1;
+      draw();
     };
+
+    // One time line for the whole section, its length is 1. The scroll position moves it back and forth.
+    const story = gsap.context(() => {
+      const line = gsap.timeline({
+        defaults: { ease: "power1.inOut" },
+        scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 0.3 },
+      });
+      line
+        .to(camera, { at: 1, duration: 1, ease: "none", onUpdate: draw }, 0)
+        .to(part("title"), { autoAlpha: 0, y: -70, duration: 0.12 }, 0.05)
+        .fromTo(part("pause"), { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.07 }, 0.19)
+        .to(part("pause"), { autoAlpha: 0, y: -50, duration: 0.07 }, 0.34)
+        .fromTo(part("note"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.6)
+        .to(part("note"), { autoAlpha: 0, duration: 0.08 }, 0.72)
+        .to(part("white"), { opacity: 1, duration: 0.15 }, 0.8);
+      gsap.utils.toArray<HTMLElement>("[data-from]", root).forEach((card, i) => {
+        const side = i % 2 ? 1 : -1;
+        line
+          .fromTo(
+            card,
+            { autoAlpha: 0, x: side * -90, y: 190, scale: 0.45, rotation: side * 14 },
+            { autoAlpha: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.09, ease: "back.out(1.3)" },
+            Number(card.dataset.from),
+          )
+          .to(card, { autoAlpha: 0, x: side * 260, y: -120, scale: 1.9, duration: 0.12, ease: "power1.in" }, 0.72);
+      });
+    }, root);
+
+    const lean = (element: HTMLElement, property: "x" | "y") =>
+      gsap.quickTo(element, property, { duration: 0.9, ease: "power3.out" });
+    const cards = part("cards");
+    const leaning = [
+      { x: lean(lens, "x"), y: lean(lens, "y"), by: -14 },
+      { x: lean(cards, "x"), y: lean(cards, "y"), by: 16 },
+    ];
 
     async function load() {
       const cut = tall.matches ? CUTS.tall : CUTS.wide;
@@ -173,8 +180,7 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
           if (mine !== run) return;
           if (arrived) {
             pictures[i] = picture;
-            shown = -1;
-            wake();
+            redraw();
           }
         }
       };
@@ -182,17 +188,18 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
     }
     const resize = () => {
       const density = Math.min(devicePixelRatio, 2);
-      const box = lens!.getBoundingClientRect();
-      canvas.width = Math.round(box.width * density);
-      canvas.height = Math.round(box.height * density);
-      shown = -1;
-      wake();
+      canvas.width = Math.round(lens.offsetWidth * density);
+      canvas.height = Math.round(lens.offsetHeight * density);
+      redraw();
     };
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
-      pointer.x = (event.clientX / innerWidth) * 2 - 1;
-      pointer.y = (event.clientY / innerHeight) * 2 - 1;
-      if (progress() < 1) wake();
+      const x = (event.clientX / innerWidth) * 2 - 1;
+      const y = (event.clientY / innerHeight) * 2 - 1;
+      for (const layer of leaning) {
+        layer.x(x * layer.by);
+        layer.y(y * layer.by * 0.65);
+      }
     };
 
     // The page itself comes first, the film after it.
@@ -201,17 +208,15 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
     else addEventListener("load", start, { once: true });
     const size = new ResizeObserver(resize);
     size.observe(root.firstElementChild!);
-    position = progress();
-    addEventListener("scroll", wake, { passive: true });
-    addEventListener("pointermove", move, { passive: true });
+    root.addEventListener("pointermove", move, { passive: true });
     tall.addEventListener("change", start);
     return () => {
       run++;
-      cancelAnimationFrame(frame);
+      story.revert();
       size.disconnect();
       removeEventListener("load", start);
-      removeEventListener("scroll", wake);
-      removeEventListener("pointermove", move);
+      root.removeEventListener("pointermove", move);
+      gsap.killTweensOf([lens, cards]);
       tall.removeEventListener("change", start);
     };
   }, []);
@@ -267,7 +272,7 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
           data-part="title"
           className="absolute inset-x-0 top-0 mx-auto w-full max-w-[96rem] px-4 pt-[5.5rem] sm:px-8 lg:px-12 lg:pt-[clamp(7rem,19vh,13rem)]"
         >
-          <h1 className="text-[clamp(2.75rem,12.4vw,4rem)] leading-[0.98] font-semibold tracking-[-0.045em] lg:text-[clamp(4.25rem,6.6vw,8rem)]">
+          <h1 className="text-[clamp(2.75rem,12.4vw,4rem)] leading-[0.98] font-semibold tracking-[-0.045em] lg:text-[clamp(4.25rem,6.1vw,7.25rem)]">
             <span className="block">{words(t("Your parcel is here."))}</span>
             <span className="block lg:max-w-[8.6em]">{words(t("We'll remember the rest."))}</span>
           </h1>
@@ -299,32 +304,34 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
           {t("Unpack it first.")}
         </p>
 
-        {CARDS.map(({ key, label, icon: Icon, place, from }) => (
-          <div
-            key={key}
-            data-from={from}
-            className={cn(
-              styles.act,
-              place,
-              "absolute flex items-center gap-3 rounded-lg bg-surface p-3 pr-4 shadow-float lg:gap-4 lg:rounded-xl lg:p-4 lg:pr-7",
-            )}
-          >
-            <span
+        <div data-part="cards" className="pointer-events-none absolute inset-0">
+          {CARDS.map(({ key, label, icon: Icon, place, from }) => (
+            <div
+              key={key}
+              data-from={from}
               className={cn(
-                "grid size-9 shrink-0 place-items-center rounded-md lg:size-12 lg:rounded-lg",
-                key === "return" ? "bg-accent text-canvas" : "bg-sunken text-muted",
+                styles.act,
+                place,
+                "absolute flex items-center gap-3 rounded-lg bg-surface p-3 pr-4 shadow-float lg:gap-4 lg:rounded-xl lg:p-4 lg:pr-7",
               )}
             >
-              <Icon aria-hidden strokeWidth={1.8} className="size-[18px] lg:size-6" />
-            </span>
-            <span>
-              <span className="block text-sm text-muted lg:text-base">{t(label)}</span>
-              <span className="block font-semibold whitespace-nowrap lg:text-[1.375rem] lg:leading-7">
-                {values[key]}
+              <span
+                className={cn(
+                  "grid size-9 shrink-0 place-items-center rounded-md lg:size-12 lg:rounded-lg",
+                  key === "return" ? "bg-accent text-canvas" : "bg-sunken text-muted",
+                )}
+              >
+                <Icon aria-hidden strokeWidth={1.8} className="size-[18px] lg:size-6" />
               </span>
-            </span>
-          </div>
-        ))}
+              <span>
+                <span className="block text-sm text-muted lg:text-base">{t(label)}</span>
+                <span className="block font-semibold whitespace-nowrap lg:text-[1.375rem] lg:leading-7">
+                  {values[key]}
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
         <p
           data-part="note"
           className={cn(

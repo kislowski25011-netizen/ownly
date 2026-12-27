@@ -6,7 +6,9 @@ import { EXAMPLE, exampleValues } from "@/features/marketing/components/example"
 import { Film } from "@/features/marketing/components/film";
 import { Gather } from "@/features/marketing/components/gather";
 import { h2, Out, shareImage, wrap } from "@/features/marketing/components/parts";
-import { BigRows, DoorstepPhoto, Evening, LitWords } from "@/features/marketing/components/story";
+import { ScrollReveal } from "@/features/marketing/components/react-bits/scroll-reveal";
+import { Scroll } from "@/features/marketing/components/scroll";
+import { BigRows, DoorstepPhoto, Evening } from "@/features/marketing/components/story";
 import { Waitlist } from "@/features/marketing/components/waitlist";
 import { questions } from "@/features/marketing/content";
 import { getShopsOrNone } from "@/features/marketing/shop-queries";
@@ -72,17 +74,18 @@ export default async function LandingPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
 
+      <Scroll />
       <Film
         values={{ return: example.deadline, refund: example.price, invoice: example.invoice, warranty: example.rights }}
         example={t("Example: {product}, {price}", { product: EXAMPLE.name, price: example.price })}
       />
 
       <section className={`${wrap} py-24 sm:py-40`}>
-        <LitWords className="text-[clamp(1.875rem,4.6vw,4.25rem)] leading-[1.12] font-semibold tracking-[-0.035em]">
+        <ScrollReveal className="text-[clamp(1.875rem,4.6vw,4.25rem)] leading-[1.12] font-semibold tracking-[-0.035em]">
           {t(
             "Buying takes a minute. After that you watch the deadline, look for the invoice and wait for your money. OWNLY AI does the remembering.",
           )}
-        </LitWords>
+        </ScrollReveal>
       </section>
 
       <section aria-labelledby="try" className={`${wrap} pb-24 sm:pb-40`}>
@@ -169,7 +172,7 @@ export default async function LandingPage() {
         <div className="mt-20 grid items-center gap-10 sm:mt-32 lg:grid-cols-2 lg:gap-20">
           <div>
             <h2 className={h2}>{t("You sent it back. Where's the money?")}</h2>
-            <p className="text-night-text mt-5 max-w-[34rem] text-lg">
+            <p className="mt-5 max-w-[34rem] text-lg text-night-text">
               {t(
                 "OWNLY AI remembers the day, the parcel number and the amount. If the money hasn't come after two weeks, you see it on your overview, with a ready-made message to the shop.",
               )}

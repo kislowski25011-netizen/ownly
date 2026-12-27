@@ -22,7 +22,8 @@ They are cached for a year. Changed pictures get a new folder number, in `film.t
 - A phone loads only the upright set, a wide window only the wide one.
 - With "reduce motion", with a data saver and without scripts there is only the first picture. No film picture is loaded, and the page goes on right below it.
 - "Open the parcel" scrolls to the open parcel. Wheel, touch, key or pointer take over at once.
-- The page keeps its own scrolling. Nothing catches the wheel.
+- Between two pictures one goes over into the other, so slow scrolling shows no steps.
+- The movement is one GSAP time line in `film.tsx`, tied to the scroll position. Lenis lets the mouse wheel glide (`scroll.tsx`). Touch keeps the native scrolling.
 
 ## Making the pictures again
 

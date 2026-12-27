@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 **Added**
 - First screen as a drive of the camera: a parcel on the doorstep, scrolling goes closer, it opens, and deadline, refund, invoice and warranty rise out of it. Own renderings, a set for wide windows and one for phones
 - A sentence whose words light up, a close-up that opens wide, a dark part with four large words, and the same door in the evening at the end
+- GSAP for the movements, Lenis for gliding scrolling with the mouse wheel, three adapted components of React Bits. Only on the landing page
 - With "reduce motion", a data saver or without scripts one still picture stands there
 
 **Changed**

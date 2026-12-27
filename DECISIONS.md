@@ -73,7 +73,9 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 67 | The parcel is CSS 3D, the scroll story is CSS alone | three.js, an animation library | No new dependency, readable without scripts, the text in it stays text | High | A browser breaks it |
 | 68 | 3D only on the website and the login, not in the app | Also in the app | People open the app for an answer, not for a picture | High | |
 | 69 | The film on the landing page is a row of own renderings on a canvas | A 3D scene in the browser, a video, stock photos, an image model | Looks like a photo, no new dependency, follows the scroll position in both directions, costs nothing, no rights of others | High | It loads too slowly on real phones |
-| 70 | The film does not take over scrolling | Smooth scrolling by a library | People keep the speed of their own device | High | |
+| 70 | Lenis lets the wheel glide on the landing page only | Native scrolling everywhere | Chosen by the owner. The film follows an even movement instead of the steps of a mouse wheel. Touch, keyboard and reduced motion keep the native way, the app is not touched | High | People find it slow |
+| 71 | GSAP moves the landing page, also where CSS could follow the scroll position | CSS view timelines | Chosen by the owner. The same in all browsers, one time line for the whole film. Free also for commercial use under its [standard licence](https://gsap.com/standard-license), as long as we build no visual animation editor. Replaces 67 for the landing page, 19 stays for the app | High | The licence changes |
+| 72 | Three components of React Bits as shortened copies: ScrollReveal, ScrollFloat, Magnet | Its installer, the whole library | Chosen by the owner. About 60 lines each instead of 300, readable without scripts, still with reduced motion | High | |
 
 ## Open
 
