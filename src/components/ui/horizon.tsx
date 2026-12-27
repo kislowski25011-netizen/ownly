@@ -199,18 +199,3 @@ export function Horizon({
     </DrawOnce>
   );
 }
-
-/** The line of one purchase at the end of a list row. Same scale in every row, so the column reads like a chart. */
-export function MiniHorizon({
-  start,
-  end,
-  estimated,
-  tone,
-  today,
-}: Pick<HorizonRow, "start" | "end" | "estimated" | "tone"> & { today: IsoDate }) {
-  return (
-    <span aria-hidden className="relative block h-5 w-full">
-      <Line drawing={drawHorizon({ start, end }, today)} tone={tone} estimated={estimated} />
-    </span>
-  );
-}

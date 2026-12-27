@@ -2,7 +2,9 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible, newAccount, watchErrors } from "./support";
 
-const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+/** The day in the zone of the account. Around midnight UTC is still on the day before. */
+const daysAgo = (n: number) =>
+  new Date(Date.now() - n * 86_400_000).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 const toast = (page: Page, text: string) => expect(page.getByText(text, { exact: true }).last()).toBeVisible();
 
 async function addOrder(
@@ -63,7 +65,7 @@ test("withdraw, send back, get too little and ask for the rest", async ({ page, 
 
   await test.step("one product goes back, the shop is told first", async () => {
     await page.getByRole("link", { name: "Start return" }).click();
-    await page.getByLabel(/Desk lamp/).check();
+    await page.getByRole("checkbox", { name: /Desk lamp/ }).check();
     await expect(page.getByLabel("Refund you expect")).toHaveValue("80,00");
     await page.getByRole("button", { name: "Start return" }).click();
     await page.waitForURL(/returns\/[0-9a-f-]{36}$/);
@@ -109,7 +111,7 @@ test("withdraw, send back, get too little and ask for the rest", async ({ page, 
   await test.step("the rest of the order can still go back, or be kept", async () => {
     await page.goto(order);
     await page.goto(`${order}/return`);
-    await expect(page.getByLabel(/Desk lamp/)).toHaveCount(0);
+    await expect(page.getByRole("checkbox", { name: /Desk lamp/ })).toHaveCount(0);
     await expect(page.getByText("Oak shelf")).toBeVisible();
   });
 

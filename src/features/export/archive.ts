@@ -41,6 +41,9 @@ const EXTENSIONS: Record<string, string> = {
   "image/webp": "webp",
 };
 
+/** The record of a product names the same file under photo_path. */
+export const photoName = (path: string) => path.slice(path.indexOf("/") + 1);
+
 type NamedDocument = { id: string; title: string; mime_type: string; issued_on: string | null; created_at: string };
 
 /** A readable, unique file name for every document that works on every system. */

@@ -1,12 +1,12 @@
 # Project status
 
-As of 27 December 2026.
+As of 28 December 2026.
 
 ## Phase
 
 The app is online at https://ownly-ai.vercel.app for the owner only (Vercel, free plan, functions in Frankfurt). Everyone else is sent to the Vercel login. The database is in Frankfurt as well (Supabase, free plan). A push to `main` is meant to update the app.
 
-The owner releases further work stage by stage. Stage 0 (inventory) and stage 1 (design basis and frame) and stage 2 (overview) are done, stage 3 waits for an okay: [docs/product/stages.md](docs/product/stages.md).
+The owner releases further work stage by stage. Stages 0 (inventory), 1 (design basis and frame), 2 (overview) and 3 (orders) are done, stage 4 waits for an okay: [docs/product/stages.md](docs/product/stages.md).
 
 ## Works, with saved data
 
@@ -19,7 +19,7 @@ The owner releases further work stage by stage. Stage 0 (inventory) and stage 1 
 | Adding an order | Four questions: shop, arrived, what, paid. Everything else is optional. Drafts stay on the device for seven days |
 | Reading invoices | PDF or pasted text, read on the device without AI and only filled in where it is certain |
 | Overview | One calm screen: a sentence that says what is due with the way to do it, in front of our own picture of a front door. Below it what ends when, deliveries on the way, money to come back, spending for 1, 3, 6 or 12 months, the last change and missing invoices |
-| Orders | "What can I do now?" on every order, search by words, filters, unknown prices and dates stay marked as unknown |
+| Orders | Pictures or list, own photo or a white model for every product, order number copied and invoice opened from the list, sorting by date and amount, everything at a glance on the order page, "What can I do now?" on every order, search by words, filters, unknown prices and dates stay marked as unknown |
 | Something is wrong | Send back, broken, never arrived, wrong amount. Each with the next step and a message to the shop |
 | Returns | Date with reason, periods of 29 shops with link and exceptions, announced Christmas extensions, partial refunds, corrections, money without a return, six messages in German and English, calendar file |
 | Rights | Estimated rights when something breaks, with the source and the word "estimated" |
@@ -44,7 +44,7 @@ Forwarding emails, mailbox connection, households, price watching, payments, pag
 
 ## Checks
 
-372 unit tests, 130 database tests, 92 browser tests, types, lint, the search for unused code and the production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
+393 unit tests, 134 database tests, 100 browser tests (one of them, the assistant page, failed once on a page title read too early and passed four times after that), types, lint, the search for unused code and the production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
 
 Six independent reviews (product, design, texts, rules and law, code and security, data) led to this version, and a seventh checked the result. All its eleven findings are fixed.
 

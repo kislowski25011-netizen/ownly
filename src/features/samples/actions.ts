@@ -6,6 +6,7 @@ import type { PlainMessage } from "@/i18n/translate";
 import { databaseError, done, fail, type ActionResult } from "@/lib/action-result";
 import { addDays, addMonths } from "@/lib/dates";
 import { moneyInputValue } from "@/lib/money";
+import { photosOf, removeLostPhotos } from "@/features/orders/photos";
 import { textPdf } from "./pdf";
 
 type Sample = {
@@ -121,7 +122,14 @@ async function wipe(account: Account) {
         files.map((f) => f.id),
       );
   }
-  return account.db.from("orders").delete().eq("is_sample", true);
+  const { data: orders } = await account.db.from("orders").select("id").eq("is_sample", true);
+  const photos = await photosOf(
+    account.db,
+    (orders ?? []).map((o) => o.id),
+  );
+  const result = await account.db.from("orders").delete().eq("is_sample", true);
+  if (!result.error) await removeLostPhotos(account.db, photos);
+  return result;
 }
 
 /** Fills the account with clearly marked example records, using the same functions as real data. */

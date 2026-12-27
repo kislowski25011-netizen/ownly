@@ -22,8 +22,9 @@ const nextConfig: NextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
         ],
       },
-      // The folder has a number that changes with the pictures.
+      // These folders have a number that changes with the pictures.
       { source: "/film/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/objects/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       ...WITHOUT_PROXY.map((source) => ({
         source,
         headers: [

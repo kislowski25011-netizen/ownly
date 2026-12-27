@@ -33,7 +33,7 @@ const STORED: Item[] = [
     "Messages to shops:",
     "when you sent which kind of message to which address, and whether it worked. The text is not stored, it is in the copy in your mailbox.",
   ],
-  ["Files:", "the invoices and documents you upload."],
+  ["Files:", "the invoices, documents and product photos you upload."],
   ["Conversations:", "your questions to the assistant and its answers, until you delete them."],
   [
     "Usage counters:",

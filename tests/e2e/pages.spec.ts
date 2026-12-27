@@ -109,6 +109,10 @@ test.describe("phone", () => {
       .getByRole("link", { name: /^Order/ })
       .click();
     await page.waitForURL("**/orders/new");
+    // The form has its own bar at this place, and its way back.
+    await expect(bar).toBeHidden();
+    await page.getByRole("link", { name: "Cancel" }).click();
+    await page.waitForURL("**/orders");
     for (const [name, url] of [
       ["Deliveries", "tracking"],
       ["Documents", "documents"],

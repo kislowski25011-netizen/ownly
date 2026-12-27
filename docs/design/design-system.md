@@ -34,7 +34,7 @@ Rules that keep it honest:
 - For screen readers the drawing is hidden and a sentence says the same: what, until when, estimated or not.
 - Late is drawn backwards: the ring stands on the day that passed, red runs from there to today.
 
-**Two scales.** The *horizon* (overview, returns, small in the order list) shows five weeks for everybody: 7 days back, 28 ahead, today always at 20 %. So lines can be compared with each other. What ends later runs off the edge and has no point. The *lifeline* (order and return page) shows one purchase from the first to the last station. Each station has its own scale, because a warranty of two years would shrink a return window of 14 days to nothing.
+**Two scales.** The *horizon* (returns) shows five weeks for everybody: 7 days back, 28 ahead, today always at 20 %. So lines can be compared with each other. What ends later runs off the edge and has no point. The *lifeline* (order and return page) shows one purchase from the first to the last station. Each station has its own scale, because a warranty of two years would shrink a return window of 14 days to nothing.
 
 ## Colour
 
@@ -181,3 +181,23 @@ Lucide, 16 to 20 px, one line weight. In navigation and on buttons where they sp
 ## Theme
 
 Follows the device. Settings can fix light or dark. The choice is applied before the first paint, so nothing flashes.
+
+## The collection of orders
+
+Every purchase stands on a stage: the pale `--sunken` surface, 4:3, square on a large order page. On it is the person's own photo or up to three white models. The colour of the page comes only from the status and from photos.
+
+- Models are plaster white with exactly one dark part, light from the upper left. They stand for a kind of product and never carry a brand or a colour. The text for screen readers starts with "No photo yet".
+- A model turns once when it comes into view (1.05 s, 16 pictures) and then is a still. Without scripts, with reduced motion or on a slow line it simply stands there.
+- `src/features/orders/kind.ts` decides which model stands for a product. The category counts before the name.
+- The receipt is the one printed thing in the app. It comes out of its slot once when the page opens.
+
+Making the models again needs Python with `bpy` and `pillow`, no Blender window:
+
+```
+cd scripts/objects
+python scene.py all 1000 64 /tmp/still
+python scene.py all 320 20 /tmp/turn turn
+python pack.py /tmp/still /tmp/turn ../../public/objects/1
+```
+
+Browsers keep the pictures for a year. When they change, use a new folder number and change `FOLDER` in `stage.tsx`.

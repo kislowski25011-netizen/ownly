@@ -50,7 +50,7 @@ export function OrderFilterBar({
   const pathname = usePathname();
   const params = useSearchParams();
   const [pending, start] = useTransition();
-  const [open, setOpen] = useState(() => EXTRA.some((k) => params.get(k)));
+  const [open, setOpen] = useState(() => EXTRA.some((k) => k !== "sort" && params.get(k)));
   const [text, setText] = useState(params.get("q") ?? "");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const box = useRef<HTMLInputElement>(null);
@@ -77,8 +77,17 @@ export function OrderFilterBar({
     next.delete("page");
     if (next.toString() !== before) go();
   };
-  const active = EXTRA.filter((k) => params.get(k)).length;
+  const active = EXTRA.filter((k) => k !== "sort" && params.get(k)).length;
   const status = params.get("status") ?? "";
+
+  const sorts = (
+    <>
+      <option value="">{t("Newest first")}</option>
+      <option value="oldest">{t("Oldest first")}</option>
+      <option value="highest">{t("Highest price first")}</option>
+      <option value="lowest">{t("Lowest price first")}</option>
+    </>
+  );
 
   return (
     <div className="mb-5 grid gap-3" aria-busy={pending}>
@@ -100,6 +109,14 @@ export function OrderFilterBar({
             }}
           />
         </div>
+        <Select
+          aria-label={t("Sort")}
+          className="w-auto max-md:hidden"
+          value={params.get("sort") ?? ""}
+          onChange={(e) => update({ sort: e.target.value })}
+        >
+          {sorts}
+        </Select>
         <Button variant="secondary" aria-expanded={open} aria-controls="order-filters" onClick={() => setOpen(!open)}>
           <SlidersHorizontal aria-hidden />
           <span className="max-sm:sr-only">{t("Filters")}</span>
@@ -138,7 +155,7 @@ export function OrderFilterBar({
         ))}
       </div>
       {open && (
-        <div id="order-filters" className="grid animate-rise items-end gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div id="order-filters" className="grid animate-rise items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label={t("Shop")}>
             {(p) => (
               <Select
@@ -177,15 +194,15 @@ export function OrderFilterBar({
           <Field label={t("Ordered until")}>
             {(p) => <DateFilter {...p} value={params.get("to") ?? ""} onValue={(date) => update({ to: date })} />}
           </Field>
-          <Field label={t("Sort")}>
-            {(p) => (
-              <Select {...p} value={params.get("sort") ?? ""} onChange={(e) => update({ sort: e.target.value })}>
-                <option value="">{t("Newest first")}</option>
-                <option value="oldest">{t("Oldest first")}</option>
-                <option value="highest">{t("Highest price first")}</option>
-              </Select>
-            )}
-          </Field>
+          <div className="md:hidden">
+            <Field label={t("Sort")}>
+              {(p) => (
+                <Select {...p} value={params.get("sort") ?? ""} onChange={(e) => update({ sort: e.target.value })}>
+                  {sorts}
+                </Select>
+              )}
+            </Field>
+          </div>
         </div>
       )}
       {(active > 0 || status || params.get("q")) && (
@@ -197,7 +214,9 @@ export function OrderFilterBar({
             onClick={() => {
               setText("");
               clearTimeout(timer.current);
-              wanted.current = new URLSearchParams();
+              // How the list looks is no filter.
+              const view = wanted.current.get("view");
+              wanted.current = new URLSearchParams(view ? { view } : {});
               go();
             }}
           >

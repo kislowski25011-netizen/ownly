@@ -36,7 +36,21 @@ export function PageSkeleton() {
           </div>
           <Skeleton className="mt-56 h-96 rounded-lg lg:mt-0 lg:h-72" />
         </div>
-      ) : area === "orders" || area === "documents" ? (
+      ) : area === "orders" ? (
+        <>
+          <Heading />
+          <Skeleton className="mt-6 h-10 max-w-md sm:mt-8" />
+          <div className="mt-24 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] sm:gap-x-6 sm:gap-y-10">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i}>
+                <Skeleton className="aspect-4/3 rounded-lg" />
+                <Skeleton className="mt-4 h-4 w-3/5" />
+                <Skeleton className="mt-3 h-3 w-2/5" />
+              </div>
+            ))}
+          </div>
+        </>
+      ) : area === "documents" ? (
         <>
           <Heading />
           <Skeleton className="mt-6 h-10 max-w-md sm:mt-8" />

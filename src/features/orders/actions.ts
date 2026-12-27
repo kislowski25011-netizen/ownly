@@ -7,6 +7,7 @@ import { databaseError, done, fail, invalid, type ActionResult } from "@/lib/act
 import { requireUser } from "@/lib/supabase/server";
 import { uuid } from "@/lib/validation";
 import { normalizeTrackingNumber } from "@/features/tracking/carriers";
+import { photosOf, removeLostPhotos } from "./photos";
 import { orderInput, type OrderInput } from "./schema";
 
 export async function saveOrder(
@@ -37,6 +38,7 @@ export async function saveOrder(
       });
   }
 
+  const photos = id ? await photosOf(db, [id]) : [];
   const { data: orderId, error } = await db.rpc("save_order", {
     p_order: {
       retailer_name: o.retailerName,
@@ -67,6 +69,8 @@ export async function saveOrder(
     p_id: id ?? earlier?.id,
   });
   if (error) return databaseError(error, "The order could not be saved. Try again.");
+
+  await removeLostPhotos(db, photos);
 
   // The order itself is safe at this point. Problems with extras are reported without losing it.
   const warnings: Message[] = [];
@@ -102,9 +106,11 @@ export async function saveOrder(
 export async function deleteOrder(id: string): Promise<ActionResult> {
   const { db } = await requireUser();
   if (!uuid.safeParse(id).success) return fail("This record no longer exists.");
+  const photos = await photosOf(db, [id]);
   const { error, count } = await db.from("orders").delete({ count: "exact" }).eq("id", id);
   if (error) return databaseError(error, "The order could not be deleted. Try again.");
   if (!count) return fail("This record no longer exists.");
+  await removeLostPhotos(db, photos);
   revalidatePath("/", "layout");
   return done(undefined);
 }

@@ -745,7 +745,8 @@ export const base = {
     "Die Datei wird endgültig entfernt. Die zugehörige Bestellung bleibt.",
   "The invoice": "Die Rechnung",
   "The invoice date could not be read reliably.": "Das Rechnungsdatum war nicht sicher lesbar.",
-  "the invoices and documents you upload.": "die Rechnungen und Dokumente, die du hochlädst.",
+  "the invoices, documents and product photos you upload.":
+    "die Rechnungen, Dokumente und Produktfotos, die du hochlädst.",
   "The last attempt could not read this file.": "Beim letzten Versuch war diese Datei nicht lesbar.",
   "The note could not be saved. Try again.": "Die Notiz konnte nicht gespeichert werden. Versuch es noch einmal.",
   "The notice could not be dismissed.": "Der Hinweis konnte nicht ausgeblendet werden.",

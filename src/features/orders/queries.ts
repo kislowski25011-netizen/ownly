@@ -11,17 +11,19 @@ import {
 import { piecesGoingBack } from "@/features/returns/pieces";
 import { statutoryEstimate } from "@/features/returns/rights";
 import type { ShipmentStatus } from "@/features/tracking/carriers";
+import { productKind } from "./kind";
+import { photoUrl } from "./photos";
 import type { OrderStatus } from "./status";
 
 const SUMMARY = `
   id, order_number, status, ordered_on, ordered_on_known, delivered_on, kept_on, bought_from_business, currency, shipping_minor, discount_minor, total_minor,
-  return_deadline, notes, source, is_sample, created_at,
+  return_deadline, notes, source, is_sample, created_at, updated_at,
   retailer:retailers (id, user_id, name, website, return_window_days, return_window_basis, return_policy_url, policy_source, policy_checked_on, policy_note, sellers,
     special:retailer_special_periods (counted_on, from_on, to_on, until_on, days)),
-  items:order_items (id, position, name, quantity, unit_price_minor, price_known, category_id, category:spending_categories (slug)),
-  shipments (id, carrier, tracking_number, status, status_source, estimated_delivery_on, last_synced_at, events:shipment_events (id, status, description, location, occurred_at, source)),
-  returns (id, status, created_at, declared_on, shipped_on, asked_on, items:return_items!return_items_return_id_user_id_fkey (order_item_id, quantity)),
-  refunds (id, return_id, status, expected_minor, received_minor, received_on, note),
+  items:order_items (id, position, name, quantity, unit_price_minor, price_known, photo_path, category_id, category:spending_categories (slug)),
+  shipments (id, carrier, tracking_number, status, status_source, estimated_delivery_on, last_synced_at, updated_at, events:shipment_events (id, status, description, location, occurred_at, source)),
+  returns (id, status, created_at, declared_on, shipped_on, asked_on, updated_at, items:return_items!return_items_return_id_user_id_fkey (order_item_id, quantity)),
+  refunds (id, return_id, status, expected_minor, received_minor, received_on, note, updated_at),
   warranties (id, order_item_id, kind, provider, starts_on, ends_on, notes),
   documents (id, title, kind, created_at)
 ` as const;
@@ -55,6 +57,9 @@ export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country
       unitPriceMinor: i.price_known ? i.unit_price_minor : null,
       categoryId: i.category_id,
       categorySlug: i.category?.slug ?? null,
+      kind: productKind(i.name, i.category?.slug ?? null),
+      /** The person's own photo, or null. */
+      photo: photoUrl(i.id, i.photo_path),
       /** Pieces that are not in a return. */
       openQuantity: Math.max(0, i.quantity - (goingBack[i.id] ?? 0)),
       refundedQuantity: refunded[i.id] ?? 0,
@@ -106,6 +111,12 @@ export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country
     notes: row.notes,
     source: row.source,
     isSample: row.is_sample,
+    /** The last time anything about it was saved: the order, a parcel, a return, money or a document. */
+    updatedAt: [
+      row.updated_at,
+      ...[row.shipments, row.returns, row.refunds].flatMap((rows) => rows.map((r) => r.updated_at)),
+      ...row.documents.map((d) => d.created_at),
+    ].reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a)),
     retailer,
     items,
     title:
@@ -174,7 +185,7 @@ export type OrderFilters = {
   category?: string;
   from?: string;
   to?: string;
-  sort?: "newest" | "oldest" | "highest";
+  sort?: "newest" | "oldest" | "highest" | "lowest";
   page?: number;
   pageSize?: number;
 };

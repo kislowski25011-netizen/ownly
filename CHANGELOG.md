@@ -4,6 +4,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 
 ## Unreleased
 
+### Stage 3, the orders, 27 and 28 December 2026
+
+**Added**
+- A picture for every order: your own photo, or a white model of the kind of product that turns into place once
+- Own photos of products, only for the owner, also in the export
+- Pictures or list, and a visible choice for sorting, also from the lowest price
+- Order number in the list, copied with one click, and the invoice one click away
+- On the order page: invoice, delivery, return and refund at a glance with the way on, a printed receipt with the products, the time of the last change
+
+**Changed**
+- The name of the product comes first, the shop below it
+- The object travels from the list to the order page and back
+- The order form on a phone has one bar at the bottom instead of two
+
 ### Messages to shops, 27 December 2026
 
 **Added**

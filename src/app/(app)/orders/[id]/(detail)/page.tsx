@@ -2,20 +2,21 @@ import { getT, titled } from "@/i18n/server";
 import { ExternalLink, FileText } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SampleTag, Tag } from "@/components/ui/feedback";
+import { SampleTag } from "@/components/ui/feedback";
 import { Lifeline, LifelineMorph } from "@/components/ui/lifeline";
-import { Facts, PageHeader, rowStyle, Section } from "@/components/ui/page";
+import { rowStyle, Section } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
 import { UploadButton } from "@/features/documents/components/upload";
 import { DOCUMENT_LABELS, WARRANTY_LABELS, type DocumentKind, type WarrantyKind } from "@/features/documents/kinds";
+import { AtAGlance } from "@/features/orders/components/at-a-glance";
+import { CopyNumber } from "@/features/orders/components/copy-number";
+import { PhotoButton } from "@/features/orders/components/photo-button";
+import { Receipt } from "@/features/orders/components/receipt";
+import { ObjectMorph, Stage } from "@/features/orders/components/stage";
+import { shownOf } from "@/features/orders/components/order-tile";
+import { orderGlance } from "@/features/orders/glance";
 import { OrderAnswer } from "@/features/orders/components/answer";
-import {
-  AddCredit,
-  AddWarranty,
-  OrderMenu,
-  RemoveCredit,
-  RemoveWarranty,
-} from "@/features/orders/components/order-actions";
+import { AddWarranty, OrderMenu, RemoveWarranty } from "@/features/orders/components/order-actions";
 import { PolicySource } from "@/features/orders/components/policy-source";
 import { LegalRights } from "@/features/orders/components/rights";
 import { ShopDialog } from "@/features/orders/components/shop-dialog";
@@ -29,7 +30,7 @@ import { arrivalDay } from "@/features/tracking/arrival";
 import { carrierName } from "@/features/tracking/carriers";
 import { AddParcel, Parcel } from "@/features/tracking/components/parcel";
 import { toParcelView } from "@/features/tracking/view";
-import { formatDay } from "@/lib/format";
+import { formatDateTime, formatDay } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { uuid } from "@/lib/validation";
@@ -49,8 +50,6 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
   const names = new Map(categories.map((c) => [c.id, c.name]));
   const w = order.returnWindow;
   const start = order.deliveredOn ?? order.orderedOn;
-  const back = order.refunds.reduce((sum, r) => sum + r.receivedMinor, 0);
-  const credits = order.refunds.filter((r) => r.returnId === null);
   // The day came from the carrier when its own report of the last parcel names the same day.
   const carrier =
     order.deliveredOn &&
@@ -62,130 +61,86 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
     ) === order.deliveredOn
       ? order.shipments[0]!.carrier
       : null;
+  const stages = buildLifeline(order, account);
   const link = "underline decoration-line underline-offset-4 hover:decoration-current";
 
   return (
     <>
-      <PageHeader
-        title={order.title}
-        description={
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {[
-              order.retailer.name,
-              money(order.totalMinor),
-              order.orderedOnKnown ? t("ordered on {date}", { date: day(order.orderedOn) }) : t("order date not given"),
-            ].join(", ")}
-            {order.isSample && <SampleTag />}
-          </span>
-        }
-        menu={<OrderMenu id={order.id} title={order.title} />}
-      />
-      <OrderAnswer order={order} account={account} />
+      <div className="mb-10 grid gap-x-12 gap-y-6 lg:mb-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)] lg:items-start">
+        <div className="min-w-0">
+          <ObjectMorph orderId={order.id} size="large">
+            <Stage {...shownOf(order)} orderId={order.id} large />
+          </ObjectMorph>
+          {order.items.length === 1 ? (
+            <div className="mt-3 flex min-h-9 items-center justify-between gap-4 text-sm text-muted">
+              <span>{order.items[0]!.photo ? t("Your photo") : t("White model, not a photo of your product")}</span>
+              <PhotoButton item={order.items[0]!} label={order.items[0]!.photo ? "Change photo" : "Add photo"} />
+            </div>
+          ) : (
+            <p className="mt-3 text-sm text-muted">
+              {t("{n} products", { n: order.items.length })}. {t("You can add photos beside each product below.")}
+            </p>
+          )}
+        </div>
+        <div className="min-w-0">
+          <div className="flex items-start justify-between gap-4">
+            <p className="flex min-h-10 flex-wrap items-center gap-2 text-muted">
+              {order.retailer.name}
+              {order.isSample && <SampleTag />}
+            </p>
+            <OrderMenu id={order.id} title={order.title} />
+          </div>
+          <h1 className="text-2xl break-words lg:text-[2rem] lg:leading-[2.375rem]">{order.title}</h1>
+          <p className="mt-2 text-xl font-semibold">{money(order.totalMinor)}</p>
+          <dl className="mt-4 mb-7 grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-6 text-sm [&>dd]:min-h-7 [&>dd]:content-center [&>dt]:text-muted">
+            <dt>{t("Order no.")}</dt>
+            <dd>
+              {order.orderNumber ? (
+                <CopyNumber number={order.orderNumber} />
+              ) : (
+                <Link href={`/orders/${order.id}/edit`} className={link}>
+                  {t("Add order number")}
+                </Link>
+              )}
+            </dd>
+            <dt>{t("Ordered")}</dt>
+            <dd>{order.orderedOnKnown ? day(order.orderedOn) : t("Date not given")}</dd>
+            {order.deliveredOn && (
+              <>
+                <dt>{t("Delivered")}</dt>
+                <dd>
+                  {carrier
+                    ? t("{date}, according to {carrier}", {
+                        date: day(order.deliveredOn),
+                        carrier: t.known(carrierName(carrier)),
+                      })
+                    : day(order.deliveredOn)}
+                </dd>
+              </>
+            )}
+            <dt>{t("Last change")}</dt>
+            <dd>{formatDateTime(order.updatedAt, account.timezone, account.locale)}</dd>
+          </dl>
+          <OrderAnswer order={order} account={account} />
+        </div>
+      </div>
+
+      <AtAGlance items={orderGlance(order, stages, account)} orderId={order.id} />
+
       <div className="mb-10 sm:mb-12">
         <LifelineMorph orderId={order.id} size="large">
-          <Lifeline label={t("Timeline of this purchase")} stages={buildLifeline(order, account)} />
+          <Lifeline label={t("Timeline of this purchase")} stages={stages} />
         </LifelineMorph>
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-16">
+      <div className="grid gap-10 lg:grid-cols-[23rem_minmax(0,1fr)] lg:gap-16">
+        <Receipt order={order} names={names} account={account} />
         <div className="grid min-w-0 content-start gap-10">
-          <Section title={t("Products")}>
-            <ul className="divide-y">
-              {order.items.map((i) => (
-                <li key={i.id} className="flex items-baseline justify-between gap-4 py-3 first:pt-0">
-                  <span className="min-w-0">
-                    <span className="break-words">{i.name}</span>
-                    <span className="block text-sm text-muted">
-                      {[
-                        i.quantity > 1
-                          ? i.unitPriceMinor === null
-                            ? t("{n} pieces", { n: i.quantity })
-                            : t("{n} pieces, {price} each", { n: i.quantity, price: money(i.unitPriceMinor) })
-                          : null,
-                        names.get(i.categoryId ?? ""),
-                      ]
-                        .filter(Boolean)
-                        .join(", ")}
-                    </span>
-                    {i.openQuantity < i.quantity && (
-                      <Tag className="mt-1">
-                        {i.refundedQuantity >= i.quantity
-                          ? t("Refunded")
-                          : i.openQuantity === 0
-                            ? t("In a return")
-                            : t("{n} of {total} in a return", { n: i.quantity - i.openQuantity, total: i.quantity })}
-                      </Tag>
-                    )}
-                  </span>
-                  {i.unitPriceMinor === null ? (
-                    <span className="text-sm text-muted">{t("Price not given")}</span>
-                  ) : (
-                    <span>{money(i.quantity * i.unitPriceMinor)}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <dl className="grid gap-1 border-t py-3 text-sm">
-              {order.shippingMinor > 0 && (
-                <div className="flex justify-between text-muted">
-                  <dt>{t("Shipping")}</dt>
-                  <dd>{money(order.shippingMinor)}</dd>
-                </div>
-              )}
-              {order.discountMinor > 0 && (
-                <div className="flex justify-between text-muted">
-                  <dt>{t("Discount")}</dt>
-                  <dd>-{money(order.discountMinor)}</dd>
-                </div>
-              )}
-              <div className="flex justify-between text-base font-medium">
-                <dt>{t("You paid")}</dt>
-                <dd>{money(order.totalMinor)}</dd>
-              </div>
-              {order.refunds
-                .filter((r) => r.returnId !== null && r.receivedMinor > 0)
-                .map((r) => (
-                  <div key={r.id} className="flex justify-between text-muted">
-                    <dt>{t("Refund")}</dt>
-                    <dd>-{money(r.receivedMinor)}</dd>
-                  </div>
-                ))}
-              {credits.map((r) => {
-                const name = t.known(r.note ?? "Credit from the shop");
-                return (
-                  <div key={r.id} className="flex items-center justify-between gap-3 text-muted">
-                    <dt>
-                      {name}
-                      {r.receivedOn && `, ${day(r.receivedOn)}`}
-                    </dt>
-                    <dd className="flex items-center gap-1">
-                      -{money(r.receivedMinor)} <RemoveCredit id={r.id} name={name} />
-                    </dd>
-                  </div>
-                );
-              })}
-              {back > 0 && (
-                <div className="flex justify-between font-medium">
-                  <dt>{t("After refunds")}</dt>
-                  <dd>{money(Math.max(0, order.totalMinor - back))}</dd>
-                </div>
-              )}
-            </dl>
-            {order.status !== "cancelled" && (
-              <div className="-ml-3">
-                <AddCredit
-                  variant="quiet"
-                  orderId={order.id}
-                  today={account.today}
-                  currency={order.currency}
-                  locale={account.locale}
-                  paidMinor={Math.max(0, order.totalMinor - back)}
-                />
-              </div>
-            )}
-          </Section>
-
-          <Section title={t("Delivery")} action={order.status !== "cancelled" && <AddParcel orderId={order.id} />}>
+          <Section
+            id="delivery"
+            title={t("Delivery")}
+            action={order.status !== "cancelled" && <AddParcel orderId={order.id} />}
+          >
             {order.shipments.length ? (
               <ul className="divide-y">
                 {order.shipments.map((s) => (
@@ -283,9 +238,6 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
               <p className="mt-3 max-w-prose text-sm text-muted first:mt-0">{t("No guarantee added yet.")}</p>
             )}
           </Section>
-        </div>
-
-        <aside aria-label={t("Details")} className="grid min-w-0 content-start gap-10 md:grid-cols-2 lg:grid-cols-1">
           <section>
             <h2 className="mb-3 flex min-h-9 items-center text-lg">{t("Documents")}</h2>
             {order.documents.length > 0 && (
@@ -312,7 +264,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
               small
             />
           </section>
-          <section>
+          <section id="return-window" className="scroll-mt-6">
             <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
               <h2 className="text-lg">{t("Return window")}</h2>
               {!order.isSample && <ShopDialog key={order.retailer.id} shop={order.retailer} />}
@@ -338,48 +290,26 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
               </>
             )}
           </section>
-          <section>
-            <h2 className="mb-3 flex min-h-9 items-center text-lg">{t("Details")}</h2>
-            <Facts
-              items={[
-                [t("Order no."), order.orderNumber ?? t("Not saved")],
-                [t("Ordered"), order.orderedOnKnown ? day(order.orderedOn) : t("Date not given")],
-                ...(order.deliveredOn
-                  ? [
-                      [
-                        t("Delivered"),
-                        carrier
-                          ? t("{date}, according to {carrier}", {
-                              date: day(order.deliveredOn),
-                              carrier: t.known(carrierName(carrier)),
-                            })
-                          : day(order.deliveredOn),
-                      ] as [string, string],
-                    ]
-                  : []),
-              ]}
-            />
-            {order.retailer.website && !order.isSample && (
-              <p className="mt-3 text-sm">
-                <a
-                  href={`https://${order.retailer.website}`}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className={`inline-flex items-center gap-1.5 ${link}`}
-                >
-                  {order.retailer.website}
-                  <ExternalLink aria-hidden className="size-3.5" />
-                </a>
-              </p>
-            )}
-          </section>
+          {order.retailer.website && !order.isSample && (
+            <p className="text-sm">
+              <a
+                href={`https://${order.retailer.website}`}
+                target="_blank"
+                rel="noreferrer noopener"
+                className={`inline-flex min-h-6 items-center gap-1.5 ${link}`}
+              >
+                {order.retailer.website}
+                <ExternalLink aria-hidden className="size-3.5" />
+              </a>
+            </p>
+          )}
           {order.notes && (
             <section>
               <h2 className="mb-3 flex min-h-9 items-center text-lg">{t("Notes")}</h2>
               <p className="text-sm break-words whitespace-pre-wrap">{order.notes}</p>
             </section>
           )}
-        </aside>
+        </div>
       </div>
     </>
   );

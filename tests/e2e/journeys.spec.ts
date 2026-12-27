@@ -61,7 +61,7 @@ test("from signup to a refunded return", async ({ page }) => {
   await test.step("send one product back", async () => {
     await page.goto(order);
     await page.getByRole("link", { name: "Start return" }).click();
-    await page.getByLabel(/Linen shirt/).check();
+    await page.getByRole("checkbox", { name: /Linen shirt/ }).check();
     await expect(page.getByLabel("Refund you expect")).toHaveValue("49,95");
     await page.getByRole("button", { name: "Start return" }).click();
     await page.waitForURL(/returns\/[0-9a-f-]{36}$/);

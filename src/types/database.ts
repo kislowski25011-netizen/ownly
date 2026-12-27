@@ -141,14 +141,14 @@ isOneToOne: false
                   ]
                 },"order_items": {
                   Row: {
-                    "category_id": string | null,"id": string,"name": string,"order_id": string,"position": number,"price_known": boolean,"quantity": number,"unit_price_minor": number,"user_id": string
+                    "category_id": string | null,"id": string,"name": string,"order_id": string,"photo_path": string | null,"position": number,"price_known": boolean,"quantity": number,"unit_price_minor": number,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category_id"?: string | null,"id"?: string,"name": string,"order_id": string,"position"?: number,"price_known"?: boolean,"quantity"?: number,"unit_price_minor"?: number,"user_id"?: string
+                    "category_id"?: string | null,"id"?: string,"name": string,"order_id": string,"photo_path"?: string | null,"position"?: number,"price_known"?: boolean,"quantity"?: number,"unit_price_minor"?: number,"user_id"?: string
                   }
                   Update: {
-                    "category_id"?: string | null,"id"?: string,"name"?: string,"order_id"?: string,"position"?: number,"price_known"?: boolean,"quantity"?: number,"unit_price_minor"?: number,"user_id"?: string
+                    "category_id"?: string | null,"id"?: string,"name"?: string,"order_id"?: string,"photo_path"?: string | null,"position"?: number,"price_known"?: boolean,"quantity"?: number,"unit_price_minor"?: number,"user_id"?: string
                   }
                   Relationships: [
                     {

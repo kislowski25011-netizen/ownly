@@ -99,7 +99,7 @@ test("a period from the shop's own page shows its source, its exceptions and an 
   await page.getByLabel("You paid").fill("99,90");
   await page.getByRole("button", { name: "Add order" }).last().click();
   await page.waitForURL(/orders\/[0-9a-f-]{36}$/);
-  const details = page.getByRole("complementary", { name: "Details" });
+  const details = page.locator("#return-window");
   await expect(details).toContainText(/(Until|Ended) 12 Jan( 2027)? \(estimated\)/);
   // Where the deadline comes from stands with the answer to "What can I do now?".
   const answer = page.getByRole("region", { name: "What can I do now?" });
@@ -148,7 +148,7 @@ test.describe("sample account", () => {
     expect(errors).toEqual([]);
   });
 
-  test("the line of an order travels to its page", async ({ page }) => {
+  test("what was bought travels to the page of its order", async ({ page }) => {
     await page.addInitScript(() => {
       const start = document.startViewTransition.bind(document);
       document.startViewTransition = ((options) => {
@@ -156,7 +156,7 @@ test.describe("sample account", () => {
         void transition.ready.then(() => {
           for (const a of document.getAnimations()) {
             const part = (a.effect as KeyframeEffect).pseudoElement;
-            if (part?.includes("lifeline")) document.documentElement.dataset.moved = part;
+            if (part?.includes("group(object-")) document.documentElement.dataset.moved = part;
           }
         });
         return transition;
@@ -165,6 +165,6 @@ test.describe("sample account", () => {
     await page.goto("/orders");
     await page.locator('main a[href^="/orders/"]:not([href$="/new"])').first().click();
     await page.waitForURL(/orders\/[0-9a-f-]{36}$/);
-    await expect(page.locator("html")).toHaveAttribute("data-moved", /view-transition-group\(lifeline-/);
+    await expect(page.locator("html")).toHaveAttribute("data-moved", /view-transition-group\(object-/);
   });
 });

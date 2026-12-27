@@ -197,7 +197,8 @@ export function Shell({
 
       <nav
         aria-label={t("Main")}
-        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-md grid-cols-5 rounded-xl bg-surface/90 p-1 shadow-float backdrop-blur-lg lg:hidden [@media(height<25rem)]:static [@media(height<25rem)]:mb-3"
+        // A long form keeps its own button at this place. Two bars above each other hid what was being filled in.
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-md grid-cols-5 rounded-xl bg-surface/90 p-1 shadow-float backdrop-blur-lg lg:hidden [@media(height<25rem)]:static [@media(height<25rem)]:mb-3 [html:has(#main_[data-form-bar])_&]:hidden"
       >
         <span
           aria-hidden

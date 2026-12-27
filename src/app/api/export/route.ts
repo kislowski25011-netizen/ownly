@@ -1,4 +1,4 @@
-import { archiveNames, zipStream, type ArchiveEntry } from "@/features/export/archive";
+import { archiveNames, photoName, zipStream, type ArchiveEntry } from "@/features/export/archive";
 import { exportItem, exportOrder } from "@/features/export/records";
 import { requireUser } from "@/lib/supabase/server";
 import type { Tables } from "@/types/database";
@@ -82,6 +82,13 @@ export async function GET() {
         bytes > MAX_FILE_BYTES ? { data: null } : await db.storage.from("documents").download(document.storage_path);
       // One lost file must not cost the person all the others.
       if (data) yield { name, data: new Uint8Array(await data.arrayBuffer()), at: new Date(document.created_at) };
+      else missing.push(name);
+    }
+    for (const item of result.order_items as Tables<"order_items">[]) {
+      if (!item.photo_path) continue;
+      const name = photoName(item.photo_path);
+      const { data } = await db.storage.from("documents").download(item.photo_path);
+      if (data) yield { name, data: new Uint8Array(await data.arrayBuffer()), at: now };
       else missing.push(name);
     }
     if (missing.length > 0) {

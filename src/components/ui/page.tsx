@@ -30,18 +30,21 @@ export function PageHeader({
 export const rowStyle = "-mx-3 rounded-md px-3 transition-colors hover:bg-sunken focus-visible:-outline-offset-2";
 
 export function Section({
+  id,
   title,
   action,
   children,
   className,
 }: {
+  /** Where a link on the same page leads. */
+  id?: string;
   title: ReactNode;
   action?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <section className={cn("min-w-0", className)}>
+    <section id={id} className={cn("min-w-0 scroll-mt-6", className)}>
       <div className="mb-3 flex min-h-9 items-center justify-between gap-4">
         <h2 className="text-lg">{title}</h2>
         {action}
