@@ -164,7 +164,7 @@ export default async function OverviewPage() {
                             o.returnWindow.state === "due_soon" ? "font-medium text-warning" : "text-muted",
                           )}
                         >
-                          {formatDay(o.returnWindow.deadline!, account.locale)}
+                          {formatDay(o.returnWindow.deadline!, account.locale, account.today)}
                           {o.returnWindow.estimated && ` ${t("(est.)")}`}
                         </span>
                       </Link>

@@ -113,6 +113,9 @@ const noticeOrder = (change: Partial<NoticeInput["orders"][number]> = {}): Notic
   status: "delivered",
   retailer: { name: "Shop" },
   orderedOn: "2026-06-01",
+  openPieces: 1,
+  keptOn: null,
+  withdrawalUntil: null,
   returns: [],
   shipments: [],
   refunds: [],
@@ -125,6 +128,15 @@ const noticeOrder = (change: Partial<NoticeInput["orders"][number]> = {}): Notic
     estimated: true,
     explanation: "",
   },
+  ...change,
+});
+const sentBack = (change: Partial<NoticeInput["returns"][number]> = {}): NoticeInput["returns"][number] => ({
+  id: "r",
+  status: "shipped",
+  declaredOn: null,
+  shippedOn: null,
+  askedOn: null,
+  order: { retailer: "Shop" },
   ...change,
 });
 const notices = (change: Partial<NoticeInput>) =>
@@ -141,31 +153,102 @@ const notices = (change: Partial<NoticeInput>) =>
   });
 
 describe("notices", () => {
-  it("warns about a deadline, and stops once a return exists", () => {
+  it("warns about a deadline, and stops once everything is in a return or the person keeps it", () => {
     expect(notices({ orders: [noticeOrder()] })).toMatchObject([
       { kind: "return_deadline", urgency: "high", detail: "Shop, 2026-06-12 (estimated)" },
     ]);
-    expect(notices({ orders: [noticeOrder({ returns: [{ id: "r", status: "shipped" }] })] })).toEqual([]);
+    const returns = [{ id: "r", status: "shipped" as const }];
+    expect(notices({ orders: [noticeOrder({ returns, openPieces: 0 })] })).toEqual([]);
+    expect(notices({ orders: [noticeOrder({ keptOn: "2026-06-09" })] })).toEqual([]);
+    expect(notices({ orders: [noticeOrder({ returns })] })[0]!.title).toBe(
+      "Rest of your Shop order: return window ends in 2 days",
+    );
   });
   it("asks about a refund only after two weeks", () => {
     const at = (shippedOn: string) =>
       notices({
         orders: [
           noticeOrder({
+            openPieces: 0,
             returns: [{ id: "r", status: "shipped" }],
-            refunds: [{ returnId: "r", status: "pending", expectedMinor: 4995 }],
+            refunds: [{ returnId: "r", status: "pending", expectedMinor: 4995, receivedMinor: 0 }],
           }),
         ],
-        returns: [{ id: "r", status: "shipped", shippedOn, order: { retailer: "Shop" } }],
+        returns: [sentBack({ shippedOn })],
       });
     expect(at("2026-05-27")).toEqual([]);
     expect(at("2026-05-26")[0]).toMatchObject({ kind: "refund", title: "49.95 EUR from Shop is still open" });
   });
-  it("reports late and problem parcels, but not delivered ones", () => {
-    const parcel = (status: string) =>
+  it("speaks up again two weeks after the person asked, or at once when less arrived", () => {
+    const at = (change: Partial<NoticeInput["returns"][number]>, receivedMinor = 0) =>
       notices({
         orders: [
           noticeOrder({
+            openPieces: 0,
+            returns: [{ id: "r", status: "shipped" }],
+            refunds: [{ returnId: "r", status: "pending", expectedMinor: 5000, receivedMinor }],
+          }),
+        ],
+        returns: [sentBack({ shippedOn: "2026-05-01", ...change })],
+      });
+    expect(at({ askedOn: "2026-05-27" })).toEqual([]);
+    expect(at({ askedOn: "2026-05-26" })[0]!.key).toBe("refund:r@2026-05-26:2");
+    expect(at({ shippedOn: "2026-06-08" }, 4000)[0]!.title).toBe("10 EUR from Shop is still open");
+  });
+  it("asks about orders that never arrived, but not when the order date is only a stand-in", () => {
+    const at = (orderedOn: string, orderedOnKnown = true) =>
+      notices({
+        orders: [
+          noticeOrder({
+            status: "ordered",
+            orderedOn,
+            orderedOnKnown,
+            returnWindow: { ...noticeOrder().returnWindow, state: "waiting" },
+          }),
+        ],
+      }).map((n) => n.title);
+    expect(at("2026-05-27")).toEqual([]);
+    expect(at("2026-05-26")).toEqual(["Has Shirt arrived? It was ordered 15 days ago"]);
+    expect(at("2026-05-10")).toEqual(["Shirt has not arrived after 31 days"]);
+    expect(at("2026-05-10", false)).toEqual([]);
+  });
+  it("asks whether that was all once every parcel is delivered", () => {
+    const parcels = (...statuses: string[]) =>
+      notices({
+        orders: [
+          noticeOrder({
+            status: "shipped",
+            returnWindow: { ...noticeOrder().returnWindow, state: "waiting" },
+            shipments: statuses.map((status, i) => ({ id: `s${i}`, status, estimatedOn: null })),
+          }),
+        ],
+      }).map((n) => n.title);
+    expect(parcels("delivered", "delivered")).toEqual(["Has everything from Shop arrived?"]);
+    expect(parcels("delivered", "in_transit")).toEqual([]);
+  });
+  it("says that a withdrawal has to be declared, not just sent", () => {
+    const window = { ...noticeOrder().returnWindow, basis: "withdrawal" as const };
+    const at = (declaredOn: string | null) =>
+      notices({
+        orders: [
+          noticeOrder({
+            openPieces: 0,
+            returnWindow: window,
+            withdrawalUntil: "2026-06-12",
+            returns: [{ id: "r", status: "initiated" }],
+          }),
+        ],
+        returns: [sentBack({ status: "initiated", declaredOn })],
+      })[0];
+    expect(at(null)).toMatchObject({ title: "Tell Shop that you are withdrawing", date: "2026-06-12" });
+    expect(at("2026-06-08")).toMatchObject({ title: "Send your return to Shop", date: "2026-06-22" });
+  });
+  it("reports late and problem parcels, but not delivered ones", () => {
+    const parcel = (status: string, order = "shipped") =>
+      notices({
+        orders: [
+          noticeOrder({
+            status: order,
             returnWindow: { ...noticeOrder().returnWindow, state: "waiting" },
             shipments: [{ id: "s", status, estimatedOn: "2026-06-08" }],
           }),
@@ -173,7 +256,9 @@ describe("notices", () => {
       });
     expect(parcel("in_transit")[0].title).toContain("2 days past");
     expect(parcel("problem")[0].urgency).toBe("high");
-    expect(parcel("delivered")).toEqual([]);
+    // All parcels are there: that is a question, not a late delivery. Once answered, it is quiet.
+    expect(parcel("delivered").map((n) => n.title)).toEqual(["Has everything from Shop arrived?"]);
+    expect(parcel("in_transit", "delivered")).toEqual([]);
   });
 });
 

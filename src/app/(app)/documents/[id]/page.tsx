@@ -33,7 +33,7 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
   const read = document.extractionStatus === "extracted" ? (document.extracted as Extracted) : null;
   const options = orders.map((o) => ({
     id: o.id,
-    label: `${o.retailer.name}: ${o.title} (${formatDay(o.orderedOn, account.locale)})`,
+    label: `${o.retailer.name}: ${o.title} (${formatDay(o.orderedOn, account.locale, account.today)})`,
     items: o.items.map((i) => ({ id: i.id, name: i.name })),
   }));
   if (document.order && !options.some((o) => o.id === document.order!.id))

@@ -73,8 +73,16 @@ export function ConfirmButton({
   action,
   onDone,
   success,
+  open: shown,
+  onOpenChange,
+  returnFocus,
 }: {
-  trigger: ReactNode;
+  /** Left out when something else opens it, such as a menu entry. */
+  trigger?: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Where the keyboard goes on after closing when there is no trigger. */
+  returnFocus?: () => void;
   title: string;
   description: string;
   confirm: string;
@@ -83,14 +91,26 @@ export function ConfirmButton({
   success?: PlainMessage;
 }) {
   const t = useT();
-  const [open, setOpen] = useState(false);
+  const [own, setOwn] = useState(false);
+  const open = shown ?? own;
+  const setOpen = (next: boolean) => {
+    setOwn(next);
+    onOpenChange?.(next);
+  };
   const { run, pending, error } = useAction();
   return (
     <Alert.Root open={open} onOpenChange={setOpen}>
-      <Alert.Trigger asChild>{trigger}</Alert.Trigger>
+      {trigger && <Alert.Trigger asChild>{trigger}</Alert.Trigger>}
       <Alert.Portal>
         <Alert.Overlay className={overlay} />
-        <Alert.Content className={panel}>
+        <Alert.Content
+          className={panel}
+          onCloseAutoFocus={(e) => {
+            if (!returnFocus) return;
+            e.preventDefault();
+            returnFocus();
+          }}
+        >
           <Alert.Title className="text-lg font-semibold">{title}</Alert.Title>
           <Alert.Description className="mt-2 text-sm text-muted">{description}</Alert.Description>
           <div className="mt-4 grid gap-4">

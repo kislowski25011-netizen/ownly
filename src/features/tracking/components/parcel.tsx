@@ -35,6 +35,13 @@ export type ParcelView = {
 export function Parcel({ parcel }: { parcel: ParcelView }) {
   const t = useT();
   const { run, pending } = useAction();
+  // Nothing is saved while someone moves through the list with the arrow keys.
+  const [status, setStatus] = useState(parcel.status);
+  const [seen, setSeen] = useState(parcel.status);
+  if (seen !== parcel.status) {
+    setSeen(parcel.status);
+    setStatus(parcel.status);
+  }
   const url = parcel.isSample ? null : trackingUrl(parcel.carrier, parcel.trackingNumber);
   const carrier = t.known(carrierName(parcel.carrier));
   return (
@@ -60,11 +67,8 @@ export function Parcel({ parcel }: { parcel: ParcelView }) {
         <Select
           aria-label={t("Status of the {carrier} parcel", { carrier })}
           className="w-44"
-          value={parcel.status}
-          disabled={pending}
-          onChange={(e) =>
-            run(() => setShipmentStatus(parcel.id, e.target.value), { success: "Status saved", toastError: true })
-          }
+          value={status}
+          onChange={(e) => setStatus(e.target.value as ShipmentStatus)}
         >
           {SHIPMENT_STATUSES.map((s) => (
             <option key={s} value={s}>
@@ -72,6 +76,16 @@ export function Parcel({ parcel }: { parcel: ParcelView }) {
             </option>
           ))}
         </Select>
+        {status !== parcel.status && (
+          <Button
+            pending={pending}
+            onClick={() =>
+              run(() => setShipmentStatus(parcel.id, status), { success: "Status saved", toastError: true })
+            }
+          >
+            {t("Save")}
+          </Button>
+        )}
         {parcel.live && !parcel.isSample && (
           <Button
             variant="secondary"
@@ -125,14 +139,69 @@ export function Parcel({ parcel }: { parcel: ParcelView }) {
   );
 }
 
-export function AddParcel({ orderId }: { orderId: string }) {
+function ParcelForm({ orderId, close }: { orderId: string; close: () => void }) {
   const t = useT();
   const { run, pending, error, fields } = useAction();
-  const [s, setS] = useState<{ carrier: CarrierId; number: string; estimatedOn: string }>({
-    carrier: "dhl",
+  const [s, setS] = useState<{ carrier: CarrierId | ""; number: string; estimatedOn: string }>({
+    carrier: "",
     number: "",
     estimatedOn: "",
   });
+  return (
+    <form
+      noValidate
+      className="grid gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        run(() => addShipment({ orderId, ...s }), { success: "Parcel added", onSuccess: close });
+      }}
+    >
+      <Field label={t("Tracking number")} error={fields.number}>
+        {(p) => (
+          <Input
+            {...p}
+            value={s.number}
+            maxLength={60}
+            autoComplete="off"
+            required
+            onChange={(e) =>
+              setS({ ...s, number: e.target.value, carrier: suggestCarrier(e.target.value) ?? s.carrier })
+            }
+          />
+        )}
+      </Field>
+      <Field label={t("Carrier")} error={fields.carrier}>
+        {(p) => (
+          <Select {...p} value={s.carrier} onChange={(e) => setS({ ...s, carrier: e.target.value as CarrierId })}>
+            <option value="">{t("Please choose")}</option>
+            {Object.entries(CARRIERS).map(([id, c]) => (
+              <option key={id} value={id}>
+                {t.known(c.name)}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
+      <Field label={t("Expected on")} optional>
+        {(p) => (
+          <Input
+            {...p}
+            type="date"
+            value={s.estimatedOn}
+            onChange={(e) => setS({ ...s, estimatedOn: e.target.value })}
+          />
+        )}
+      </Field>
+      <FormError>{Object.keys(fields).length ? undefined : error}</FormError>
+      <Button type="submit" pending={pending}>
+        {t("Add parcel")}
+      </Button>
+    </form>
+  );
+}
+
+export function AddParcel({ orderId }: { orderId: string }) {
+  const t = useT();
   return (
     <Dialog
       title={t("Add parcel")}
@@ -143,62 +212,7 @@ export function AddParcel({ orderId }: { orderId: string }) {
         </Button>
       }
     >
-      {(close) => (
-        <form
-          noValidate
-          className="grid gap-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            run(() => addShipment({ orderId, ...s }), {
-              success: "Parcel added",
-              onSuccess: () => {
-                setS({ ...s, number: "", estimatedOn: "" });
-                close();
-              },
-            });
-          }}
-        >
-          <Field label={t("Tracking number")} error={fields.number}>
-            {(p) => (
-              <Input
-                {...p}
-                value={s.number}
-                maxLength={60}
-                autoComplete="off"
-                required
-                onChange={(e) =>
-                  setS({ ...s, number: e.target.value, carrier: suggestCarrier(e.target.value) ?? s.carrier })
-                }
-              />
-            )}
-          </Field>
-          <Field label={t("Carrier")}>
-            {(p) => (
-              <Select {...p} value={s.carrier} onChange={(e) => setS({ ...s, carrier: e.target.value as CarrierId })}>
-                {Object.entries(CARRIERS).map(([id, c]) => (
-                  <option key={id} value={id}>
-                    {t.known(c.name)}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          <Field label={t("Expected on")} optional>
-            {(p) => (
-              <Input
-                {...p}
-                type="date"
-                value={s.estimatedOn}
-                onChange={(e) => setS({ ...s, estimatedOn: e.target.value })}
-              />
-            )}
-          </Field>
-          <FormError>{Object.keys(fields).length ? undefined : error}</FormError>
-          <Button type="submit" pending={pending}>
-            {t("Add parcel")}
-          </Button>
-        </form>
-      )}
+      {(close) => <ParcelForm orderId={orderId} close={close} />}
     </Dialog>
   );
 }

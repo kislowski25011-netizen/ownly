@@ -11,6 +11,7 @@ import { Panel } from "@/components/ui/page";
 import { useAction } from "@/components/ui/use-action";
 import { formatMoney, type Minor } from "@/lib/money";
 import { createReturn } from "../actions";
+import { expectedRefund, type Line } from "../refund";
 
 /** Stored as written here and translated wherever it is shown. */
 const REASONS: PlainMessage[] = [
@@ -21,29 +22,39 @@ const REASONS: PlainMessage[] = [
   "Changed my mind",
 ];
 
-export function CreateReturn({
-  orderId,
-  items,
-  currency,
-  locale,
-}: {
+type Props = {
   orderId: string;
+  /** Only what can still go back, with the pieces that are left. */
   items: { id: string; name: string; quantity: number; unitPriceMinor: number }[];
+  /** What was bought and paid, and what earlier returns and credits already took from it. */
+  paid: { totalMinor: number; shippingMinor: number; discountMinor: number; lines: Line[] };
+  earlier: { refundsMinor: number; pieces: Record<string, number> };
+  broken: boolean;
   currency: string;
   locale: string;
-}) {
+};
+
+export function CreateReturn({ orderId, items, paid, earlier, broken, currency, locale }: Props) {
   const t = useT();
   const router = useRouter();
-  const { run, pending, error } = useAction();
+  const { run, pending, error, fields } = useAction();
   const [chosen, setChosen] = useState<Record<string, number>>(() =>
     items.length === 1 ? { [items[0].id]: items[0].quantity } : {},
   );
   const [amount, setAmount] = useState<Minor | null>(null);
   const [own, setOwn] = useState(false);
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState<string>(broken ? "Damaged or faulty" : "");
   const [notes, setNotes] = useState("");
-  const suggested = items.reduce((s, i) => s + (chosen[i.id] ?? 0) * i.unitPriceMinor, 0);
+  const suggested = expectedRefund(paid, chosen, earlier.refundsMinor, earlier.pieces);
   const picked = Object.entries(chosen).filter(([, q]) => q > 0);
+  const hint =
+    suggested === null
+      ? t("No price is saved for these products. Enter what you paid for them.")
+      : paid.discountMinor > 0
+        ? t("Your discount is shared across the items. If everything goes back, standard delivery is included.")
+        : paid.shippingMinor > 0
+          ? t("If everything goes back, standard delivery is included. Change it if the shop keeps a fee.")
+          : t("Change it if the shop keeps a fee.");
 
   return (
     <form
@@ -99,7 +110,7 @@ export function CreateReturn({
         </Panel>
       </fieldset>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t("Refund you expect")} hint={t("Change it if the shop keeps a fee.")}>
+        <Field label={t("Refund you expect")} hint={hint} error={fields.expectedMinor}>
           {(p) => (
             <MoneyInput
               {...p}
@@ -132,7 +143,7 @@ export function CreateReturn({
       <p className="rounded-md bg-sunken px-3.5 py-2.5 text-sm">
         {t("OWNLY AI keeps track of the return. You still need to register it with the shop yourself.")}
       </p>
-      <FormError>{error}</FormError>
+      <FormError>{Object.keys(fields).length ? undefined : error}</FormError>
       <div className="flex gap-2">
         <Button type="submit" pending={pending} disabled={picked.length === 0}>
           {t("Start return")}

@@ -5,21 +5,27 @@ export function PageHeader({
   title,
   description,
   actions,
+  menu,
   above,
 }: {
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
+  /** One small button that stays beside the title, also on a phone. */
+  menu?: ReactNode;
   above?: ReactNode;
 }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 sm:mb-8">
+    <header
+      className={cn("mb-6 flex justify-between gap-x-6 gap-y-4 sm:mb-8", menu ? "items-start" : "flex-wrap items-end")}
+    >
       <div className="min-w-0">
         {above}
         <h1 className="text-2xl break-words">{title}</h1>
         {description && <div className="mt-1 max-w-prose text-muted">{description}</div>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {menu && <div className="shrink-0">{menu}</div>}
     </header>
   );
 }

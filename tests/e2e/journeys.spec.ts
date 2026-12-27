@@ -45,7 +45,7 @@ test("from signup to a refunded return", async ({ page }) => {
     await expect(page.getByLabel("You paid")).toHaveValue("79,95");
     await page.getByRole("button", { name: "Add order" }).click();
     await page.waitForURL(/orders\/[0-9a-f-]{36}$/);
-    await expect(page.getByText(/^Return until/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^You can return this until/ })).toBeVisible();
   });
   const order = page.url();
 
@@ -70,18 +70,13 @@ test("from signup to a refunded return", async ({ page }) => {
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await toast(page, "Return updated");
     await page.getByRole("button", { name: "Write to the shop" }).click();
-    await expect(page.getByLabel("Message")).toHaveValue(/Linen shirt/);
-    await page.keyboard.press("Escape");
+    await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue(/Linen shirt/);
   });
 
   await test.step("the refund lowers the spending", async () => {
-    const main = page.getByRole("button", { name: "Money arrived" });
-    if (!(await main.isVisible())) {
-      await page.getByRole("button", { name: "Something else happened" }).click();
-      await page.getByLabel("New status").selectOption("refunded");
-    } else await main.click();
+    await page.getByRole("button", { name: "Money arrived" }).click();
     await page.getByLabel("Amount received").fill("44,95");
-    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.getByRole("button", { name: "That is fine" }).click();
     await expect(page.getByRole("main")).toContainText("44,95");
     await page.goto("/spending?month=" + daysAgo(10).slice(0, 7));
     await expect(page.getByRole("main")).toContainText("35,00");

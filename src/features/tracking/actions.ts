@@ -5,6 +5,7 @@ import { z } from "zod";
 import { databaseError, done, fail, invalid, type ActionResult } from "@/lib/action-result";
 import { requireUser } from "@/lib/supabase/server";
 import { optionalDate, uuid } from "@/lib/validation";
+import { arrivalDay } from "./arrival";
 import { isCarrierId, normalizeTrackingNumber, SHIPMENT_STATUSES } from "./carriers";
 import { getTrackingProvider } from "./provider";
 
@@ -61,8 +62,9 @@ export async function setShipmentStatus(id: string, status: string): Promise<Act
 export async function deleteShipment(id: string): Promise<ActionResult> {
   const { db } = await requireUser();
   if (!uuid.safeParse(id).success) return fail("This record no longer exists.");
-  const { error } = await db.from("shipments").delete().eq("id", id);
+  const { error, count } = await db.from("shipments").delete({ count: "exact" }).eq("id", id);
   if (error) return databaseError(error, "The parcel could not be removed. Try again.");
+  if (!count) return fail("This record no longer exists.");
   revalidatePath("/", "layout");
   return done(undefined);
 }
@@ -77,7 +79,11 @@ const PROVIDER_ERRORS = {
 export async function refreshShipment(id: string): Promise<ActionResult> {
   const { db } = await requireUser();
   if (!uuid.safeParse(id).success) return fail("This record no longer exists.");
-  const { data: shipment } = await db.from("shipments").select("carrier, tracking_number").eq("id", id).maybeSingle();
+  const { data: shipment } = await db
+    .from("shipments")
+    .select("order_id, carrier, tracking_number")
+    .eq("id", id)
+    .maybeSingle();
   if (!shipment?.tracking_number) return fail("This parcel has no tracking number.");
   const provider = getTrackingProvider(shipment.carrier);
   if (!provider) return fail("Live tracking is not set up for this carrier.");
@@ -111,6 +117,35 @@ export async function refreshShipment(id: string): Promise<ActionResult> {
       { onConflict: "shipment_id,occurred_at,status,source", ignoreDuplicates: true },
     );
   }
+  if (result.status === "delivered") await completeOrder(db, shipment.order_id, result.events);
   revalidatePath("/", "layout");
   return done(undefined);
+}
+
+/**
+ * The carrier says the last parcel is there, so the day counts without asking. A person's own entry is never changed,
+ * and with another parcel still on its way the order stays open.
+ */
+async function completeOrder(
+  db: Awaited<ReturnType<typeof requireUser>>["db"],
+  orderId: string,
+  events: { status: string; occurredAt: string }[],
+) {
+  const [parcels, profile] = await Promise.all([
+    db.from("shipments").select("status").eq("order_id", orderId),
+    db.from("profiles").select("timezone").single(),
+  ]);
+  if (parcels.error || profile.error || parcels.data.some((s) => s.status !== "delivered")) return;
+  const day = arrivalDay(
+    events.map((e) => ({ status: e.status, at: e.occurredAt })),
+    profile.data.timezone,
+  );
+  // Without a delivery event there is no day to take over. The order page then asks for it.
+  if (!day) return;
+  await db
+    .from("orders")
+    .update({ status: "delivered", delivered_on: day })
+    .eq("id", orderId)
+    .in("status", ["ordered", "shipped"])
+    .lte("ordered_on", day);
 }

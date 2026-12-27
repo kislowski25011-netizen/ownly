@@ -4,7 +4,9 @@ import { DOCUMENT_LABELS, WARRANTY_LABELS } from "@/features/documents/kinds";
 import { listDocuments, listWarranties } from "@/features/documents/queries";
 import { currentOrders, listCategories, searchOrders, type Order } from "@/features/orders/queries";
 import { isOrderStatus, ORDER_LABELS } from "@/features/orders/status";
+import { canStillGoBack } from "@/features/returns/pieces";
 import { listReturns } from "@/features/returns/queries";
+import { openAmount } from "@/features/returns/refund";
 import { OPEN_RETURN_STATUSES, RETURN_LABELS } from "@/features/returns/lifecycle";
 import { otherCurrencies, spendByCategory, totalSpend } from "@/features/spending/calculations";
 import { loadSpendingOrders } from "@/features/spending/queries";
@@ -29,7 +31,7 @@ const describeOrder = (account: Account, o: Order) => ({
   products: o.items.map((i) => `${i.quantity} x ${i.name}`),
   order_number: o.orderNumber,
   status: account.t(ORDER_LABELS[o.status]),
-  ordered_on: o.orderedOn,
+  ordered_on: o.orderedOnKnown ? o.orderedOn : null,
   delivered_on: o.deliveredOn,
   total: formatMoney(o.totalMinor, o.currency, account.locale),
   is_sample_data: o.isSample,
@@ -88,9 +90,7 @@ export function createLookups(account: Account) {
 
     async returnable(): Lookup<{ orders: OrderFacts[] }> {
       const orders = (await currentOrders(account))
-        .filter(
-          (o) => (o.returnWindow.state === "open" || o.returnWindow.state === "due_soon") && o.returns.length === 0,
-        )
+        .filter(canStillGoBack)
         .sort((a, b) => (a.returnWindow.daysLeft ?? 0) - (b.returnWindow.daysLeft ?? 0));
       return {
         data: { orders: orders.map((o) => describeOrder(account, o)) },
@@ -113,7 +113,7 @@ export function createLookups(account: Account) {
       const all = (await listReturns(account)).filter(
         (r) => !input.onlyOpen || OPEN_RETURN_STATUSES.includes(r.status),
       );
-      const pending = all.filter((r) => r.refund?.status === "pending" && r.order.currency === account.currency);
+      const pending = all.filter((r) => openAmount(r.refund) > 0 && r.order.currency === account.currency);
       return {
         data: {
           returns: all.map((r) => ({
@@ -124,13 +124,13 @@ export function createLookups(account: Account) {
             sent_on: r.shippedOn,
             refund_expected: r.refund ? formatMoney(r.refund.expectedMinor, r.order.currency, account.locale) : null,
             refund_received:
-              r.refund?.status === "received"
+              r.refund && r.refund.receivedMinor > 0
                 ? formatMoney(r.refund.receivedMinor, r.order.currency, account.locale)
                 : null,
           })),
           open_total: pending.length
             ? formatMoney(
-                pending.reduce((s, r) => s + (r.refund?.expectedMinor ?? 0), 0),
+                pending.reduce((s, r) => s + openAmount(r.refund), 0),
                 account.currency,
                 account.locale,
               )

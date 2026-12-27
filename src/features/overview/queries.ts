@@ -2,7 +2,9 @@ import "server-only";
 import type { Account } from "@/features/account/context";
 import { buildInsights, buildNotices } from "@/features/insights/insights";
 import { currentOrders, listCategories } from "@/features/orders/queries";
+import { canStillGoBack } from "@/features/returns/pieces";
 import { listReturns } from "@/features/returns/queries";
+import { openAmount } from "@/features/returns/refund";
 import { activeBudget, spendByCategory, spendByMonth, totalSpend } from "@/features/spending/calculations";
 import { loadBudgets, loadSpendingOrders } from "@/features/spending/queries";
 import { addDays, monthOf, monthRange, shiftMonth } from "@/lib/dates";
@@ -54,19 +56,19 @@ export async function loadOverview(account: Account) {
       budget,
       documentsToReview: review.data ?? [],
       money,
-      day: (date) => formatDay(date, account.locale),
+      day: (date) => formatDay(date, account.locale, account.today),
       t: account.t,
     }).filter((n) => !hidden.has(n.key)),
     onTheWay: orders.filter((o) => o.status === "ordered" || o.status === "shipped"),
     recent: orders.filter((o) => o.status === "delivered").slice(0, 5),
     deadlines: orders
-      .filter((o) => o.returns.length === 0 && (o.returnWindow.state === "open" || o.returnWindow.state === "due_soon"))
+      .filter(canStillGoBack)
       .sort((a, b) => a.returnWindow.deadline!.localeCompare(b.returnWindow.deadline!))
       .slice(0, 4),
     documents: documents.data ?? [],
     openRefundMinor: returns
-      .filter((r) => r.refund?.status === "pending" && r.order.currency === account.currency)
-      .reduce((s, r) => s + (r.refund?.expectedMinor ?? 0), 0),
+      .filter((r) => openAmount(r.refund) > 0 && r.order.currency === account.currency)
+      .reduce((s, r) => s + openAmount(r.refund), 0),
     openReturns: returns.filter((r) => ["initiated", "shipped", "received", "refund_pending"].includes(r.status))
       .length,
     budget,

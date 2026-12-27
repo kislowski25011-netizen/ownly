@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Empty, Notice, SampleTag } from "@/components/ui/feedback";
 import { PageHeader, Panel, Section } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
-import { MarkDelivered } from "@/features/orders/components/order-actions";
+import { ConfirmArrival, MarkDelivered } from "@/features/orders/components/order-actions";
 import { currentOrders } from "@/features/orders/queries";
+import { allArrived, arrivalDay } from "@/features/tracking/arrival";
 import { AddParcel, Parcel } from "@/features/tracking/components/parcel";
 import { toParcelView } from "@/features/tracking/view";
 import { getTrackingProvider } from "@/features/tracking/provider";
@@ -19,6 +20,13 @@ export default async function TrackingPage() {
   const account = await getAccount();
   const orders = await currentOrders(account);
   const open = orders.filter((o) => o.status === "ordered" || o.status === "shipped");
+  const arrivedOn = (o: (typeof orders)[number]) => {
+    const reported = arrivalDay(
+      o.shipments.flatMap((s) => s.events),
+      account.timezone,
+    );
+    return reported && reported <= account.today && reported >= o.orderedOn ? reported : account.today;
+  };
   const expected = (o: (typeof orders)[number]) =>
     o.shipments
       .map((s) => s.estimatedOn)
@@ -71,14 +79,42 @@ export default async function TrackingPage() {
                       {o.isSample && <SampleTag />}
                     </h2>
                     <p className="text-sm text-muted">
-                      {o.retailer.name}, {t("ordered {date}", { date: formatDay(o.orderedOn, account.locale) })}
+                      {o.retailer.name},{" "}
+                      {o.orderedOnKnown
+                        ? t("ordered {date}", { date: formatDay(o.orderedOn, account.locale, account.today) })
+                        : t("order date not given")}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <AddParcel orderId={o.id} />
-                    <MarkDelivered id={o.id} orderedOn={o.orderedOn} today={account.today} />
+                    {!allArrived(o) && (
+                      <MarkDelivered
+                        id={o.id}
+                        orderedOn={o.orderedOn}
+                        today={account.today}
+                        parcels={o.shipments.length}
+                      />
+                    )}
                   </div>
                 </div>
+                {allArrived(o) && (
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t bg-sunken px-4 py-3.5 sm:px-5">
+                    <div className="min-w-0 flex-1 basis-56">
+                      <p className="font-medium">{t("Has everything arrived?")}</p>
+                      <p className="text-sm text-muted">{t("The return window starts with the last item.")}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <ConfirmArrival
+                        id={o.id}
+                        orderedOn={o.orderedOn}
+                        today={account.today}
+                        parcels={o.shipments.length}
+                        day={arrivedOn(o)}
+                        dayText={formatDay(arrivedOn(o), account.locale, account.today)}
+                      />
+                    </div>
+                  </div>
+                )}
                 {o.shipments.length > 0 && (
                   <ul className="divide-y border-t">
                     {o.shipments.map((s) => (

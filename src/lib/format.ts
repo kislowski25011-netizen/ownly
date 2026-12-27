@@ -14,8 +14,22 @@ export const formatDate = (date: IsoDate, locale: string) =>
     year: "numeric",
     timeZone: "UTC",
   }).format(utc(date));
-export const formatDay = (date: IsoDate, locale: string) =>
-  new Intl.DateTimeFormat(dateLocale(locale), { day: "numeric", month: "short", timeZone: "UTC" }).format(utc(date));
+/** Without a year the date is read as this year, so pass today wherever another year is possible. */
+export const formatDay = (date: IsoDate, locale: string, today?: IsoDate) =>
+  today && today.slice(0, 4) !== date.slice(0, 4)
+    ? formatDate(date, locale)
+    : new Intl.DateTimeFormat(dateLocale(locale), { day: "numeric", month: "short", timeZone: "UTC" }).format(
+        utc(date),
+      );
+/** For the one date that matters on a page: "Thursday, 31 December", with the year when it is another one. */
+export const formatWeekday = (date: IsoDate, locale: string, today: IsoDate) =>
+  new Intl.DateTimeFormat(dateLocale(locale), {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    ...(today.slice(0, 4) !== date.slice(0, 4) ? { year: "numeric" } : {}),
+    timeZone: "UTC",
+  }).format(utc(date));
 
 const MONTH_STYLES = {
   long: { month: "long", year: "numeric" },

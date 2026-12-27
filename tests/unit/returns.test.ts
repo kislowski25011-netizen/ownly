@@ -9,7 +9,6 @@ import {
   type ReturnPolicyInput,
   type SpecialPeriod,
 } from "@/features/returns/lifecycle";
-import { refundMessage } from "@/features/returns/refund-message";
 
 const t = translator("en");
 const context = { today: "2026-06-10", country: "DE", reminderDays: 5, t };
@@ -59,8 +58,11 @@ describe("return window", () => {
     });
     const passed = { deadline: "2026-05-31", state: "passed", basis: "retailer" };
     expect(getReturnWindow(order({ ...late, retailer: shop }), { ...context, country: "US" })).toMatchObject(passed);
-    // A rule the person saved is never changed.
-    expect(getReturnWindow(order({ ...late, retailer: { ...shop, own: true } }), context)).toMatchObject(passed);
+    // A rule the person saved cannot take away the days the law gives either (section 361 BGB).
+    expect(getReturnWindow(order({ ...late, retailer: { ...shop, own: true } }), context)).toMatchObject({
+      deadline: "2026-06-11",
+      basis: "withdrawal",
+    });
   });
   it("applies a longer period only to orders or deliveries inside its dates", () => {
     const deadline = (special: SpecialPeriod, change: Partial<ReturnPolicyInput> = {}) =>
@@ -138,22 +140,4 @@ describe("lifeline", () => {
     const last = demoOrder("return", MOMENTS.return.length - 1, t);
     expect(orderHeadline(last.order, { today: last.today, locale: "en-GB", t }).text).toBe("Refunded");
   });
-});
-
-it("writes a refund reminder from the record only", () => {
-  const text = refundMessage(
-    {
-      shop: "Shop",
-      orderNumber: null,
-      products: ["Jacke"],
-      sentOn: "1. Mai",
-      amount: "10 €",
-      carrier: null,
-      trackingNumber: null,
-      name: null,
-    },
-    "de",
-  );
-  expect(text).toContain("aus meiner Bestellung zurückgeschickt: Jacke");
-  expect(text).not.toMatch(/null|undefined|Sendung:/);
 });

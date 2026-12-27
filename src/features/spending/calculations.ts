@@ -9,7 +9,8 @@ export type SpendingOrder = {
   totalMinor: Minor;
   refundedMinor: Minor;
   retailer: string;
-  items: { categoryId: string | null; lineMinor: Minor }[];
+  /** refundedMinor: money that came back for exactly this line, through a return. */
+  items: { categoryId: string | null; lineMinor: Minor; refundedMinor?: Minor }[];
 };
 
 export type Budget = {
@@ -67,7 +68,10 @@ export function allocate(total: Minor, weights: number[]): Minor[] {
   return floors;
 }
 
-/** Shipping, discounts and refunds are shared across an order's items in proportion to their price. */
+/**
+ * Shipping and discounts are shared across an order's items in proportion to their price. A refund is taken off the
+ * items that went back, and only what is left of it, such as a credit, is shared by all.
+ */
 export function spendByCategory(orders: SpendingOrder[], range: { start: IsoDate; end: IsoDate }, currency: string) {
   const totals = new Map<string | null, Minor>();
   for (const order of orders) {
@@ -75,9 +79,13 @@ export function spendByCategory(orders: SpendingOrder[], range: { start: IsoDate
     const net = netSpend(order);
     const priced = order.items.some((i) => i.lineMinor > 0);
     const items = order.items.length ? order.items : [{ categoryId: null, lineMinor: 1 }];
+    const paid = allocate(
+      order.totalMinor,
+      items.map((i) => (priced ? i.lineMinor : 1)),
+    );
     const parts = allocate(
       net,
-      items.map((i) => (priced ? i.lineMinor : 1)),
+      paid.map((minor, i) => Math.max(0, minor - (items[i]!.refundedMinor ?? 0))),
     );
     items.forEach((item, i) => totals.set(item.categoryId, (totals.get(item.categoryId) ?? 0) + parts[i]));
   }
