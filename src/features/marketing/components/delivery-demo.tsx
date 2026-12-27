@@ -97,8 +97,8 @@ export function DeliveryDemo({ shops, today, start }: { shops: PublicShop[]; tod
       </div>
 
       <div className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">
-        <p className="inline-flex items-center gap-2">
-          <span aria-hidden className="size-2.5 rounded-full border-2 border-muted" />
+        <p className="flex items-baseline gap-2">
+          <span aria-hidden className="size-2.5 shrink-0 rounded-full border-2 border-muted" />
           {t("Estimated for new goods from a business, bought online in Germany.")}
         </p>
         <p>

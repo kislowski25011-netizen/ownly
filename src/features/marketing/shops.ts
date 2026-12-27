@@ -1,7 +1,13 @@
 import { addDays, daysBetween, isIsoDate, type IsoDate } from "@/lib/dates";
 import type { Translate } from "@/i18n/translate";
 import { countsFromOrder, withoutOrderDate, type Shop } from "@/features/orders/estimate";
-import { getReturnWindow, soldByBusiness, withdrawalEnd, type ReturnPolicyInput, type SpecialPeriod } from "@/features/returns/lifecycle";
+import {
+  getReturnWindow,
+  soldByBusiness,
+  withdrawalEnd,
+  type ReturnPolicyInput,
+  type SpecialPeriod,
+} from "@/features/returns/lifecycle";
 import { REFUND_CHECK_DAYS } from "@/features/returns/refund";
 import { statutoryEstimate } from "@/features/returns/rights";
 
@@ -81,6 +87,18 @@ const extensionEnd = (p: SpecialPeriod) => p.until ?? addDays(p.to, p.days ?? 0)
 /** Extensions that are over would only confuse. */
 export const currentExtensions = (shop: PublicShop, today: IsoDate) =>
   shop.special.filter((p) => extensionEnd(p) >= today);
+/**
+ * Whether the order day can change the answer: always when the shop counts from it, otherwise only while an extension for
+ * some order days would end later than the normal period.
+ */
+export function orderDayMatters(shop: PublicShop, deliveredOn: IsoDate, today: IsoDate) {
+  if (shop.windowDays === null) return false;
+  if (shop.basis !== "delivery") return true;
+  const normal = addDays(deliveredOn, shop.windowDays);
+  return currentExtensions(shop, today).some(
+    (p) => p.countedOn === "order" && p.from <= deliveredOn && (p.until ?? addDays(deliveredOn, p.days ?? 0)) > normal,
+  );
+}
 /** True when the delivery day alone decides, also for a parcel that came some weeks ago. */
 export const deliveryDayIsEnough = (shop: PublicShop, today: IsoDate) =>
   isChecked(shop) && !countsFromOrder({ ...shop, special: currentExtensions(shop, today) });
@@ -106,8 +124,7 @@ export function checkDeadline(
     boughtFromBusiness: fromBusiness,
     retailer,
   };
-  const orderDateMissing =
-    orderedOn === null && shop !== null && countsFromOrder({ ...shop, special: retailer.special });
+  const orderDateMissing = orderedOn === null && shop !== null && orderDayMatters(shop, deliveredOn, today);
   const window = getReturnWindow(orderDateMissing ? withoutOrderDate(order) : order, {
     today,
     country: COUNTRY,

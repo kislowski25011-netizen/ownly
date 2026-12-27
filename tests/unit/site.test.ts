@@ -7,6 +7,7 @@ import {
   entryProblem,
   isChecked,
   isVisible,
+  orderDayMatters,
   position,
   shopSlug,
   toPublicShop,
@@ -102,6 +103,16 @@ describe("public deadline check", () => {
     expect(at("2026-11-15")).toBe("2026-12-31");
     expect(at("2026-10-20")).toBe("2026-12-20");
   });
+  it("asks for the order day only when it can change the answer", () => {
+    const shop = toPublicShop({ ...row, special: [extension] });
+    // 15 November plus 30 days ends before the extension, 5 December plus 30 days ends after it.
+    expect(orderDayMatters(shop, "2026-11-15", today)).toBe(true);
+    expect(orderDayMatters(shop, "2026-12-05", today)).toBe(false);
+    expect(checkDeadline(shop, { ...entries, deliveredOn: "2026-12-05" }, { today, t })).toMatchObject({
+      orderDateMissing: false,
+      window: { deadline: "2027-01-04" },
+    });
+  });
   it("gives no date for private sellers", () => {
     const vinted = toPublicShop({ ...row, return_window_days: null, sellers: "private" });
     expect(checkDeadline(vinted, { ...entries, fromBusiness: false }, { today, t })).toMatchObject({
@@ -169,7 +180,10 @@ describe("addresses for visitors", () => {
     expect(areas.length).toBeGreaterThan(5);
     for (const { name } of areas) expect(needsLogin(`/${name}/x`), name).toBe(true);
     for (const area of PRIVATE_AREAS)
-      expect(["", "(app)/", "(auth)/"].some((group) => existsSync(`src/app/${group}${area}`)), area).toBe(true);
+      expect(
+        ["", "(app)/", "(auth)/"].some((group) => existsSync(`src/app/${group}${area}`)),
+        area,
+      ).toBe(true);
     expect(needsLogin("/no-such-page")).toBe(false);
     expect(needsLogin("/")).toBe(false);
   });

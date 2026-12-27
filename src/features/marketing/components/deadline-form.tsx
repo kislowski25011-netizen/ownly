@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
-import { countsFromOrder } from "@/features/orders/estimate";
 import { useT } from "@/i18n/client";
 import { localPath } from "@/i18n/config";
 import type { PlainMessage } from "@/i18n/translate";
@@ -16,6 +15,7 @@ import {
   entryProblem,
   isChecked,
   OLDEST_DELIVERY_DAYS,
+  orderDayMatters,
   type EntryProblem,
   type PublicShop,
 } from "../shops";
@@ -53,7 +53,7 @@ export function DeadlineForm({
   const [seller, setSeller] = useState(start.seller);
 
   const shop = shops.find((s) => s.slug === slug) ?? null;
-  const asksOrder = shop !== null && countsFromOrder({ ...shop, special: currentExtensions(shop, today) });
+  const asksOrder = shop !== null && orderDayMatters(shop, delivered || today, today);
   const asksSeller = shop !== null && shop.sellers !== "shop";
   const fromBusiness = seller === "business" ? true : seller === "private" ? false : null;
   const orderedOn = asksOrder ? ordered : "";
@@ -99,7 +99,13 @@ export function DeadlineForm({
         {asksOrder && (
           <Field
             label={t("Ordered on")}
-            hint={t("{shop} counts from this day, or gives longer for some order days.", { shop: shop.name })}
+            hint={
+              shop.basis === "delivery"
+                ? t("{shop} gives longer for some order days.", { shop: shop.name })
+                : shop.basis === "order"
+                  ? t("{shop} counts from this day.", { shop: shop.name })
+                  : t("{shop} counts from dispatch. To be safe, we count from this day.", { shop: shop.name })
+            }
             error={problem === "order" ? t(PROBLEMS.order) : undefined}
           >
             {(props) => (
@@ -183,22 +189,21 @@ function Answer({
             : state === "passed"
               ? t("The return window probably ended on {date}.", { date: formatDate(deadline, t.language) })
               : check.orderDateMissing
-                ? t("At least until {date}, probably longer.", { date: formatWeekday(deadline, t.language, today) })
+                ? t("At least until {date}, maybe longer.", { date: formatWeekday(deadline, t.language, today) })
                 : t("You can send it back until {date}.", { date: formatWeekday(deadline, t.language, today) })}
         </p>
         <p className="mt-2 max-w-prose text-muted">
           {check.orderDateMissing
-            ? t(
-                "{shop} counts from the order, or gives longer for some order days. Add the order date for the exact answer.",
-                {
-                  shop: shop!.name,
-                },
-              )
+            ? t("Estimated with what is certain. Add the order date, then the answer fits {shop} better.", {
+                shop: shop!.name,
+              })
             : explanation}
         </p>
         {deadline && state !== "passed" && (
           <p className="mt-2 font-medium">
-            {daysLeft === 0 ? t("That is today.") : t.count(daysLeft!, "1 day left", "{n} days left")}
+            {daysLeft === 0
+              ? t("Estimated. That is today.")
+              : t.count(daysLeft!, "Estimated. 1 day left.", "Estimated. {n} days left.")}
           </p>
         )}
       </div>

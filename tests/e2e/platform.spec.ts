@@ -31,6 +31,7 @@ test("the script policy holds on public pages and stops scripts it does not know
   for (const path of [
     "/",
     "/en/privacy",
+    "/en/return-deadline/zalando",
     "/login",
     "/signup",
     "/auth/confirm?token_hash=x&type=email",

@@ -101,7 +101,7 @@ export default async function LandingPage() {
         <DeliveryDemo
           shops={shops}
           today={today}
-          start={(shops.find((s) => s.windowDays === 30) ?? shops[0])?.slug ?? null}
+          start={(shops.find((s) => s.slug === "zalando") ?? shops[0])?.slug ?? null}
         />
       </section>
 

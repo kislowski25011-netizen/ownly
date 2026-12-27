@@ -55,9 +55,9 @@ test("a visitor from another country gets the English address", async ({ page })
   expect(new URL(page.url()).pathname).toBe("/en");
 });
 
-test("the switch never leads to another site", async ({ request }) => {
-  for (const referer of ["https://example.com/login", "http://localhost:3000//example.com/x"]) {
+test("the switch never leads to another site", async ({ request, baseURL }) => {
+  for (const referer of ["https://example.com/login", `${baseURL}//example.com/x`]) {
     const response = await request.get("/language?to=de", { headers: { referer }, maxRedirects: 0 });
-    expect(new URL(response.headers().location!, "http://localhost:3000").host).toBe("localhost:3000");
+    expect(new URL(response.headers().location!, baseURL).host).toBe(new URL(baseURL!).host);
   }
 });

@@ -1,7 +1,20 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible, expectNoOverflow, SAMPLE_STATE, speak, watchErrors } from "./support";
 
-const PUBLIC = ["/", "/privacy", "/login", "/signup", "/forgot-password", "/unsubscribe", "/no-such-page"];
+const PUBLIC = [
+  "/",
+  "/rueckgabefrist",
+  "/rueckgabefrist?shop=ikea&delivered=2026-12-20",
+  "/rueckgabefrist/mediamarkt",
+  "/privacy",
+  "/impressum",
+  "/kontakt",
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/unsubscribe",
+  "/no-such-page",
+];
 const APP = [
   "/overview",
   "/orders",

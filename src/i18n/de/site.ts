@@ -26,9 +26,6 @@ export const site = {
   "Estimated. That is today.": "Geschätzt. Das ist heute.",
   "Estimated. 1 day left.": "Geschätzt. Noch 1 Tag.",
   "Estimated. {n} days left.": "Geschätzt. Noch {n} Tage.",
-  "That is today.": "Das ist heute.",
-  "1 day left": "Noch 1 Tag",
-  "{n} days left": "Noch {n} Tage",
   "1 day": "1 Tag",
   "Estimated for new goods from a business, bought online in Germany.":
     "Geschätzt, für neue Ware von einem Händler, online in Deutschland gekauft.",
@@ -50,15 +47,17 @@ export const site = {
   "That is more than three years ago. Nothing can be counted from it here.":
     "Das ist mehr als drei Jahre her. Damit lässt sich hier nichts mehr rechnen.",
   "The order date cannot be after the delivery.": "Bestellt wurde vor der Lieferung, nicht danach.",
-  "{shop} counts from this day, or gives longer for some order days.":
-    "{shop} zählt ab diesem Tag oder gibt für manche Bestelltage länger Zeit.",
+  "{shop} counts from this day.": "{shop} zählt ab diesem Tag.",
+  "{shop} gives longer for some order days.": "{shop} gibt für manche Bestelltage länger Zeit.",
+  "{shop} counts from dispatch. To be safe, we count from this day.":
+    "{shop} zählt ab dem Versand. Zur Sicherheit rechnen wir ab diesem Tag.",
   "Who sold it?": "Wer hat verkauft?",
   "A business": "Ein Händler",
   "A private person": "Eine Privatperson",
   "Work out the date": "Frist ausrechnen",
-  "At least until {date}, probably longer.": "Mindestens bis {date}, vermutlich länger.",
-  "{shop} counts from the order, or gives longer for some order days. Add the order date for the exact answer.":
-    "{shop} zählt ab der Bestellung oder gibt für manche Bestelltage länger Zeit. Mit dem Bestelldatum wird es genauer.",
+  "At least until {date}, maybe longer.": "Mindestens bis {date}, vielleicht länger.",
+  "Estimated with what is certain. Add the order date, then the answer fits {shop} better.":
+    "Geschätzt mit dem, was sicher ist. Mit dem Bestelldatum passt die Antwort genauer zu {shop}.",
   "Source: {link}, checked on {date}.": "Quelle: {link}, geprüft am {date}.",
   "page of {shop}": "Seite von {shop}",
   "All about returns to {shop}": "Alles zur Rückgabe bei {shop}",
