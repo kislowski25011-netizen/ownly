@@ -139,7 +139,7 @@ describe("answers about warranties", () => {
   });
   it("say plainly when nothing fits", async () => {
     const { text, records } = await ask("Mein Wasserkocher ist kaputt", [drill]);
-    expect(text).toContain("Zu „wasserkocher“ habe ich nichts Gespeichertes gefunden.");
+    expect(text).toContain("Zu „Wasserkocher“ habe ich nichts Gespeichertes gefunden.");
     expect(records).toEqual([]);
   });
 });
@@ -176,7 +176,7 @@ describe("answers about one purchase", () => {
   it("admit it instead of answering something else", async () => {
     for (const question of ["Bis wann kann ich den Toaster zurückgeben?", "Rechnung vom Toaster", "Finde den Toaster"])
       expect(await ask(question)).toMatchObject({
-        text: expect.stringContaining("„toaster“ habe ich nichts"),
+        text: expect.stringContaining("„Toaster“ habe ich nichts"),
         records: [],
       });
     expect((await ask("Wie wird das Wetter?")).text).toMatch(/^Das kann ich noch nicht beantworten\./);

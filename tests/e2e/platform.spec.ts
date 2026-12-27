@@ -154,13 +154,14 @@ test("a form survives the end of the session", async ({ page, context, baseURL }
   await dialog.getByLabel("E-Mail").fill(email);
   await dialog.getByLabel("Passwort").fill("wrong password 1");
   await dialog.getByRole("button", { name: "Anmelden und weitermachen" }).click();
-  await expect(dialog.getByText("E-Mail oder Passwort stimmt nicht.")).toBeVisible();
+  await expect(dialog.getByText("E-Mail-Adresse oder Passwort stimmt nicht.")).toBeVisible();
   await dialog.getByLabel("Passwort").fill(PASSWORD);
   await dialog.getByRole("button", { name: "Anmelden und weitermachen" }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.getByText("Einstellungen gespeichert")).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Vorname")).toHaveValue("Bernd");
+  // Logging in also brings back the language of the account, which is English here.
+  await expect(page.getByLabel("First name")).toHaveValue("Bernd");
 });
 
 test("mistakes in the forms of the account move the cursor there", async ({ page }) => {

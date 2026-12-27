@@ -90,6 +90,10 @@ export async function answerBuiltin(
   const quoted = (words: string) => (t.language === "de" ? `„${words}“` : `"${words}"`);
   const intent = detectIntent(question);
   const words = subjectWords(question);
+  // Searched in small letters, but repeated the way it was written: "Wasserkocher".
+  const asWritten = words
+    .map((word) => question.slice(question.toLowerCase().indexOf(word)).slice(0, word.length))
+    .join(" ");
 
   /** The orders a question is about, by the words in it. Null when it names none. */
   const named = async (from: OrderFacts[] | null, search = words) => {
@@ -105,7 +109,7 @@ export async function answerBuiltin(
     return found;
   };
   const noMatch = (): Answer => ({
-    text: `${t("I found nothing saved for {words}.", { words: quoted(words.join(" ")) })} ${t("Try the name of the product or the shop, the way you saved it.")}`,
+    text: `${t("I found nothing saved for {words}.", { words: quoted(asWritten) })} ${t("Try the name of the product or the shop, the way you saved it.")}`,
     records: [],
   });
   const windowLine = (o: OrderFacts) => {
