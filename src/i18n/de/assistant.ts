@@ -19,6 +19,9 @@ export const assistant = {
   "{name}: no return date is known. Look in the order.":
     "{name}: Eine Rückgabefrist ist nicht bekannt. Schau in die Bestellung.",
   "{name}: the return window ended on {date}.": "{name}: Die Rückgabefrist endete am {date}.",
+  "{name}: the return window ended on {date} (estimated).": "{name}: Die Rückgabefrist endete am {date} (geschätzt).",
+  "{name}: you can probably return it until {date} (estimated).":
+    "{name}: Rückgabe wahrscheinlich möglich bis {date} (geschätzt).",
   "{name}: you can return it until {date}.": "{name}: Rückgabe möglich bis {date}.",
   "{name}: {kind} until {date}.": "{name}: {kind} bis {date}.",
   "{name}: {kind}, ended on {date}.": "{name}: {kind}, endete am {date}.",

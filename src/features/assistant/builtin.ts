@@ -109,16 +109,20 @@ export async function answerBuiltin(
     records: [],
   });
   const windowLine = (o: OrderFacts) => {
-    const name = `${o.shop}: ${o.products[0]}`;
+    const name = `${o.shop}, ${o.products[0]?.replace(/^1 x /, "")}`;
     const { deadline, state, estimated } = o.return_window;
     if (!deadline)
       return state === "waiting"
         ? t("{name}: the return window starts with the delivery.", { name })
         : t("{name}: no return date is known. Look in the order.", { name });
-    const mark = estimated ? ` ${t("(estimated)")}` : "";
-    return state === "passed"
-      ? `${t("{name}: the return window ended on {date}.", { name, date: day(deadline) })}${mark}`
-      : `${t("{name}: you can return it until {date}.", { name, date: day(deadline) })}${mark}`;
+    const values = { name, date: day(deadline) };
+    if (state === "passed")
+      return estimated
+        ? t("{name}: the return window ended on {date} (estimated).", values)
+        : t("{name}: the return window ended on {date}.", values);
+    return estimated
+      ? t("{name}: you can probably return it until {date} (estimated).", values)
+      : t("{name}: you can return it until {date}.", values);
   };
   const estimateNote = t(
     "Estimated dates come from general return periods. Check the shop's policy before you rely on them.",

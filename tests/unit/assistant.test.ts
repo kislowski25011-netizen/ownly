@@ -144,6 +144,45 @@ describe("answers about warranties", () => {
   });
 });
 
+describe("answers about one purchase", () => {
+  const jacket = {
+    ref: "order:2",
+    shop: "Zalando",
+    products: ["1 x Regenjacke"],
+    return_window: { state: "passed", deadline: "2026-12-01", estimated: true },
+  };
+  const link = { ref: "order:2", href: "/orders/2", title: "Regenjacke", detail: "" };
+  const invoice = { ref: "document:1", href: "/documents/1", title: "scan.pdf", detail: "" };
+  const lookups = {
+    findOrders: async ({ query }: { query?: string }) =>
+      query === "regenjacke"
+        ? { data: { total: 1, orders: [jacket] }, records: [link] }
+        : { data: { total: 0, orders: [] }, records: [] },
+    documents: async ({ query, kind }: { query?: string; kind?: string }) =>
+      query === "regenjacke" && kind === undefined
+        ? { data: { documents: [{ ref: "document:1" }] }, records: [invoice] }
+        : { data: { documents: [] }, records: [] },
+  } as unknown as Lookups;
+  const ask = (question: string) =>
+    answerBuiltin(question, lookups, { today: "2026-12-27", locale: "de-DE", t: translator("de") });
+  it("say when the return window of that purchase ended", async () => {
+    const { text, records } = await ask("Bis wann kann ich die Regenjacke zurückgeben?");
+    expect(text).toBe("- Zalando, Regenjacke: Die Rückgabefrist endete am 1. Dez. 2026 (geschätzt).");
+    expect(records).toEqual([link]);
+  });
+  it("find a file of that purchase even when it was not filed as an invoice", async () => {
+    expect((await ask("Wo ist die Rechnung für meine Regenjacke?")).records).toEqual([invoice]);
+  });
+  it("admit it instead of answering something else", async () => {
+    for (const question of ["Bis wann kann ich den Toaster zurückgeben?", "Rechnung vom Toaster", "Finde den Toaster"])
+      expect(await ask(question)).toMatchObject({
+        text: expect.stringContaining("„toaster“ habe ich nichts"),
+        records: [],
+      });
+    expect((await ask("Wie wird das Wetter?")).text).toMatch(/^Das kann ich noch nicht beantworten\./);
+  });
+});
+
 /** Plays back Messages API responses as server-sent events, so the real SDK code runs. */
 function fakeClient(turns: { content: unknown[]; stop: string }[]) {
   const requests: Record<string, unknown>[] = [];
