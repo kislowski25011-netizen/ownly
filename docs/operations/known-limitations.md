@@ -6,8 +6,8 @@
 | Emails need a mail provider | Until then, deadlines only show inside the app | Choose a provider |
 | The German texts were written by one author, no reader has checked them | Some phrases may sound odd | Two or three readers |
 | Product names, notes and sample purchases stay in the language they were saved in | After a switch, old sample data is mixed | Load the sample data again |
-| Return periods of 15 shops come from one editorial source, 20 have none | Dates are estimates | Check and enter by hand |
-| Special periods (Christmas, membership, product groups) are unknown | An estimate can be wrong in both directions | User enters the date |
+| Return periods of 29 shops were read on their own pages in October or December 2026, two are unconfirmed, eight are missing | Dates are estimates and age | Read again every few months, see [return periods](../research/return-periods.md) |
+| Longer periods are known for five shops. Rules for members, product groups and marketplace sellers are only a note or missing | An estimate can be wrong in both directions, for example sale items at H&M | User enters the date |
 | Delivery status by hand, DHL only with a key | Can be out of date | Key, later an aggregator |
 | No AI without a key and consent | Fixed questions only, no reading of invoices | Key |
 | No currency conversion | Totals stay apart | On purpose for now |

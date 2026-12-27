@@ -18,7 +18,7 @@ The foundation (phases 0 to 11 of the brief) is built and tested locally. Next i
 | Search | Orders, documents and pages from anywhere, Ctrl or Cmd and K |
 | Orders | Several products, suggested categories, search, filters, sorting, editing, deleting, own rules for a shop |
 | Deliveries | Several parcels, status by hand, history, link to the carrier |
-| Returns | Return date with reason, choice of products, steps, refund, message to the shop in German and English |
+| Returns | Return date with reason, periods of 29 shops from their own pages with link and exceptions, announced Christmas extensions, choice of products, steps, refund, message to the shop in German and English |
 | Documents | Upload, preview, search, connection to order and product |
 | Warranties | Statutory, manufacturer's, own |
 | Spending | Months, categories, refunds subtracted, currencies apart, a usual monthly budget, different amounts for single months up to a year ahead, own periods |
@@ -40,7 +40,7 @@ Forwarding emails, mailbox connection, households, price watching, payments, err
 
 ## Checks
 
-114 unit tests, 81 database tests, 30 browser tests, types, lint, the search for unused code and the production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
+116 unit tests, 85 database tests, 31 browser tests, types, lint, the search for unused code and the production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
 
 ## Known problems
 
@@ -57,5 +57,6 @@ No known bug that breaks a function. Limits: [known-limitations.md](docs/operati
 
 ## Next steps
 
-1. Check the return periods of 30 German shops
+1. Error reports without content, installable app, export with files. None of them needs an account
+2. Going online, as soon as the accounts above exist
 3. 20 interviews, at the same time as 1 and 2

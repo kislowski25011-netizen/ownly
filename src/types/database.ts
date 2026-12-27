@@ -225,16 +225,36 @@ isOneToOne: false
       referencedColumns: ["id","user_id"]
     }
                   ]
-                },"retailers": {
+                },"retailer_special_periods": {
                   Row: {
-                    "created_at": string,"id": string,"name": string,"policy_checked_on": string | null,"policy_source": string | null,"return_policy_url": string | null,"return_window_basis": string,"return_window_days": number | null,"user_id": string | null,"website": string | null
+                    "checked_on": string,"counted_on": string,"days": number | null,"from_on": string,"id": string,"policy_url": string,"retailer_id": string,"to_on": string,"until_on": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"name": string,"policy_checked_on"?: string | null,"policy_source"?: string | null,"return_policy_url"?: string | null,"return_window_basis"?: string,"return_window_days"?: number | null,"user_id"?: string | null,"website"?: string | null
+                    "checked_on": string,"counted_on": string,"days"?: number | null,"from_on": string,"id"?: string,"policy_url": string,"retailer_id": string,"to_on": string,"until_on"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string,"policy_checked_on"?: string | null,"policy_source"?: string | null,"return_policy_url"?: string | null,"return_window_basis"?: string,"return_window_days"?: number | null,"user_id"?: string | null,"website"?: string | null
+                    "checked_on"?: string,"counted_on"?: string,"days"?: number | null,"from_on"?: string,"id"?: string,"policy_url"?: string,"retailer_id"?: string,"to_on"?: string,"until_on"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "retailer_special_periods_retailer_id_fkey"
+      columns: ["retailer_id"]
+isOneToOne: false
+      referencedRelation: "retailers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"retailers": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"policy_checked_on": string | null,"policy_note": string | null,"policy_source": string | null,"return_policy_url": string | null,"return_window_basis": string,"return_window_days": number | null,"user_id": string | null,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"policy_checked_on"?: string | null,"policy_note"?: string | null,"policy_source"?: string | null,"return_policy_url"?: string | null,"return_window_basis"?: string,"return_window_days"?: number | null,"user_id"?: string | null,"website"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"policy_checked_on"?: string | null,"policy_note"?: string | null,"policy_source"?: string | null,"return_policy_url"?: string | null,"return_window_basis"?: string,"return_window_days"?: number | null,"user_id"?: string | null,"website"?: string | null
                   }
                   Relationships: [
                     

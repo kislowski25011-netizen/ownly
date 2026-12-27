@@ -1177,4 +1177,42 @@ export const de = {
   "€212 of €300": "212 € von 300 €",
   "€478 of €500": "478 € von 500 €",
   "€96 of €150": "96 € von 150 €",
+  "Estimated: {shop} extended returns to {until} for orders from {from} to {to}.":
+    "Geschätzt: {shop} nimmt Bestellungen vom {from} bis {to} noch bis zum {until} zurück.",
+  "Estimated: {shop} extended returns to {until} for deliveries from {from} to {to}.":
+    "Geschätzt: {shop} nimmt Lieferungen vom {from} bis {to} noch bis zum {until} zurück.",
+  "Estimated: {shop} allows {n} days for orders from {from} to {to}.":
+    "Geschätzt: {shop} gewährt {n} Tage für Bestellungen vom {from} bis {to}.",
+  "Estimated: {shop} allows {n} days for deliveries from {from} to {to}.":
+    "Geschätzt: {shop} gewährt {n} Tage für Lieferungen vom {from} bis {to}.",
+  "Estimated from the general 14-day EU withdrawal period, which ends later here than the {n} days of {shop}. Some products are excluded.":
+    "Geschätzt nach dem allgemeinen EU-Widerrufsrecht von 14 Tagen, das hier später endet als die {n} Tage von {shop}. Einige Produkte sind ausgenommen.",
+  "Read on the {link} on {date}.": "Gelesen auf der {link} am {date}.",
+  "shop's own page": "Seite des Shops",
+  "Opened hygiene products, custom-made items and vouchers are excluded.":
+    "Geöffnete Hygieneartikel, Maßanfertigungen und Gutscheine sind ausgenommen.",
+  "Digital, custom-made and unsealed products are excluded.":
+    "Digitale, maßgefertigte und entsiegelte Produkte sind ausgenommen.",
+  "Other sellers on the marketplace have their own rules.":
+    "Für andere Händler auf dem Marktplatz gelten eigene Regeln.",
+  "Second Love items: only 14 days.": "Second-Love-Artikel: nur 14 Tage.",
+  "Sale and last chance items: only 14 days.": "Reduzierte Artikel und „Last Chance“: nur 14 Tage.",
+  "Opened beauty products and items sold by partner brands have other rules.":
+    "Für geöffnete Kosmetik und Artikel von Partnermarken gelten andere Regeln.",
+  "Sending something back costs a fee.": "Die Rücksendung kostet eine Gebühr.",
+  "Only unused. Cut goods, plants and second-hand items are excluded.":
+    "Nur unbenutzt. Zuschnitte, Pflanzen und Artikel aus zweiter Hand sind ausgenommen.",
+  "Cut and custom-made goods are excluded. Other sellers on the marketplace have their own rules.":
+    "Zuschnitte und Maßanfertigungen sind ausgenommen. Für andere Händler auf dem Marktplatz gelten eigene Regeln.",
+  "Only unused and in the original packaging. Other sellers on the marketplace have their own rules.":
+    "Nur unbenutzt und originalverpackt. Für andere Händler auf dem Marktplatz gelten eigene Regeln.",
+  "Partner products go back to the partner.": "Partnerartikel gehen direkt an den Partner zurück.",
+  "Personalised items are excluded.": "Personalisierte Artikel sind ausgenommen.",
+  "Some items: 90 days. The product page says which.": "Einige Artikel: 90 Tage. Das steht auf der Produktseite.",
+  "Food such as coffee is excluded.": "Lebensmittel wie Kaffee sind ausgenommen.",
+  "Some electronics and large appliances: 45 or 60 days. The product page says which.":
+    "Manche Elektronik und Großgeräte: 45 oder 60 Tage. Das steht auf der Produktseite.",
+  "Only undamaged and in the original packaging.": "Nur unbeschädigt und originalverpackt.",
+  "Some items only unopened or not at all. The product page says which.":
+    "Einige Artikel nur ungeöffnet oder gar nicht. Das steht auf der Produktseite.",
 } as const;

@@ -7,6 +7,7 @@ import {
   RETURN_STATUSES,
   RETURN_TRANSITIONS,
   type ReturnPolicyInput,
+  type SpecialPeriod,
 } from "@/features/returns/lifecycle";
 import { refundMessage } from "@/features/returns/refund-message";
 
@@ -17,7 +18,7 @@ const order = (change: Partial<ReturnPolicyInput> = {}): ReturnPolicyInput => ({
   orderedOn: "2026-06-01",
   deliveredOn: "2026-06-05",
   returnDeadline: null,
-  retailer: { name: "Shop", windowDays: 30, basis: "delivery", checkedOn: null },
+  retailer: { name: "Shop", windowDays: 30, basis: "delivery" },
   ...change,
 });
 
@@ -32,12 +33,12 @@ describe("return window", () => {
       basis: "retailer",
       estimated: true,
     });
-    const shop = (basis: string) => ({ name: "Shop", windowDays: 30, basis, checkedOn: null });
+    const shop = (basis: string) => ({ name: "Shop", windowDays: 30, basis });
     expect(getReturnWindow(order({ retailer: shop("order") }), context).deadline).toBe("2026-07-01");
     expect(getReturnWindow(order({ retailer: shop("dispatch") }), context).deadline).toBe("2026-07-01");
   });
   it("falls back to 14 days only where the EU withdrawal period applies", () => {
-    const unknown = { name: "Shop", windowDays: null, basis: "delivery", checkedOn: null };
+    const unknown = { name: "Shop", windowDays: null, basis: "delivery" };
     expect(getReturnWindow(order({ retailer: unknown }), context)).toMatchObject({
       deadline: "2026-06-19",
       basis: "withdrawal",
@@ -48,6 +49,35 @@ describe("return window", () => {
       deadline: null,
     });
     expect(getReturnWindow(order({ retailer: unknown }), { ...context, country: "CH" }).state).toBe("unknown");
+  });
+  it("uses the later date when a period from the order date ends before the withdrawal period", () => {
+    const shop = { name: "Shop", windowDays: 30, basis: "order" };
+    const late = { orderedOn: "2026-05-01", deliveredOn: "2026-05-28" };
+    expect(getReturnWindow(order({ ...late, retailer: shop }), context)).toMatchObject({
+      deadline: "2026-06-11",
+      basis: "withdrawal",
+    });
+    const passed = { deadline: "2026-05-31", state: "passed", basis: "retailer" };
+    expect(getReturnWindow(order({ ...late, retailer: shop }), { ...context, country: "US" })).toMatchObject(passed);
+    // A rule the person saved is never changed.
+    expect(getReturnWindow(order({ ...late, retailer: { ...shop, own: true } }), context)).toMatchObject(passed);
+  });
+  it("applies a longer period only to orders or deliveries inside its dates", () => {
+    const deadline = (special: SpecialPeriod, change: Partial<ReturnPolicyInput> = {}) =>
+      getReturnWindow(
+        order({ ...change, retailer: { name: "Shop", windowDays: 30, basis: "delivery", special: [special] } }),
+        context,
+      ).deadline;
+    const dates = { from: "2026-06-01", to: "2026-06-04" };
+    const until = { ...dates, countedOn: "order", until: "2026-08-01", days: null } as const;
+    expect(deadline(until)).toBe("2026-08-01");
+    expect(deadline(until, { orderedOn: "2026-05-31" })).toBe("2026-07-05");
+    expect(deadline({ ...until, countedOn: "delivery" })).toBe("2026-07-05");
+    expect(deadline({ ...until, countedOn: "delivery" }, { deliveredOn: "2026-06-04" })).toBe("2026-08-01");
+    // The end of an extension never shortens the normal period.
+    expect(deadline({ ...until, until: "2026-06-20" })).toBe("2026-07-05");
+    expect(deadline({ ...until, until: null, days: 60 })).toBe("2026-08-04");
+    expect(deadline(until, { deliveredOn: null, status: "shipped" })).toBeNull();
   });
   it("waits for the delivery before the clock starts", () => {
     expect(getReturnWindow(order({ status: "shipped", deliveredOn: null }), context)).toMatchObject({

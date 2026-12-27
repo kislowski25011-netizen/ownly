@@ -102,7 +102,7 @@ export function demoOrder(path: Path, index: number, t: Translate): { order: Lif
           orderedOn: DEMO_START,
           deliveredOn,
           returnDeadline: null,
-          retailer: { name: t("The shop"), windowDays: 30, basis: "delivery", checkedOn: null },
+          retailer: { name: t("The shop"), windowDays: 30, basis: "delivery" },
         },
         { today, country: "DE", reminderDays: 5, t },
       ),

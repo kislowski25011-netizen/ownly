@@ -1,5 +1,6 @@
 import type { PlainMessage, Translate } from "@/i18n/translate";
 import { addDays, daysBetween, type IsoDate } from "@/lib/dates";
+import { formatDate } from "@/lib/format";
 
 export const RETURN_STATUSES = [
   "initiated",
@@ -65,13 +66,83 @@ export type ReturnWindow = {
   explanation: string;
 };
 
+/** A longer period that a shop announced for a limited time. Exactly one of until and days is set. */
+export type SpecialPeriod = {
+  countedOn: "order" | "delivery";
+  from: IsoDate;
+  to: IsoDate;
+  until: IsoDate | null;
+  days: number | null;
+};
+
 export type ReturnPolicyInput = {
   status: string;
   orderedOn: IsoDate;
   deliveredOn: IsoDate | null;
   returnDeadline: IsoDate | null;
-  retailer: { name: string; windowDays: number | null; basis: string; checkedOn: IsoDate | null; own?: boolean };
+  retailer: { name: string; windowDays: number | null; basis: string; own?: boolean; special?: SpecialPeriod[] };
 };
+
+type Deadline = { on: IsoDate; basis: ReturnBasis; explanation: string };
+
+/** The deadline from the shop's normal period, or null while the days have not started. */
+function regularDeadline(order: ReturnPolicyInput, windowDays: number, t: Translate): Deadline | null {
+  const { basis, name, own } = order.retailer;
+  const values = { shop: name, n: windowDays };
+  if (basis === "order") {
+    return {
+      on: addDays(order.orderedOn, windowDays),
+      basis: "retailer",
+      explanation: own
+        ? t("Counted with the rule you saved: {shop} allows {n} days from the order date.", values)
+        : t("Estimated: {shop} usually allows {n} days from the order date.", values),
+    };
+  }
+  if (!order.deliveredOn) return null;
+  if (basis === "dispatch") {
+    // We do not know the day of dispatch, so counting from the order date is the cautious choice.
+    const rule = own
+      ? t("Counted with the rule you saved: {shop} allows {n} days from dispatch.", values)
+      : t("Estimated: {shop} usually allows {n} days from dispatch.", values);
+    return {
+      on: addDays(order.orderedOn, windowDays),
+      basis: "retailer",
+      explanation: `${rule} ${t("To be safe, the days are counted from the order date.")}`,
+    };
+  }
+  return {
+    on: addDays(order.deliveredOn, windowDays),
+    basis: "retailer",
+    explanation: own
+      ? t("Counted with the rule you saved: {shop} allows {n} days from delivery.", values)
+      : t("Estimated: {shop} usually allows {n} days from delivery.", values),
+  };
+}
+
+function specialDeadlines(order: ReturnPolicyInput, t: Translate): Deadline[] {
+  const { name: shop, basis, special = [] } = order.retailer;
+  return special.flatMap((period) => {
+    const date = period.countedOn === "order" ? order.orderedOn : order.deliveredOn;
+    if (!date || date < period.from || date > period.to) return [];
+    const range = { shop, from: formatDate(period.from, t.language), to: formatDate(period.to, t.language) };
+    if (period.until) {
+      const values = { ...range, until: formatDate(period.until, t.language) };
+      const explanation =
+        period.countedOn === "order"
+          ? t("Estimated: {shop} extended returns to {until} for orders from {from} to {to}.", values)
+          : t("Estimated: {shop} extended returns to {until} for deliveries from {from} to {to}.", values);
+      return [{ on: period.until, basis: "retailer" as const, explanation }];
+    }
+    const start = basis === "delivery" ? order.deliveredOn : order.orderedOn;
+    if (!start || period.days === null) return [];
+    const values = { ...range, n: period.days };
+    const explanation =
+      period.countedOn === "order"
+        ? t("Estimated: {shop} allows {n} days for orders from {from} to {to}.", values)
+        : t("Estimated: {shop} allows {n} days for deliveries from {from} to {to}.", values);
+    return [{ on: addDays(start, period.days), basis: "retailer" as const, explanation }];
+  });
+}
 
 export function getReturnWindow(
   order: ReturnPolicyInput,
@@ -96,60 +167,37 @@ export function getReturnWindow(
 
   if (order.returnDeadline) return resolve(order.returnDeadline, "user", t("You entered this date from the shop."));
 
-  const { windowDays, basis, name, own } = order.retailer;
+  const { windowDays, name, own } = order.retailer;
+  const withdrawalApplies = WITHDRAWAL_COUNTRIES.has(context.country);
   if (windowDays !== null) {
-    const values = { shop: name, n: windowDays };
-    const explain = (rule: string) => `${rule} ${t("Check the shop's policy for this item.")}`;
-    if (basis === "order") {
-      return resolve(
-        addDays(order.orderedOn, windowDays),
-        "retailer",
-        explain(
-          own
-            ? t("Counted with the rule you saved: {shop} allows {n} days from the order date.", values)
-            : t("Estimated: {shop} usually allows {n} days from the order date.", values),
-        ),
-      );
+    const regular = regularDeadline(order, windowDays, t);
+    if (!regular) {
+      return {
+        state: "waiting",
+        deadline: null,
+        daysLeft: null,
+        basis: "retailer",
+        estimated: true,
+        explanation: `${t("Starts once the order is delivered.")} ${own ? t("{shop} allows {n} days, as you saved.", { shop: name, n: windowDays }) : t("{shop} usually allows {n} days.", { shop: name, n: windowDays })}`,
+      };
     }
-    if (order.deliveredOn) {
-      // When the policy counts from dispatch we do not know that date, so counting from the order date is the cautious choice.
-      const dispatch = basis === "dispatch";
-      return resolve(
-        addDays(dispatch ? order.orderedOn : order.deliveredOn, windowDays),
-        "retailer",
-        explain(
-          [
-            own
-              ? t(
-                  dispatch
-                    ? "Counted with the rule you saved: {shop} allows {n} days from dispatch."
-                    : "Counted with the rule you saved: {shop} allows {n} days from delivery.",
-                  values,
-                )
-              : t(
-                  dispatch
-                    ? "Estimated: {shop} usually allows {n} days from dispatch."
-                    : "Estimated: {shop} usually allows {n} days from delivery.",
-                  values,
-                ),
-            dispatch && t("To be safe, the days are counted from the order date."),
-          ]
-            .filter(Boolean)
-            .join(" "),
+    const deadlines = [regular, ...specialDeadlines(order, t)];
+    // A period from the order date can be over soon after a late delivery, while the withdrawal period still runs.
+    if (!own && withdrawalApplies && order.deliveredOn) {
+      deadlines.push({
+        on: addDays(order.deliveredOn, WITHDRAWAL_DAYS),
+        basis: "withdrawal",
+        explanation: t(
+          "Estimated from the general 14-day EU withdrawal period, which ends later here than the {n} days of {shop}. Some products are excluded.",
+          { shop: name, n: windowDays },
         ),
-      );
+      });
     }
-    return {
-      state: "waiting",
-      deadline: null,
-      daysLeft: null,
-      basis: "retailer",
-      estimated: true,
-      explanation: `${t("Starts once the order is delivered.")} ${own ? t("{shop} allows {n} days, as you saved.", values) : t("{shop} usually allows {n} days.", values)}`,
-    };
+    const latest = deadlines.reduce((a, b) => (b.on > a.on ? b : a));
+    return resolve(latest.on, latest.basis, `${latest.explanation} ${t("Check the shop's policy for this item.")}`);
   }
 
-  if (WITHDRAWAL_COUNTRIES.has(context.country)) {
+  if (withdrawalApplies) {
     if (!order.deliveredOn) {
       return {
         state: "waiting",

@@ -13,7 +13,7 @@ Value and confidence from 1 to 5 are our judgement. Effort is in rough size: S u
 | Reading invoices | 4 | 3 | M | Built, needs a key |
 | **German interface** | 5 | 5 | M | **Built** |
 | **Email reminders** | 5 | 4 | M | **Before launch** |
-| Verified return periods for 30 German shops | 4 | 4 | S | Before launch, by hand |
+| Verified return periods for 30 German shops | 4 | 4 | S | Done for 29 shops |
 | Forwarding emails to a personal address | 5 | 3 | L | Next after launch, if interviews agree |
 | DHL live status | 2 | 4 | S | As soon as there is a key |
 | Install on the home screen | 2 | 3 | S | After launch |

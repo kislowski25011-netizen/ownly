@@ -84,6 +84,31 @@ test("from a product name to a shop rule and an email", async ({ page, request }
   });
 });
 
+test("a period from the shop's own page shows its source, its exceptions and an announced extension", async ({
+  page,
+}) => {
+  await newAccount(page);
+  await page.goto("/orders/new");
+  await page.getByLabel("Shop").fill("Nike");
+  // Fixed dates: the extension belongs to orders from November and December 2026.
+  await page.getByLabel("Ordered on").fill("2026-11-10");
+  await page.getByLabel("Status").selectOption("delivered");
+  await page.getByLabel("Delivered on").fill("2026-11-13");
+  await page.getByLabel("Product", { exact: true }).fill("Running shoes");
+  await page.getByLabel("Price each").fill("99,90");
+  await page.getByRole("button", { name: "Add order" }).last().click();
+  await page.waitForURL(/orders\/[0-9a-f-]{36}$/);
+  const details = page.getByRole("complementary", { name: "Details" });
+  await expect(details).toContainText(/(Until|Ended) 12 Jan 2027 \(estimated\)/);
+  await expect(details).toContainText("Nike allows 60 days for orders from 1 Nov 2026 to 31 Dec 2026.");
+  await expect(details).toContainText("Personalised items are excluded.");
+  await expect(details.getByRole("link", { name: "shop's own page" })).toHaveAttribute(
+    "href",
+    /^https:\/\/www\.nike\.com\//,
+  );
+  await expectAccessible(page);
+});
+
 test("the reminder job and a forged unsubscribe link are refused", async ({ page, request }) => {
   expect((await request.get("/api/jobs/reminders")).status()).toBe(401);
   expect((await request.get("/api/jobs/reminders", { headers: { Authorization: "Bearer guess" } })).status()).toBe(401);

@@ -25,7 +25,7 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 19 | CSS and React's own `<ViewTransition>` for motion | Motion, GSAP | Stable since React 19.3 and part of Next.js. Lets the line travel from a list to its order without a library. [One comparison](https://blog.logrocket.com/react-viewtransition-vs-motion-comparing-animation-approaches/) measured 39 kB less script than Motion | High | Dragging |
 | 20 | Radix with own look | shadcn/ui | The look would have been replaced anyway | High | |
 | 21 | No analytics and no error service yet | Adding them now | Nothing is online. Each one processes data | High | Before the closed test |
-| 22 | Shops without a confirmed period show none | Copying lists from the web | Amazon and others differ by product | High | The check of 30 shops |
+| 22 | Shops without a confirmed period show none | Copying lists from the web | Amazon and others differ by product | High | Decided for 29 shops, see [the list](docs/research/return-periods.md) |
 | 23 | Households later | Now | Changes every access rule | Medium | Interviews with families |
 | 24 | Manual shipping status is marked "entered by you" | Invented steps | No simulated tracking | High | |
 | 25 | The reminder job has a server key that skips the access rules, limited in the database to reading what a reminder needs | A second set of rules in SQL | Nobody is signed in when it runs, and the same function as in the app decides what is due. In the tables the key cannot read chats, budgets or logs and cannot change purchases, which a test checks. For accounts and files Supabase allows no such limit, so the key must be guarded | High | More jobs need it |
@@ -39,6 +39,8 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 33 | German at `/`, English at `/en`. Inside the app a cookie and the profile decide | `/de/...` in front of every address | Search engines need both public pages, people do not need two addresses for their orders | High | |
 | 34 | People are addressed with "du", messages to shops use "Sie" | "Sie" everywhere | The first group is 20 to 40 and orders fashion. A letter to a shop stays polite | Medium | Interviews |
 | 35 | Language and country are separate (`en-DE`) | One choice for both | An English speaker in Germany still reads 1.299,00 € | High | |
+| 36 | Longer periods are dated rows per shop, the latest applicable date wins | A Christmas rule in the code | No holiday is hardcoded, and an announcement never shortens the normal period | High | Shops with rules per product group |
+| 37 | Where a shop counts from the order, the 14-day withdrawal period is the minimum. A person's own rule is never changed | Showing the shop's date only | After a late delivery the app would say "over" too early | Medium | Legal review |
 
 ## Open
 

@@ -5,9 +5,9 @@
 | Layer | Command | Count | Checks |
 |---|---|---|---|
 | Types, lint, format | `npm run typecheck`, `lint`, `format` | | |
-| Unit | `npm test` | 114 | Money, dates, categories, reminder emails, return date, steps, lifeline, budget, notices, reading documents, carriers, AI provider, assistant, choice of language, German texts have the same gaps as the English ones |
-| Database | `npm run test:integration` | 81 | Access for two accounts in every table and in storage, what the server key may do, reminders for three people, workflows, limits, deletion |
-| Journeys and pages | `npm run test:e2e` | 30 | See below |
+| Unit | `npm test` | 116 | Money, dates, categories, reminder emails, return date, steps, lifeline, budget, notices, reading documents, carriers, AI provider, assistant, choice of language, German texts have the same gaps as the English ones |
+| Database | `npm run test:integration` | 85 | Access for two accounts in every table and in storage, what the server key may do, reminders for three people, workflows, limits, deletion |
+| Journeys and pages | `npm run test:e2e` | 31 | See below |
 
 The database tests refuse to run against anything but a local database.
 

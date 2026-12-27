@@ -188,6 +188,18 @@ describe("references", () => {
     ).toBe(30);
     expect((await alice.db.from("spending_categories").select("id").eq("slug", "fashion")).data).toHaveLength(1);
   });
+  it("can read the shops' longer periods but not change them", async () => {
+    const [period] = await must(alice.db.from("retailer_special_periods").select("*").limit(1));
+    expect(period).toBeDefined();
+    const copy = { ...period!, id: crypto.randomUUID(), from_on: "2026-01-01" };
+    const attempts = await Promise.all([
+      alice.db.from("retailer_special_periods").insert(copy),
+      alice.db.from("retailer_special_periods").update({ until_on: "2030-01-01" }).eq("id", period!.id),
+      alice.db.from("retailer_special_periods").delete().eq("id", period!.id),
+      anonymous().from("retailer_special_periods").select("id"),
+    ]);
+    expect(attempts.map((a) => a.error?.code)).toEqual(["42501", "42501", "42501", "42501"]);
+  });
   it("searches only the caller's orders", async () => {
     const found = await must(bob.db.rpc("search_orders", { p_query: "corner" }));
     expect(found).toEqual([]);

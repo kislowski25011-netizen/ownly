@@ -41,7 +41,7 @@ Also: `budgets`, `dismissed_notices`, `ai_usage` (counts, no content), `audit_lo
 - New tables are not reachable by default (`auto_expose_new_tables: false`). Each needs an explicit grant.
 - History and audit tables can be read by their owner and written only by triggers.
 - The profile can be changed only in the columns meant for it.
-- Shared shops and categories can be read by everyone signed in and changed by nobody. Own shops are private.
+- Shared shops, their longer periods and categories can be read by everyone signed in and changed by nobody. Own shops are private.
 - Foreign keys ignore Row Level Security, so a trigger checks that an order uses a shared shop or one's own.
 
 ## Functions
@@ -79,7 +79,9 @@ Migrations only go forward. The first four files may still be merged or edited u
 
 ## Reference data
 
-15 shops have a return period from one editorial source, 20 have none. `policy_checked_on` is empty for all, and as long as it is, the app calls the date estimated and says so. Before launch someone has to read the terms of each shop, then fill in address, days, basis and date with a migration.
+29 shared shops have a return period read on their own page, with address (`return_policy_url`), day (`policy_checked_on`) and the most important exception (`policy_note`). Two have an unconfirmed one (`policy_source`), eight have none. The list with reasons: [return periods](../research/return-periods.md). Every date stays marked as estimated.
+
+Longer periods for a limited time are rows in `retailer_special_periods`: which date counts, from, to, and either a last day or a number of days. The app takes the latest of normal period, longer period and 14-day withdrawal period. New or changed terms come with a migration. A note needs its German text in `src/i18n/de.ts`, which a test checks.
 
 ## Not built, but considered
 

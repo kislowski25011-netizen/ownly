@@ -1,14 +1,14 @@
 import "server-only";
 import type { Account } from "@/features/account/context";
-import type { ReturnStatus } from "@/features/returns/lifecycle";
-import { getReturnWindow } from "@/features/returns/lifecycle";
+import { getReturnWindow, type ReturnStatus, type SpecialPeriod } from "@/features/returns/lifecycle";
 import type { ShipmentStatus } from "@/features/tracking/carriers";
 import type { OrderStatus } from "./status";
 
 const SUMMARY = `
   id, order_number, status, ordered_on, delivered_on, currency, shipping_minor, discount_minor, total_minor,
   return_deadline, notes, source, is_sample, created_at,
-  retailer:retailers (id, user_id, name, website, return_window_days, return_window_basis, policy_source, policy_checked_on),
+  retailer:retailers (id, user_id, name, website, return_window_days, return_window_basis, return_policy_url, policy_source, policy_checked_on, policy_note,
+    special:retailer_special_periods (counted_on, from_on, to_on, until_on, days)),
   items:order_items (id, position, name, quantity, unit_price_minor, category_id),
   shipments (id, carrier, tracking_number, status, status_source, estimated_delivery_on, last_synced_at, events:shipment_events (id, status, description, location, occurred_at, source)),
   returns (id, status, created_at),
@@ -42,6 +42,15 @@ export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country
     basis: row.retailer.return_window_basis,
     checkedOn: row.retailer.policy_checked_on,
     policySource: row.retailer.policy_source,
+    policyUrl: row.retailer.return_policy_url,
+    policyNote: row.retailer.policy_note,
+    special: row.retailer.special.map((p) => ({
+      countedOn: p.counted_on as SpecialPeriod["countedOn"],
+      from: p.from_on,
+      to: p.to_on,
+      until: p.until_on,
+      days: p.days,
+    })),
     own: row.retailer.user_id !== null,
   };
   return {

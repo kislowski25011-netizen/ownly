@@ -9,7 +9,7 @@ All read in December 2026. Shops, prices and ratings change. Read a source again
 | M2 | Bitkom press release June 2025, n = 1,006 of which 978 online shoppers. [Page](https://www.bitkom.org/Presse/Presseinformation/Rueckgabe-kompliziert-Haelfte-Online-Shopper-behaelt-Produkte) | 49% kept a product, wishes for returns | Same |
 | M3 | ZDFheute on return parcels, quoting Björn Asdecker, University of Bamberg. [Page](https://www.zdfheute.de/wirtschaft/ruecksendungen-retoure-onlinehandel-100.html) | About 550 million return parcels | Projection by a specialist, second hand |
 | M4 | Summary of the ARD/ZDF media study 2026. [Page](https://onlinemarketing.de/cases/ard-zdf-medienstudie-2026-mediennutzung-deutschland) | Social media and AI use | Second hand summary |
-| M5 | mydealz overview of return periods. [Page](https://www.mydealz.de/magazin/verlaengerte-rueckgabefrist-weihnachten-2025-51534) | Return periods per shop | One editorial source. Must be checked shop by shop |
+| M5 | mydealz overview of return periods. [Page](https://www.mydealz.de/magazin/verlaengerte-rueckgabefrist-weihnachten-2025-51534) | Return periods per shop | One editorial source, wrong in three places. Replaced by [the checked list](return-periods.md) |
 
 ## Law and consumer advice
 | Code | Source | Used for |

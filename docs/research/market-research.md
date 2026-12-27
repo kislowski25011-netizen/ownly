@@ -45,7 +45,7 @@ This is background for product decisions, not legal advice.
 
 ### Retailer differences
 
-**Fact:** periods differ widely. An editorial overview lists 14 days at Douglas, dm, Rossmann and Thalia, 30 at H&M, Zalando and About You, 90 at toom, 365 at IKEA [M5]. It is one editorial source and shops change their terms, so the app shows these periods as estimates until someone checks each shop's own page.
+**Fact:** periods differ widely. An editorial overview lists 14 days at Douglas, dm, Rossmann and Thalia, 30 at H&M, Zalando and About You, 90 at toom, 365 at IKEA [M5]. Reading the shops' own pages showed that the toom online shop allows 14 days, not 90. The checked list: [return periods](return-periods.md).
 
 ### Payment and carriers
 

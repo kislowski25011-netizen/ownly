@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 ## Unreleased
 
 ### Added, 27 December 2026
+- Return periods of 29 shops from their own pages, with link, day and exceptions
+- Longer periods that shops announce, such as before Christmas, for five shops
 - German version of the whole app, the landing page, the emails and the sample purchases, with a switch in the footer and in Settings
 - Account emails in German and English whose links also work on another device
 - Different budgets for single months, entered together, up to a year ahead
@@ -22,6 +24,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 - The start page is German, English lives at `/en`
 
 ### Fixed, 27 December 2026
+- Wrong return periods at toom, ASOS and IKEA
+- A period from the order date could look over although the withdrawal period was still running
 - A document added after midnight showed the day before
 
 ### Added, 26 December 2026

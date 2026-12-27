@@ -16,6 +16,8 @@
 |---|---|---|---|
 | A date the user entered | the order is shown | that date, not marked as estimated | unit/returns |
 | A shop with 30 days from delivery | delivered on 5 June | 5 July, marked as estimated | unit/returns |
+| A shop that takes orders from certain days back for longer | the order lies inside or outside those days | the longer date, or the normal one | unit/returns, e2e/planning |
+| A shop with 30 days from the order, delivered after 27 days | the order is shown | 14 days from delivery, with the reason | unit/returns |
 | A shop without a known period, in the EU | delivered | 14 days, with the reason | unit/returns |
 | The same in the US or Switzerland | delivered | unknown, no invented date | unit/returns |
 | Not delivered yet | shown | the clock has not started | unit/returns |

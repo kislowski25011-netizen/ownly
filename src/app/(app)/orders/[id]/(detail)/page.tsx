@@ -10,6 +10,7 @@ import { getAccount } from "@/features/account/context";
 import { UploadButton } from "@/features/documents/components/upload";
 import { DOCUMENT_LABELS, WARRANTY_LABELS, type DocumentKind, type WarrantyKind } from "@/features/documents/kinds";
 import { AddWarranty, MarkDelivered, OrderMenu, RemoveWarranty } from "@/features/orders/components/order-actions";
+import { PolicySource } from "@/features/orders/components/policy-source";
 import { ShopDialog } from "@/features/orders/components/shop-dialog";
 import { buildLifeline, orderHeadline } from "@/features/orders/lifeline";
 import { getOrder, listCategories } from "@/features/orders/queries";
@@ -216,12 +217,8 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
               </p>
             )}
             <p className="mt-1 text-sm text-muted">{w.explanation}</p>
-            {w.basis === "retailer" && !order.retailer.own && !order.retailer.checkedOn && (
-              <p className="mt-1 text-sm text-muted">
-                {t("Source: {source}. Not confirmed with the shop.", {
-                  source: t.known(order.retailer.policySource ?? ""),
-                })}
-              </p>
+            {w.estimated && order.retailer.windowDays !== null && !order.retailer.own && (
+              <PolicySource retailer={order.retailer} account={account} />
             )}
             {w.estimated && w.state !== "passed" && (
               <p className="mt-2 text-sm">

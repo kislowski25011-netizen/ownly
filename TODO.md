@@ -4,7 +4,8 @@
 
 - [ ] Have two or three people read the German texts aloud and mark what sounds odd
 - [ ] Mail provider: set the four variables, SPF, DKIM and DMARC, confirmation on, mail templates from `supabase/templates`, see [deployment](docs/operations/deployment.md)
-- [ ] Check return periods, fill `policy_checked_on` and `return_policy_url`
+- [x] Check return periods of 29 shops, see [the list](docs/research/return-periods.md)
+- [ ] Return periods by hand: Amazon, adidas, dm, Rossmann, Kaufland, Cyberport, Shein, and the Christmas rules of Douglas and Breuninger
 - [ ] Hosted Supabase and host, both in Frankfurt
 - [ ] Error reports without content
 - [ ] Try AI with a key: ten questions, five invoices, note tokens and mistakes

@@ -4,7 +4,7 @@ Nothing has been deployed. These steps have not been carried out, so expect smal
 
 ## Before real people
 
-The list in [data protection](../security/data-protection.md#open-before-launch), the high gap in [security](../security/security-model.md#known-gaps), German texts, checked return periods. A closed test with people you know can happen earlier, as long as they know that it is a test.
+The list in [data protection](../security/data-protection.md#open-before-launch), the high gap in [security](../security/security-model.md#known-gaps), a reader for the German texts. A closed test with people you know can happen earlier, as long as they know that it is a test.
 
 ## 1. Supabase
 
