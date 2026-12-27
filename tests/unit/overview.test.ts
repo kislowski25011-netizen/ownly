@@ -293,6 +293,18 @@ describe("the lifeline", () => {
     expect(stage).toMatchObject({ key: "refund", tone: "danger", estimated: true, left: "seit 3 Tagen erwartet" });
     expect(stage.line).toMatchObject({ late: true, today: 100 });
   });
+  it("gives the word in the list the colour of its line", () => {
+    const late = lateMoney();
+    expect(orderHeadline(late, context).tone).toBe("danger");
+    expect(nextEvent(late, today)?.tone).toBe("danger");
+    // Someone who asked the shop a moment ago has done their part.
+    const asked = { ...late, returns: late.returns.map((r) => ({ ...r, askedOn: today })) };
+    expect([orderHeadline(asked, context).tone, nextEvent(asked, today)?.tone, current(asked).tone]).toEqual([
+      "warning",
+      "warning",
+      "warning",
+    ]);
+  });
   it("gives a year to a date in another year", () => {
     expect(orderHeadline(order({ returnDeadline: "2027-12-22" }), context).text).toBe("Rückgabe bis 22. Dez. 2027");
     expect(formatNear("2027-01-01", "de-DE", today)).toBe("Fr, 1. Jan. 2027");

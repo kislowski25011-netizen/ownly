@@ -158,6 +158,31 @@
   body {
     @apply bg-canvas font-sans text-base text-ink antialiased;
   }
+  /* Drawn here, because the browser's own box is brown in the dark theme. */
+  .check {
+    display: grid;
+    place-content: center;
+    appearance: none;
+    border: 1px solid var(--control);
+    border-radius: 4px;
+    background: var(--surface);
+  }
+  .check:checked {
+    border-color: var(--ink);
+    background: var(--ink);
+  }
+  .check:checked::before {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    background: var(--surface);
+    clip-path: polygon(12% 47%, 0 60%, 38% 95%, 100% 20%, 87% 8%, 37% 70%);
+  }
+  @media (forced-colors: active) {
+    .check {
+      appearance: auto;
+    }
+  }
   h1,
   h2,
   h3 {

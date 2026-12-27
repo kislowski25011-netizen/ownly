@@ -42,6 +42,19 @@ export const expectedArrival = (order: { shipments: { estimatedOn: IsoDate | nul
     .sort()
     .at(-1) ?? null;
 
+/** The colour of money on its way back, the same in every list and on every line. */
+export function moneyTone(
+  r: { status: string; shippedOn?: IsoDate | null; askedOn?: IsoDate | null },
+  refund: RefundOf | null,
+  today: IsoDate,
+): "transit" | "warning" | "danger" {
+  const sentOn = r.shippedOn ?? null;
+  const state = moneyState({ status: r.status, shippedOn: sentOn, askedOn: r.askedOn ?? null, refund }, today);
+  if (state === "asked") return "warning";
+  const late = state === "late" || (sentOn !== null && addDays(sentOn, REFUND_CHECK_DAYS) < today);
+  return late ? "danger" : state === "short" ? "warning" : "transit";
+}
+
 /** What a return waits for: to be sent, or for its money. Null once it is over. */
 export function returnEvent(
   r: Omit<ReturnOf, "createdAt">,
@@ -70,7 +83,7 @@ export function returnEvent(
     start: r.shippedOn,
     end,
     estimated: true,
-    tone: state === "waiting" ? "transit" : state === "late" || (end !== null && end < today) ? "danger" : "warning",
+    tone: moneyTone(r, refund, today),
     returnId: r.id,
   };
 }

@@ -11,7 +11,7 @@ import { DOCUMENT_KINDS, DOCUMENT_LABELS, WARRANTY_LABELS, type WarrantyKind } f
 import { searchDocuments, warrantyList } from "@/features/documents/queries";
 import { SampleNote } from "@/features/samples/note";
 import { todayIn } from "@/lib/dates";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDay } from "@/lib/format";
 
 export const generateMetadata = titled("Documents");
 
@@ -40,7 +40,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
     return `/documents${params.size ? `?${params}` : ""}`;
   };
   if (documents.length === 0 && page > 1) redirect(address({}));
-  const day = (at: string) => formatDate(todayIn(account.timezone, new Date(at)), account.locale);
+  const day = (at: string) => formatDay(todayIn(account.timezone, new Date(at)), account.locale, account.today);
 
   return (
     <>

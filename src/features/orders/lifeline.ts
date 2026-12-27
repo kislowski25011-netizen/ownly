@@ -5,7 +5,7 @@ import { formatMoney } from "@/lib/money";
 import { drawWhole, type Drawing } from "@/lib/timeline";
 import { nextReturnStep, type ReturnStatus } from "@/features/returns/lifecycle";
 import { openAmount, REFUND_CHECK_DAYS } from "@/features/returns/refund";
-import { expectedArrival } from "./next-event";
+import { expectedArrival, moneyTone } from "./next-event";
 import type { Order } from "./queries";
 
 export type Tone = "neutral" | "accent" | "transit" | "warning" | "danger";
@@ -172,7 +172,6 @@ export function buildLifeline(order: LifelineOrder, context: Context): Stage[] {
     else {
       const end = sentOn && addDays(sentOn, REFUND_CHECK_DAYS);
       const late = end !== null && end < today;
-      const asked = latestReturn.askedOn && daysBetween(latestReturn.askedOn, today) <= REFUND_CHECK_DAYS;
       stages.push({
         ...base,
         detail:
@@ -189,7 +188,7 @@ export function buildLifeline(order: LifelineOrder, context: Context): Stage[] {
         end,
         left: daysLeft(end, context),
         estimated: end !== null,
-        tone: !sent ? "neutral" : late ? (asked ? "warning" : "danger") : "transit",
+        tone: sent ? moneyTone(latestReturn, refund ?? null, today) : "neutral",
       });
     }
   } else {
@@ -294,7 +293,7 @@ export function orderHeadline(order: LifelineOrder, context: Context): { text: s
                 amount: formatMoney(openAmount(refund), order.currency, context.locale),
               })
             : t("Waiting for refund"),
-        tone: "warning",
+        tone: moneyTone(latest, refund ?? null, context.today),
       };
   }
   if (order.status !== "delivered") {

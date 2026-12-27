@@ -6,19 +6,16 @@ export function PageHeader({
   description,
   actions,
   menu,
-  above,
 }: {
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
   /** One small button that stays beside the title, also on a phone. */
   menu?: ReactNode;
-  above?: ReactNode;
 }) {
   return (
     <header className={cn("mb-6 flex items-start justify-between gap-x-6 gap-y-4 sm:mb-8", !menu && "flex-wrap")}>
       <div className="min-w-0">
-        {above}
         {/* The first line is as high as a button, so headings stand at the same height with and without one. */}
         <h1 className="py-1 text-2xl break-words">{title}</h1>
         {description && <div className="max-w-prose text-muted">{description}</div>}

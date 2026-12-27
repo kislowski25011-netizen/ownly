@@ -133,7 +133,7 @@ export const unreadableAmount = (form: HTMLElement | null) =>
   form?.querySelector<HTMLElement>("[data-unreadable]") ?? null;
 
 export const Checkbox = ({ className, ...props }: ComponentProps<"input">) => (
-  <input type="checkbox" className={cn("size-5 shrink-0 cursor-pointer accent-(--accent)", className)} {...props} />
+  <input type="checkbox" className={cn("check size-5 shrink-0 cursor-pointer", className)} {...props} />
 );
 
 export const FormError = ({ children }: { children?: ReactNode }) =>
