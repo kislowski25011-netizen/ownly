@@ -202,6 +202,8 @@ test.describe("sample account", () => {
   test("orders can be searched, filtered and shared as an address", async ({ page }) => {
     await page.goto("/orders");
     const rows = page.locator('main a[href^="/orders/"]:not([href$="/new"])');
+    // The list arrives after the frame of the page.
+    await expect(rows.first()).toBeVisible();
     const all = await rows.count();
     expect(all).toBeGreaterThan(5);
     await page.getByRole("searchbox").fill("zalando");

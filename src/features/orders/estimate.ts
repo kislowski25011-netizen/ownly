@@ -75,7 +75,7 @@ export function previewReturn(
   };
   const missing = order.orderedOn === null && countsFromOrder(order.shop);
   const window = getReturnWindow(missing ? withoutOrderDate(input) : input, context);
-  if (window.deadline === null) return { text: window.explanation, tone: "muted" };
+  if (window.deadline === null) return { text: t("Return window"), reason: window.explanation, tone: "muted" };
   const date = formatDate(window.deadline, locale);
   const reason = missing
     ? t("Without the order date only the general 14 days are counted. {shop} counts from the order.", {

@@ -181,13 +181,11 @@ test("a file of exactly 10 MB arrives, one byte more is refused before it is sen
     .click();
   const dialog = page.getByRole("dialog");
   const choose = (size: number) =>
-    page
-      .locator('input[type="file"]')
-      .setInputFiles({
-        name: "large.png",
-        mimeType: "image/png",
-        buffer: Buffer.concat([PNG_START, Buffer.alloc(size - 8)]),
-      });
+    page.locator('input[type="file"]').setInputFiles({
+      name: "large.png",
+      mimeType: "image/png",
+      buffer: Buffer.concat([PNG_START, Buffer.alloc(size - 8)]),
+    });
   await choose(TEN_MIB + 1);
   await expect(dialog.getByText("This file is larger than 10 MB.")).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Upload" })).toBeDisabled();
