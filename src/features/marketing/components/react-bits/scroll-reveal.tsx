@@ -17,8 +17,8 @@ export function ScrollReveal({ children, className }: { children: string; classN
       const words = sentence.current!.querySelectorAll("[data-word]");
       gsap.fromTo(
         words,
-        // Pale, but still 3:1 on the page, which is enough for letters of this size.
-        { opacity: 0.45, filter: "blur(3px)" },
+        // Paler, but still well over 3:1 on the page, which is enough for letters of this size.
+        { opacity: 0.55, filter: "blur(3px)" },
         {
           opacity: 1,
           filter: "blur(0px)",

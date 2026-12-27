@@ -60,6 +60,23 @@
     color-scheme: dark;
   }
 }
+.title {
+  isolation: isolate;
+}
+/* On a short phone the text reaches down to the door. The light on the wall gets brighter there, so it stays readable. */
+@media (width < 40rem) and (height < 48rem) {
+  .title::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -5rem;
+    background: linear-gradient(
+      var(--daylight) 60%,
+      color-mix(in srgb, var(--daylight) 85%, transparent) 78%,
+      transparent
+    );
+  }
+}
 .word {
   display: inline-block;
   overflow: clip;

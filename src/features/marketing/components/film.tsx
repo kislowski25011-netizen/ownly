@@ -15,7 +15,11 @@ gsap.registerPlugin(ScrollTrigger);
 
 /** Rendered for this page, see docs/design/film.md. The folder's number changes with the pictures, so they can be kept for good. */
 const FOLDER = "/film/1";
-const CUTS = { wide: { folder: "land", count: 64 }, tall: { folder: "port", count: 48 } };
+/** Every second place has a picture. While the parcel opens, where most moves, every place has one. */
+const CUTS = {
+  wide: { folder: "land", count: 127, dense: [31, 85] },
+  tall: { folder: "port", count: 95, dense: [23, 63] },
+} as const;
 const TALL = "(max-aspect-ratio: 4/5)";
 /** The last picture is reached here, the rest of the way belongs to the light. */
 const FILM_ENDS = 0.88;
@@ -60,10 +64,12 @@ const between = (from: number, to: number, x: number) => {
   return part * part * (3 - 2 * part);
 };
 
-/** First every eighth picture, then the gaps: the film can be scrolled early and gets smoother while it loads. */
-const loadingOrder = (count: number) =>
-  [8, 4, 2, 1].flatMap((step) =>
-    Array.from({ length: count }, (_, i) => i).filter((i) => i % step === 0 && (step === 8 || i % (step * 2) !== 0)),
+/** First every sixteenth place, then the gaps: the film can be scrolled early and gets smoother while it loads. */
+const loadingOrder = ({ count, dense: [from, to] }: (typeof CUTS)[keyof typeof CUTS]) =>
+  [16, 8, 4, 2, 1].flatMap((step) =>
+    Array.from({ length: count }, (_, i) => i).filter(
+      (i) => i % step === 0 && (step === 16 || i % (step * 2) !== 0) && (step > 1 || (i >= from && i <= to)),
+    ),
   );
 
 export function Film({ values, example }: { values: Record<Card, string>; example: string }) {
@@ -83,7 +89,7 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
     const lens = part("lens");
     const context = canvas.getContext("2d")!;
     const tall = matchMedia(TALL);
-    const camera = { at: 0 };
+    const camera = { at: 0, resting: 1 };
     let pictures: (HTMLImageElement | undefined)[] = [];
     let run = 0;
     let shown = -1;
@@ -117,7 +123,11 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
       const base = before < 0 ? after : before;
       paint(base, at, 1);
       // Between two pictures one goes over into the other, so slow scrolling shows no steps.
-      if (after > base) paint(after, at, between(0.2, 0.8, (wanted - base) / (after - base)));
+      // At rest one sharp picture stands there, a mixture would show the flaps twice.
+      if (after > base) {
+        const mixed = between(0.2, 0.8, (wanted - base) / (after - base));
+        paint(after, at, mixed + (Math.round(mixed) - mixed) * camera.resting);
+      }
       shown = wanted;
       canvas.dataset.ready = "";
     }
@@ -128,10 +138,18 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
     };
 
     // One time line for the whole section, its length is 1. The scroll position moves it back and forth.
+    const rest = gsap.quickTo(camera, "resting", { duration: 0.25, ease: "power1.out", onUpdate: redraw });
     const story = gsap.context(() => {
       const line = gsap.timeline({
         defaults: { ease: "power1.inOut" },
-        scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 0.3 },
+        scrollTrigger: {
+          trigger: root,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.3,
+          onUpdate: () => rest(0),
+          onScrubComplete: () => rest(1),
+        },
       });
       line
         .to(camera, { at: 1, duration: 1, ease: "none", onUpdate: draw }, 0)
@@ -167,7 +185,7 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
       const mine = ++run;
       pictures = Array.from({ length: cut.count });
       shown = -1;
-      const waiting = loadingOrder(cut.count);
+      const waiting = loadingOrder(cut);
       const worker = async () => {
         for (let i = waiting.shift(); i !== undefined; i = waiting.shift()) {
           const picture = new Image();
@@ -216,7 +234,7 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
       size.disconnect();
       removeEventListener("load", start);
       root.removeEventListener("pointermove", move);
-      gsap.killTweensOf([lens, cards]);
+      gsap.killTweensOf([lens, cards, camera]);
       tall.removeEventListener("change", start);
     };
   }, []);
@@ -270,7 +288,10 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
 
         <div
           data-part="title"
-          className="absolute inset-x-0 top-0 mx-auto w-full max-w-[96rem] px-4 pt-[5.5rem] sm:px-8 lg:px-12 lg:pt-[clamp(7rem,19vh,13rem)]"
+          className={cn(
+            styles.title,
+            "absolute inset-x-0 top-0 mx-auto w-full max-w-[96rem] px-4 pt-[5.5rem] sm:px-8 lg:px-12 lg:pt-[clamp(7rem,19vh,13rem)]",
+          )}
         >
           <h1 className="text-[clamp(2.75rem,12.4vw,4rem)] leading-[0.98] font-semibold tracking-[-0.045em] lg:text-[clamp(4.25rem,6.1vw,7.25rem)]">
             <span className="block">{words(t("Your parcel is here."))}</span>

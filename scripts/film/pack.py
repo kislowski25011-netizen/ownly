@@ -21,10 +21,13 @@ def go(a, b, size, q):
         im.save(b, "WEBP", quality=q, method=6)
 
 
+# The even places of the film come from the first run, the odd ones from the second, see docs/design/film.md.
 for d, s in (("land", (1440, 810)), ("port", (720, 1280))):
     os.makedirs(O + d, exist_ok=True)
-    for f in glob.glob(B + d + "/*.png"):
-        go(f, O + d + "/" + os.path.basename(f)[:3] + ".webp", s, 66)
+    for run, step in ((d, 2), (d + "2", 1)):
+        for f in glob.glob(B + run + "/*.png"):
+            place = int(os.path.basename(f)[:3]) * step
+            go(f, f"{O}{d}/{place:03d}.webp", s, 66)
 go(B + "hi/000.png", O + "wide.webp", (2400, 1350), 80)
 go(B + "hit/002.png", O + "label-tall.webp", (1080, 1440), 78)
 go(B + "hip/000.png", O + "tall.webp", (1080, 1920), 78)

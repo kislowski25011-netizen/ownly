@@ -43,7 +43,7 @@ Forwarding emails, mailbox connection, households, price watching, payments, pag
 
 ## Checks
 
-365 unit tests, 121 database tests, 78 browser tests, types, lint, the search for unused code and the production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
+365 unit tests, 121 database tests, 83 browser tests, types, lint, the search for unused code and the production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
 
 Six independent reviews (product, design, texts, rules and law, code and security, data) led to this version, and a seventh checked the result. All its eleven findings are fixed.
 
