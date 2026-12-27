@@ -46,7 +46,11 @@ Google's limits for "good" are 2.5 s for the largest content and 0.1 for shift. 
 - Safari, Firefox and real phones, including installing the app there. A test only plays the browser's offer to install.
 - Screen readers by hand. axe finds only a part of all problems.
 - Many users at once, and accounts with thousands of orders.
-- The app on a host: mail delivery, HTTPS, backups. After the first eight migrations the hosted database had the same structure and rights as the local one, compared by a fingerprint. The five newer ones are not applied there yet.
+- On the host: mail delivery, backups, the installed app.
 - Real invoices. The tests use invoices we wrote ourselves.
 
-The speed was measured before the second version and has to be measured again on the host.
+## Tried online
+
+On 27 December 2026, with two temporary accounts that were deleted through the app afterwards: wrong password, login, sample data, an order, a PDF, every page, search, a question, the export. The second account tried to read, change, attach to and delete the first one's rows in 18 tables and its file, directly at the database: nothing worked. The hosted database has the same structure and rights as the local one, compared by a fingerprint. Pages answered in 0.6 to 0.8 seconds.
+
+The speed table above was measured before the second version and has to be measured again on the host.

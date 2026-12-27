@@ -2,9 +2,8 @@
 
 ## Before a closed test
 
-- [ ] Owner: connect GitHub with Vercel, only for this repository
+- [x] Hosting on Vercel, visible to the owner only
 - [x] Hosted Supabase in Frankfurt
-- [ ] Apply the five migrations from `20261227200000` on there, needs the owner's confirmation
 - [ ] Owner: settings in Supabase, see [deployment](docs/operations/deployment.md#1-supabase)
 - [ ] Mail provider: set the four variables, SPF, DKIM and DMARC, confirmation on, mail templates from `supabase/templates`
 - [ ] Have two or three people read the German texts aloud and mark what sounds odd

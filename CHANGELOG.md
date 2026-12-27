@@ -4,6 +4,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 
 ## Unreleased
 
+### Online for the owner, 27 December 2026
+- Database and app run in Frankfurt, closed to everyone else
+
 ### The second version, 27 December 2026
 
 **Added**

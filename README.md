@@ -4,7 +4,7 @@ Everything you buy. Finally organized.
 
 OWNLY AI keeps track of an online purchase after it arrives: until when it can go back, whether the refund came, where the invoice is and how long the warranty runs. Germany first, then Europe.
 
-**State:** working foundation, not online yet. What works and what does not: [PROJECT_STATUS.md](PROJECT_STATUS.md).
+**State:** online for the owner only. What works and what does not: [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Start
 

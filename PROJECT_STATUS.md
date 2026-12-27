@@ -4,7 +4,7 @@ As of 27 December 2026.
 
 ## Phase
 
-The app is built and tested locally. The database exists online in Frankfurt (Supabase, free plan, empty), but five newer migrations are still missing there. The app itself is not online yet: Vercel has no access to the repository, which only the owner can give.
+The app is online at https://ownly-ai.vercel.app for the owner only (Vercel, free plan, functions in Frankfurt). Everyone else is sent to the Vercel login. The database is in Frankfurt as well (Supabase, free plan). A push to `main` is meant to update the app.
 
 ## Works, with saved data
 
@@ -51,16 +51,14 @@ No known bug that breaks a function. Limits: [known-limitations.md](docs/operati
 
 ## Waiting for the owner
 
-1. Connect GitHub with Vercel and allow it to read this repository
-2. Confirm the update of the online database when Supabase asks
-3. Settings in Supabase that only the owner can change, see [deployment](docs/operations/deployment.md#1-supabase)
-4. Mail provider, otherwise nobody outside the Supabase team gets a confirmation email
-5. Anthropic key with a monthly limit, if AI should be tried
-6. Operator's details and a legal review before real people use it
-7. Check of the name OWNLY as trademark and domain
-8. The interviews. Nobody outside has confirmed the problem yet
+1. Settings in Supabase that only the owner can change, see [deployment](docs/operations/deployment.md#1-supabase)
+2. Mail provider, otherwise nobody outside the Supabase team gets a confirmation email
+3. Anthropic key with a monthly limit, if AI should be tried
+4. Operator's details and a legal review before real people use it
+5. Check of the name OWNLY as trademark and domain
+6. The interviews. Nobody outside has confirmed the problem yet
 
 ## Next steps
 
-1. Going online, visible only to the owner, then a closed test
+1. The owner signs up and tries it, then a closed test
 2. 20 interviews, at the same time

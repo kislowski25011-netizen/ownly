@@ -1,6 +1,6 @@
 # Going online
 
-The database is online, the app is not. Steps marked "owner" need the account of the person the project belongs to.
+Both the database and the app are online, the app for the owner only. Steps marked "owner" need the account of the person the project belongs to.
 
 ## Before real people
 
@@ -8,7 +8,7 @@ The list in [data protection](../security/data-protection.md#open-before-launch)
 
 ## 1. Supabase
 
-The project `ownly-ai` (`ycyoivrbjfaqyuzldrdo`) is in Frankfurt, on the free plan, empty. The first eight migrations are applied. **The five from `20261227200000` on are still missing there** and have to be applied before the app goes online. Missing and new migrations: `npx supabase link --project-ref ycyoivrbjfaqyuzldrdo`, `npx supabase db push`. Never change tables in the dashboard.
+The project `ownly-ai` (`ycyoivrbjfaqyuzldrdo`) is in Frankfurt, on the free plan, with all migrations applied. New migrations, always before the app that needs them: `npx supabase link --project-ref ycyoivrbjfaqyuzldrdo`, `npx supabase db push`. Never change tables in the dashboard.
 
 These settings are not transferred by `db push`. The owner sets them once, with `supabase/config.jsonc` as the model:
 
@@ -23,7 +23,7 @@ Before the first real user: Pro plan, because of backups and because the free pl
 
 ## 2. Hosting
 
-With Vercel (owner: connect GitHub in the [account settings](https://vercel.com/account/authentication) and allow the [Vercel app](https://github.com/apps/vercel/installations/new) for this repository only): project `ownly-ai`, region `fra1`, protection for all deployments until the public start, then the variables. The free plan is only for private, non-commercial use. With a server: `npm ci && npm run build && npm start` behind a proxy with HTTPS that passes on the `Host` header.
+The Vercel project `ownly-ai` is linked to this repository: region `fra1`, Node.js 22, protection for all deployments including the main address until the public start, and the three required variables. The free plan is only for private, non-commercial use. With a server: `npm ci && npm run build && npm start` behind a proxy with HTTPS that passes on the `Host` header.
 
 **Email reminders:** set `SUPABASE_SECRET_KEY`, `CRON_SECRET` (at least 16 random characters), `SMTP_URL` and `MAIL_FROM`. `vercel.json` calls the job daily at 7:00 UTC. With another host, call `/api/jobs/reminders` once a day with `Authorization: Bearer <CRON_SECRET>`. Until all four are set, the switch in Settings is off and says why. The sender's domain needs SPF, DKIM and DMARC, otherwise mails land in spam.
 
