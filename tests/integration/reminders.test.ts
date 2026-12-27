@@ -97,9 +97,46 @@ describe("email reminders", () => {
     );
     expect((await run()).to(alice)).toEqual([]);
   });
+  it("leaves a claim of a running job alone, but takes over one that broke off", async () => {
+    const claim = async (age: string) => {
+      const order = await ending(carol.db, 1, `Carol radio ${age}`);
+      await pg.query(
+        "insert into public.sent_reminders (user_id, notice_key, pending, sent_at) values ($1, $2, true, now() - $3::interval)",
+        [carol.id, `deadline:${order}:${addDays(today, 1)}`, age],
+      );
+    };
+    const mine = await must(carol.db.from("orders").select("id"));
+    await must(
+      carol.db
+        .from("orders")
+        .delete()
+        .in(
+          "id",
+          mine.map((o) => o.id),
+        )
+        .select("id"),
+    );
+    await claim("10 minutes");
+    await claim("2 hours");
+    await wants(carol);
+    const [first, second] = await Promise.all([run(), run()]);
+    const mails = [...first.to(carol), ...second.to(carol)];
+    expect(mails).toHaveLength(1);
+    expect(mails[0]!.text).toContain("Carol radio 2 hours");
+    expect(mails[0]!.text).not.toContain("10 minutes");
+    const { rows } = await pg.query("select pending from public.sent_reminders where user_id = $1 order by pending", [
+      carol.id,
+    ]);
+    expect(rows).toEqual([{ pending: false }, { pending: true }]);
+    await must(carol.db.from("user_preferences").update({ email_reminders: false }).eq("user_id", carol.id).select());
+  });
 });
 
 describe("the server key", () => {
+  it("reads the kind of a category, not who made it", async () => {
+    expect((await service.from("spending_categories").select("id, slug").limit(1)).error).toBeNull();
+    expect((await service.from("spending_categories").select("user_id, name").limit(1)).error?.code).toBe("42501");
+  });
   it.each(["ai_messages", "ai_conversations", "budgets", "audit_log", "waitlist"] as const)(
     "cannot read %s",
     async (table) => {
