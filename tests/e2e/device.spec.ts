@@ -67,10 +67,15 @@ test("the app can be installed", async ({ page, request }) => {
   await page.goto("/settings");
   await expect(page.getByText(/Add to Home Screen/)).toBeVisible();
   // Browsers under test never offer the installation, so the test plays the browser.
-  await page.evaluate(() =>
-    window.dispatchEvent(Object.assign(new Event("beforeinstallprompt"), { prompt: async () => {} })),
-  );
-  await page.getByRole("button", { name: "Install app" }).click();
+  // The page can be visible before it listens, so the offer is repeated until it was heard.
+  const install = page.getByRole("button", { name: "Install app" });
+  await expect(async () => {
+    await page.evaluate(() =>
+      window.dispatchEvent(Object.assign(new Event("beforeinstallprompt"), { prompt: async () => {} })),
+    );
+    await expect(install).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 10_000 });
+  await install.click();
   await expect(page.getByText(/Add to Home Screen/)).toBeVisible();
 });
 

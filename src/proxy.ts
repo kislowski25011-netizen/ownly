@@ -10,15 +10,14 @@ import {
 } from "@/i18n/config";
 import { contentPolicy, NONCE_HEADER } from "@/lib/content-policy";
 import { env } from "@/lib/env";
+import { needsLogin } from "@/lib/private-areas";
 import { sessionCookie } from "@/lib/supabase/cookies";
 import { safeNextPath } from "@/lib/utils";
 
 const PUBLIC_PATHS = [
-  "/",
   "/login",
   "/signup",
   "/forgot-password",
-  "/privacy",
   "/language",
   "/auth/confirm",
   "/unsubscribe",
@@ -27,8 +26,8 @@ const PUBLIC_PATHS = [
   "/api/reminders/unsubscribe",
   // Checks the origin and stores no personal data.
   "/api/errors",
-  "/robots.txt",
-  "/sitemap.xml",
+  // Counts from the shared shop list and the two days in its address.
+  "/api/calendar/shop",
 ];
 const SIGNED_OUT_ONLY = ["/login", "/signup", "/forgot-password"];
 
@@ -77,7 +76,7 @@ async function route(request: NextRequest) {
     const moved = isAction ? null : moveToLanguage(request, page, saved);
     if (moved) return moved;
     request.headers.set(LANGUAGE_HEADER, page.language);
-  }
+  } else if (request.nextUrl.pathname.startsWith("/en/")) request.headers.set(LANGUAGE_HEADER, "en");
   const forward = () => {
     if (page?.language !== "en") return NextResponse.next({ request });
     const next = NextResponse.rewrite(new URL(page.path + request.nextUrl.search, request.url), { request });
@@ -110,7 +109,8 @@ async function route(request: NextRequest) {
     return target;
   };
 
-  if (!signedIn && !page && !PUBLIC_PATHS.includes(pathname)) {
+  // Everything else is either public or does not exist, and then the visitor is told so instead of being asked to log in.
+  if (!signedIn && !PUBLIC_PATHS.includes(pathname) && needsLogin(pathname)) {
     if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
     return redirectTo(`/login?next=${encodeURIComponent(pathname + search)}`);
   }

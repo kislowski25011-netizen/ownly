@@ -1,9 +1,34 @@
-import type { PlainMessage } from "@/i18n/translate";
+import type { Message, PlainMessage } from "@/i18n/translate";
 
-export const FAQ: { q: PlainMessage; a: PlainMessage }[] = [
+type WithDays = Extract<Message, "{n} days from delivery" | "{n} days from the order" | "{n} days from dispatch">;
+/** From which day a shop counts, by the value in the catalogue. */
+export const COUNTED_FROM: Record<string, WithDays> = {
+  delivery: "{n} days from delivery",
+  order: "{n} days from the order",
+  dispatch: "{n} days from dispatch",
+};
+type Lead = Extract<
+  Message,
+  | "You can usually send online orders back to {shop} within {n} days of delivery."
+  | "You can usually send online orders back to {shop} within {n} days of ordering."
+  | "You can usually send online orders back to {shop} within {n} days of dispatch."
+>;
+export const SHOP_LEAD: Record<string, Lead> = {
+  delivery: "You can usually send online orders back to {shop} within {n} days of delivery.",
+  order: "You can usually send online orders back to {shop} within {n} days of ordering.",
+  dispatch: "You can usually send online orders back to {shop} within {n} days of dispatch.",
+};
+
+type Question = { q: PlainMessage; a: PlainMessage };
+/** What the AI answer says depends on this server, so it cannot go out of date when a key is added. */
+export const questions = (aiConnected: boolean): Question[] => [
   {
     q: "Do I have to connect my inbox?",
-    a: "No. You add orders yourself and attach the invoice if you like. OWNLY AI doesn't read your inbox.",
+    a: "No. You add orders yourself, or you paste the order email. OWNLY AI doesn't read your inbox.",
+  },
+  {
+    q: "Do I have to type everything?",
+    a: "Not everything. Choose the invoice as a PDF or paste the order email, and OWNLY AI fills in what it recognises. This happens on your device, without AI. You check it before you save.",
   },
   {
     q: "How does OWNLY AI know my return deadline?",
@@ -19,14 +44,18 @@ export const FAQ: { q: PlainMessage; a: PlainMessage }[] = [
   },
   {
     q: "What does the AI do?",
-    a: "It is meant to answer free questions and read invoices for you. It isn't connected yet. When it is, it stays off until you allow it, and you check everything before it is saved.",
+    a: aiConnected
+      ? "It answers free questions about your purchases and can read documents. It stays off until you allow it, and you check everything before it is saved. Without it, OWNLY AI answers the common questions itself."
+      : "It is meant to answer free questions and read difficult documents. It isn't connected yet. When it is, it stays off until you allow it, and you check everything before it is saved.",
   },
   {
     q: "What does it cost?",
     a: "Nothing right now. If there is ever a paid plan, we'll ask you first. Nothing is charged automatically.",
   },
-  {
-    q: "Can I leave with my data?",
-    a: "Yes. You can download your records as a file and delete your account in Settings. Deleting removes your orders and files.",
-  },
 ];
+
+export const OPERATOR_FIELDS: Record<"name" | "address" | "email", PlainMessage> = {
+  name: "Name of the person or company that runs it",
+  address: "Postal address with street and town",
+  email: "Email address for contact",
+};

@@ -232,12 +232,8 @@ test("the assistant and the export refuse strangers", async ({ playwright, baseU
   expect((await member.post("/api/assistant", { data: message, headers: { origin: baseURL! } })).status()).toBe(200);
 });
 
-test("landing page demo and waitlist", async ({ page }) => {
+test("the start page takes an address for the waiting list", async ({ page }) => {
   await page.goto("/");
-  const demo = page.getByRole("group", { name: "Move through time" });
-  const before = await page.getByRole("main").innerText();
-  await demo.getByRole("button").last().click();
-  await expect.poll(() => page.getByRole("main").innerText()).not.toBe(before);
   await page.getByLabel("Email").first().fill(`wait-${Date.now()}@example.com`);
   await page.getByRole("button", { name: "Notify me" }).click();
   await expect(page.getByText("You are on the list.")).toBeVisible();
