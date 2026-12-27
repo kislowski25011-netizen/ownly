@@ -3,7 +3,7 @@
 import { useT } from "@/i18n/client";
 import type { Message } from "@/i18n/translate";
 import { ClipboardPaste, FileText, LoaderCircle, X } from "lucide-react";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Textarea } from "@/components/ui/field";
@@ -41,6 +41,13 @@ export function CaptureBox({
   const [over, setOver] = useState(false);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
+
+  // On a slow connection a file can be chosen before the page reacts. That choice counts too.
+  const chosenEarly = useEffectEvent(() => {
+    const early = input.current?.files?.[0];
+    if (early) onFile(early);
+  });
+  useEffect(() => chosenEarly(), []);
 
   return (
     <section aria-labelledby={`${id}-title`} className="grid gap-2.5">

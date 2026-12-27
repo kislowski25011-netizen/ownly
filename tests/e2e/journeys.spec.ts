@@ -46,7 +46,7 @@ test("from signup to a refunded return", async ({ page }) => {
     await expect(page.getByLabel("You paid")).toHaveValue("79,95");
     await page.getByRole("button", { name: "Add order" }).click();
     await page.waitForURL(/orders\/[0-9a-f-]{36}$/);
-    await expect(page.getByText(/^Return until/)).toBeVisible();
+    await expect(page.getByText(/^Return by/).first()).toBeVisible();
   });
   const order = page.url();
 

@@ -92,7 +92,9 @@ export async function finishUpload(input: z.input<typeof uploaded>): Promise<Act
   const { data: info } = await storage.info(path);
   if (!info?.size) return fail("The file could not be uploaded. Try again.");
   if (info.size > MAX_FILE_BYTES) return refuse("This file is larger than 10 MB.");
-  const type = detectFileType(await firstBytes(db, path));
+  const start = await firstBytes(db, path);
+  if (start.length === 0) return fail("The file could not be uploaded. Try again.");
+  const type = detectFileType(start);
   if (!type || ACCEPTED_TYPES[type] !== extension)
     return refuse("This file type is not supported. Use PDF, PNG, JPG or WebP.");
 
@@ -123,15 +125,26 @@ export async function finishUpload(input: z.input<typeof uploaded>): Promise<Act
 async function firstBytes(db: Db, path: string) {
   const { data } = await db.storage.from(BUCKET).createSignedUrl(path, 30);
   if (!data) return new Uint8Array();
-  const response = await fetch(data.signedUrl, { headers: { Range: "bytes=0-15" }, cache: "no-store" }).catch(
-    () => null,
-  );
-  if (!response?.ok || !response.body) return new Uint8Array();
-  // A storage that ignores the range would send the whole file, so only the first piece is read.
-  const reader = response.body.getReader();
-  const { value } = await reader.read();
-  await reader.cancel();
-  return value?.slice(0, 16) ?? new Uint8Array();
+  // Ended by the controller and not by cancelling the reader: React and Next.js may hold a second copy of the answer,
+  // and cancelling one of two copies waits for the other for ever.
+  const request = new AbortController();
+  const timeout = setTimeout(() => request.abort(), 10_000);
+  try {
+    const response = await fetch(data.signedUrl, {
+      headers: { Range: "bytes=0-15" },
+      cache: "no-store",
+      signal: request.signal,
+    });
+    if (!response.ok || !response.body) return new Uint8Array();
+    // A storage that ignores the range would send the whole file, so only the first piece is read.
+    const { value } = await response.body.getReader().read();
+    return value?.slice(0, 16) ?? new Uint8Array();
+  } catch {
+    return new Uint8Array();
+  } finally {
+    clearTimeout(timeout);
+    request.abort();
+  }
 }
 
 const updateInput = z.object({

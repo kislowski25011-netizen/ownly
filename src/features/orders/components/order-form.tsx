@@ -434,7 +434,7 @@ export function OrderForm({
           <Button type="submit" pending={pending} className="h-12 flex-1 lg:h-10 lg:flex-none">
             {order ? t("Save changes") : t("Add order")}
           </Button>
-          <Button asChild variant="quiet" className="h-12 lg:h-10">
+          <Button asChild variant="quiet" className="h-12 max-sm:px-2 lg:h-10">
             <Link href={order ? `/orders/${order.id}` : "/orders"}>{t("Cancel")}</Link>
           </Button>
         </div>

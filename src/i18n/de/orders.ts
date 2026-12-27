@@ -67,7 +67,7 @@ export const orders = {
   "This PDF could not be read. Enter the details yourself, the file is saved with the order.":
     "Diese PDF ließ sich nicht lesen. Trag die Angaben selbst ein, die Datei wird mit der Bestellung gespeichert.",
   "Your last shops": "Deine letzten Shops",
-  Shops: "Shops",
+  Suggestions: "Vorschläge",
   "Did you buy from a business?": "Hast du bei einem Händler gekauft?",
   "There is no right of withdrawal with private sellers.": "Bei privaten Verkäufern gibt es kein Widerrufsrecht.",
   "Yes, a business": "Ja, Händler",

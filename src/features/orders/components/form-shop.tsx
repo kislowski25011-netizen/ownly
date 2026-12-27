@@ -98,7 +98,7 @@ export function ShopField({
             <ul
               id={list}
               role="listbox"
-              aria-label={t("Shops")}
+              aria-label={t("Suggestions")}
               hidden={!shown}
               className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 animate-pop overflow-y-auto rounded-md border bg-surface p-1 shadow-float"
             >

@@ -164,9 +164,9 @@ export function ItemDetails({
     onChange(items.map((i) => (i === item ? { ...i, ...change } : i)));
   return (
     <div>
-      <ul className="divide-y rounded-md border">
+      <div className="divide-y rounded-md border">
         {items.map((item, n) => (
-          <li
+          <div
             key={item.key}
             role="group"
             aria-labelledby={`${id}-${n}`}
@@ -209,9 +209,9 @@ export function ItemDetails({
                 </Select>
               )}
             </Field>
-          </li>
+          </div>
         ))}
-      </ul>
+      </div>
       <p className="mt-1.5 text-xs text-muted">{t("A price can stay empty. The amount you paid is what counts.")}</p>
     </div>
   );
