@@ -82,7 +82,7 @@ Migrations only go forward. The first four files may still be merged or edited u
 
 29 shared shops have a return period read on their own page, with address (`return_policy_url`), day (`policy_checked_on`) and the most important exception (`policy_note`). Two have an unconfirmed one (`policy_source`), eight have none. The list with reasons: [return periods](../research/return-periods.md). Every date stays marked as estimated.
 
-Longer periods for a limited time are rows in `retailer_special_periods`: which date counts, from, to, and either a last day or a number of days. The app takes the latest of normal period, longer period and 14-day withdrawal period. New or changed terms come with a migration. A note needs its German text in `src/i18n/de.ts`, which a test checks.
+Longer periods for a limited time are rows in `retailer_special_periods`: which date counts, from, to, and either a last day or a number of days. The app takes the latest of normal period, longer period and 14-day withdrawal period. New or changed terms come with a migration. A note needs its German text in `src/i18n/de/`, which a test checks.
 
 ## Not built, but considered
 

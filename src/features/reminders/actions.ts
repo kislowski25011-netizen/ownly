@@ -8,7 +8,7 @@ import { readUnsubscribe } from "./token";
 
 export async function setEmailReminders(on: boolean): Promise<ActionResult> {
   const { user, db } = await requireUser();
-  if (on === true && !reminderSetup()) return fail("Email is not connected on this server yet.");
+  if (on === true && !reminderSetup()) return fail("Email reminders aren't available yet.");
   const { error } = await db
     .from("user_preferences")
     .update({ email_reminders: on === true })

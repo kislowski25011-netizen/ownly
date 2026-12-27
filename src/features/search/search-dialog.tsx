@@ -12,7 +12,7 @@ import type { SearchHit } from "./types";
 
 const PAGES: { kind: "page"; href: string; title: PlainMessage }[] = [
   { kind: "page", href: "/orders/new", title: "Add order" },
-  { kind: "page", href: "/documents?upload=1", title: "Add document" },
+  { kind: "page", href: "/documents?upload=1", title: "Upload document" },
   ...[...NAV, SETTINGS].map((n) => ({ kind: "page" as const, href: n.href, title: n.label })),
 ];
 const ICONS = { order: PackageOpen, document: FileText, page: CornerDownLeft };

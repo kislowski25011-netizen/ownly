@@ -57,7 +57,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
             {open && <MarkDelivered id={order.id} orderedOn={order.orderedOn} today={account.today} />}
             {canReturn && (
               <Button asChild>
-                <Link href={`/orders/${order.id}/return`}>{t("Return something")}</Link>
+                <Link href={`/orders/${order.id}/return`}>{t("Start return")}</Link>
               </Button>
             )}
             <OrderMenu id={order.id} title={order.title} />
@@ -277,7 +277,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
             )}
             <UploadButton
               orderId={order.id}
-              label={order.documents.length ? t("Add another") : t("Add invoice")}
+              label={order.documents.length ? t("Upload another") : t("Upload invoice")}
               small
             />
           </section>

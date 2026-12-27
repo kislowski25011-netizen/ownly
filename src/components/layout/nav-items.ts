@@ -20,7 +20,7 @@ export const NAV: NavItem[] = [
   { href: "/returns", label: "Returns", icon: Undo2 },
   { href: "/documents", label: "Documents", icon: FileText },
   { href: "/spending", label: "Spending", icon: ChartNoAxesColumn },
-  { href: "/assistant", label: "Ask OWNLY", icon: MessageCircle },
+  { href: "/assistant", label: "Ask OWNLY AI", icon: MessageCircle },
 ];
 export const SETTINGS: NavItem = { href: "/settings", label: "Settings", icon: Settings };
 export const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);

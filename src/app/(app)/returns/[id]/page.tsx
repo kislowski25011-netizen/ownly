@@ -58,7 +58,7 @@ export default async function ReturnPage({ params }: PageProps<"/returns/[id]">)
           </div>
         }
         title={t("Return to {shop}", { shop: record.order.retailer })}
-        description={t.rich("From {order}", {
+        description={t.rich("Order: {order}", {
           order: (
             <Link
               href={`/orders/${order.id}`}
@@ -83,7 +83,7 @@ export default async function ReturnPage({ params }: PageProps<"/returns/[id]">)
               <p className="max-w-prose">
                 {record.status === "initiated" &&
                   (order.returnWindow.deadline
-                    ? t("Pack it and send it by {date}. Register the return with the shop first.", {
+                    ? t("Register the return with the shop first, then send it by {date}.", {
                         date: `${day(order.returnWindow.deadline)}${order.returnWindow.estimated ? ` ${t("(estimated)")}` : ""}`,
                       })
                     : t("Register the return with the shop, then send it back."))}
@@ -95,7 +95,7 @@ export default async function ReturnPage({ params }: PageProps<"/returns/[id]">)
                         { n: waited },
                       )
                     : t(
-                        "The refund usually follows once the shop has checked the parcel. We remind you if nothing is recorded by {date}.",
+                        "The refund usually follows once the shop has checked the parcel. If nothing is recorded by {date}, it shows up on your overview.",
                         { date: day(addDays(record.shippedOn, REFUND_CHECK_DAYS + 1)) },
                       ))}
                 {record.status === "refunded" && refunded(record.refund)}

@@ -147,7 +147,7 @@ export function OrderFilterBar({
               <Select {...p} value={params.get("sort") ?? ""} onChange={(e) => update({ sort: e.target.value })}>
                 <option value="">{t("Newest first")}</option>
                 <option value="oldest">{t("Oldest first")}</option>
-                <option value="highest">{t("Highest price")}</option>
+                <option value="highest">{t("Highest price first")}</option>
               </Select>
             )}
           </Field>

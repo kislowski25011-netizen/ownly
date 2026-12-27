@@ -77,7 +77,7 @@ export default async function SettingsPage() {
                   "At most one email a day to {email}, and never twice about the same thing. Every email has a link to stop them.",
                   { email: account.email },
                 )
-              : t("Email is not connected on this server yet, so nothing is sent at the moment.")}
+              : t("Email reminders aren't available yet, so nothing is sent for now.")}
           </p>
         </div>
       </Block>
@@ -99,9 +99,7 @@ export default async function SettingsPage() {
             </Link>
           </p>
           {!getAiProvider() && (
-            <p className="text-sm text-muted">
-              {t("The AI model is not connected on this server yet, so nothing is sent at the moment.")}
-            </p>
+            <p className="text-sm text-muted">{t("AI isn't connected yet, so nothing is sent for now.")}</p>
           )}
         </div>
       </Block>

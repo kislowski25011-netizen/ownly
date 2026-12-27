@@ -105,7 +105,7 @@ export function SignupForm() {
             </Link>
           ),
         })}{" "}
-        {t("Already registered?")}{" "}
+        {t("Already have an account?")}{" "}
         <Link href="/login" className={link}>
           {t("Log in")}
         </Link>

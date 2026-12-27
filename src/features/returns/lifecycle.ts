@@ -20,7 +20,7 @@ export const RETURN_TRANSITIONS: Record<ReturnStatus, readonly ReturnStatus[]> =
   received: ["refund_pending", "refunded", "rejected", "closed"],
   refund_pending: ["refunded", "rejected", "closed"],
   rejected: ["refund_pending", "closed"],
-  refunded: ["closed"],
+  refunded: ["refund_pending", "closed"],
   closed: [],
 };
 
@@ -223,6 +223,8 @@ export function getReturnWindow(
     daysLeft: null,
     basis: "unknown",
     estimated: true,
-    explanation: t("We have no return period for {shop}. Add the date from the shop to get reminders.", { shop: name }),
+    explanation: t("We don't know the return period of {shop}. Add the shop's date and it shows up on your overview.", {
+      shop: name,
+    }),
   };
 }

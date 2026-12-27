@@ -14,13 +14,13 @@ import { refundMessage } from "@/features/returns/refund-message";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
-    title: { absolute: t("OWNLY AI: everything you buy, finally organized") },
+    title: { absolute: t("OWNLY AI: return deadlines, refunds and invoices in one place") },
     description: t(
       "One place for orders, return deadlines, refunds, invoices and warranties. No inbox access needed. Made for online shoppers in Germany and Europe.",
     ),
     alternates: languageAlternates("/", t.language),
     openGraph: {
-      title: `${t("Everything you buy.")} ${t("Finally organized.")}`,
+      title: `${t("Your parcel is here.")} ${t("We'll remember the rest.")}`,
       description: t("Orders, return deadlines, refunds, invoices and warranties in one place."),
       url: localPath("/", t.language),
       siteName: "OWNLY AI",
@@ -55,19 +55,16 @@ const FEATURES: [title: PlainMessage, text: PlainMessage][] = [
 ];
 const PRIVACY: PlainMessage[] = [
   "No inbox access. OWNLY AI only knows what you add.",
-  "AI is off until you allow it, and it cannot change your data.",
+  "AI is off until you allow it.",
   "Files are private. Links to them stop working after two minutes.",
-  "Your purchases are never sold or used for advertising.",
-  "Download everything or delete your account whenever you like.",
+  "No ads, no selling your data.",
+  "Download or delete everything, whenever you like.",
 ];
 
 const STEPS: [title: PlainMessage, text: PlainMessage][] = [
-  ["Add what you bought", "Type in the shop, product and price, or upload the invoice. It takes about a minute."],
-  [
-    "See what needs you",
-    "The overview shows only what is due: a return window that closes, a refund that is late, a parcel waiting for pickup.",
-  ],
-  ["Find it when it matters", "Months later, the invoice and warranty are still attached to the purchase."],
+  ["Add what you ordered", "Shop, product, price. Attach the invoice if you have it."],
+  ["See what's due", "A return window about to close. A refund that hasn't come. A parcel waiting for you."],
+  ["Find the invoice when something breaks", "Invoice and warranty stay with the order, even months later."],
 ];
 const BUDGETS: [name: PlainMessage, text: PlainMessage, ratio: number][] = [
   ["Every month", "€212 of €300", 212 / 300],
@@ -96,19 +93,19 @@ export default async function LandingPage() {
 
       <section className={`${wrap} pt-12 pb-20 sm:pt-20 sm:pb-28`}>
         <h1 className="text-[2.5rem] leading-[1.03] font-semibold tracking-[-0.035em] sm:text-[4rem] lg:text-[4.75rem]">
-          <span className="block">{t("Everything you buy.")}</span>{" "}
-          <span className="block">{t("Finally organized.")}</span>
+          <span className="block">{t("Your parcel is here.")}</span>{" "}
+          <span className="block">{t("We'll remember the rest.")}</span>
         </h1>
         <p className="mt-6 max-w-[34rem] text-lg text-muted sm:text-xl">
           {t(
-            "Shops and carriers lose interest once the parcel is at your door. OWNLY AI keeps going: return deadline, refund, invoice and warranty, together with the order.",
+            "OWNLY AI remembers how long you can send it back, which refund is still missing and where the invoice is.",
           )}
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
           <Button asChild size="lg">
-            <Link href="/signup">{t("Create free account")}</Link>
+            <Link href="/signup">{t("Create account")}</Link>
           </Button>
-          <span className="text-sm text-muted">{t("No inbox access. No card.")}</span>
+          <span className="text-sm text-muted">{t("Free. No access to your inbox.")}</span>
         </div>
         <div className="mt-14 sm:mt-20">
           <LifelineDemo />
@@ -118,10 +115,10 @@ export default async function LandingPage() {
       <section className="bg-sunken py-20 sm:py-28">
         <div className={`${wrap} grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20`}>
           <div>
-            <h2 className={h2}>{t("One purchase, six places to look")}</h2>
+            <h2 className={h2}>{t("One purchase, scattered across six places")}</h2>
             <p className="mt-5 max-w-prose text-muted">
               {t(
-                "Half of the online shoppers in a German survey have kept something they did not want because returning it was too complicated.",
+                "In a German survey, almost half had kept something they didn't want because returning it was too complicated.",
               )}
             </p>
             <p className="mt-3 text-sm text-muted">
@@ -186,10 +183,10 @@ export default async function LandingPage() {
       <section className="bg-ink py-20 text-canvas sm:py-28">
         <div className={`${wrap} grid items-center gap-12 lg:grid-cols-2 lg:gap-20`}>
           <div>
-            <h2 className={h2}>{t("The refund is not forgotten")}</h2>
+            <h2 className={h2}>{t("You sent it back. Where's the money?")}</h2>
             <p className="mt-5 max-w-prose opacity-80">
               {t(
-                "When you send something back, OWNLY AI remembers the day, the parcel number and the amount. If nothing has arrived after two weeks, it tells you and writes the message to the shop. In German or English, ready to copy.",
+                "OWNLY AI remembers the day, the parcel number and the amount. If the money hasn't come after two weeks, you see it on your overview, with a ready-made message to the shop.",
               )}
             </p>
           </div>
@@ -218,16 +215,14 @@ export default async function LandingPage() {
         <div>
           <h2 className={h2}>{t("Ask instead of searching")}</h2>
           <p className="mt-4 max-w-prose text-muted">
-            {t("Answers come from your own records and link to them. If something is not saved, OWNLY AI says so.")}
+            {t("Answers come from your own orders. If something is missing, OWNLY AI says so.")}
           </p>
           <figure className="mt-8 grid gap-4">
             <figcaption className="text-sm text-muted">{t("Example conversation")}</figcaption>
-            <p className="justify-self-end rounded-lg bg-sunken px-4 py-2.5">
-              {t("Which purchases can I still return?")}
-            </p>
+            <p className="justify-self-end rounded-lg bg-sunken px-4 py-2.5">{t("What can I still return?")}</p>
             <p>
               {t(
-                "Two of them. The linen shirt from Zalando until 29 December (estimated), and the desk lamp from IKEA until 14 November next year (estimated).",
+                "Two things: the linen shirt until 29 December and the desk lamp until 14 November next year. Both dates are estimated.",
               )}
             </p>
             <ul className="divide-y rounded-lg border bg-surface">
@@ -270,12 +265,10 @@ export default async function LandingPage() {
         <div className={`${wrap} grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20`}>
           <div>
             <h2 className={h2}>{t("Your purchases say a lot about you")}</h2>
-            <p className="mt-5 max-w-prose text-muted">
-              {t("So OWNLY AI asks for little and tells you exactly what happens with it.")}
-            </p>
+            <p className="mt-5 max-w-prose text-muted">{t("That's why OWNLY AI only asks for what it needs.")}</p>
             <p className="mt-4">
               <Link href={localPath("/privacy", t.language)} className="underline underline-offset-4">
-                {t("What is stored, where and for how long")}
+                {t("What is stored, and for how long")}
               </Link>
             </p>
           </div>
@@ -314,14 +307,14 @@ export default async function LandingPage() {
         <div className="grid gap-10 rounded-xl border bg-surface p-6 sm:p-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <h2 className={h2}>{t("Start with your next parcel")}</h2>
-            <p className="mt-4 text-muted">{t("Add one order you might send back and see if it helps.")}</p>
+            <p className="mt-4 text-muted">{t("One order is enough to see if it helps.")}</p>
             <Button asChild size="lg" className="mt-6">
-              <Link href="/signup">{t("Create free account")}</Link>
+              <Link href="/signup">{t("Create account")}</Link>
             </Button>
           </div>
           <div className="lg:border-l lg:pl-16">
-            <h3 className="text-xl">{t("Rather wait for the full launch?")}</h3>
-            <p className="mt-2 mb-5 text-muted">{t("Leave your address and get one email when it opens.")}</p>
+            <h3 className="text-xl">{t("Not right now?")}</h3>
+            <p className="mt-2 mb-5 text-muted">{t("We'll email you once, when it opens.")}</p>
             <Waitlist />
           </div>
         </div>

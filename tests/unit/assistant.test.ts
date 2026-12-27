@@ -12,7 +12,7 @@ import type { AiTool, AssistantEvent } from "@/lib/ai/types";
 describe("built-in answers", () => {
   it.each([
     ["Where is my latest order?", "latest_order"],
-    ["Which purchases can I still return?", "returnable"],
+    ["What can I still return?", "returnable"],
     ["Find my invoice from Amazon.", "documents"],
     ["How much did I spend this month?", "spending"],
     ["Which refunds are still pending?", "open_refunds"],

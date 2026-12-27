@@ -26,19 +26,19 @@ export const MOMENTS: Record<Path, Moment[]> = {
       day: 4,
       label: "Day 5",
       status: "delivered",
-      note: "It arrived. From now on the return window is counted for you.",
+      note: "The jacket is here. The return window starts now.",
     },
     {
       day: 31,
       label: "Day 32",
       status: "delivered",
-      note: "You get a warning before the window closes, while you can still decide.",
+      note: "You see it coming, while you can still decide.",
     },
     {
       day: 240,
       label: "Month 8",
       status: "delivered",
-      note: "Something breaks. The invoice and the warranty are where you left them.",
+      note: "The zip is stuck. Invoice and warranty are right here.",
     },
   ],
   return: [
@@ -48,7 +48,7 @@ export const MOMENTS: Record<Path, Moment[]> = {
       status: "ordered",
       note: "You add the order once. Price, shop and products are saved together.",
     },
-    { day: 4, label: "Day 5", status: "delivered", note: "It does not fit. You start the return from the order." },
+    { day: 4, label: "Day 5", status: "delivered", note: "It doesn't fit. You start the return right in the order." },
     {
       day: 6,
       label: "Day 7",
@@ -61,7 +61,7 @@ export const MOMENTS: Record<Path, Moment[]> = {
       label: "Day 9",
       status: "delivered",
       returned: "shipped",
-      note: "The refund is now something OWNLY AI watches, so you don't have to.",
+      note: "From now on OWNLY AI keeps an eye on the refund.",
     },
     {
       day: 25,

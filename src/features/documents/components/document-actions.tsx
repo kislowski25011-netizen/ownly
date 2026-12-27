@@ -106,7 +106,7 @@ export function ReadDocument({ id, state }: { id: string; state: "ready" | "no-c
   if (state === "not-configured")
     return (
       <p className="text-sm text-muted">
-        {t.rich("Automatic reading is not set up on this server. You can still {link}.", { link: byHand })}
+        {t.rich("Invoices can't be read automatically yet. You can {link}.", { link: byHand })}
       </p>
     );
   if (state === "no-consent")

@@ -2,9 +2,12 @@
  * German texts, sorted by their English key. Form of address: du.
  * Keys that only turn up while running (names from the database, server errors) belong here too.
  */
-export const de = {
+export const base = {
+  "This account has reached its limit.": "Dieses Konto hat seine Obergrenze erreicht.",
+  "This order has changed since you opened it.":
+    "Diese Bestellung wurde geändert, seit du sie geöffnet hast. Lade die Seite neu und trag deine Änderung noch einmal ein.",
   "(date you entered)": "(von dir eingetragen)",
-  "(est.)": "(ca.)",
+  "(est.)": "(gesch.)",
   "(estimated)": "(geschätzt)",
   "(optional)": "(optional)",
   "(you)": "(du)",
@@ -17,8 +20,7 @@ export const de = {
   "1 result": "1 Treffer",
   "1 return is still open": "1 Rücksendung ist noch offen",
   "1 warranty ends within a year:": "1 Garantie endet innerhalb eines Jahres:",
-  "49% in a {link}, 978 online shoppers aged 16 and over.":
-    "49 % in einer {link}, befragt wurden 978 Personen ab 16 Jahren, die online einkaufen.",
+  "49% in a {link}, 978 online shoppers aged 16 and over.": "49 % in einer {link}, 978 Online-Käufer ab 16 Jahren.",
   "A budget that fits your year": "Ein Budget, das zu deinem Jahr passt",
   "A cancelled order cannot be returned.": "Eine stornierte Bestellung kann nicht zurückgegeben werden.",
   "A period can last up to one year.": "Ein Zeitraum darf höchstens ein Jahr dauern.",
@@ -30,12 +32,10 @@ export const de = {
   active: "aktiv",
   Add: "Hinzufügen",
   "Add an order": "Bestellung hinzufügen",
-  "Add another": "Weitere hinzufügen",
+  "Upload another": "Weiteres hochladen",
   "Add at least one product.": "Füge mindestens einen Artikel hinzu.",
-  "Add document": "Dokument hinzufügen",
-  "Add invoice": "Rechnung hinzufügen",
-  "Add one order you might send back and see if it helps.":
-    "Trag eine Bestellung ein, die du vielleicht zurückschickst, und schau, ob es dir hilft.",
+  "Upload invoice": "Rechnung hochladen",
+  "One order is enough to see if it helps.": "Eine Bestellung reicht, um zu sehen, ob es dir hilft.",
   "Add order": "Bestellung hinzufügen",
   "Add parcel": "Paket hinzufügen",
   "Add period": "Zeitraum hinzufügen",
@@ -45,15 +45,14 @@ export const de = {
   "add the order yourself": "die Bestellung selbst eintragen",
   "Add to OWNLY AI": "Neu in OWNLY AI",
   "Add warranty": "Garantie hinzufügen",
-  "Add what you bought": "Trag ein, was du gekauft hast",
+  "Add what you ordered": "Trag ein, was du bestellt hast",
   "Add your first order": "Erste Bestellung hinzufügen",
   "Adding up your spending": "Deine Ausgaben werden zusammengerechnet",
   "After you send it": "Nach dem Abschicken",
-  "after {amount} in refunds": "nach {amount} Erstattungen",
+  "after {amount} in refunds": "abzüglich {amount} Erstattungen",
   AI: "KI",
   "AI is off": "KI ist aus",
-  "AI is off until you allow it, and it cannot change your data.":
-    "Die KI ist aus, bis du sie erlaubst, und sie kann deine Daten nicht ändern.",
+  "AI is off until you allow it.": "Die KI ist aus, bis du sie erlaubst.",
   "AI is on": "KI ist an",
   All: "Alle",
   "All deliveries": "Alle Lieferungen",
@@ -67,7 +66,7 @@ export const de = {
   "Allow AI processing of my questions, matching records and documents I choose to read":
     "KI darf meine Fragen, passende Einträge und von mir ausgewählte Dokumente verarbeiten",
   "allow it in Settings": "in den Einstellungen erlaubst",
-  "Already registered?": "Schon registriert?",
+  "Already have an account?": "Schon ein Konto?",
   "Also used for the emails you get.": "Gilt auch für die E-Mails, die du bekommst.",
   "Also {amounts}, not converted.": "Dazu {amounts}, nicht umgerechnet.",
   Amount: "Betrag",
@@ -79,14 +78,14 @@ export const de = {
   "An order needs 1 to 100 items.": "Eine Bestellung braucht 1 bis 100 Artikel.",
   Announced: "Angekündigt",
   "Announced on": "Angekündigt am",
-  "Answering common questions directly from your records. The AI model is not connected on this server.":
-    "Häufige Fragen werden direkt aus deinen Einträgen beantwortet. Das KI-Modell ist auf diesem Server nicht verbunden.",
+  "Answers common questions from your own records. Free questions aren't possible yet.":
+    "Beantwortet häufige Fragen aus deinen Einträgen. Freie Fragen gehen noch nicht.",
   "Answering common questions without AI. For free questions, {link}.":
     "Häufige Fragen werden ohne KI beantwortet. Für freie Fragen {link}.",
   "Answers are written by AI from your own records. Check dates that matter.":
     "Die Antworten schreibt eine KI aus deinen eigenen Einträgen. Prüfe wichtige Termine nach.",
-  "Answers come from your own records and link to them. If something is not saved, OWNLY AI says so.":
-    "Die Antworten kommen aus deinen eigenen Einträgen und verlinken sie. Ist etwas nicht gespeichert, sagt OWNLY AI das.",
+  "Answers come from your own orders. If something is missing, OWNLY AI says so.":
+    "Die Antwort kommt aus deinen eigenen Bestellungen. Fehlt etwas, sagt OWNLY AI das.",
   "Any category": "Alle Kategorien",
   "Any other date you want to remember.": "Jeder andere Termin, den du dir merken willst.",
   "Any shop": "Alle Shops",
@@ -101,18 +100,18 @@ export const de = {
     "Frag nach Bestellungen, Lieferungen, Rücksendungen, Ausgaben, Dokumenten und Garantien. Die Antworten kommen nur aus dem, was du hier gespeichert hast.",
   "Ask about your purchases": "Frag nach deinen Einkäufen",
   "Ask instead of searching": "Fragen statt suchen",
-  "Ask OWNLY": "OWNLY fragen",
+  "Ask OWNLY AI": "OWNLY AI fragen",
   "Ask the shop about your refund": "Frag den Shop nach deiner Erstattung",
   "At least 1.": "Mindestens 1.",
   "At least 10 characters": "Mindestens 10 Zeichen",
   "At most one email a day to {email}, and never twice about the same thing. Every email has a link to stop them.":
     "Höchstens eine E-Mail am Tag an {email} und nie zweimal zum selben Thema. In jeder E-Mail ist ein Link zum Abbestellen.",
   Austria: "Österreich",
-  "Automatic reading is not set up on this server. You can still {link}.":
-    "Das automatische Auslesen ist auf diesem Server nicht eingerichtet. Du kannst trotzdem {link}.",
+  "Invoices can't be read automatically yet. You can {link}.":
+    "Rechnungen automatisch auslesen geht noch nicht. Du kannst {link}.",
   Back: "Zurück",
   "Back to login": "Zurück zur Anmeldung",
-  "Based on the orders recorded in OWNLY AI": "Auf Basis der in OWNLY AI eingetragenen Bestellungen",
+  "Based on the orders recorded in OWNLY AI": "Gezählt sind nur Bestellungen, die du eingetragen hast",
   "Beauty & care": "Beauty & Pflege",
   Belgium: "Belgien",
   "Belongs to": "Gehört zu",
@@ -127,7 +126,7 @@ export const de = {
   "Budgets by month": "Budgets nach Monat",
   "Budgets saved": "Budgets gespeichert",
   "Can I leave with my data?": "Kann ich meine Daten mitnehmen?",
-  "Can it track parcels live?": "Kann es Pakete live verfolgen?",
+  "Can it track parcels live?": "Kann OWNLY AI Pakete live verfolgen?",
   "Can still go back": "Kann noch zurück",
   Cancel: "Abbrechen",
   Cancelled: "Storniert",
@@ -139,7 +138,7 @@ export const de = {
   "Change it if the shop keeps a fee.": "Ändere den Betrag, wenn der Shop eine Gebühr einbehält.",
   "Changed my mind": "Gefällt mir doch nicht",
   "Changes saved": "Änderungen gespeichert",
-  "Check returns": "Rückgaben prüfen",
+  "See returns": "Rücksendungen ansehen",
   "Check the details read from {document}": "Prüfe die Angaben aus {document}",
   "Check the highlighted fields.": "Prüfe die markierten Felder.",
   "Check the shop's policy for this item.": "Prüfe die Rückgaberegeln des Shops für diesen Artikel.",
@@ -156,20 +155,20 @@ export const de = {
   "Choose a file or drop it here": "Datei auswählen oder hier ablegen",
   "Choose a file.": "Wähle eine Datei.",
   "Choose a new password": "Neues Passwort wählen",
-  "Choose a password you have not used before.": "Wähle ein Passwort, das du noch nicht verwendet hast.",
-  "Choose a stronger password.": "Wähle ein stärkeres Passwort.",
+  "That is your current password. Choose a new one.": "Das ist dein bisheriges Passwort. Wähle ein neues.",
+  "That password is too easy to guess. Use a longer one.": "Das Passwort ist zu leicht zu erraten. Nimm ein längeres.",
   "Choose a time zone.": "Wähle eine Zeitzone.",
   "choose another": "andere wählen",
   "Choose at least one item.": "Wähle mindestens einen Artikel.",
   "Choose at least one product.": "Wähle mindestens einen Artikel.",
-  "Clear all filters": "Alle Filter löschen",
+  "Clear all filters": "Filter zurücksetzen",
   Close: "Schließen",
-  "Close this return?": "Diese Rücksendung schließen?",
-  "Close without refund": "Ohne Erstattung schließen",
-  Closed: "Geschlossen",
-  "Closed on": "Geschlossen am",
-  "Closed without a recorded refund.": "Ohne eingetragene Erstattung geschlossen.",
-  "Closed without refund": "Ohne Erstattung geschlossen",
+  "Close this return?": "Rücksendung abschließen?",
+  "Close without refund": "Ohne Erstattung abschließen",
+  Closed: "Abgeschlossen",
+  "Closed on": "Abgeschlossen am",
+  "Closed without a recorded refund.": "Ohne eingetragene Erstattung abgeschlossen.",
+  "Closed without refund": "Ohne Erstattung abgeschlossen",
   "Confirm your email first. The link is in your inbox.":
     "Bestätige zuerst deine E-Mail-Adresse. Der Link liegt in deinem Postfach.",
   Continue: "Weiter",
@@ -184,7 +183,7 @@ export const de = {
     "Das Kopieren ist blockiert. Markiere den Text und kopiere ihn selbst.",
   "Counted by product name.": "Gezählt nach Artikelname.",
   "Counted from": "Gezählt ab",
-  "Counted from {n} orders dated this month.": "Gezählt aus {n} Bestellungen mit Datum in diesem Monat.",
+  "Counted from {n} orders dated this month.": "Aus {n} Bestellungen in diesem Monat.",
   "Counted with the rule you saved: {shop} allows {n} days from delivery.":
     "Berechnet mit deiner gespeicherten Regel: {shop} gibt {n} Tage ab Lieferung.",
   "Counted with the rule you saved: {shop} allows {n} days from dispatch.":
@@ -193,8 +192,7 @@ export const de = {
     "Berechnet mit deiner gespeicherten Regel: {shop} gibt {n} Tage ab Bestelldatum.",
   Country: "Land",
   "Create account": "Konto erstellen",
-  "Create free account": "Kostenloses Konto erstellen",
-  "Create your account": "Erstelle dein Konto",
+  "Create your account": "Konto erstellen",
   "Ctrl K": "Strg K",
   Currency: "Währung",
   Czechia: "Tschechien",
@@ -210,16 +208,16 @@ export const de = {
   "Day 5": "Tag 5",
   "Day 7": "Tag 7",
   "Day 9": "Tag 9",
-  "Days to return": "Tage zum Zurückgeben",
+  "Days to return": "Rückgabefrist in Tagen",
   "Deadlines always show up on your overview. Emails are extra.":
     "Fristen stehen immer in deiner Übersicht. E-Mails kommen zusätzlich.",
-  "Decides which return rules are assumed.": "Bestimmt, welche Rückgaberegeln angenommen werden.",
+  "Decides which return rules are assumed.": "Danach richten sich die Rückgaberegeln.",
   DELETE: "LÖSCHEN",
   Delete: "Löschen",
   "Delete account": "Konto löschen",
   "Delete conversation": "Unterhaltung löschen",
   "Delete document": "Dokument löschen",
-  "Delete my account": "Mein Konto löschen",
+  "Delete my account": "Konto löschen",
   "Delete order": "Bestellung löschen",
   "Delete return": "Rücksendung löschen",
   "Delete this conversation?": "Diese Unterhaltung löschen?",
@@ -229,7 +227,7 @@ export const de = {
   "Delete {name}?": "{name} löschen?",
   Delivered: "Geliefert",
   "Delivered on": "Geliefert am",
-  "Delivered recently": "Kürzlich geliefert",
+  "Delivered recently": "Zuletzt geliefert",
   "Delivered {date}": "Geliefert am {date}",
   Deliveries: "Lieferungen",
   Delivery: "Lieferung",
@@ -243,22 +241,19 @@ export const de = {
   Discount: "Rabatt",
   "Dismiss: {notice}": "Ausblenden: {notice}",
   Dispatch: "Versand",
-  "Do I have to connect my email?": "Muss ich mein E-Mail-Postfach verbinden?",
+  "Do I have to connect my inbox?": "Muss ich mein Postfach verbinden?",
   Document: "Dokument",
   "Document saved": "Dokument gespeichert",
   Documents: "Dokumente",
   "Does not fit": "Passt nicht",
-  "Does OWNLY AI send my return or get my refund?":
-    "Verschickt OWNLY AI meine Rücksendung oder holt es mein Geld zurück?",
+  "Does OWNLY AI get my money back for me?": "Holt OWNLY AI mein Geld zurück?",
   Download: "Herunterladen",
-  "Download everything or delete your account whenever you like.":
-    "Lade alles herunter oder lösche dein Konto, wann du willst.",
+  "Download or delete everything, whenever you like.": "Alles herunterladen oder löschen, wann du willst.",
   "Download my data": "Meine Daten herunterladen",
   "Download your records and files in Settings.": "Deine Einträge und Dateien in den Einstellungen herunterladen.",
   Earlier: "Früher",
   "Earlier questions": "Frühere Fragen",
-  "Early version. Not affiliated with any shop or carrier.":
-    "Frühe Version. Nicht mit Shops oder Paketdiensten verbunden.",
+  "Early version. Independent of shops and carriers.": "Frühe Version. Unabhängig von Shops und Paketdiensten.",
   Edit: "Bearbeiten",
   "Edit order": "Bestellung bearbeiten",
   "Edit period": "Zeitraum bearbeiten",
@@ -267,9 +262,9 @@ export const de = {
   Email: "E-Mail",
   "email address, a protected form of your password, first name if you give it, country, currency and time zone.":
     "E-Mail-Adresse, eine geschützte Form deines Passworts, Vorname (falls angegeben), Land, Währung und Zeitzone.",
-  "Email is not connected on this server yet, so nothing is sent at the moment.":
-    "Der E-Mail-Versand ist auf diesem Server noch nicht verbunden, im Moment wird also nichts verschickt.",
-  "Email is not connected on this server yet.": "Der E-Mail-Versand ist auf diesem Server noch nicht verbunden.",
+  "Email reminders aren't available yet, so nothing is sent for now.":
+    "E-Mail-Erinnerungen gibt es noch nicht. Im Moment wird also nichts verschickt.",
+  "Email reminders aren't available yet.": "E-Mail-Erinnerungen gibt es noch nicht.",
   "Email me before a return window ends and when a refund takes too long":
     "Schreib mir, bevor eine Rückgabefrist endet und wenn eine Erstattung zu lange dauert",
   "Email or password is not correct.": "E-Mail-Adresse oder Passwort stimmt nicht.",
@@ -303,15 +298,15 @@ export const de = {
     "Geschätzt: {shop} gibt normalerweise {n} Tage ab Versand.",
   "Estimated: {shop} usually allows {n} days from the order date.":
     "Geschätzt: {shop} gibt normalerweise {n} Tage ab Bestelldatum.",
-  "Every month": "Jeder Monat",
+  "Every month": "Jeden Monat",
   "Every order you add gets its own timeline from delivery to warranty.":
     "Jede Bestellung bekommt ihren eigenen Verlauf, von der Lieferung bis zur Garantie.",
   "Every shop in one list. Search by product, shop or order number, filter by category and date.":
     "Alle Shops in einer Liste. Suche nach Artikel, Shop oder Bestellnummer, filtere nach Kategorie und Datum.",
-  "Everything you buy.": "Alles, was du kaufst.",
+  "Your parcel is here.": "Dein Paket ist da.",
   "Example budgets": "Beispiel-Budgets",
-  "Example conversation": "Beispiel-Unterhaltung",
-  "Example message": "Beispiel-Nachricht",
+  "Example conversation": "Beispielunterhaltung",
+  "Example message": "Beispielnachricht",
   "Example purchase with a 30-day return window": "Beispielkauf mit 30 Tagen Rückgabefrist",
   "Expected on": "Erwartet am",
   "Expected on {date}.": "Erwartet am {date}.",
@@ -325,9 +320,9 @@ export const de = {
   "Filled in from {document}. Compare it with the document before you save.":
     "Ausgefüllt aus {document}. Vergleiche es mit dem Dokument, bevor du speicherst.",
   Filters: "Filter",
-  "Finally organized.": "Endlich geordnet.",
-  "Find it when it matters": "Finde es, wenn es darauf ankommt",
-  "Find my invoice for headphones": "Finde meine Rechnung für Kopfhörer",
+  "We'll remember the rest.": "Den Rest merken wir uns.",
+  "Find the invoice when something breaks": "Finde die Rechnung, wenn etwas kaputtgeht",
+  "Find my invoice for headphones": "Zeig mir die Rechnung für meine Kopfhörer",
   Finished: "Abgeschlossen",
   Finland: "Finnland",
   "First name": "Vorname",
@@ -340,7 +335,7 @@ export const de = {
   From: "Von",
   "from 1 open return": "aus einer offenen Rücksendung",
   "from {n} open returns": "aus {n} offenen Rücksendungen",
-  "From {order}": "Aus {order}",
+  "Order: {order}": "Bestellung: {order}",
   "From “not sent yet” to “money arrived”, with the amount you are still owed.":
     "Von „noch nicht verschickt“ bis „Geld ist da“, mit dem Betrag, der dir noch zusteht.",
   German: "Deutsch",
@@ -348,7 +343,7 @@ export const de = {
   "Get started": "Loslegen",
   "Give the document a name.": "Gib dem Dokument einen Namen.",
   "Give the period a name.": "Gib dem Zeitraum einen Namen.",
-  "Given by": "Gegeben von",
+  "Given by": "Garantie von",
   "Go to": "Gehe zu",
   "Go to orders": "Zu den Bestellungen",
   "Go to overview": "Zur Übersicht",
@@ -356,18 +351,18 @@ export const de = {
   "Going back": "Geht zurück",
   Greece: "Griechenland",
   Groceries: "Lebensmittel",
-  "Half of the online shoppers in a German survey have kept something they did not want because returning it was too complicated.":
-    "Die Hälfte der Online-Käufer hat laut einer deutschen Umfrage schon etwas behalten, das sie nicht wollte, weil die Rückgabe zu kompliziert war.",
+  "In a German survey, almost half had kept something they didn't want because returning it was too complicated.":
+    "In einer deutschen Umfrage hat fast die Hälfte schon etwas Ungewolltes behalten, weil die Rückgabe zu kompliziert war.",
   "Hand blender": "Stabmixer",
   "Hello {name}": "Hallo {name}",
   "Here are the latest {n}.": "Hier sind die neuesten {n}.",
-  "Highest price": "Höchster Preis",
+  "Highest price first": "Teuerste zuerst",
   History: "Verlauf",
   "Hobby & DIY": "Hobby & Heimwerken",
   Home: "Wohnen",
   "hopefully on your bank statement": "hoffentlich auf dem Kontoauszug",
   "How do you want to start?": "Womit möchtest du anfangen?",
-  "How does it know my return deadline?": "Woher kennt es meine Rückgabefrist?",
+  "How does OWNLY AI know my return deadline?": "Woher kennt OWNLY AI meine Rückgabefrist?",
   "How it works": "So funktioniert es",
   "How long": "Wie lange",
   "How many of {product}": "Wie viele von {product}",
@@ -377,8 +372,8 @@ export const de = {
     "Ich kann Fragen zu Bestellungen, Lieferungen, Rücksendungen, Erstattungen, Ausgaben, Dokumenten und Garantien beantworten. Zum Beispiel:",
   "I can't help with that request.": "Dabei kann ich nicht helfen.",
   "I sent it back": "Ich habe es zurückgeschickt",
-  "If you enter the shop's date, that date counts. Otherwise OWNLY AI estimates it from the shop's usual period, or from the general 14-day withdrawal period for online purchases in the EU, and marks it as estimated. Check the shop's own terms before you rely on an estimate.":
-    "Trägst du das Datum des Shops ein, gilt dieses Datum. Sonst schätzt OWNLY AI es nach der üblichen Frist des Shops oder nach dem allgemeinen 14-tägigen Widerrufsrecht für Online-Käufe in der EU und kennzeichnet es als geschätzt. Prüfe die Bedingungen des Shops, bevor du dich auf eine Schätzung verlässt.",
+  "You enter the shop's date, or OWNLY AI estimates it: from the shop's usual period or the 14-day withdrawal period that usually applies online in the EU. Estimates are always marked. If in doubt, check with the shop.":
+    "Du trägst das Datum vom Shop ein, oder OWNLY AI schätzt es: nach der üblichen Frist des Shops oder nach den 14 Tagen Widerrufsrecht, die online in der EU meist gelten. Geschätztes ist immer gekennzeichnet. Im Zweifel frag beim Shop nach.",
   "If {email} has an account, a reset link is on its way.":
     "Wenn es zu {email} ein Konto gibt, ist ein Link zum Zurücksetzen unterwegs.",
   "IKEA, €24.99": "IKEA, 24,99 €",
@@ -393,20 +388,19 @@ export const de = {
   "Invoices, warranties and manuals, kept with the purchase they belong to.":
     "Rechnungen, Garantien und Anleitungen, abgelegt bei dem Kauf, zu dem sie gehören.",
   Ireland: "Irland",
-  "It answers questions about your own purchases and can read an invoice so you type less. It is off until you allow it, it cannot change anything, and you check what it read before an order is saved. The rest of the app works without it.":
-    "Sie beantwortet Fragen zu deinen eigenen Einkäufen und kann eine Rechnung auslesen, damit du weniger tippen musst. Sie ist aus, bis du sie erlaubst, sie kann nichts ändern, und du prüfst das Ausgelesene, bevor eine Bestellung gespeichert wird. Der Rest der App funktioniert ohne sie.",
-  "It arrived. From now on the return window is counted for you.":
-    "Es ist da. Ab jetzt wird die Rückgabefrist für dich gezählt.",
-  "It does not fit. You start the return from the order.":
-    "Es passt nicht. Du startest die Rücksendung direkt aus der Bestellung.",
+  "It is meant to answer free questions and read invoices for you. It isn't connected yet. When it is, it stays off until you allow it, and you check everything before it is saved.":
+    "Sie soll freie Fragen beantworten und Rechnungen auslesen. Noch ist sie nicht verbunden. Auch danach bleibt sie aus, bis du sie erlaubst, und du prüfst alles, bevor es gespeichert wird.",
+  "The jacket is here. The return window starts now.": "Die Jacke ist da. Ab jetzt läuft die Rückgabefrist.",
+  "It doesn't fit. You start the return right in the order.":
+    "Sie passt nicht. Du startest die Rücksendung direkt in der Bestellung.",
   "It may be incomplete. You can turn off email reminders in the {link}.":
     "Vielleicht ist der Link unvollständig. Du kannst E-Mail-Erinnerungen auch hier ausschalten: {link}.",
   "It may have been deleted, or the link belongs to another account.":
     "Vielleicht wurde der Eintrag gelöscht, oder der Link gehört zu einem anderen Konto.",
   "It stays in your history. This cannot be reopened.":
     "Sie bleibt in deinem Verlauf, lässt sich aber nicht wieder öffnen.",
-  "It stores tracking numbers and links to the carrier's page for DHL, Hermes, DPD, GLS, UPS and FedEx. Live status is prepared for DHL and only shown when the connection is active. A status you set yourself is always labelled as yours.":
-    "Es speichert Sendungsnummern und verlinkt die Seite des Paketdienstes für DHL, Hermes, DPD, GLS, UPS und FedEx. Der Live-Status ist für DHL vorbereitet und wird nur angezeigt, wenn die Verbindung aktiv ist. Ein Status, den du selbst setzt, ist immer als deiner gekennzeichnet.",
+  "Not yet. You save the tracking number, OWNLY AI links to the carrier's page, and you set the status yourself.":
+    "Noch nicht. Du speicherst die Sendungsnummer, OWNLY AI verlinkt die Seite des Paketdienstes, und den Status setzt du selbst.",
   "It was delivered on {date}.": "Sie wurde am {date} geliefert.",
   Italy: "Italien",
   "Its history and refund entry are deleted too. The order stays.":
@@ -416,23 +410,21 @@ export const de = {
   "Keep it": "Behalten",
   "Keep orders, deliveries, return deadlines, refunds, invoices and warranties in one place. Made for people who shop online in Germany and Europe.":
     "Bestellungen, Lieferungen, Rückgabefristen, Erstattungen, Rechnungen und Garantien an einem Ort. Für alle, die in Deutschland und Europa online einkaufen.",
-  "Keep the receipt until the money has arrived.": "Bewahre den Beleg auf, bis das Geld da ist.",
+  "Keep the proof of postage until the money has arrived.": "Heb den Einlieferungsbeleg auf, bis das Geld da ist.",
   Kids: "Kinder",
   Language: "Sprache",
   "Leave empty for an estimate. Enter the shop's date to be sure.":
-    "Leer lassen für eine Schätzung. Mit dem Datum des Shops bist du sicher.",
-  "Leave your address and get one email when it opens.":
-    "Hinterlass deine Adresse und du bekommst eine E-Mail, wenn es losgeht.",
+    "Leer lassen, dann schätzt OWNLY AI. Genauer ist das Datum vom Shop.",
+  "We'll email you once, when it opens.": "Wir schreiben dir einmal, wenn es losgeht.",
   Light: "Hell",
   "Linen shirt, white": "Leinenhemd, weiß",
   "Linking the records": "Die Einträge werden verlinkt",
-  "Live carrier updates are not connected on this server. Open the carrier's page to check a parcel, then set the status here.":
-    "Live-Daten der Paketdienste sind auf diesem Server nicht verbunden. Schau auf der Seite des Paketdienstes nach und setz den Status dann hier.",
+  "There is no live status yet. Check the carrier's page, then set the status here.":
+    "Einen Live-Status gibt es noch nicht. Schau beim Paketdienst nach und setz den Status hier.",
   "Live tracking is not set up for this carrier.": "Live-Verfolgung ist für diesen Paketdienst nicht eingerichtet.",
   "Load sample data": "Beispieldaten laden",
   Loading: "Wird geladen",
-  "Loads example orders you can remove with one click.":
-    "Lädt Beispiel-Bestellungen, die du mit einem Klick wieder entfernst.",
+  "Example orders you can remove at any time.": "Beispielbestellungen, die du jederzeit wieder entfernst.",
   "Log in": "Anmelden",
   "Log out": "Abmelden",
   "Look around first": "Erst mal umschauen",
@@ -450,21 +442,21 @@ export const de = {
   Money: "Geld",
   "Money arrived": "Geld ist da",
   "Money arrived?": "Ist das Geld da?",
-  "Money coming back": "Geld, das zurückkommt",
+  "Open refunds": "Offene Erstattungen",
   Month: "Monat",
   "Month 8": "Monat 8",
   "Month by month": "Monat für Monat",
   "Monthly budget": "Monatsbudget",
   "Monthly shopping budget": "Monatliches Einkaufsbudget",
-  "Months later, the invoice and warranty are still attached to the purchase.":
-    "Auch Monate später hängen Rechnung und Garantie noch am Kauf.",
+  "Invoice and warranty stay with the order, even months later.":
+    "Rechnung und Garantie bleiben bei der Bestellung, auch Monate später.",
   More: "Mehr",
   "Move through time": "Durch die Zeit gehen",
   "mydealz.de overview of return periods, read December 2026":
     "Übersicht der Rückgabefristen von mydealz.de, gelesen im Dezember 2026",
   Name: "Name",
   "Name the product.": "Gib den Artikel an.",
-  "Needs your attention": "Braucht deine Aufmerksamkeit",
+  "Needs your attention": "Das steht an",
   Netherlands: "Niederlande",
   "New documents": "Neue Dokumente",
   "New password": "Neues Passwort",
@@ -480,14 +472,14 @@ export const de = {
   "No connection to the server. Try again.": "Keine Verbindung zum Server. Versuch es noch einmal.",
   "No date was found.": "Es wurde kein Datum gefunden.",
   "No date yet": "Noch kein Datum",
-  "No delivered order has an open return window.": "Keine gelieferte Bestellung hat eine offene Rückgabefrist.",
+  "No return window is open right now.": "Gerade läuft keine Rückgabefrist.",
   "No delivery": "Keine Lieferung",
   "No document matches": "Kein passendes Dokument",
   "No document matches {words}.": "Kein Dokument passt zu {words}.",
   "No documents yet": "Noch keine Dokumente",
   "No inbox access needed. You decide what goes in.":
     "Kein Zugriff auf dein Postfach nötig. Du entscheidest, was hineinkommt.",
-  "No inbox access. No card.": "Kein Zugriff aufs Postfach. Keine Karte nötig.",
+  "Free. No access to your inbox.": "Kostenlos. Kein Zugriff auf dein Postfach.",
   "No inbox access. OWNLY AI only knows what you add.":
     "Kein Zugriff aufs Postfach. OWNLY AI kennt nur, was du einträgst.",
   "No money after two weeks. You get a message you can send to the shop.":
@@ -505,10 +497,10 @@ export const de = {
     "Keine laufende Garantie gespeichert. Du kannst sie bei jeder Bestellung hinzufügen.",
   "No saved warranty ends before {date}.": "Keine gespeicherte Garantie endet vor dem {date}.",
   "No tracking number saved.": "Keine Sendungsnummer gespeichert.",
-  "No. You add an order by hand or upload the invoice as PDF or photo. OWNLY AI does not read your inbox, and there is no inbox connection today.":
-    "Nein. Du trägst eine Bestellung von Hand ein oder lädst die Rechnung als PDF oder Foto hoch. OWNLY AI liest dein Postfach nicht, und es gibt derzeit auch keine Verbindung dorthin.",
-  "No. You return the item with the shop as usual. OWNLY AI keeps the dates, the amount and the parcel number together, tells you when a refund is overdue and drafts a message to the shop for you.":
-    "Nein. Du schickst den Artikel wie gewohnt an den Shop zurück. OWNLY AI hält Termine, Betrag und Sendungsnummer zusammen, sagt dir, wenn eine Erstattung überfällig ist, und entwirft eine Nachricht an den Shop.",
+  "No. You add orders yourself and attach the invoice if you like. OWNLY AI doesn't read your inbox.":
+    "Nein. Du trägst Bestellungen selbst ein und legst die Rechnung dazu, wenn du magst. Dein Postfach liest OWNLY AI nicht.",
+  "No. You return things as usual. OWNLY AI shows you when the money is late and writes the message to the shop. You send it yourself.":
+    "Nein. Du schickst wie gewohnt zurück. OWNLY AI zeigt dir, wenn das Geld ausbleibt, und schreibt die Nachricht an den Shop. Abschicken musst du sie selbst.",
   None: "Keine",
   Norway: "Norwegen",
   "Not as described": "Nicht wie beschrieben",
@@ -525,32 +517,32 @@ export const de = {
   Note: "Notiz",
   "Note saved": "Notiz gespeichert",
   Notes: "Notizen",
-  "Nothing during the early version. There is no paid plan yet. If one comes, you will be asked first and nothing will be charged automatically.":
-    "In der frühen Version nichts. Es gibt noch kein bezahltes Angebot. Falls eines kommt, wirst du vorher gefragt, und es wird nichts automatisch abgebucht.",
+  "Nothing right now. If there is ever a paid plan, we'll ask you first. Nothing is charged automatically.":
+    "Im Moment nichts. Sollte es einmal ein bezahltes Angebot geben, fragen wir dich vorher. Automatisch abgebucht wird nichts.",
   "Nothing is on its way": "Nichts ist unterwegs",
   "Nothing is on its way right now.": "Im Moment ist nichts unterwegs.",
-  "Nothing is saved to an order until you confirm": "In eine Bestellung kommt nichts, bevor du es bestätigst",
+  "Nothing is saved to an order until you confirm": "Die Bestellung wird erst gespeichert, wenn du bestätigst",
   "Nothing needs you right now. Deadlines and open refunds will show up here.":
     "Im Moment ist nichts zu tun. Fristen und offene Erstattungen erscheinen hier.",
   "Nothing saved": "Nichts gespeichert",
-  "Nothing saved matches {query}.": "Nichts Gespeichertes passt zu {query}.",
+  "Nothing saved matches {query}.": "Nichts gefunden zu {query}.",
   "Nothing saved. Legal rights against the shop and a guarantee from the maker are different things, so you can save both.":
     "Nichts gespeichert. Die gesetzliche Gewährleistung des Shops und die Garantie des Herstellers sind zwei verschiedene Dinge, du kannst beides eintragen.",
-  "Nothing to split yet.": "Noch nichts aufzuteilen.",
-  "Nothing until you allow it in Settings, and nothing if the server has no AI connection. After that:":
-    "Nichts, solange du es nicht in den Einstellungen erlaubst, und nichts, wenn der Server keine KI-Verbindung hat. Danach:",
-  "Notify me": "Benachrichtige mich",
+  "No spending yet.": "Noch keine Ausgaben.",
+  "Nothing until you allow it in Settings and AI is connected. After that:":
+    "Nichts, bis du es in den Einstellungen erlaubst und die KI verbunden ist. Danach:",
+  "Notify me": "Sag mir Bescheid",
   "Off until you allow it. OWNLY AI works without it.": "Aus, bis du sie erlaubst. OWNLY AI funktioniert auch ohne.",
   "Oldest first": "Älteste zuerst",
   "on the carrier's website": "auf der Seite des Paketdienstes",
   "On the way": "Unterwegs",
   "One place for orders, return deadlines, refunds, invoices and warranties. No inbox access needed. Made for online shoppers in Germany and Europe.":
     "Ein Ort für Bestellungen, Rückgabefristen, Erstattungen, Rechnungen und Garantien. Ohne Zugriff auf dein Postfach. Für Online-Einkäufe in Deutschland und Europa.",
-  "One purchase, six places to look": "Ein Kauf, sechs Orte zum Suchen",
+  "One purchase, scattered across six places": "Ein Kauf, verstreut über sechs Orte",
   "Online purchases in the EU usually have a 14-day withdrawal period.":
     "Bei Online-Käufen in der EU gilt meist ein 14-tägiges Widerrufsrecht.",
-  "Only orders saved in OWNLY AI count. A refund reduces the month of the purchase.":
-    "Es zählen nur Bestellungen, die in OWNLY AI gespeichert sind. Eine Erstattung mindert den Monat des Kaufs.",
+  "Only orders you added here count. Refunds are taken off the month of the purchase.":
+    "Gezählt werden nur Bestellungen, die du hier eingetragen hast. Erstattungen werden im Monat des Kaufs abgezogen.",
   "Open the full breakdown": "Ganze Aufschlüsselung öffnen",
   "Open the order from {shop}": "Bestellung bei {shop} öffnen",
   "Open the PDF in a new tab": "PDF in neuem Tab öffnen",
@@ -584,10 +576,10 @@ export const de = {
   "OWNLY AI could not start": "OWNLY AI konnte nicht starten",
   "OWNLY AI keeps track of the return. You still need to register it with the shop yourself.":
     "OWNLY AI behält die Rücksendung im Blick. Beim Shop anmelden musst du sie selbst.",
-  "OWNLY AI: everything you buy, finally organized": "OWNLY AI: Alles, was du kaufst, endlich geordnet",
-  "OWNLY AI: everything you buy, in one place": "OWNLY AI: Alles, was du kaufst, an einem Ort",
-  "Pack it and send it by {date}. Register the return with the shop first.":
-    "Pack es ein und schick es bis {date} ab. Melde die Rücksendung vorher beim Shop an.",
+  "OWNLY AI: return deadlines, refunds and invoices in one place":
+    "OWNLY AI: Rückgabefristen, Erstattungen und Rechnungen an einem Ort",
+  "Register the return with the shop first, then send it by {date}.":
+    "Melde die Rücksendung zuerst beim Shop an. Schick sie dann bis {date} ab.",
   "Page not found": "Seite nicht gefunden",
   "Page {page} of {count}": "Seite {page} von {count}",
   Pages: "Seiten",
@@ -595,8 +587,7 @@ export const de = {
   "Parcel added": "Paket hinzugefügt",
   "Parcel removed": "Paket entfernt",
   Password: "Passwort",
-  "PDF or photo. Keep it, then turn it into an order.":
-    "PDF oder Foto. Ablegen und dann in eine Bestellung verwandeln.",
+  "PDF or photo. It's saved, you fill in the details.": "PDF oder Foto. Wird gespeichert, die Angaben trägst du ein.",
   "PDF, PNG, JPG or WebP, up to 10 MB": "PDF, PNG, JPG oder WebP, bis 10 MB",
   "PDFs and photos stay attached to the purchase they belong to.":
     "PDFs und Fotos bleiben bei dem Kauf, zu dem sie gehören.",
@@ -624,13 +615,12 @@ export const de = {
   "Rain jacket, size M": "Regenjacke, Größe M",
   "Rain jacket, €89.90": "Regenjacke, 89,90 €",
   "Ramadan, 8 February to 9 March": "Ramadan, 8. Februar bis 9. März",
-  "Rather wait for the full launch?": "Lieber auf den richtigen Start warten?",
+  "Not right now?": "Noch nicht jetzt?",
   "Read by AI. It can be wrong, so compare it with the document.":
     "Von KI ausgelesen. Das kann falsch sein, vergleiche es also mit dem Dokument.",
   "Read details with AI": "Angaben mit KI auslesen",
   "Read {link}.": "Lies, {link}.",
-  "Reading documents is not set up on this server yet.":
-    "Das Auslesen von Dokumenten ist auf diesem Server noch nicht eingerichtet.",
+  "Documents can't be read automatically yet.": "Dokumente lassen sich noch nicht automatisch auslesen.",
   "Reading the document": "Das Dokument wird ausgelesen",
   "Ready for pickup": "Abholbereit",
   Reason: "Grund",
@@ -641,8 +631,8 @@ export const de = {
   "Recently bought": "Zuletzt gekauft",
   Refresh: "Aktualisieren",
   Refund: "Erstattung",
-  "Refund announced": "Erstattung angekündigt",
-  "Refund announced?": "Erstattung angekündigt?",
+  "Refund announced": "Erstattung zugesagt",
+  "Refund announced?": "Erstattung zugesagt?",
   "Refund from {shop} is still open": "Erstattung von {shop} steht noch aus",
   "Refund you expect": "Erwartete Erstattung",
   Refunded: "Erstattet",
@@ -667,7 +657,7 @@ export const de = {
   "Reported by {carrier}": "Gemeldet von {carrier}",
   "Request not allowed.": "Anfrage nicht erlaubt.",
   "Reset password": "Passwort zurücksetzen",
-  "Reset your password": "Setze dein Passwort zurück",
+  "Reset your password": "Passwort zurücksetzen",
   Result: "Ergebnis",
   Results: "Treffer",
   "Retailer guarantee": "Händlergarantie",
@@ -679,23 +669,22 @@ export const de = {
   "Return label": "Rücksendeetikett",
   "Return not sent yet": "Rücksendung noch nicht verschickt",
   "Return number, who you talked to, what the shop promised":
-    "Retourennummer, mit wem du gesprochen hast, was der Shop zugesagt hat",
+    "Rücksendenummer, mit wem du gesprochen hast, was der Shop zugesagt hat",
   "Return quantity exceeds what was bought.": "Es werden mehr Artikel zurückgegeben, als gekauft wurden.",
   "Return rejected": "Rücksendung abgelehnt",
   "Return rejected?": "Rücksendung abgelehnt?",
-  "Return something": "Etwas zurückgeben",
   "Return started": "Rücksendung gestartet",
   "Return to {shop}": "Rücksendung an {shop}",
-  "Return until": "Zurückgeben bis",
-  "Return until {date}": "Rückgabe bis {date}",
+  "Return by": "Rückgabe bis",
+  "Return by {date}": "Rückgabe bis {date}",
   "Return updated": "Rücksendung aktualisiert",
   "Return window": "Rückgabefrist",
   "Return window ends in {n} days": "Rückgabefrist endet in {n} Tagen",
   "Return window ends today": "Rückgabefrist endet heute",
   "Return window ends tomorrow": "Rückgabefrist endet morgen",
-  "Return window for {product} ends in {n} days": "Rückgabefrist für {product} endet in {n} Tagen",
-  "Return window for {product} ends today": "Rückgabefrist für {product} endet heute",
-  "Return window for {product} ends tomorrow": "Rückgabefrist für {product} endet morgen",
+  "{n} days left to return: {product}": "Noch {n} Tage Rückgabefrist: {product}",
+  "Return window ends today: {product}": "Rückgabefrist endet heute: {product}",
+  "Return window ends tomorrow: {product}": "Rückgabefrist endet morgen: {product}",
   Returns: "Rücksendungen",
   "Returns and refunds": "Rücksendungen und Erstattungen",
   "Review and add order": "Prüfen und Bestellung hinzufügen",
@@ -725,7 +714,7 @@ export const de = {
   "Searching your documents": "Deine Dokumente werden durchsucht",
   "Security records:": "Sicherheitsprotokoll:",
   "See and correct every record in the app.": "Jeden Eintrag in der App ansehen und korrigieren.",
-  "See what needs you": "Sieh, was ansteht",
+  "See what's due": "Sieh, was ansteht",
   Send: "Senden",
   "Send by {date}": "Abschicken bis {date}",
   "Send it back": "Zurückschicken",
@@ -751,10 +740,10 @@ export const de = {
   "Shop rejected it": "Vom Shop abgelehnt",
   "Shop rules": "Regeln des Shops",
   "Shop saved": "Shop gespeichert",
-  "Shop, product and price. About a minute.": "Shop, Artikel und Preis. Dauert etwa eine Minute.",
+  "Shop, product and price are enough.": "Shop, Artikel und Preis reichen.",
   "Shop: MediaMarkt (sample)": "Shop: MediaMarkt (Beispiel)",
-  "Shops and carriers lose interest once the parcel is at your door. OWNLY AI keeps going: return deadline, refund, invoice and warranty, together with the order.":
-    "Für Shops und Paketdienste ist an deiner Haustür Schluss. OWNLY AI macht weiter: Rückgabefrist, Erstattung, Rechnung und Garantie, zusammen mit der Bestellung.",
+  "OWNLY AI remembers how long you can send it back, which refund is still missing and where the invoice is.":
+    "OWNLY AI merkt sich, bis wann du etwas zurückgeben kannst, welches Geld noch fehlt und wo die Rechnung liegt.",
   "shops, products, prices, order and tracking numbers, returns, refunds, warranties, budgets and your notes.":
     "Shops, Artikel, Preise, Bestell- und Sendungsnummern, Rücksendungen, Erstattungen, Garantien, Budgets und deine Notizen.",
   "Show as table": "Als Tabelle anzeigen",
@@ -764,10 +753,9 @@ export const de = {
   "Sign-in is not available right now. Try again in a moment.":
     "Die Anmeldung ist gerade nicht verfügbar. Versuch es gleich noch einmal.",
   "Skip to content": "Zum Inhalt springen",
-  "So OWNLY AI asks for little and tells you exactly what happens with it.":
-    "Deshalb fragt OWNLY AI nach wenig und sagt dir genau, was damit passiert.",
-  "Something breaks. The invoice and the warranty are where you left them.":
-    "Etwas geht kaputt. Rechnung und Garantie liegen da, wo du sie gelassen hast.",
+  "That's why OWNLY AI only asks for what it needs.": "Deshalb fragt OWNLY AI nur nach dem, was nötig ist.",
+  "The zip is stuck. Invoice and warranty are right here.":
+    "Der Reißverschluss klemmt. Rechnung und Garantie sind hier.",
   "Something else happened": "Etwas anderes ist passiert",
   "somewhere in your inbox": "irgendwo in deinem Postfach",
   Sort: "Sortieren",
@@ -779,7 +767,6 @@ export const de = {
   "Spending totals use this one.": "In dieser Währung werden Ausgaben zusammengerechnet.",
   Spent: "Ausgegeben",
   "Sports & outdoor": "Sport & Outdoor",
-  "Start a return": "Rücksendung starten",
   "Start return": "Rücksendung starten",
   "Start with something you might send back. OWNLY AI works out the return deadline and keeps the invoice, refund and warranty with it.":
     "Fang mit etwas an, das du vielleicht zurückschickst. OWNLY AI berechnet die Rückgabefrist und bewahrt Rechnung, Erstattung und Garantie dazu auf.",
@@ -813,8 +800,8 @@ export const de = {
     "Das Konto konnte nicht erstellt werden. Versuch es gleich noch einmal.",
   "The address may be mistyped, or the page has moved.":
     "Vielleicht ist die Adresse falsch geschrieben, oder die Seite ist umgezogen.",
-  "The AI model is not connected on this server yet, so nothing is sent at the moment.":
-    "Das KI-Modell ist auf diesem Server noch nicht verbunden, im Moment wird also nichts gesendet.",
+  "AI isn't connected yet, so nothing is sent for now.":
+    "Die KI ist noch nicht verbunden. Im Moment wird also nichts gesendet.",
   "The amount is taken off your spending for that purchase.":
     "Der Betrag wird von den Ausgaben für diesen Kauf abgezogen.",
   "The answer could not be completed. Your data is unchanged. Try again.":
@@ -866,8 +853,8 @@ export const de = {
     "Die Bestellung konnte nicht aktualisiert werden. Versuch es noch einmal.",
   "The order date could not be read reliably.": "Das Bestelldatum war nicht sicher lesbar.",
   "The order stays. Only the tracking entry is removed.": "Die Bestellung bleibt. Nur die Sendung wird entfernt.",
-  "The overview shows only what is due: a return window that closes, a refund that is late, a parcel waiting for pickup.":
-    "Die Übersicht zeigt nur, was ansteht: eine Rückgabefrist, die endet, eine Erstattung, die auf sich warten lässt, ein Paket, das abgeholt werden will.",
+  "A return window about to close. A refund that hasn't come. A parcel waiting for you.":
+    "Eine Frist, die bald endet. Geld, das noch fehlt. Ein Paket, das auf dich wartet.",
   "The parcel": "Das Paket",
   "The parcel could not be added. Try again.": "Das Paket konnte nicht hinzugefügt werden. Versuch es noch einmal.",
   "The parcel could not be removed. Try again.": "Das Paket konnte nicht entfernt werden. Versuch es noch einmal.",
@@ -882,11 +869,10 @@ export const de = {
     "die Frage, die letzten Nachrichten dieser Unterhaltung, dein Land und deine Währung und die Einträge, die für die Antwort nötig sind. Nicht dein Name, deine E-Mail-Adresse oder deine Dateien.",
   "The refund": "Die Erstattung",
   "The refund arrived.": "Die Erstattung ist da.",
-  "The refund is not forgotten": "Die Erstattung wird nicht vergessen",
-  "The refund is now something OWNLY AI watches, so you don't have to.":
-    "Ab jetzt behält OWNLY AI die Erstattung im Blick, damit du es nicht musst.",
-  "The refund usually follows once the shop has checked the parcel. We remind you if nothing is recorded by {date}.":
-    "Die Erstattung kommt meist, sobald der Shop das Paket geprüft hat. Wir erinnern dich, wenn bis {date} nichts eingetragen ist.",
+  "You sent it back. Where's the money?": "Zurückgeschickt. Und das Geld?",
+  "From now on OWNLY AI keeps an eye on the refund.": "Ab jetzt behält OWNLY AI die Erstattung im Blick.",
+  "The refund usually follows once the shop has checked the parcel. If nothing is recorded by {date}, it shows up on your overview.":
+    "Die Erstattung kommt meist, sobald der Shop das Paket geprüft hat. Ist bis {date} nichts eingetragen, siehst du das in deiner Übersicht.",
   "The return could not be created. Try again.":
     "Die Rücksendung konnte nicht angelegt werden. Versuch es noch einmal.",
   "The return could not be deleted. Try again.":
@@ -913,7 +899,7 @@ export const de = {
   "The shop could not be saved. Try again.": "Der Shop konnte nicht gespeichert werden. Versuch es noch einmal.",
   "The shop did not accept this return. A consumer advice centre (Verbraucherzentrale in Germany) can tell you whether that is justified.":
     "Der Shop hat diese Rücksendung nicht angenommen. Ob das berechtigt ist, kann dir eine Verbraucherzentrale sagen.",
-  "The shop has it?": "Ist es beim Shop?",
+  "Has the shop received it?": "Ist es beim Shop angekommen?",
   "The shop was not found.": "Der Shop wurde nicht gefunden.",
   "The status could not be saved. Try again.": "Der Status konnte nicht gespeichert werden. Versuch es noch einmal.",
   "The total was not found.": "Die Gesamtsumme wurde nicht gefunden.",
@@ -932,7 +918,7 @@ export const de = {
   "This covers orders recorded in OWNLY AI, with received refunds subtracted.":
     "Gezählt sind die in OWNLY AI eingetragenen Bestellungen, erhaltene Erstattungen sind abgezogen.",
   "This deletes the example orders with their returns, warranties and invoice. Orders you added yourself stay.":
-    "Das löscht die Beispiel-Bestellungen mit ihren Rücksendungen, Garantien und der Rechnung. Bestellungen, die du selbst eingetragen hast, bleiben.",
+    "Das löscht die Beispielbestellungen mit ihren Rücksendungen, Garantien und der Rechnung. Selbst eingetragene Bestellungen bleiben.",
   "This does not look like an invoice or receipt.": "Das sieht nicht nach einer Rechnung oder einem Beleg aus.",
   "This email already has an account. Log in instead.":
     "Zu dieser E-Mail-Adresse gibt es schon ein Konto. Melde dich stattdessen an.",
@@ -972,15 +958,15 @@ export const de = {
   "Tracking number": "Sendungsnummer",
   "Trail running shoes": "Trailrunning-Schuhe",
   "Try a shorter word or another type.": "Versuch es mit einem kürzeren Wort oder einer anderen Art.",
-  "Try a shorter word, or clear the filters.": "Versuch es mit einem kürzeren Wort oder lösche die Filter.",
+  "Try a shorter word, or clear the filters.": "Versuch es mit einem kürzeren Wort oder setz die Filter zurück.",
   "Try again": "Noch einmal versuchen",
   "Try with sample data": "Mit Beispieldaten ausprobieren",
   "Turn it into an order": "Daraus eine Bestellung machen",
-  "Two of them. The linen shirt from Zalando until 29 December (estimated), and the desk lamp from IKEA until 14 November next year (estimated).":
-    "Zwei. Das Leinenhemd von Zalando bis 29. Dezember (geschätzt) und die Schreibtischlampe von IKEA bis 14. November nächsten Jahres (geschätzt).",
+  "Two things: the linen shirt until 29 December and the desk lamp until 14 November next year. Both dates are estimated.":
+    "Zwei Sachen: das Leinenhemd bis 29. Dezember und die Schreibtischlampe bis 14. November nächsten Jahres. Beide Termine sind geschätzt.",
   Type: "Art",
-  "Type in the shop, product and price, or upload the invoice. It takes about a minute.":
-    "Tipp Shop, Artikel und Preis ein oder lade die Rechnung hoch. Das dauert etwa eine Minute.",
+  "Shop, product, price. Attach the invoice if you have it.":
+    "Shop, Artikel, Preis. Die Rechnung legst du dazu, wenn du sie hast.",
   "Type {word} to confirm": "Tippe zur Bestätigung {word} ein",
   Türkiye: "Türkei",
   "United Kingdom": "Vereinigtes Königreich",
@@ -990,7 +976,7 @@ export const de = {
     "Bis du sie löschst. Löschst du eine Bestellung, ein Dokument oder eine Unterhaltung, verschwindet der Eintrag sofort aus dem laufenden System. Löschst du dein Konto, wird alles entfernt, was dazugehört. Kopien in Datenbank-Sicherungen verschwinden, wenn diese Sicherungen ablaufen.",
   "Until {date}": "Bis {date}",
   "until {date}": "bis {date}",
-  Update: "Aktualisieren",
+  "New status": "Neuer Status",
   Upload: "Hochladen",
   "Upload a document": "Dokument hochladen",
   "Upload an invoice": "Rechnung hochladen",
@@ -1004,16 +990,16 @@ export const de = {
   "Use that": "Übernehmen",
   "Used for this one message. Nothing else.": "Nur für diese eine Nachricht. Für nichts anderes.",
   VAT: "MwSt.",
-  "Waiting for money": "Wartet auf Geld",
-  "Waiting for refund": "Wartet auf Erstattung",
+  "Waiting for money": "Noch offen",
+  "Waiting for refund": "Erstattung offen",
   "Wall shelf, oak": "Wandregal, Eiche",
-  "Warn me before a return window ends": "Warne mich, bevor eine Rückgabefrist endet",
+  "Warn me before a return window ends": "Erinnere mich, bevor eine Rückgabefrist endet",
   Warranties: "Garantien",
   Warranty: "Garantie",
   "Warranty removed": "Garantie entfernt",
   "Warranty saved": "Garantie gespeichert",
-  "We have no return period for {shop}. Add the date from the shop to get reminders.":
-    "Für {shop} kennen wir keine Rückgabefrist. Trag das Datum des Shops ein, um erinnert zu werden.",
+  "We don't know the return period of {shop}. Add the shop's date and it shows up on your overview.":
+    "Wir kennen die Rückgabefrist von {shop} nicht. Trag das Datum vom Shop ein, dann steht es in deiner Übersicht.",
   "We send a link to your email address.": "Wir schicken dir einen Link an deine E-Mail-Adresse.",
   "We sent a confirmation link to {email}.": "Wir haben einen Bestätigungslink an {email} geschickt.",
   Website: "Website",
@@ -1027,9 +1013,9 @@ export const de = {
   "What happens with your data": "Was mit deinen Daten passiert",
   "What is in it today": "Was heute schon drin ist",
   "What is stored": "Was gespeichert wird",
-  "What is stored, where and for how long": "Was gespeichert wird, wo und wie lange",
+  "What is stored, and for how long": "Was gespeichert wird und wie lange",
   "What it is used for": "Wofür es genutzt wird",
-  "What OWNLY AI stores, why, where and for how long.": "Was OWNLY AI speichert, warum, wo und wie lange.",
+  "What OWNLY AI stores, why and for how long.": "Was OWNLY AI speichert, warum und wie lange.",
   "What the AI receives": "Was die KI bekommt",
   "What you can do yourself": "Was du selbst tun kannst",
   "What you do with it": "Was du damit machst",
@@ -1040,28 +1026,27 @@ export const de = {
   "When did it arrive?": "Wann ist es angekommen?",
   "When you ask a question:": "Wenn du eine Frage stellst:",
   "When you ask to have a document read:": "Wenn du ein Dokument auslesen lässt:",
-  "When you send something back, OWNLY AI remembers the day, the parcel number and the amount. If nothing has arrived after two weeks, it tells you and writes the message to the shop. In German or English, ready to copy.":
-    "Wenn du etwas zurückschickst, merkt sich OWNLY AI den Tag, die Sendungsnummer und den Betrag. Ist nach zwei Wochen nichts angekommen, sagt es dir Bescheid und schreibt die Nachricht an den Shop. Auf Deutsch oder Englisch, fertig zum Kopieren.",
+  "OWNLY AI remembers the day, the parcel number and the amount. If the money hasn't come after two weeks, you see it on your overview, with a ready-made message to the shop.":
+    "OWNLY AI merkt sich Tag, Sendungsnummer und Betrag. Fehlt das Geld nach zwei Wochen noch, siehst du es in deiner Übersicht, mit einer fertigen Nachricht an den Shop.",
   "When you send something back, start the return from its order. OWNLY AI then watches for the refund.":
     "Wenn du etwas zurückschickst, starte die Rücksendung aus der Bestellung. OWNLY AI behält dann die Erstattung im Blick.",
-  "Where do you shop from?": "Von wo kaufst du ein?",
+  "A little about you": "Kurz zu dir",
   "Where is my latest order?": "Wo ist meine letzte Bestellung?",
-  "Which purchases can I still return?": "Welche Einkäufe kann ich noch zurückgeben?",
+  "What can I still return?": "Was kann ich noch zurückgeben?",
   "Which refunds are still open?": "Welche Erstattungen sind noch offen?",
   "Whole order": "Ganze Bestellung",
   "Wireless headphones": "Kabellose Kopfhörer",
   "Withdraw AI permission in Settings.": "Die Erlaubnis für KI in den Einstellungen zurückziehen.",
   "Worth knowing": "Gut zu wissen",
   "Write a question of up to 1000 characters.": "Schreib eine Frage mit höchstens 1000 Zeichen.",
-  "Write to the shop": "Schreib dem Shop",
+  "Write to the shop": "Shop anschreiben",
   "Yes. You can download your records as a file and delete your account in Settings. Deleting removes your orders and files.":
     "Ja. In den Einstellungen kannst du deine Einträge als Datei herunterladen und dein Konto löschen. Beim Löschen verschwinden deine Bestellungen und Dateien.",
   You: "Du",
   "You add the order once. Price, shop and products are saved together.":
     "Du trägst die Bestellung einmal ein. Preis, Shop und Artikel sind zusammen gespeichert.",
   "You already have a budget for exactly these dates.": "Für genau diesen Zeitraum hast du schon ein Budget.",
-  "You are looking at sample data. None of these purchases are real.":
-    "Du siehst Beispieldaten. Keiner dieser Einkäufe ist echt.",
+  "This is sample data, not real purchases.": "Das sind Beispieldaten, keine echten Einkäufe.",
   "You are on the list. We write once, when OWNLY AI opens.":
     "Du stehst auf der Liste. Wir schreiben einmal, wenn OWNLY AI startet.",
   "You bought {product} {n} times in six months.": "Du hast {product} in sechs Monaten {n} Mal gekauft.",
@@ -1070,9 +1055,8 @@ export const de = {
   "You can reopen it if the shop changes its mind.":
     "Du kannst sie wieder öffnen, wenn der Shop es sich anders überlegt.",
   "You check everything before an order is saved.": "Du prüfst alles, bevor eine Bestellung gespeichert wird.",
-  "You entered this date from the shop.": "Dieses Datum hast du vom Shop übernommen.",
-  "You get a warning before the window closes, while you can still decide.":
-    "Du wirst gewarnt, bevor die Frist endet, solange du noch entscheiden kannst.",
+  "You entered this date from the shop.": "Das Datum hast du selbst eingetragen.",
+  "You see it coming, while you can still decide.": "Du siehst es rechtzeitig und kannst noch entscheiden.",
   "You get this email because you turned on email reminders in OWNLY AI.":
     "Du bekommst diese E-Mail, weil du E-Mail-Erinnerungen in OWNLY AI eingeschaltet hast.",
   "You have asked a lot in the last hour. Try again later.":
@@ -1092,10 +1076,10 @@ export const de = {
     "Du hast in der letzten Stunde sehr viel hochgeladen. Versuch es später noch einmal.",
   "You ordered from {shop} {n} times this month.": "Du hast in diesem Monat {n} Mal bei {shop} bestellt.",
   "You paid": "Du hast bezahlt",
-  "You sent the return {n} days ago. It may be time to ask the shop.":
-    "Du hast die Rücksendung vor {n} Tagen abgeschickt. Vielleicht ist es Zeit, beim Shop nachzufragen.",
+  "Sent back {n} days ago. You could ask the shop now.":
+    "Vor {n} Tagen zurückgeschickt. Frag am besten beim Shop nach.",
   "You sent this {n} days ago and no refund is recorded. In the EU, shops generally have to refund within 14 days of your withdrawal, but may wait until the goods or proof of shipping arrive. It is reasonable to ask now.":
-    "Du hast das vor {n} Tagen zurückgeschickt, und es ist keine Erstattung eingetragen. In der EU müssen Shops in der Regel innerhalb von 14 Tagen nach deinem Widerruf erstatten, dürfen aber warten, bis die Ware oder ein Versandnachweis da ist. Nachzufragen ist jetzt in Ordnung.",
+    "Du hast das vor {n} Tagen zurückgeschickt, eine Erstattung ist noch nicht eingetragen. In der EU müssen Shops in der Regel innerhalb von 14 Tagen nach deinem Widerruf erstatten, dürfen aber warten, bis die Ware oder ein Versandnachweis da ist. Frag jetzt ruhig nach.",
   "You spent {total} in {month} ({orders}).": "Im {month} hast du {total} ausgegeben ({orders}).",
   "You will get no more reminder emails. Deadlines still show up in the app.":
     "Du bekommst keine Erinnerungen per E-Mail mehr. Fristen siehst du weiterhin in der App.",
@@ -1104,8 +1088,7 @@ export const de = {
   "Your account": "Dein Konto",
   "Your account and all its data were deleted.": "Dein Konto und alle Daten darin wurden gelöscht.",
   "Your account could not be deleted. Try again.": "Dein Konto konnte nicht gelöscht werden. Versuch es noch einmal.",
-  "Your country decides which return rules OWNLY AI assumes.":
-    "Dein Land bestimmt, welche Rückgaberegeln OWNLY AI annimmt.",
+  "Your country decides which return rules OWNLY AI assumes.": "Nach deinem Land richten sich die Rückgaberegeln.",
   "Your data": "Deine Daten",
   "Your data is safe. This is usually a short connection problem.":
     "Deine Daten sind sicher. Meist ist das nur eine kurze Verbindungsstörung.",
@@ -1113,15 +1096,14 @@ export const de = {
   "Your files could not be removed, so the account was kept. Try again.":
     "Deine Dateien konnten nicht entfernt werden, deshalb besteht das Konto noch. Versuch es noch einmal.",
   "Your latest order is from {shop}, placed on {date} for {total}.":
-    "Deine letzte Bestellung ist von {shop}, aufgegeben am {date} für {total}.",
+    "Zuletzt hast du am {date} bei {shop} für {total} bestellt.",
   "Your legal rights against the seller (Gewährleistung). In the EU usually at least 2 years for new goods.":
     "Deine gesetzlichen Rechte gegenüber dem Verkäufer. In der EU bei Neuware meist mindestens 2 Jahre.",
   "Your legal rights, a maker's guarantee and a shop's guarantee are kept apart, because they are not the same.":
     "Gesetzliche Gewährleistung, Herstellergarantie und Händlergarantie werden getrennt geführt, weil sie nicht dasselbe sind.",
-  "Your orders are not affected.": "Deine Bestellungen sind davon nicht betroffen.",
+  "Your orders are not affected.": "Deine Bestellungen bleiben.",
   "Your own entry": "Eigener Eintrag",
-  "Your purchases are never sold or used for advertising.":
-    "Deine Einkäufe werden nie verkauft oder für Werbung genutzt.",
+  "No ads, no selling your data.": "Keine Werbung, kein Verkauf deiner Daten.",
   "Your purchases say a lot about you": "Deine Einkäufe sagen viel über dich",
   "Your question": "Deine Frage",
   "your questions to the assistant and its answers, until you delete them.":
@@ -1135,10 +1117,10 @@ export const de = {
   "{amount} arrived.": "{amount} sind angekommen.",
   "{amount} expected": "{amount} erwartet",
   "{amount} from {shop} is still open": "{amount} von {shop} stehen noch aus",
-  "{amount} still to come back from 1 open return.": "{amount} kommen noch aus einer offenen Rücksendung zurück.",
-  "{amount} still to come back from {n} open returns.": "{amount} kommen noch aus {n} offenen Rücksendungen zurück.",
+  "{amount} still to come back from 1 open return.": "Du erwartest noch {amount} aus einer offenen Rücksendung.",
+  "{amount} still to come back from {n} open returns.": "Du erwartest noch {amount} aus {n} offenen Rücksendungen.",
   "{budget}: {amount} left": "{budget}: noch {amount} übrig",
-  "{budget}: {amount} over": "{budget}: {amount} überschritten",
+  "{budget}: {amount} over": "{budget}: um {amount} überschritten",
   "{carrier} did not answer. The last known status is unchanged.":
     "{carrier} hat nicht geantwortet. Der letzte bekannte Status bleibt unverändert.",
   "{carrier} does not know this number yet. New parcels can take a day to appear.":
@@ -1147,7 +1129,7 @@ export const de = {
     "{carrier} nimmt gerade keine weiteren Anfragen an. Versuch es später noch einmal.",
   "{category} is your biggest category this month.": "Deine größte Kategorie in diesem Monat: {category}.",
   "{from} to {to}": "{from} bis {to}",
-  "{name} will no longer be tracked.": "{name} wird nicht mehr verfolgt.",
+  "{name} will no longer be tracked.": "{name} wird aus dieser Bestellung entfernt.",
   "{name}: budget used": "{name}: Budget verbraucht",
   "{now} now, {average} on average over the three months before.":
     "Jetzt {now}, im Schnitt der drei Monate davor {average}.",
@@ -1159,17 +1141,17 @@ export const de = {
   "{n} orders found.": "{n} Bestellungen gefunden.",
   "{n} orders have not arrived yet.": "{n} Bestellungen sind noch nicht angekommen.",
   "{n} pieces, {price} each": "{n} Stück, je {price}",
-  "{n} purchases need your attention": "{n} Einkäufe brauchen deine Aufmerksamkeit",
+  "{n} purchases need your attention": "Bei {n} Einkäufen steht etwas an",
   "{n} results": "{n} Treffer",
   "{n} returns are still open": "{n} Rücksendungen sind noch offen",
   "{n} warranties end within a year:": "{n} Garantien enden innerhalb eines Jahres:",
   "{part} of {total}.": "{part} von {total}.",
-  "{product} and {n} more": "{product} und {n} weitere",
+  "{product} and {n} more": "{product} und {n} mehr",
   "{product} is 1 day past its expected delivery": "{product} ist seit 1 Tag überfällig",
   "{product} is ready for pickup": "{product} liegt zur Abholung bereit",
   "{product} is {n} days past its expected delivery": "{product} ist seit {n} Tagen überfällig",
   "{rest} left of {budget}": "Noch {rest} von {budget} übrig",
-  "{rest} over {budget}": "{rest} über {budget}",
+  "{rest} over {budget}": "{rest} über dem Budget von {budget}",
   "{shop} allows {n} days, as you saved.": "{shop} gibt {n} Tage, wie von dir gespeichert.",
   "{shop} usually allows {n} days.": "{shop} gibt normalerweise {n} Tage.",
   "{size}, added {date}": "{size}, hinzugefügt am {date}",
@@ -1182,24 +1164,24 @@ export const de = {
   "Estimated: {shop} extended returns to {until} for deliveries from {from} to {to}.":
     "Geschätzt: {shop} nimmt Lieferungen vom {from} bis {to} noch bis zum {until} zurück.",
   "Estimated: {shop} allows {n} days for orders from {from} to {to}.":
-    "Geschätzt: {shop} gewährt {n} Tage für Bestellungen vom {from} bis {to}.",
+    "Geschätzt: {shop} gibt {n} Tage für Bestellungen vom {from} bis {to}.",
   "Estimated: {shop} allows {n} days for deliveries from {from} to {to}.":
-    "Geschätzt: {shop} gewährt {n} Tage für Lieferungen vom {from} bis {to}.",
+    "Geschätzt: {shop} gibt {n} Tage für Lieferungen vom {from} bis {to}.",
   "Estimated from the general 14-day EU withdrawal period, which ends later here than the {n} days of {shop}. Some products are excluded.":
-    "Geschätzt nach dem allgemeinen EU-Widerrufsrecht von 14 Tagen, das hier später endet als die {n} Tage von {shop}. Einige Produkte sind ausgenommen.",
-  "Read on the {link} on {date}.": "Gelesen auf der {link} am {date}.",
+    "Geschätzt nach dem allgemeinen EU-Widerrufsrecht von 14 Tagen, das hier später endet als die {n} Tage von {shop}. Einige Artikel sind ausgenommen.",
+  "Read on the {link} on {date}.": "Quelle: {link}, gelesen am {date}.",
   "shop's own page": "Seite des Shops",
   "Opened hygiene products, custom-made items and vouchers are excluded.":
     "Geöffnete Hygieneartikel, Maßanfertigungen und Gutscheine sind ausgenommen.",
   "Digital, custom-made and unsealed products are excluded.":
-    "Digitale, maßgefertigte und entsiegelte Produkte sind ausgenommen.",
+    "Digitale, maßgefertigte und entsiegelte Artikel sind ausgenommen.",
   "Other sellers on the marketplace have their own rules.":
     "Für andere Händler auf dem Marktplatz gelten eigene Regeln.",
   "Second Love items: only 14 days.": "Second-Love-Artikel: nur 14 Tage.",
   "Sale and last chance items: only 14 days.": "Reduzierte Artikel und „Last Chance“: nur 14 Tage.",
   "Opened beauty products and items sold by partner brands have other rules.":
     "Für geöffnete Kosmetik und Artikel von Partnermarken gelten andere Regeln.",
-  "Sending something back costs a fee.": "Die Rücksendung kostet eine Gebühr.",
+  "Sending something back costs a fee.": "Die Rücksendung ist nicht kostenlos.",
   "Only unused. Cut goods, plants and second-hand items are excluded.":
     "Nur unbenutzt. Zuschnitte, Pflanzen und Artikel aus zweiter Hand sind ausgenommen.",
   "Cut and custom-made goods are excluded. Other sellers on the marketplace have their own rules.":
@@ -1225,5 +1207,5 @@ export const de = {
     "Android und Computer: Das Menü von Chrome oder Edge öffnen, dann „Installieren“ wählen.",
   "Error reports:": "Fehlerberichte:",
   "when something breaks, the kind of error, the page and the position in our code, for 90 days. Not who you are, what you typed or what you bought.":
-    "Wenn etwas kaputtgeht, die Art des Fehlers, die Seite und die Stelle in unserem Code, 90 Tage lang. Nicht, wer du bist, was du eingegeben oder gekauft hast.",
+    "wenn etwas kaputtgeht, die Art des Fehlers, die Seite und die Stelle in unserem Code, 90 Tage lang. Nicht, wer du bist, was du eingegeben oder gekauft hast.",
 } as const;

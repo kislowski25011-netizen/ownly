@@ -114,7 +114,7 @@ export default async function ReturnsPage() {
                   </ul>
                 </Panel>
               ) : (
-                <p className="text-muted">{t("No delivered order has an open return window.")}</p>
+                <p className="text-muted">{t("No return window is open right now.")}</p>
               )}
             </Section>
             {past.length > 0 && (

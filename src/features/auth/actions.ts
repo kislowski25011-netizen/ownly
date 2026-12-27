@@ -57,7 +57,9 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
     if (error.status === 429) return fail("Too many attempts. Wait a few minutes and try again.");
     if (error.code === "user_already_exists") return fail("This email already has an account. Log in instead.");
     if (error.code === "weak_password")
-      return fail("Choose a stronger password.", { fields: { password: "Choose a stronger password." } });
+      return fail("That password is too easy to guess. Use a longer one.", {
+        fields: { password: "That password is too easy to guess. Use a longer one." },
+      });
     return fail("The account could not be created. Try again in a moment.");
   }
   // With email confirmation switched on there is no session yet.
@@ -85,7 +87,7 @@ export async function updatePassword(_: AuthState, form: FormData): Promise<Auth
   if (error)
     return fail(
       error.code === "same_password"
-        ? "Choose a password you have not used before."
+        ? "That is your current password. Choose a new one."
         : "The password could not be changed. Request a new link and try again.",
     );
   redirect("/overview");

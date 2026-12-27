@@ -56,13 +56,10 @@ export function buildNotices(input: NoticeInput): Notice[] {
         urgency: w.daysLeft <= 2 ? "high" : "normal",
         title:
           w.daysLeft === 0
-            ? t("Return window for {product} ends today", { product: order.title })
-            : t.count(
-                w.daysLeft,
-                "Return window for {product} ends tomorrow",
-                "Return window for {product} ends in {n} days",
-                { product: order.title },
-              ),
+            ? t("Return window ends today: {product}", { product: order.title })
+            : t.count(w.daysLeft, "Return window ends tomorrow: {product}", "{n} days left to return: {product}", {
+                product: order.title,
+              }),
         detail: `${order.retailer.name}, ${input.day(w.deadline!)} ${w.estimated ? t("(estimated)") : t("(date you entered)")}`,
         href: `/orders/${order.id}`,
         date: w.deadline,
@@ -133,7 +130,7 @@ export function buildNotices(input: NoticeInput): Notice[] {
                   shop: r.order.retailer,
                 })
               : t("Refund from {shop} is still open", { shop: r.order.retailer }),
-          detail: t("You sent the return {n} days ago. It may be time to ask the shop.", { n: waiting }),
+          detail: t("Sent back {n} days ago. You could ask the shop now.", { n: waiting }),
           href: `/returns/${r.id}`,
           date: r.shippedOn,
         });

@@ -201,7 +201,7 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
           <section>
             <h2 className="mb-3 flex min-h-9 items-center text-lg">{t("Categories")}</h2>
             {byCategory.length === 0 ? (
-              <p className="text-muted">{t("Nothing to split yet.")}</p>
+              <p className="text-muted">{t("No spending yet.")}</p>
             ) : (
               <ul className="grid gap-3.5">
                 {byCategory.map((c) => (
@@ -328,7 +328,7 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
             </div>
           </section>
           <p className="text-sm text-muted md:col-span-2 lg:col-span-1">
-            {t("Only orders saved in OWNLY AI count. A refund reduces the month of the purchase.")}
+            {t("Only orders you added here count. Refunds are taken off the month of the purchase.")}
           </p>
         </aside>
       </div>

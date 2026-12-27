@@ -56,7 +56,7 @@ export default async function MarketingLayout({ children }: LayoutProps<"/">) {
             </Link>
             <LanguageLink />
           </nav>
-          <p>{t("Early version. Not affiliated with any shop or carrier.")}</p>
+          <p>{t("Early version. Independent of shops and carriers.")}</p>
         </div>
       </footer>
     </>

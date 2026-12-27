@@ -44,7 +44,7 @@ Next.js App Router, one deployable application, split by feature.
 - Children reference parents with `(parent_id, user_id)`, so a row can never hang off someone else's record.
 - Money is `bigint` in the smallest unit plus a currency code. Never a float, never a sum across currencies. Calendar days are `date`; moments are `timestamptz`.
 - Functions called by the app are `security invoker`. `security definer` needs a written reason, `set search_path = ''`, its own check of `auth.uid()` and explicit execute grants.
-- Messages raised with `P0001` are shown to users. Write them as readable text without personal data and add the sentence (capital letter, full stop) to `de.ts`.
+- Messages raised with `P0001` are shown to users. Write them as readable text without personal data and add the sentence (capital letter, full stop) to `src/i18n/de/`.
 - After a change: `npm run db:reset && npm run db:types && npm run test:integration`.
 
 ## AI
@@ -65,7 +65,7 @@ Next.js App Router, one deployable application, split by feature.
 - Every list and form has loading, empty, error and success states. An empty state says what to do next.
 - One primary button per view. Buttons say what happens ("Start return"). The same action keeps its name in the dialog and the toast.
 - Copy: short, plain, sentence case, second person. No exclamation marks, no all-caps labels, no symbols as decoration.
-- Every text a person sees goes through `t(...)` with its German version in `src/i18n/de.ts`. Address people with "du". No sentence is put together from pieces: use gaps, `t.count` and `t.rich`. Two meanings of one English word get a note: `Open||not finished`.
+- Every text a person sees goes through `t(...)` with its German version in the file of its area under `src/i18n/de/`. Address people with "du". No sentence is put together from pieces: use gaps, `t.count` and `t.rich`. Two meanings of one English word get a note: `Open||not finished`.
 - Motion explains a change or a state and lasts 120 to 500 ms. Nothing loops except loading. `prefers-reduced-motion` switches it off.
 - From 320 px without sideways scrolling, keyboard usable, visible focus, WCAG 2.2 AA in both themes.
 - Dates and money go through `src/lib/format.ts` and `src/lib/money.ts`, using the account's locale, currency and time zone. No country, religion or family form is assumed.

@@ -180,7 +180,7 @@ export async function answerBuiltin(
     }
     default:
       return {
-        text: `${t("I can answer questions about your orders, deliveries, returns, refunds, spending, documents and warranties. For example:")}\n${list([t("Where is my latest order?"), t("Which purchases can I still return?"), t("How much did I spend this month?")])}`,
+        text: `${t("I can answer questions about your orders, deliveries, returns, refunds, spending, documents and warranties. For example:")}\n${list([t("Where is my latest order?"), t("What can I still return?"), t("How much did I spend this month?")])}`,
         records: [],
       };
   }

@@ -30,7 +30,7 @@ It uses `src/lib/supabase/service.ts`, which skips the access rules. Therefore e
 
 ## Languages
 
-`src/i18n/de.ts` holds every German text under its English one. Components ask `useT()`, server code `getT()` or `account.t`. TypeScript refuses a text without a German version and a missing gap such as `{shop}`. Texts that only exist while running, like category names from the database or error messages, go through `t.known`, which falls back to the text itself.
+`src/i18n/de/` holds every German text under its English one, one file per area. Components ask `useT()`, server code `getT()` or `account.t`. TypeScript refuses a text without a German version and a missing gap such as `{shop}`. Texts that only exist while running, like category names from the database or error messages, go through `t.known`, which falls back to the text itself.
 
 Server Actions answer with the English text and its values, the browser translates. The language is chosen in this order: address (`/en`), cookie, browser. After signing in the profile sets the cookie, so a new device is right too. The profile stores it as `language-country`, for example `en-DE`: the language decides the words, the country how amounts are written.
 

@@ -56,7 +56,7 @@ export default async function OverviewPage() {
       <PageHeader title={title} />
       {data.hasSamples && (
         <div className="mb-8 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sunken px-4 py-2 text-sm sm:px-5">
-          <span>{t("You are looking at sample data. None of these purchases are real.")}</span>
+          <span>{t("This is sample data, not real purchases.")}</span>
           <RemoveSamples quiet />
         </div>
       )}
@@ -149,7 +149,7 @@ export default async function OverviewPage() {
           <div className="grid content-start gap-10">
             {data.deadlines.length > 0 && (
               <section>
-                <h2 className="mb-2 text-lg">{t("Return until")}</h2>
+                <h2 className="mb-2 text-lg">{t("Return by")}</h2>
                 <ul className="grid gap-1">
                   {data.deadlines.map((o) => (
                     <li key={o.id}>
@@ -175,7 +175,7 @@ export default async function OverviewPage() {
             )}
             {data.openReturns > 0 && (
               <section>
-                <h2 className="mb-1 text-lg">{t("Money coming back")}</h2>
+                <h2 className="mb-1 text-lg">{t("Open refunds")}</h2>
                 <p>
                   <span className="text-2xl font-semibold tracking-[-0.015em]">{money(data.openRefundMinor)}</span>{" "}
                   <span className="text-muted">
@@ -184,7 +184,7 @@ export default async function OverviewPage() {
                 </p>
                 <p className="mt-1">
                   <Link href="/returns" className={more}>
-                    {t("Check returns")}
+                    {t("See returns")}
                   </Link>
                 </p>
               </section>

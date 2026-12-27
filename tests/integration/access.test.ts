@@ -218,7 +218,7 @@ describe("references", () => {
       alice.db.from("retailer_special_periods").insert(copy),
       alice.db.from("retailer_special_periods").update({ until_on: "2030-01-01" }).eq("id", period!.id),
       alice.db.from("retailer_special_periods").delete().eq("id", period!.id),
-      anonymous().from("retailer_special_periods").select("id"),
+      anonymous().from("retailer_special_periods").delete().eq("id", period!.id),
     ]);
     expect(attempts.map((a) => a.error?.code)).toEqual(["42501", "42501", "42501", "42501"]);
   });
@@ -250,6 +250,14 @@ describe("files", () => {
 });
 
 describe("people outside", () => {
+  it("see the shared shops and their longer periods, never a person's own shop", async () => {
+    const shops = await must(anonymous().from("retailers").select("name, user_id"));
+    expect(shops.length).toBeGreaterThan(30);
+    expect(shops.every((s) => s.user_id === null)).toBe(true);
+    expect((await anonymous().from("retailers").select("created_at")).error?.code).toBe("42501");
+    expect((await anonymous().from("retailers").insert({ name: "x" })).error?.code).toBe("42501");
+    expect((await must(anonymous().from("retailer_special_periods").select("id"))).length).toBeGreaterThan(0);
+  });
   it("cannot call account functions", async () => {
     const db = anonymous();
     for (const call of [

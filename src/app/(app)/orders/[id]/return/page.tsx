@@ -7,7 +7,7 @@ import { CreateReturn } from "@/features/returns/components/create-return";
 import { formatDate } from "@/lib/format";
 import { uuid } from "@/lib/validation";
 
-export const generateMetadata = titled("Start a return");
+export const generateMetadata = titled("Start return");
 
 export default async function StartReturnPage({ params }: PageProps<"/orders/[id]/return">) {
   const t = await getT();

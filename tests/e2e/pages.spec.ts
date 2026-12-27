@@ -84,7 +84,7 @@ test.describe("phone", () => {
       ["Deliveries", "tracking"],
       ["Documents", "documents"],
       ["Spending", "spending"],
-      ["Ask OWNLY", "assistant"],
+      ["Ask OWNLY AI", "assistant"],
       ["Settings", "settings"],
     ]) {
       await bar.getByRole("button", { name: "More" }).click();

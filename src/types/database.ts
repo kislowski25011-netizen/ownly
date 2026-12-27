@@ -167,14 +167,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "created_at": string,"currency": string,"delivered_on": string | null,"discount_minor": number,"id": string,"is_sample": boolean,"notes": string | null,"order_number": string | null,"ordered_on": string,"retailer_id": string,"return_deadline": string | null,"shipping_minor": number,"source": string,"status": string,"total_minor": number,"updated_at": string,"user_id": string
+                    "bought_from_business": boolean | null,"created_at": string,"currency": string,"delivered_on": string | null,"discount_minor": number,"id": string,"is_sample": boolean,"kept_on": string | null,"notes": string | null,"order_number": string | null,"ordered_on": string,"ordered_on_known": boolean,"request_id": string | null,"retailer_id": string,"return_deadline": string | null,"shipping_minor": number,"source": string,"status": string,"total_minor": number,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"currency": string,"delivered_on"?: string | null,"discount_minor"?: number,"id"?: string,"is_sample"?: boolean,"notes"?: string | null,"order_number"?: string | null,"ordered_on": string,"retailer_id": string,"return_deadline"?: string | null,"shipping_minor"?: number,"source"?: string,"status"?: string,"total_minor": number,"updated_at"?: string,"user_id"?: string
+                    "bought_from_business"?: boolean | null,"created_at"?: string,"currency": string,"delivered_on"?: string | null,"discount_minor"?: number,"id"?: string,"is_sample"?: boolean,"kept_on"?: string | null,"notes"?: string | null,"order_number"?: string | null,"ordered_on": string,"ordered_on_known"?: boolean,"request_id"?: string | null,"retailer_id": string,"return_deadline"?: string | null,"shipping_minor"?: number,"source"?: string,"status"?: string,"total_minor": number,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"currency"?: string,"delivered_on"?: string | null,"discount_minor"?: number,"id"?: string,"is_sample"?: boolean,"notes"?: string | null,"order_number"?: string | null,"ordered_on"?: string,"retailer_id"?: string,"return_deadline"?: string | null,"shipping_minor"?: number,"source"?: string,"status"?: string,"total_minor"?: number,"updated_at"?: string,"user_id"?: string
+                    "bought_from_business"?: boolean | null,"created_at"?: string,"currency"?: string,"delivered_on"?: string | null,"discount_minor"?: number,"id"?: string,"is_sample"?: boolean,"kept_on"?: string | null,"notes"?: string | null,"order_number"?: string | null,"ordered_on"?: string,"ordered_on_known"?: boolean,"request_id"?: string | null,"retailer_id"?: string,"return_deadline"?: string | null,"shipping_minor"?: number,"source"?: string,"status"?: string,"total_minor"?: number,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -201,14 +201,14 @@ isOneToOne: false
                   ]
                 },"refunds": {
                   Row: {
-                    "created_at": string,"currency": string,"expected_minor": number,"id": string,"order_id": string,"received_minor": number,"received_on": string | null,"return_id": string | null,"status": string,"updated_at": string,"user_id": string
+                    "created_at": string,"currency": string,"expected_minor": number,"id": string,"note": string | null,"order_id": string,"received_minor": number,"received_on": string | null,"return_id": string | null,"status": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"currency": string,"expected_minor": number,"id"?: string,"order_id": string,"received_minor"?: number,"received_on"?: string | null,"return_id"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"currency": string,"expected_minor": number,"id"?: string,"note"?: string | null,"order_id": string,"received_minor"?: number,"received_on"?: string | null,"return_id"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"currency"?: string,"expected_minor"?: number,"id"?: string,"order_id"?: string,"received_minor"?: number,"received_on"?: string | null,"return_id"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"currency"?: string,"expected_minor"?: number,"id"?: string,"note"?: string | null,"order_id"?: string,"received_minor"?: number,"received_on"?: string | null,"return_id"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -247,28 +247,28 @@ isOneToOne: false
                   ]
                 },"retailers": {
                   Row: {
-                    "created_at": string,"id": string,"name": string,"policy_checked_on": string | null,"policy_note": string | null,"policy_source": string | null,"return_policy_url": string | null,"return_window_basis": string,"return_window_days": number | null,"user_id": string | null,"website": string | null
+                    "created_at": string,"id": string,"name": string,"policy_checked_on": string | null,"policy_note": string | null,"policy_source": string | null,"return_policy_url": string | null,"return_window_basis": string,"return_window_days": number | null,"sellers": string,"user_id": string | null,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"name": string,"policy_checked_on"?: string | null,"policy_note"?: string | null,"policy_source"?: string | null,"return_policy_url"?: string | null,"return_window_basis"?: string,"return_window_days"?: number | null,"user_id"?: string | null,"website"?: string | null
+                    "created_at"?: string,"id"?: string,"name": string,"policy_checked_on"?: string | null,"policy_note"?: string | null,"policy_source"?: string | null,"return_policy_url"?: string | null,"return_window_basis"?: string,"return_window_days"?: number | null,"sellers"?: string,"user_id"?: string | null,"website"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string,"policy_checked_on"?: string | null,"policy_note"?: string | null,"policy_source"?: string | null,"return_policy_url"?: string | null,"return_window_basis"?: string,"return_window_days"?: number | null,"user_id"?: string | null,"website"?: string | null
+                    "created_at"?: string,"id"?: string,"name"?: string,"policy_checked_on"?: string | null,"policy_note"?: string | null,"policy_source"?: string | null,"return_policy_url"?: string | null,"return_window_basis"?: string,"return_window_days"?: number | null,"sellers"?: string,"user_id"?: string | null,"website"?: string | null
                   }
                   Relationships: [
                     
                   ]
                 },"return_events": {
                   Row: {
-                    "created_at": string,"from_status": string | null,"id": number,"return_id": string,"to_status": string,"user_id": string
+                    "created_at": string,"from_status": string | null,"happened_on": string | null,"id": number,"return_id": string,"to_status": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"from_status"?: string | null,"id"?: never,"return_id": string,"to_status": string,"user_id": string
+                    "created_at"?: string,"from_status"?: string | null,"happened_on"?: string | null,"id"?: never,"return_id": string,"to_status": string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"from_status"?: string | null,"id"?: never,"return_id"?: string,"to_status"?: string,"user_id"?: string
+                    "created_at"?: string,"from_status"?: string | null,"happened_on"?: string | null,"id"?: never,"return_id"?: string,"to_status"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -313,14 +313,14 @@ isOneToOne: false
                   ]
                 },"returns": {
                   Row: {
-                    "carrier": string | null,"created_at": string,"id": string,"notes": string | null,"order_id": string,"reason": string | null,"shipped_on": string | null,"status": string,"tracking_number": string | null,"updated_at": string,"user_id": string
+                    "asked_on": string | null,"carrier": string | null,"created_at": string,"declared_on": string | null,"id": string,"notes": string | null,"order_id": string,"reason": string | null,"received_on": string | null,"shipped_on": string | null,"status": string,"tracking_number": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "carrier"?: string | null,"created_at"?: string,"id"?: string,"notes"?: string | null,"order_id": string,"reason"?: string | null,"shipped_on"?: string | null,"status"?: string,"tracking_number"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "asked_on"?: string | null,"carrier"?: string | null,"created_at"?: string,"declared_on"?: string | null,"id"?: string,"notes"?: string | null,"order_id": string,"reason"?: string | null,"received_on"?: string | null,"shipped_on"?: string | null,"status"?: string,"tracking_number"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "carrier"?: string | null,"created_at"?: string,"id"?: string,"notes"?: string | null,"order_id"?: string,"reason"?: string | null,"shipped_on"?: string | null,"status"?: string,"tracking_number"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "asked_on"?: string | null,"carrier"?: string | null,"created_at"?: string,"declared_on"?: string | null,"id"?: string,"notes"?: string | null,"order_id"?: string,"reason"?: string | null,"received_on"?: string | null,"shipped_on"?: string | null,"status"?: string,"tracking_number"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -459,7 +459,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "advance_return":
+            "add_credit":
+{ Args: { "p_amount_minor": number,"p_note"?: string,"p_on": string,"p_order_id": string }; Returns: string
+                           },
+"advance_return":
 { Args: { "p_carrier"?: string,"p_id": string,"p_on": string,"p_received_minor"?: number,"p_status": string,"p_tracking_number"?: string }; Returns: undefined
                            },
 "consume_rate_limit":
@@ -474,6 +477,9 @@ isOneToOne: false
 "join_waitlist":
 { Args: { "p_email": string,"p_locale"?: string }; Returns: undefined
                            },
+"record_refund":
+{ Args: { "p_on": string,"p_received_minor": number,"p_rest_open": boolean,"p_return_id": string }; Returns: undefined
+                           },
 "report_error":
 { Args: { "p_frames": (string)[],"p_name": string,"p_place": string,"p_release": string,"p_side": string }; Returns: undefined
                            },
@@ -485,6 +491,11 @@ isOneToOne: false
                            },
 "save_retailer":
 { Args: { "p_basis": string,"p_days": number,"p_id": string,"p_website": string }; Returns: string
+                           },
+"search_documents":
+{ Args: { "p_kind"?: string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string }; Returns: {
+              "id": string,"total_count": number
+            }[]
                            },
 "search_orders":
 { Args: { "p_category"?: string,"p_from"?: string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_retailer"?: string,"p_sort"?: string,"p_status"?: string,"p_to"?: string }; Returns: {

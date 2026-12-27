@@ -16,9 +16,9 @@ import { COUNTRIES } from "../options";
 
 type Start = "order" | "sample" | "document";
 const STARTS: { id: Start; title: PlainMessage; text: PlainMessage }[] = [
-  { id: "order", title: "Add an order", text: "Shop, product and price. About a minute." },
-  { id: "document", title: "Upload an invoice", text: "PDF or photo. Keep it, then turn it into an order." },
-  { id: "sample", title: "Look around first", text: "Loads example orders you can remove with one click." },
+  { id: "order", title: "Add an order", text: "Shop, product and price are enough." },
+  { id: "document", title: "Upload an invoice", text: "PDF or photo. It's saved, you fill in the details." },
+  { id: "sample", title: "Look around first", text: "Example orders you can remove at any time." },
 ];
 
 /** Two short steps. Nothing here asks for inbox access. */
@@ -69,7 +69,7 @@ export function Onboarding({ name: initialName }: { name: string }) {
           }}
         >
           <div>
-            <h1 className="text-2xl">{t("Where do you shop from?")}</h1>
+            <h1 className="text-2xl">{t("A little about you")}</h1>
             <p className="mt-1 text-muted">{t("Your country decides which return rules OWNLY AI assumes.")}</p>
           </div>
           <Field label={t("First name")} optional>

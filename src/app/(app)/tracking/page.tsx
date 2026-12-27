@@ -42,11 +42,7 @@ export default async function TrackingPage() {
       />
       {!getTrackingProvider("dhl") && open.length > 0 && (
         <div className="mb-6">
-          <Notice>
-            {t(
-              "Live carrier updates are not connected on this server. Open the carrier's page to check a parcel, then set the status here.",
-            )}
-          </Notice>
+          <Notice>{t("There is no live status yet. Check the carrier's page, then set the status here.")}</Notice>
         </div>
       )}
       {open.length === 0 ? (

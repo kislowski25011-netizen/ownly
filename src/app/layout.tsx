@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
     metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
-    title: { default: t("OWNLY AI: everything you buy, in one place"), template: "%s | OWNLY AI" },
+    title: { default: t("OWNLY AI: return deadlines, refunds and invoices in one place"), template: "%s | OWNLY AI" },
     description: t(
       "Keep orders, deliveries, return deadlines, refunds, invoices and warranties in one place. Made for people who shop online in Germany and Europe.",
     ),

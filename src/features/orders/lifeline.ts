@@ -202,7 +202,7 @@ export function orderHeadline(order: LifelineOrder, context: Context): { text: s
   const w = order.returnWindow;
   if (w.state === "due_soon" && w.daysLeft !== null) return { text: endsIn(w.daysLeft, t), tone: "warning" };
   if (w.state === "open" && w.deadline)
-    return { text: t("Return until {date}", { date: day(w.deadline) }), tone: "accent" };
+    return { text: t("Return by {date}", { date: day(w.deadline) }), tone: "accent" };
   return {
     text: order.deliveredOn ? t("Delivered {date}", { date: day(order.deliveredOn) }) : t("Delivered"),
     tone: "neutral",

@@ -17,8 +17,12 @@ import { refundMessage, type RefundMessageInput } from "../refund-message";
 
 type Target = Exclude<ReturnStatus, "initiated">;
 const QUESTIONS: Record<Target, { title: PlainMessage; date: PlainMessage; description?: PlainMessage }> = {
-  shipped: { title: "Sent it back?", date: "Sent on", description: "Keep the receipt until the money has arrived." },
-  received: { title: "The shop has it?", date: "Received on" },
+  shipped: {
+    title: "Sent it back?",
+    date: "Sent on",
+    description: "Keep the proof of postage until the money has arrived.",
+  },
+  received: { title: "Has the shop received it?", date: "Received on" },
   refund_pending: { title: "Refund announced?", date: "Announced on" },
   refunded: {
     title: "Money arrived?",
@@ -83,7 +87,7 @@ function Advance({
           }}
         >
           {targets.length > 1 && (
-            <Field label={t("Update")} hint={q.description && t(q.description)}>
+            <Field label={t("New status")} hint={q.description && t(q.description)}>
               {(p) => (
                 <Select {...p} value={target} onChange={(e) => setTarget(e.target.value as Target)}>
                   {targets.map((next) => (

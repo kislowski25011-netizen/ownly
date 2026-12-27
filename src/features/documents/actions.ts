@@ -95,7 +95,7 @@ export async function readDocument(id: string): Promise<ActionResult> {
   const account = await getAccount();
   if (!uuid.safeParse(id).success) return fail("This record no longer exists.");
   const provider = getAiProvider();
-  if (!provider) return fail("Reading documents is not set up on this server yet.");
+  if (!provider) return fail("Documents can't be read automatically yet.");
   if (!account.aiConsent) return fail("Allow AI processing in Settings first.");
   const { data: doc } = await account.db.from("documents").select("storage_path, mime_type").eq("id", id).maybeSingle();
   if (!doc) return fail("This record no longer exists.");

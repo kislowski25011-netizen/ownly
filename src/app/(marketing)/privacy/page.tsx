@@ -7,7 +7,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
     title: t("Your data"),
-    description: t("What OWNLY AI stores, why, where and for how long."),
+    description: t("What OWNLY AI stores, why and for how long."),
     alternates: languageAlternates("/privacy", t.language),
   };
 }
@@ -78,9 +78,7 @@ export default async function PrivacyPage() {
           </p>
         </Part>
         <Part id="ai" title={t("What the AI receives")}>
-          <p>
-            {t("Nothing until you allow it in Settings, and nothing if the server has no AI connection. After that:")}
-          </p>
+          <p>{t("Nothing until you allow it in Settings and AI is connected. After that:")}</p>
           <ul>
             <li>
               <strong>{t("When you ask a question:")}</strong>{" "}

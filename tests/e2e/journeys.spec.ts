@@ -59,7 +59,7 @@ test("from signup to a refunded return", async ({ page }) => {
 
   await test.step("send one product back", async () => {
     await page.goto(order);
-    await page.getByRole("link", { name: "Return something" }).click();
+    await page.getByRole("link", { name: "Start return" }).click();
     await page.getByLabel(/Linen shirt/).check();
     await expect(page.getByLabel("Refund you expect")).toHaveValue("49,95");
     await page.getByRole("button", { name: "Start return" }).click();
@@ -78,7 +78,7 @@ test("from signup to a refunded return", async ({ page }) => {
     const main = page.getByRole("button", { name: "Money arrived" });
     if (!(await main.isVisible())) {
       await page.getByRole("button", { name: "Something else happened" }).click();
-      await page.getByLabel("Update").selectOption("refunded");
+      await page.getByLabel("New status").selectOption("refunded");
     } else await main.click();
     await page.getByLabel("Amount received").fill("44,95");
     await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -182,7 +182,7 @@ test.describe("sample account", () => {
       await page.getByLabel("Your question").fill(question);
       await page.getByRole("button", { name: "Send" }).click();
     };
-    await ask("Which purchases can I still return?");
+    await ask("What can I still return?");
     await expect(page.getByText(/You can probably still return/)).toBeVisible();
     await ask("Wie viel habe ich diesen Monat ausgegeben?");
     await expect(page.getByText(/You spent .* in /)).toBeVisible();
@@ -194,7 +194,7 @@ test.describe("sample account", () => {
     await page.goto("/assistant");
     await page.getByRole("navigation", { name: "Earlier questions" }).getByRole("link").first().click();
     await expect(page.getByText(/You can probably still return/)).toBeVisible();
-    await expect(page.getByRole("main").getByText("Which purchases can I still return?").last()).toBeVisible();
+    await expect(page.getByRole("main").getByText("What can I still return?").last()).toBeVisible();
     await expect(page.getByText(/You spent .* in /)).toBeVisible();
   });
 

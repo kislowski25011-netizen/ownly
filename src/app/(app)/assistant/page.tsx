@@ -8,7 +8,7 @@ import { getAiProvider } from "@/lib/ai";
 import { cn } from "@/lib/utils";
 import { uuid } from "@/lib/validation";
 
-export const generateMetadata = titled("Ask OWNLY");
+export const generateMetadata = titled("Ask OWNLY AI");
 
 export default async function AssistantPage({ searchParams }: PageProps<"/assistant">) {
   const t = await getT();
@@ -22,7 +22,7 @@ export default async function AssistantPage({ searchParams }: PageProps<"/assist
   return (
     <>
       <PageHeader
-        title={t("Ask OWNLY")}
+        title={t("Ask OWNLY AI")}
         actions={<NewChat />}
         description={
           configured && account.aiConsent
@@ -35,9 +35,7 @@ export default async function AssistantPage({ searchParams }: PageProps<"/assist
                     </Link>
                   ),
                 })
-              : t(
-                  "Answering common questions directly from your records. The AI model is not connected on this server.",
-                )
+              : t("Answers common questions from your own records. Free questions aren't possible yet.")
         }
       />
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_15rem]">

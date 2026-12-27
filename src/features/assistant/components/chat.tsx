@@ -14,7 +14,7 @@ import type { ChatMessage, RecordLink, StreamEvent } from "../records";
 
 const SUGGESTIONS: PlainMessage[] = [
   "Where is my latest order?",
-  "Which purchases can I still return?",
+  "What can I still return?",
   "Which refunds are still open?",
   "How much did I spend this month?",
   "Find my invoice for headphones",

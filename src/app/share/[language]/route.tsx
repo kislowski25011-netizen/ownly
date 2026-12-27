@@ -32,8 +32,8 @@ export async function GET(_: Request, { params }: RouteContext<"/share/[language
     >
       <div style={{ fontSize: 34, fontWeight: 600 }}>OWNLY AI</div>
       <div style={{ display: "flex", flexDirection: "column", fontSize: 88, lineHeight: 1.05, letterSpacing: -3 }}>
-        <span>{t("Everything you buy.")}</span>
-        <span>{t("Finally organized.")}</span>
+        <span>{t("Your parcel is here.")}</span>
+        <span>{t("We'll remember the rest.")}</span>
       </div>
       <div style={{ display: "flex", gap: 14 }}>
         {STAGES.map(([label, color, share]) => (
