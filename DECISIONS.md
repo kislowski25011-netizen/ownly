@@ -41,6 +41,9 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 35 | Language and country are separate (`en-DE`) | One choice for both | An English speaker in Germany still reads 1.299,00 € | High | |
 | 36 | Longer periods are dated rows per shop, the latest applicable date wins | A Christmas rule in the code | No holiday is hardcoded, and an announcement never shortens the normal period | High | Shops with rules per product group |
 | 37 | Where a shop counts from the order, the 14-day withdrawal period is the minimum. A person's own rule is never changed | Showing the shop's date only | After a late delivery the app would say "over" too early | Medium | Legal review |
+| 38 | Error reports in our own table, without the message | Sentry or another service | A message can contain what someone typed. No further company gets data. Grouped and limited, so nobody can fill it | Medium | More errors than one person can read |
+| 39 | Offline there is one page, no purchases are stored on the device | Full offline mode | Shared phones, and logging out has to leave nothing behind | High | Interviews show people need it in the shop |
+| 40 | The export is a zip written while it downloads, with `fflate` | Building it completely first, or our own zip code | Only one file in memory at a time. Small, no further dependencies, MIT licence | High | Exports above 4 GB |
 
 ## Open
 

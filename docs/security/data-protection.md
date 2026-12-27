@@ -14,6 +14,7 @@
 | Question, records or file sent to Anthropic | Free answers, reading documents | Consent, Art. 6(1)(a) | Up to 30 days at the provider with the default model |
 | Kind and time of deletions | Tracing problems | Legitimate interest | Until the account is deleted. **A shorter period should be set** |
 | Counters for limits | Protection against abuse | Legitimate interest | One day, removed with the next use |
+| Kind of error, page, position in the code | Finding mistakes | Legitimate interest. No person in it | 90 days after the last time |
 | Waiting list address | One message at the start | Consent | **No deletion date yet** |
 | Session cookies | Staying logged in | Necessary, § 25(2) TDDDG (lawyer) | Session |
 

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { reminderSetup } from "@/features/reminders/setup";
 import { PageHeader } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
+import { InstallApp } from "@/features/install/install";
 import { RemoveSamples } from "@/features/samples/buttons";
 import {
   AiConsent,
@@ -80,6 +81,9 @@ export default async function SettingsPage() {
           </p>
         </div>
       </Block>
+      <Block title={t("On your device")} text={t("Opens like an app, with its own icon.")}>
+        <InstallApp />
+      </Block>
       <Block title={t("Appearance")}>
         <ThemePicker />
       </Block>
@@ -107,7 +111,7 @@ export default async function SettingsPage() {
           {Boolean(samples) && <RemoveSamples />}
         </div>
         <p className="mt-3 text-sm text-muted">
-          {t("The export is a JSON file with all your records. Download uploaded files one by one from Documents.")}
+          {t("The export is a zip file with all your records and every file you uploaded.")}
         </p>
       </Block>
       <Block title={t("Delete account")} text={t("Removes everything, including files.")}>

@@ -11,7 +11,9 @@
 | Delivery status by hand, DHL only with a key | Can be out of date | Key, later an aggregator |
 | No AI without a key and consent | Fixed questions only, no reading of invoices | Key |
 | No currency conversion | Totals stay apart | On purpose for now |
-| The export holds records, not files | Files have to be downloaded one by one | Export as an archive |
+| The export ends at 3.8 GB of files | Files beyond that are named in a list inside the archive | Several archives |
+| The installed app needs a connection | Without one it shows a page that says so | On purpose: no purchases on the device |
+| An error report has no message, only kind, page and position | Some mistakes take longer to find | On purpose. The place in the code is usually enough |
 | Amounts of a refund belong to one return | Goodwill credits without a return cannot be entered | Later |
 | Not installable, no use without internet | | After launch |
 | One person per account | Families cannot share | Households |

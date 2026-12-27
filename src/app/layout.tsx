@@ -1,6 +1,7 @@
 import "@fontsource-variable/schibsted-grotesk";
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
+import { ErrorWatch } from "@/features/errors/watch";
 import { LanguageProvider } from "@/i18n/client";
 import { getLanguage, getT } from "@/i18n/server";
 import { env } from "@/lib/env";
@@ -15,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Keep orders, deliveries, return deadlines, refunds, invoices and warranties in one place. Made for people who shop online in Germany and Europe.",
     ),
     applicationName: "OWNLY AI",
+    appleWebApp: { title: "OWNLY AI", statusBarStyle: "default" },
   };
 }
 export const viewport: Viewport = {
@@ -37,6 +39,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <LanguageProvider language={language}>{children}</LanguageProvider>
+        <ErrorWatch />
         <Toaster
           position="top-center"
           toastOptions={{

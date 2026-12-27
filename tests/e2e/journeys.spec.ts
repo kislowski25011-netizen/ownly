@@ -1,4 +1,6 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { strFromU8, unzipSync } from "fflate";
 import { expectAccessible, SAMPLE_STATE, newAccount, signUp, watchErrors } from "./support";
 
 const toast = (page: Page, text: string) => expect(page.getByText(text, { exact: true }).last()).toBeVisible();
@@ -107,11 +109,8 @@ test("from signup to a refunded return", async ({ page }) => {
       page.waitForEvent("download"),
       page.getByRole("link", { name: "Download my data" }).click(),
     ]);
-    const chunks: Buffer[] = [];
-    for await (const chunk of await download.createReadStream()) chunks.push(chunk as Buffer);
-    const data = Buffer.concat(chunks).toString();
-    expect(JSON.parse(data)).toBeTruthy();
-    expect(data).toContain("Linen shirt");
+    const files = unzipSync(await readFile(await download.path()));
+    expect(strFromU8(files["records.json"])).toContain("Linen shirt");
     await page.getByRole("button", { name: "Delete account" }).click();
     await page.getByLabel("Type DELETE to confirm").fill("DELETE");
     await page.getByRole("button", { name: "Delete my account" }).click();
@@ -190,7 +189,13 @@ test.describe("sample account", () => {
     await expectAccessible(page);
     await page.locator('main a[href^="/orders/"]').first().click();
     await page.waitForURL(/orders\/[0-9a-f-]{36}$/);
+
+    // The conversation is still there later, with question and answer.
     await page.goto("/assistant");
+    await page.getByRole("navigation", { name: "Earlier questions" }).getByRole("link").first().click();
+    await expect(page.getByText(/You can probably still return/)).toBeVisible();
+    await expect(page.getByRole("main").getByText("Which purchases can I still return?").last()).toBeVisible();
+    await expect(page.getByText(/You spent .* in /)).toBeVisible();
   });
 
   test("orders can be searched, filtered and shared as an address", async ({ page }) => {

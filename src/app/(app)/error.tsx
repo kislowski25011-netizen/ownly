@@ -1,10 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
+import { reportError } from "@/features/errors/watch";
 import { useT } from "@/i18n/client";
 import { Button } from "@/components/ui/button";
 
-export default function AppError({ reset }: { error: Error; reset: () => void }) {
+export default function AppError({ error, reset }: { error: Error; reset: () => void }) {
   const t = useT();
+  useEffect(() => reportError(error), [error]);
   return (
     <div role="alert" className="grid max-w-prose justify-items-start gap-3 py-10">
       <h1 className="text-2xl">{t("This page could not be loaded")}</h1>

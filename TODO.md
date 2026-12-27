@@ -7,7 +7,9 @@
 - [x] Check return periods of 29 shops, see [the list](docs/research/return-periods.md)
 - [ ] Return periods by hand: Amazon, adidas, dm, Rossmann, Kaufland, Cyberport, Shein, and the Christmas rules of Douglas and Breuninger
 - [ ] Hosted Supabase and host, both in Frankfurt
-- [ ] Error reports without content
+- [x] Error reports without content
+- [ ] Look at the error reports once a week during the test, see [deployment](docs/operations/deployment.md#error-reports)
+- [ ] Install the app on a real iPhone and a real Android phone
 - [ ] Try AI with a key: ten questions, five invoices, note tokens and mistakes
 - [ ] Try DHL with a key
 - [ ] First run of the GitHub checks

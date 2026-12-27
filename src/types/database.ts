@@ -474,6 +474,9 @@ isOneToOne: false
 "join_waitlist":
 { Args: { "p_email": string,"p_locale"?: string }; Returns: undefined
                            },
+"report_error":
+{ Args: { "p_frames": (string)[],"p_name": string,"p_place": string,"p_release": string,"p_side": string }; Returns: undefined
+                           },
 "return_transition_allowed":
 { Args: { "from_status": string,"to_status": string }; Returns: boolean
                            },

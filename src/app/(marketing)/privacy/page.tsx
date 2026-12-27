@@ -57,6 +57,12 @@ export default async function PrivacyPage() {
               <strong>{t("Security records:")}</strong>{" "}
               {t("when an order, return or document was deleted, without its content.")}
             </li>
+            <li>
+              <strong>{t("Error reports:")}</strong>{" "}
+              {t(
+                "when something breaks, the kind of error, the page and the position in our code, for 90 days. Not who you are, what you typed or what you bought.",
+              )}
+            </li>
           </ul>
           <p>
             {t(
@@ -102,7 +108,7 @@ export default async function PrivacyPage() {
         <Part title={t("What you can do yourself")}>
           <ul>
             <li>{t("See and correct every record in the app.")}</li>
-            <li>{t("Download your records in Settings.")}</li>
+            <li>{t("Download your records and files in Settings.")}</li>
             <li>{t("Withdraw AI permission in Settings.")}</li>
             <li>{t("Delete your account in Settings.")}</li>
           </ul>

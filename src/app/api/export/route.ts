@@ -1,4 +1,8 @@
+import { archiveNames, zipStream, type ArchiveEntry } from "@/features/export/archive";
 import { requireUser } from "@/lib/supabase/server";
+import type { Tables } from "@/types/database";
+
+export const maxDuration = 300;
 
 // Every table with a column that gives a stable order, so paging never skips a row.
 const TABLES = {
@@ -21,8 +25,10 @@ const TABLES = {
   audit_log: "id",
 } as const;
 const PAGE = 1000;
+/** The zip format we write ends at 4 GB. */
+const MAX_FILE_BYTES = 3_800_000_000;
 
-/** Everything stored about the signed-in person as JSON. Files are downloaded one by one from Documents. */
+/** Everything stored about the signed-in person: the records as JSON and the uploaded files, in one zip. */
 export async function GET() {
   const { user, db } = await requireUser();
   const { data: allowed } = await db.rpc("consume_rate_limit", { p_bucket: "export" });
@@ -57,10 +63,35 @@ export async function GET() {
     }
     result[table] = rows;
   }
-  return new Response(JSON.stringify(result, null, 2), {
+  const documents = result.documents as Tables<"documents">[];
+  const names = archiveNames(documents);
+  const now = new Date();
+
+  async function* entries(): AsyncGenerator<ArchiveEntry> {
+    const text = (value: string) => new TextEncoder().encode(value);
+    const missing: string[] = [];
+    let bytes = 0;
+    for (const document of documents) {
+      const name = names.get(document.id)!;
+      bytes += document.size_bytes;
+      const { data } =
+        bytes > MAX_FILE_BYTES ? { data: null } : await db.storage.from("documents").download(document.storage_path);
+      // One lost file must not cost the person all the others.
+      if (data) yield { name, data: new Uint8Array(await data.arrayBuffer()), at: new Date(document.created_at) };
+      else missing.push(name);
+    }
+    if (missing.length > 0) {
+      const note = "These files could not be added. Try again or download them from Documents.";
+      yield { name: "missing-files.txt", data: text([note, "", ...missing].join("\r\n")), at: now };
+    }
+    const records = { ...result, documents: documents.map((d) => ({ ...d, file: names.get(d.id) })) };
+    yield { name: "records.json", data: text(JSON.stringify(records, null, 2)), at: now };
+  }
+
+  return new Response(zipStream(entries()), {
     headers: {
-      "Content-Type": "application/json",
-      "Content-Disposition": 'attachment; filename="ownly-ai-export.json"',
+      "Content-Type": "application/zip",
+      "Content-Disposition": `attachment; filename="ownly-ai-export-${now.toISOString().slice(0, 10)}.zip"`,
       "Cache-Control": "no-store",
     },
   });

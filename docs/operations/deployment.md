@@ -34,3 +34,13 @@ Use a second Supabase project for previews. Never the live data.
 ## Backups
 
 Pro keeps daily copies for seven days. **Files in storage are not part of the database copy.** Decide on a second copy before people trust the app with their only invoice. Practise a restore once.
+
+## Error reports
+
+Errors that nobody handled, on the server and in the browser, are counted in `private.error_reports`. No key can read it through the API. In the SQL editor of Supabase:
+
+```sql
+select last_seen, hits, side, name, place, frames, release from private.error_reports order by last_seen desc;
+```
+
+`place` is the page without ids, `frames` are positions in the built files of that release. The host's own log also shows the message of server errors, so keep access to it as small as access to the database.

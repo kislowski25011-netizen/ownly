@@ -5,6 +5,7 @@ import { createLookups } from "@/features/assistant/lookups";
 import type { RecordLink, StreamEvent } from "@/features/assistant/records";
 import { assistantInstructions, createAssistantTools } from "@/features/assistant/tools";
 import { getAiProvider } from "@/lib/ai";
+import { isSameOrigin } from "@/lib/same-origin";
 import { uuid } from "@/lib/validation";
 
 export const maxDuration = 120;
@@ -27,11 +28,7 @@ async function openConversation(account: Account, id: string | null | undefined,
 }
 
 export async function POST(request: Request) {
-  // Server Actions check the origin on their own. This route has to do it itself.
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  if (!origin || new URL(origin).host !== host)
-    return Response.json({ error: "Request not allowed." }, { status: 403 });
+  if (!isSameOrigin(request)) return Response.json({ error: "Request not allowed." }, { status: 403 });
 
   const account = await getAccount();
   const parsed = body.safeParse(await request.json().catch(() => null));
@@ -108,7 +105,7 @@ export async function POST(request: Request) {
         }
 
         const { error } = await account.db.from("ai_messages").insert([
-          { conversation_id: conversationId, role: "user", content: message, engine },
+          { conversation_id: conversationId, role: "user", content: message, records: [], engine },
           { conversation_id: conversationId, role: "assistant", content: text.trim().slice(0, 20000), records, engine },
         ]);
         if (error) console.error("assistant history not saved", { code: error.code });

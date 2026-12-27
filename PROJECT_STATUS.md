@@ -22,6 +22,9 @@ The foundation (phases 0 to 11 of the brief) is built and tested locally. Next i
 | Documents | Upload, preview, search, connection to order and product |
 | Warranties | Statutory, manufacturer's, own |
 | Spending | Months, categories, refunds subtracted, currencies apart, a usual monthly budget, different amounts for single months up to a year ahead, own periods |
+| Your data | Export of all records and files in one zip, deletion of the account |
+| On the device | Can be installed on phone and computer, own page without a connection, no purchases stored on the device |
+| Error reports | Kind, page and position in the code, never the message or the person |
 | Ask OWNLY | Eight kinds of question in German and English without AI |
 
 ## Built, but not tried with the real service
@@ -36,11 +39,11 @@ The foundation (phases 0 to 11 of the brief) is built and tested locally. Next i
 
 ## Not built
 
-Forwarding emails, mailbox connection, households, price watching, payments, error reports, page statistics. Reasons and order: [ROADMAP.md](ROADMAP.md).
+Forwarding emails, mailbox connection, households, price watching, payments, page statistics. Reasons and order: [ROADMAP.md](ROADMAP.md).
 
 ## Checks
 
-116 unit tests, 85 database tests, 31 browser tests, types, lint, the search for unused code and the production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
+123 unit tests, 88 database tests, 35 browser tests, types, lint, the search for unused code and the production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
 
 ## Known problems
 
@@ -57,6 +60,6 @@ No known bug that breaks a function. Limits: [known-limitations.md](docs/operati
 
 ## Next steps
 
-1. Error reports without content, installable app, export with files. None of them needs an account
-2. Going online, as soon as the accounts above exist
-3. 20 interviews, at the same time as 1 and 2
+1. Going online for a closed test, as soon as the accounts above exist
+2. 20 interviews, at the same time
+3. Without an account: refund without a return, stricter script policy (nonce)

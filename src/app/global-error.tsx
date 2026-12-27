@@ -1,10 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
+import { reportError } from "@/features/errors/watch";
 import { translator } from "@/i18n/translate";
 
-export default function GlobalError({ reset }: { error: Error; reset: () => void }) {
+export default function GlobalError({ error, reset }: { error: Error; reset: () => void }) {
   // The page around it is gone, so the browser's own language is all there is.
   const t = translator(typeof navigator !== "undefined" && navigator.language.startsWith("de") ? "de" : "en");
+  useEffect(() => reportError(error), [error]);
   return (
     <html lang={t.language}>
       <body

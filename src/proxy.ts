@@ -22,6 +22,8 @@ const PUBLIC_PATHS = [
   // These two check their own secret or signature.
   "/api/jobs/reminders",
   "/api/reminders/unsubscribe",
+  // Checks the origin and stores no personal data.
+  "/api/errors",
   "/robots.txt",
   "/sitemap.xml",
 ];
@@ -95,5 +97,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|share/|.*\\.(?:svg|png|jpg|webp|woff2)$).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|share/|manifest\\.webmanifest|sw\\.js|offline\\.|.*\\.(?:svg|png|jpg|webp|woff2)$).*)",
+  ],
 };

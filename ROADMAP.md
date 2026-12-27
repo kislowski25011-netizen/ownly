@@ -6,7 +6,7 @@ No dates, because the pace depends on the interviews and the accounts. Each step
 
 - Mail provider for the finished email reminders
 - Return periods of the last seven shops that have to be read by hand, above all Amazon
-- Email confirmation, error reports, hosting in Frankfurt
+- Email confirmation, hosting in Frankfurt
 - AI tried with real questions and invoices, cheapest model that gets them right
 - 20 interviews
 

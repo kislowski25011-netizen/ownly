@@ -65,7 +65,9 @@ If page statistics are needed: **Plausible or Umami**, which are made to work wi
 
 ## Error reports
 
-None is built in. The server logs error codes without content. Before launch: **Sentry** with EU data location, without session replay, with a filter that removes request bodies. Until then, errors are visible only in the hosting logs. **This is a gap for a public launch.**
+Our own table, filled by `src/instrumentation.ts` on the server and `src/features/errors/watch.tsx` in the browser. A report has the kind of error, the page without ids and the position in our code. The message is never sent, because it can contain what someone typed. How to read them: [deployment](../operations/deployment.md#error-reports).
+
+**Sentry** with EU data location would add grouping across releases and alerts by email. Worth it once more errors come in than one person reads.
 
 ## Email
 

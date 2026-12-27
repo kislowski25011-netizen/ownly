@@ -53,6 +53,7 @@ Also: `budgets`, `dismissed_notices`, `ai_usage` (counts, no content), `audit_lo
 | `search_orders` | the user | Search, filter, sort, page |
 | `return_transition_allowed` | the user | Which step may follow. A test compares it with the TypeScript version |
 | `consume_rate_limit` | owner | Counts per hour. Always for the signed-in person |
+| `report_error` | owner | Adds or counts an error in `private.error_reports`. Accepts only text that looks like code, at most 500 different errors, deletes after 90 days |
 | `join_waitlist` | owner | Adds an address. Never reveals whether it was there |
 | `delete_my_account` | owner | Deletes the signed-in account. Rows follow by cascade |
 

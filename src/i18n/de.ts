@@ -254,7 +254,7 @@ export const de = {
   "Download everything or delete your account whenever you like.":
     "Lade alles herunter oder lösche dein Konto, wann du willst.",
   "Download my data": "Meine Daten herunterladen",
-  "Download your records in Settings.": "Deine Einträge in den Einstellungen herunterladen.",
+  "Download your records and files in Settings.": "Deine Einträge und Dateien in den Einstellungen herunterladen.",
   Earlier: "Früher",
   "Earlier questions": "Frühere Fragen",
   "Early version. Not affiliated with any shop or carrier.":
@@ -843,8 +843,8 @@ export const de = {
     "Das Enddatum ist ein Vorschlag. Vergleiche es mit deinem Beleg oder den Garantiebedingungen.",
   "The end must be after the start.": "Das Ende muss nach dem Anfang liegen.",
   "The export could not be created. Try again.": "Der Export konnte nicht erstellt werden. Versuch es noch einmal.",
-  "The export is a JSON file with all your records. Download uploaded files one by one from Documents.":
-    "Der Export ist eine JSON-Datei mit allen deinen Einträgen. Hochgeladene Dateien lädst du einzeln unter Dokumente herunter.",
+  "The export is a zip file with all your records and every file you uploaded.":
+    "Der Export ist eine Zip-Datei mit all deinen Einträgen und allen hochgeladenen Dateien.",
   "The file could not be deleted. Try again.": "Die Datei konnte nicht gelöscht werden. Versuch es noch einmal.",
   "The file could not be opened. Reload the page to try again.":
     "Die Datei konnte nicht geöffnet werden. Lade die Seite neu, um es noch einmal zu versuchen.",
@@ -1215,4 +1215,15 @@ export const de = {
   "Only undamaged and in the original packaging.": "Nur unbeschädigt und originalverpackt.",
   "Some items only unopened or not at all. The product page says which.":
     "Einige Artikel nur ungeöffnet oder gar nicht. Das steht auf der Produktseite.",
+  "On your device": "Auf deinem Gerät",
+  "Opens like an app, with its own icon.": "Öffnet sich wie eine App, mit eigenem Symbol.",
+  "You are using the installed app.": "Du nutzt gerade die installierte App.",
+  "Install app": "App installieren",
+  "iPhone and iPad: tap Share in Safari, then Add to Home Screen.":
+    "iPhone und iPad: In Safari auf „Teilen“ tippen, dann „Zum Home-Bildschirm“.",
+  "Android and computer: open the menu in Chrome or Edge, then choose Install.":
+    "Android und Computer: Das Menü von Chrome oder Edge öffnen, dann „Installieren“ wählen.",
+  "Error reports:": "Fehlerberichte:",
+  "when something breaks, the kind of error, the page and the position in our code, for 90 days. Not who you are, what you typed or what you bought.":
+    "Wenn etwas kaputtgeht, die Art des Fehlers, die Seite und die Stelle in unserem Code, 90 Tage lang. Nicht, wer du bist, was du eingegeben oder gekauft hast.",
 } as const;

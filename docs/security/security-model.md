@@ -15,7 +15,8 @@
 | Being sent to a foreign page after login | Only addresses inside the site | `unit/dates-money` |
 | Guessing passwords | Limits of Supabase Auth, at least 10 characters, one message for wrong email and wrong password | Settings in `supabase/config.jsonc` |
 | Mass use of paid functions | Limits per person and hour, in the database | `integration/workflows` |
-| Private data in logs | Only error codes are logged | Reviewed by reading |
+| Private data in logs and error reports | Only error codes are logged. Reports have no message, no ids and no person, checked in the browser, on the server and in the database | unit/errors, integration/errors, e2e/device |
+| Purchases left on a shared device | The service worker stores one page without data | e2e/device |
 | Injected scripts | React escapes output, no HTML from users, Content Security Policy | See the gap below |
 
 ## Rules
@@ -38,7 +39,7 @@
 | Uploaded files are not checked for malware | Medium | They are only shown to their owner. Needed before sharing exists |
 | Signup says when an address already has an account | Low | Goes away when confirmation is on |
 | A deleted account's access token stays valid for up to an hour | Low | It finds no rows and cannot create any, because the user no longer exists |
-| No alerts for unusual errors | Medium | Error reporting, see [stack decisions](../architecture/stack-decisions.md#error-reports) |
+| Error reports are collected, but nobody is alerted | Medium | Look once a week, later an alert, see [stack decisions](../architecture/stack-decisions.md#error-reports) |
 | The waiting list has a limit for everyone together, not per visitor | Low | Limit at the hosting provider |
 | No outside security review | Medium | Before the first paying customer |
 
