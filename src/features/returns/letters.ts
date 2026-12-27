@@ -210,6 +210,7 @@ ich habe bei Ihnen folgendes Produkt gekauft[[ und am {deliveredOn} erhalten]]:
 [[Bestellnummer: {orderNumber}]]
 
 [[Seit dem {noticedOn} besteht folgender Mangel: {defect}]]
+[[Es besteht folgender Mangel: {undatedDefect}]]
 
 Im Rahmen der gesetzlichen Gewährleistung bitte ich Sie um {remedy}. Bitte teilen Sie mir bis zum {replyBy} mit, wie die Abwicklung erfolgt und wie ich Ihnen das Produkt zukommen lassen kann.
 
@@ -228,6 +229,7 @@ I bought the following product from you[[ and received it on {deliveredOn}]]:
 [[Order number: {orderNumber}]]
 
 [[Since {noticedOn} it has had the following defect: {defect}]]
+[[It has the following defect: {undatedDefect}]]
 
 Under my statutory rights as a buyer, I ask you for {remedy}. Please let me know by {replyBy} how this will be handled and how I can get the product to you.
 
@@ -322,6 +324,7 @@ export function writeLetter(kind: LetterKind, language: Language, f: LetterFacts
     parcel: line(f.parcel),
     lastStatus: line(f.lastStatus),
     defect: line(f.defect),
+    undatedDefect: f.noticedOn ? "" : line(f.defect),
     remedy: REMEDY[language][f.remedy ?? "repair"],
     photos: f.photos
       ? language === "de"

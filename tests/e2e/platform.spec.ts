@@ -165,6 +165,24 @@ test("a form survives the end of the session", async ({ page, context, baseURL }
   await expect(page.getByLabel("First name")).toHaveValue("Bernd");
 });
 
+test("what one person typed never lands in the account of another", async ({ page, context, browser }) => {
+  const other = await browser.newContext();
+  const second = await newAccount(await other.newPage());
+  await other.close();
+  await newAccount(page);
+  await page.goto("/settings");
+  await page.getByLabel("First name").fill("Secret of the first");
+  await endSession(context);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "You are logged out" });
+  await dialog.getByLabel("Email").fill(second);
+  await dialog.getByLabel("Password").fill(PASSWORD);
+  await dialog.getByRole("button", { name: "Log in and continue" }).click();
+  await page.waitForURL("**/overview");
+  await page.goto("/settings");
+  await expect(page.getByLabel("First name")).not.toHaveValue("Secret of the first");
+});
+
 test("mistakes in the forms of the account move the cursor there", async ({ page }) => {
   for (const [path, button] of [
     ["/signup", "Create account"],

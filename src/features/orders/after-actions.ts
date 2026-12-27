@@ -5,7 +5,7 @@ import { z } from "zod";
 import { databaseError, done, fail, invalid, type ActionResult } from "@/lib/action-result";
 import { todayIn } from "@/lib/dates";
 import { requireUser } from "@/lib/supabase/server";
-import { isoDate, minor, optionalText, uuid } from "@/lib/validation";
+import { minor, optionalText, pastDay, uuid } from "@/lib/validation";
 
 /** What people decide about an order after it arrived. Saving the order itself is in actions.ts. */
 async function change(id: string, values: { kept_on: string | null } | { bought_from_business: boolean }) {
@@ -31,8 +31,10 @@ export async function setSeller(id: string, business: boolean): Promise<ActionRe
 const creditInput = z.object({
   orderId: uuid,
   amountMinor: minor.min(1, "Enter an amount."),
-  on: isoDate,
+  on: pastDay,
   note: optionalText(300),
+  /** Made once per form, so saving again after a lost answer does not count twice. */
+  requestId: uuid,
 });
 
 /** Money that came back without sending anything back. It lowers the spending of the month of the purchase. */
@@ -46,6 +48,7 @@ export async function addCredit(input: z.input<typeof creditInput>): Promise<Act
     p_amount_minor: c.amountMinor,
     p_on: c.on,
     p_note: c.note ?? undefined,
+    p_request_id: c.requestId,
   });
   if (error) return databaseError(error, "The amount could not be saved. Try again.");
   revalidatePath("/", "layout");

@@ -17,7 +17,11 @@ import { COUNTRIES } from "../options";
 type Start = "order" | "sample" | "document";
 const STARTS: { id: Start; title: PlainMessage; text: PlainMessage }[] = [
   { id: "order", title: "Add an order", text: "Shop, product and price are enough." },
-  { id: "document", title: "Upload an invoice", text: "PDF or photo. It's saved, you fill in the details." },
+  {
+    id: "document",
+    title: "Upload an invoice",
+    text: "PDF or photo. A PDF fills in the details it can read, a photo is only saved.",
+  },
   { id: "sample", title: "Look around first", text: "Example orders you can remove at any time." },
 ];
 

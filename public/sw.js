@@ -1,13 +1,21 @@
-// Shows a page of our own when there is no connection. It stores that one page and nothing else:
+// Shows a page of our own when there is no connection. It stores that page in both languages and nothing else:
 // purchases never stay on the device, so logging out leaves nothing behind.
-const language = new URL(self.location.href).searchParams.get("language") === "en" ? "en" : "de";
-const CACHE = `ownly-offline-1-${language}`;
-const PAGE = `/offline.${language}.html`;
+const CACHE = "ownly-offline-2";
+const PAGES = ["/offline.de.html", "/offline.en.html"];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.add(new Request(PAGE, { cache: "reload" }))));
+  event.waitUntil(
+    caches.open(CACHE).then((cache) => cache.addAll(PAGES.map((page) => new Request(page, { cache: "reload" })))),
+  );
   self.skipWaiting();
 });
+
+async function offlinePage() {
+  const cache = await caches.open(CACHE);
+  // Written by features/install/install.tsx.
+  const language = await (await cache.match("/offline-language"))?.text();
+  return (await cache.match(language === "en" ? "/offline.en.html" : "/offline.de.html")) ?? Response.error();
+}
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
@@ -27,7 +35,7 @@ self.addEventListener("fetch", (event) => {
       try {
         return (await event.preloadResponse) ?? (await fetch(event.request));
       } catch {
-        return (await caches.match(PAGE)) ?? Response.error();
+        return offlinePage();
       }
     })(),
   );

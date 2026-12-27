@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/i18n/client";
+import { pageOwner } from "@/lib/signed-out";
 import type { PlainMessage } from "@/i18n/translate";
 import Link from "next/link";
 import { useActionState, useEffect, useRef, type ReactNode } from "react";
@@ -161,8 +162,11 @@ function LoginFields({ state, focus }: { state: AuthState; focus?: boolean }) {
 export function LoginAgainForm({ onDone }: { onDone: () => void }) {
   const t = useT();
   const [state, action, pending] = useActionState(async (previous: AuthState, data: FormData) => {
+    data.set("owner", pageOwner());
     const next = await signInAgain(previous, data);
-    if (next?.ok) onDone();
+    // A full load, so nothing of the other person stays in the browser's memory.
+    if (next?.ok && next.data.otherPerson) window.location.replace("/overview");
+    else if (next?.ok) onDone();
     return next;
   }, null);
   const form = useFirstMistake(state);

@@ -270,6 +270,7 @@ describe("robustness", () => {
     read(`${"1".repeat(5000)}\n`.repeat(400));
     read(`${"a ".repeat(3000)}GmbH\n`.repeat(400));
     read("1.".repeat(100_000));
+    read(`a${"|".repeat(100_000)}b`);
     expect(Date.now() - start).toBeLessThan(2000);
   });
 });

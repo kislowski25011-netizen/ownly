@@ -164,6 +164,7 @@ function CreditForm({ orderId, today, currency, locale, paidMinor, close }: Cred
   const [on, setOn] = useState(today);
   const [note, setNote] = useState<string>(CREDIT_REASONS[0]!);
   const [sure, setSure] = useState(false);
+  const [requestId] = useState(() => crypto.randomUUID());
   const tooMuch = amount !== null && amount > paidMinor;
   return (
     <form
@@ -172,7 +173,7 @@ function CreditForm({ orderId, today, currency, locale, paidMinor, close }: Cred
       onSubmit={(e) => {
         e.preventDefault();
         if (tooMuch && !sure) return setSure(true);
-        run(() => addCredit({ orderId, amountMinor: amount ?? 0, on, note }), {
+        run(() => addCredit({ orderId, amountMinor: amount ?? 0, on, note, requestId }), {
           success: "Money back saved",
           onSuccess: close,
         });

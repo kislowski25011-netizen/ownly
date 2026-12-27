@@ -1,5 +1,10 @@
 /** German texts of one area, see ./index.ts. Form of address: du. */
 export const returns = {
+  "Send back the rest": "Rest zurückschicken",
+  "The first year ended on {date}. Now you usually have to show that the defect was there from the start.":
+    "Das erste Jahr endete am {date}. Jetzt musst du in der Regel zeigen, dass der Mangel von Anfang an da war.",
+  "Does it go back for repair or replacement? Keep the proof of posting. OWNLY AI can't follow repairs yet. If the shop pays the price back instead, add the amount here.":
+    "Geht es zur Reparatur oder zum Umtausch zurück? Heb den Einlieferungsbeleg auf. Reparaturen kann OWNLY AI noch nicht verfolgen. Erstattet der Shop stattdessen den Preis, trag den Betrag hier ein.",
   "{n} pieces": "{n} Stück",
   "Price not given": "Preis nicht angegeben",
   // ---------------------------------------------------------------- deadlines

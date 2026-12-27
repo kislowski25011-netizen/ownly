@@ -11,7 +11,7 @@ import { uuid } from "@/lib/validation";
 
 export const generateMetadata = titled("Start return");
 
-export default async function StartReturnPage({ params, searchParams }: PageProps<"/orders/[id]/return">) {
+export default async function StartReturnPage({ params }: PageProps<"/orders/[id]/return">) {
   const t = await getT();
   const { id } = await params;
   if (!uuid.safeParse(id).success) notFound();
@@ -56,7 +56,6 @@ export default async function StartReturnPage({ params, searchParams }: PageProp
           refundsMinor: order.refunds.reduce((sum, r) => sum + usedAmount(r), 0),
           pieces: Object.fromEntries(order.items.map((i) => [i.id, i.quantity - i.openQuantity])),
         }}
-        broken={(await searchParams).reason === "broken"}
         currency={order.currency}
         locale={account.locale}
       />

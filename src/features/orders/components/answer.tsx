@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { Account } from "@/features/account/context";
 import { ReminderNote } from "@/features/reminders/components/reminder-note";
+import { canStillGoBack } from "@/features/returns/pieces";
 import { arrivalDay } from "@/features/tracking/arrival";
 import { formatDay } from "@/lib/format";
 import { answerFor } from "../answer";
@@ -52,6 +53,7 @@ export function OrderAnswer({ order, account }: { order: Order; account: Account
       <>
         {link(`/returns/${returnId}?write=1`, t("Write to the shop"))}
         {link(`/returns/${returnId}`, t("Open return"), "secondary")}
+        {canStillGoBack(order) && link(`/orders/${order.id}/return`, t("Send back the rest"), "secondary")}
       </>
     ),
     wait_for_money: () => link(`/returns/${returnId}`, t("Open return")),

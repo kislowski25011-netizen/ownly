@@ -63,6 +63,14 @@ describe("letters", () => {
     expect(writeLetter("withdrawal", "de", all).body).toContain("- 2 x Hose [[blau]] {name}");
     expect(writeLetter("defect", "de", all).body).toContain("Mangel: Der Reißverschluss klemmt");
   });
+  it("name no day for a defect that the person did not enter", () => {
+    const undated = { ...all, noticedOn: null };
+    expect(writeLetter("defect", "de", undated).body).toContain(
+      "Es besteht folgender Mangel: Der Reißverschluss klemmt",
+    );
+    expect(writeLetter("defect", "de", undated).body).not.toContain("Seit dem");
+    expect(writeLetter("defect", "de", all).body).not.toContain("Es besteht folgender Mangel");
+  });
   it("say plainly that the contract is withdrawn", () => {
     expect(writeLetter("withdrawal", "de", all).body).toContain("hiermit widerrufe ich");
     expect(writeLetter("withdrawal", "de", all).subject).toBe("Widerruf der Bestellung A-1");

@@ -14,10 +14,10 @@ import { safeNextPath } from "@/lib/utils";
 
 const email = z.email("Enter a valid email address.").max(254);
 const password = z.string().min(10, "Use at least 10 characters.").max(72, "Use at most 72 characters.");
-export type AuthState = ActionResult<{ message: Message; email: string }> | null;
+export type AuthState = ActionResult<{ message: Message; email: string; otherPerson?: boolean }> | null;
 
-/** Null means it worked and the session cookie is set. */
-async function logIn(form: FormData) {
+/** When it worked, the session cookie is set. */
+async function logIn(form: FormData): Promise<ActionResult<{ userId: string }>> {
   const parsed = z
     .object({ email, password: z.string().min(1, "Enter your password.") })
     .safeParse(Object.fromEntries(form));
@@ -40,20 +40,26 @@ async function logIn(form: FormData) {
     .eq("id", data.user.id)
     .maybeSingle();
   if (profile?.onboarded_at) await rememberLanguage(languageOf(profile.locale));
-  revalidatePath("/", "layout");
-  return null;
+  return done({ userId: data.user.id });
 }
 
 export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
-  const failure = await logIn(form);
-  if (failure) return failure;
+  const result = await logIn(form);
+  if (!result.ok) return result;
+  revalidatePath("/", "layout");
   redirect(safeNextPath(form.get("next")));
 }
 
-/** For the login on top of a page. The page stays, so nothing typed there is lost. */
+/**
+ * For the login on top of a page. The page stays, so nothing typed there is lost. When someone else logs in, the
+ * browser has to leave the page: what was typed there belongs to the person it was made for.
+ */
 export async function signInAgain(_: AuthState, form: FormData): Promise<AuthState> {
-  const failure = await logIn(form);
-  return failure ?? done({ message: "You are logged in again.", email: "" });
+  const result = await logIn(form);
+  if (!result.ok) return result;
+  const otherPerson = form.get("owner") !== result.data.userId;
+  if (!otherPerson) revalidatePath("/", "layout");
+  return done({ message: "You are logged in again.", email: "", otherPerson });
 }
 
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {

@@ -7,6 +7,8 @@ export function toLines(text: string): string[] {
     .split(/\r\n|\r|\n/)
     .map((line) =>
       line
+        // Before everything else: some of the patterns below get slow on endless lines.
+        .slice(0, 2000)
         .replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff\u00ad]/g, "")
         .replace(/[\u00a0\u2000-\u200a\u202f\u205f\u3000]/g, " ")
         .replace(/ *\t[ \t]*| {3,}/g, "\t")

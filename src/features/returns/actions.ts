@@ -2,16 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { addDays } from "@/lib/dates";
 import { databaseError, done, fail, invalid, type ActionResult } from "@/lib/action-result";
 import { requireUser } from "@/lib/supabase/server";
-import { minor, optionalText, uuid } from "@/lib/validation";
+import { minor, optionalText, pastDay, uuid } from "@/lib/validation";
 import { RETURN_STATUSES } from "./lifecycle";
-
-/** A step that happened. One day of tolerance, because the server does not know where the person is. */
-const pastDay = z.iso
-  .date("Enter a valid date.")
-  .refine((d) => d <= addDays(new Date().toISOString().slice(0, 10), 1), "This day has not happened yet.");
 
 const createInput = z.object({
   orderId: uuid,

@@ -512,7 +512,8 @@ export const base = {
   "Parcel added": "Paket hinzugefügt",
   "Parcel removed": "Paket entfernt",
   Password: "Passwort",
-  "PDF or photo. It's saved, you fill in the details.": "PDF oder Foto. Wird gespeichert, die Angaben trägst du ein.",
+  "PDF or photo. A PDF fills in the details it can read, a photo is only saved.":
+    "PDF oder Foto. Aus einer PDF werden lesbare Angaben übernommen, ein Foto wird nur gespeichert.",
   "PDF, PNG, JPG or WebP, up to 10 MB": "PDF, PNG, JPG oder WebP, bis 10 MB",
   "Plan months": "Monate planen",
   Poland: "Polen",

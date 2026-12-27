@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LanguageLink } from "@/components/layout/language-link";
 import { Logo } from "@/components/layout/logo";
+import { PageOwner } from "@/features/auth/page-owner";
 import { getAccount } from "@/features/account/context";
 import { Onboarding } from "@/features/settings/components/onboarding";
 
@@ -20,6 +21,7 @@ export default async function WelcomePage() {
         <Logo />
       </header>
       <main className="my-auto py-10">
+        <PageOwner id={account.userId} />
         <Onboarding name={account.name ?? ""} />
       </main>
       <footer className="text-sm text-muted">

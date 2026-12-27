@@ -182,16 +182,14 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/ord
           <h2 className="text-lg">{t("Write to {shop}", { shop })}</h2>
           <Letter kind="defect" facts={facts} language={language} today={account.today} />
         </section>
-        {order.openPieces > 0 && (
-          <section className="grid justify-items-start gap-3 border-t pt-6">
-            <p className="max-w-prose text-sm text-muted">
-              {t("Does it go back to the shop? Then start a return, so parcel and money are tracked.")}
-            </p>
-            <Button asChild variant="secondary">
-              <Link href={`/orders/${order.id}/return?reason=broken`}>{t("Start return")}</Link>
-            </Button>
-          </section>
-        )}
+        <section className="grid justify-items-start gap-3 border-t pt-6">
+          <p className="max-w-prose text-sm text-muted">
+            {t(
+              "Does it go back for repair or replacement? Keep the proof of posting. OWNLY AI can't follow repairs yet. If the shop pays the price back instead, add the amount here.",
+            )}
+          </p>
+          {credit}
+        </section>
         <Advice t={t} />
       </>,
     );

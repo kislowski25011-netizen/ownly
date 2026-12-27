@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Shell } from "@/components/layout/shell";
 import { InstallSupport } from "@/features/install/install";
+import { PageOwner } from "@/features/auth/page-owner";
 import { getAccount } from "@/features/account/context";
 import { ReturnsWaiting } from "@/features/returns/waiting-count";
 
@@ -23,6 +24,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     >
       {children}
       <InstallSupport />
+      <PageOwner id={account.userId} />
     </Shell>
   );
 }

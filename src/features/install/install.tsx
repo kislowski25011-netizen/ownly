@@ -24,7 +24,12 @@ export function InstallSupport() {
   const { language } = useT();
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
-      navigator.serviceWorker.register(`/sw.js?language=${language}`).catch(() => {});
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      // The worker can't read the language of the account, so the page leaves it in the worker's own store.
+      caches
+        .open("ownly-offline-2")
+        .then((cache) => cache.put("/offline-language", new Response(language)))
+        .catch(() => {});
     }
   }, [language]);
   useEffect(() => {

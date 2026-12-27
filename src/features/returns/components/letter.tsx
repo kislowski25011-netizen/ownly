@@ -33,7 +33,7 @@ export function Letter({ kind, facts, language: preset, today, remember }: Lette
     address: "",
     replyBy: facts.replyBy ?? "",
     defect: "",
-    noticedOn: today,
+    noticedOn: "",
     remedy: "repair" as Remedy,
     photos: false,
     product: 0,
@@ -47,7 +47,6 @@ export function Letter({ kind, facts, language: preset, today, remember }: Lette
     ...typed,
     // An empty date field, also while a date is being typed, must not take a sentence out of the letter.
     replyBy: own.replyBy || facts.replyBy,
-    noticedOn: own.noticedOn || today,
     ...(isDefect ? { products: facts.products.slice(product, product + 1) } : {}),
   });
   const waiting = isDefect && !own.defect.trim();
@@ -94,7 +93,7 @@ export function Letter({ kind, facts, language: preset, today, remember }: Lette
               />
             )}
           </Field>
-          <Field label={t("Since when?")}>
+          <Field label={t("Since when?")} optional>
             {(p) => (
               <Input
                 {...p}

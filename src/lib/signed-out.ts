@@ -15,6 +15,11 @@ export class SignedOutError extends Error {
 export const isSignedOut = (cause: unknown) =>
   typeof cause === "object" && cause !== null && "digest" in cause && cause.digest === DIGEST;
 
+/** Whose page this is. Someone else may log in on top of it and must not get what was typed here. */
+let owner = "";
+export const setPageOwner = (id: string) => void (owner = id);
+export const pageOwner = () => owner;
+
 /** Opens the login on top of the page. `retry` runs after it worked. */
 export const askToLogIn = (retry?: () => void) =>
   window.dispatchEvent(new CustomEvent<{ retry?: () => void }>(EVENT, { detail: { retry } }));

@@ -29,12 +29,11 @@ type Props = {
   /** What was bought and paid, and what earlier returns and credits already took from it. */
   paid: { totalMinor: number; shippingMinor: number; discountMinor: number; lines: Line[] };
   earlier: { refundsMinor: number; pieces: Record<string, number> };
-  broken: boolean;
   currency: string;
   locale: string;
 };
 
-export function CreateReturn({ orderId, items, paid, earlier, broken, currency, locale }: Props) {
+export function CreateReturn({ orderId, items, paid, earlier, currency, locale }: Props) {
   const t = useT();
   const router = useRouter();
   const { run, pending, error, fields } = useAction();
@@ -43,7 +42,7 @@ export function CreateReturn({ orderId, items, paid, earlier, broken, currency, 
   );
   const [amount, setAmount] = useState<Minor | null>(null);
   const [own, setOwn] = useState(false);
-  const [reason, setReason] = useState<string>(broken ? "Damaged or faulty" : "");
+  const [reason, setReason] = useState("");
   const [notes, setNotes] = useState("");
   const suggested = expectedRefund(paid, chosen, earlier.refundsMinor, earlier.pieces);
   const picked = Object.entries(chosen).filter(([, q]) => q > 0);

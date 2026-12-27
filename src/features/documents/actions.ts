@@ -115,6 +115,8 @@ export async function finishUpload(input: z.input<typeof uploaded>): Promise<Act
     mime_type: type,
     size_bytes: info.size,
   });
+  // The same last step arrived twice at once and the other one was faster. Its file must stay.
+  if (error?.code === "23505") return done({ id: id! });
   if (error) {
     await storage.remove([path]);
     return databaseError(error, "The document could not be saved. Try again.");

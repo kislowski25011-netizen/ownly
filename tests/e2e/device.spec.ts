@@ -38,20 +38,16 @@ test("without a connection the app says so in the chosen language and keeps no p
     const pages = await Promise.all(names.map(async (n) => (await (await caches.open(n)).keys()).map((r) => r.url)));
     return pages.flat().map((url) => new URL(url).pathname);
   });
-  expect(stored).toEqual(["/offline.en.html"]);
+  expect(stored.sort()).toEqual(["/offline-language", "/offline.de.html", "/offline.en.html"]);
   await context.setOffline(false);
   await page.getByRole("link", { name: "Try again" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Orders" })).toBeVisible();
   await speak(context, "de");
   await page.reload();
   await page.waitForLoadState("networkidle");
-  // The new version takes over at the latest when the app is opened the next time.
-  await page.close();
-  const next = await context.newPage();
-  await next.goto("/orders");
-  await expect
-    .poll(() => next.evaluate(async () => (await caches.keys()).join()), { timeout: 10_000 })
-    .toBe("ownly-offline-1-de");
+  await context.setOffline(true);
+  await page.goto("/orders");
+  await expect(page.getByRole("heading", { name: "Keine Verbindung" })).toBeVisible();
 });
 
 test("the app can be installed", async ({ page, request }) => {

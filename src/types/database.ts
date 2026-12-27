@@ -201,14 +201,14 @@ isOneToOne: false
                   ]
                 },"refunds": {
                   Row: {
-                    "created_at": string,"currency": string,"expected_minor": number,"id": string,"note": string | null,"order_id": string,"received_minor": number,"received_on": string | null,"return_id": string | null,"status": string,"updated_at": string,"user_id": string
+                    "created_at": string,"currency": string,"expected_minor": number,"id": string,"note": string | null,"order_id": string,"received_minor": number,"received_on": string | null,"request_id": string | null,"return_id": string | null,"status": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"currency": string,"expected_minor": number,"id"?: string,"note"?: string | null,"order_id": string,"received_minor"?: number,"received_on"?: string | null,"return_id"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"currency": string,"expected_minor": number,"id"?: string,"note"?: string | null,"order_id": string,"received_minor"?: number,"received_on"?: string | null,"request_id"?: string | null,"return_id"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"currency"?: string,"expected_minor"?: number,"id"?: string,"note"?: string | null,"order_id"?: string,"received_minor"?: number,"received_on"?: string | null,"return_id"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"currency"?: string,"expected_minor"?: number,"id"?: string,"note"?: string | null,"order_id"?: string,"received_minor"?: number,"received_on"?: string | null,"request_id"?: string | null,"return_id"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -460,7 +460,7 @@ isOneToOne: false
           }
           Functions: {
             "add_credit":
-{ Args: { "p_amount_minor": number,"p_note"?: string,"p_on": string,"p_order_id": string }; Returns: string
+{ Args: { "p_amount_minor": number,"p_note"?: string,"p_on": string,"p_order_id": string,"p_request_id"?: string }; Returns: string
                            },
 "advance_return":
 { Args: { "p_carrier"?: string,"p_id": string,"p_on": string,"p_received_minor"?: number,"p_status": string,"p_tracking_number"?: string }; Returns: undefined

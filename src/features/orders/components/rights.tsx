@@ -42,6 +42,16 @@ export function LegalRights({
             })}
           </p>
         )}
+        {!r.over && r.easierProofUntil < today && (
+          <p>
+            {t(
+              "The first year ended on {date}. Now you usually have to show that the defect was there from the start.",
+              {
+                date: day(r.easierProofUntil),
+              },
+            )}
+          </p>
+        )}
         {r.onlySomeItems && <p>{t("Does not apply to every item in this order.")}</p>}
         {used}
       </div>

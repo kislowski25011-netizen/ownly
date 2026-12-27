@@ -118,6 +118,15 @@ describe("money without a return", () => {
       note: "Scratch",
       return_id: null,
     });
+    // Saved again after a lost answer: still one credit. The same number from someone else changes nothing.
+    const again = {
+      p_order_id: order,
+      p_amount_minor: 700,
+      p_on: "2026-06-21",
+      p_request_id: "7f1c3d1e-2f4b-4c55-9a01-3a4f5e6d7c8b",
+    };
+    expect(await must(anna.db.rpc("add_credit", again))).toBe(await must(anna.db.rpc("add_credit", again)));
+    expect((await ben.db.rpc("add_credit", again)).error?.code).toBe("P0002");
     const foreign = await ben.db.rpc("add_credit", { p_order_id: order, p_amount_minor: 1000, p_on: "2026-06-20" });
     expect(foreign.error?.code).toBe("P0002");
     const nothing = await anna.db.rpc("add_credit", { p_order_id: order, p_amount_minor: 0, p_on: "2026-06-20" });

@@ -129,7 +129,7 @@ export function OrderFilterBar({
             aria-pressed={status === s}
             onClick={() => update({ status: s })}
             className={cn(
-              "h-10 shrink-0 border-b-2 text-sm transition-colors focus-visible:-outline-offset-2",
+              "h-10 min-w-6 shrink-0 border-b-2 text-sm transition-colors focus-visible:-outline-offset-2",
               status === s ? "border-ink font-medium" : "border-transparent text-muted hover:text-ink",
             )}
           >
