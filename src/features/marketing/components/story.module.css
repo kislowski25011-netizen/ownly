@@ -37,3 +37,17 @@
   object-fit: cover;
   object-position: 100% 100%;
 }
+/* Warm light on the picture only. The text lies above it. */
+.lamp {
+  position: absolute;
+  top: -22rem;
+  left: -22rem;
+  width: 44rem;
+  height: 44rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 236 205 / 0.95), rgb(255 226 185 / 0.45) 38%, transparent);
+  mix-blend-mode: overlay;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+}

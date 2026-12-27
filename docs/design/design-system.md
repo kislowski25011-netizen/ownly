@@ -136,10 +136,12 @@ The overview has no heading "Overview". It starts with what needs doing, in ink,
 
 - *The film* (`film.tsx`): the camera drives to a parcel on a doorstep while the page scrolls, it opens and the cards rise. Own renderings, see [film.md](film.md).
 - *Words come into focus* (`react-bits/scroll-reveal.tsx`): one sentence, at the pace of reading.
-- *A picture opens wide* (`scroll.tsx`) and *the letters of four large words rise* (`react-bits/scroll-float.tsx`). The last button leans towards the mouse (`react-bits/magnet.tsx`).
+- *A picture opens wide* (`scroll.tsx`) and *the letters of a heading rise* (`react-bits/scroll-float.tsx`). The last button leans towards the mouse (`react-bits/magnet.tsx`).
 - GSAP and Lenis are for the landing page only. The app keeps CSS and React's own transitions.
 - *The parcel* (`parcel.tsx`), on the login: CSS 3D without a library. It opens once, turns with the pointer or a finger, and gives out what belongs to a purchase. A button opens and closes it, so nothing depends on dragging. The hidden half of the box is really there: it can be turned all the way round.
-- *Six notes become one entry* (`gather.tsx`): driven by the scroll position in CSS. Without support, on low screens and with "reduce motion" the finished entry stands there.
+- *What you buy along* (`headphones.tsx`, `headphones-painter.ts`): the page holds still, a large word stands behind the headphones, and per word they fold, turn or come apart. They can be turned by hand, four buttons lead to each word. Drawn by our own WebGL code from `headphones.bin`, only while visible. Without WebGL the words stand alone, with "reduce motion", on very low windows or without scripts there is a plain list.
+- *A light follows the mouse* over the evening picture (`lamp.tsx`). Touch screens get it while scrolling.
+- *Six notes become one entry* (`gather.tsx`): driven by the scroll position in CSS. While they are scattered they give way to the mouse and can be thrown (`loose.tsx`). Without support, on low screens and with "reduce motion" the finished entry stands there.
 
 Nothing else moves, and nothing loops except loading. One curve for everything: `cubic-bezier(0.22, 1, 0.36, 1)`. Placeholders have the shape of the page that follows, so nothing jumps. With "reduce motion" everything is simply there.
 

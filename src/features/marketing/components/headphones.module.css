@@ -1,0 +1,200 @@
+/*
+ * A plain list by default. With scripts, motion and enough height the four steps share one screen that stays put
+ * while the page scrolls, with the word behind the headphones.
+ */
+.track {
+  /* The same light ground in both themes. */
+  color-scheme: light;
+  background: var(--daylight);
+  color: var(--daylight-ink);
+  --quiet: color-mix(in srgb, var(--daylight-ink) 74%, var(--daylight));
+  padding-block: 5rem;
+}
+.canvas,
+.tools {
+  display: none;
+}
+.hint,
+.note {
+  color: var(--quiet);
+}
+.step {
+  padding-block: 2rem;
+}
+.word {
+  font-size: clamp(2.75rem, 11vw, 8rem);
+  line-height: 1;
+}
+.fact {
+  margin-top: 0.75rem;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+  .track {
+    height: 480vh;
+    padding: 0;
+  }
+  .pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+    display: grid;
+    align-content: space-between;
+  }
+  .title {
+    position: relative;
+    z-index: 2;
+    padding-top: clamp(5.5rem, 13svh, 8rem);
+    pointer-events: none;
+  }
+  .canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: grab;
+    touch-action: pan-y;
+    transition: opacity 600ms var(--ease-out);
+  }
+  .canvas:active {
+    cursor: grabbing;
+  }
+  .track[data-model] .canvas {
+    opacity: 1;
+  }
+  .steps {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .step {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+  }
+  .word {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    width: 100vw;
+    translate: -50% -50%;
+    font-size: min(16.2vw, 38svh);
+    line-height: 1.12;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .letters {
+    display: block;
+    overflow: clip;
+    overflow-clip-margin: 0.02em;
+    padding-bottom: 0.08em;
+  }
+  .letters span {
+    display: inline-block;
+    white-space: pre;
+    transition: transform 720ms cubic-bezier(0.2, 0.9, 0.2, 1);
+    transition-delay: calc(var(--i) * 22ms);
+  }
+  [data-step="before"] .letters span {
+    transform: translateY(-125%);
+  }
+  [data-step="after"] .letters span {
+    transform: translateY(125%);
+  }
+  .fact {
+    position: absolute;
+    z-index: 2;
+    bottom: clamp(2rem, 7svh, 4.5rem);
+    left: 1rem;
+    margin: 0;
+    transition:
+      opacity 320ms,
+      visibility 320ms,
+      transform 520ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+  [data-step="now"] .fact {
+    transition-delay: 160ms;
+  }
+  [data-step="before"] .fact {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-1rem);
+  }
+  [data-step="after"] .fact {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(1rem);
+  }
+  .tools {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    flex-direction: column;
+    gap: 1rem;
+    position: relative;
+    z-index: 2;
+    padding-bottom: clamp(2rem, 7svh, 4.5rem);
+    pointer-events: none;
+  }
+  .choice {
+    display: grid;
+    justify-items: end;
+  }
+  .choice button {
+    pointer-events: auto;
+    min-height: 2.25rem;
+    padding-inline: 0.5rem;
+    margin-right: -0.5rem;
+    border-radius: var(--radius-md);
+    font-size: 1.0625rem;
+    color: var(--quiet);
+    transition: color 160ms;
+  }
+  .choice button:hover,
+  .choice button[aria-current="step"] {
+    color: var(--daylight-ink);
+  }
+  .choice button[aria-current="step"] {
+    font-weight: 600;
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (width >= 40rem) {
+  .fact {
+    left: 1.5rem;
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (width < 48rem) {
+  .word {
+    top: 27%;
+  }
+  .fact {
+    bottom: 6.75rem;
+    right: 1rem;
+  }
+  .tools {
+    padding-bottom: 1.25rem;
+    align-items: stretch;
+  }
+  .hint {
+    display: none;
+  }
+  .choice {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .choice button {
+    min-height: 2.75rem;
+    margin: 0;
+    padding-inline: 0.125rem;
+    font-size: min(0.9375rem, 3.9vw);
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (width >= 64rem) {
+  .fact {
+    left: 2rem;
+  }
+}

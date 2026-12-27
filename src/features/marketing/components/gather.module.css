@@ -19,6 +19,13 @@
   height: 1px;
   background: var(--line);
 }
+.notes[data-free="true"] .row {
+  cursor: grab;
+  user-select: none;
+}
+.notes[data-free="true"] .row:active {
+  cursor: grabbing;
+}
 @media (prefers-reduced-motion: no-preference) and (height >= 44rem) {
   @supports (animation-timeline: view()) and (animation-range: contain) {
     .track {
@@ -43,6 +50,7 @@
       animation-timeline: --gather;
     }
     .row {
+      touch-action: pan-y;
       animation-name: gather;
       animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
       animation-range: contain var(--from) contain var(--to);

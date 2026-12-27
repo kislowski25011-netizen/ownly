@@ -46,7 +46,7 @@ test.describe("a visitor from Germany", () => {
     await expect(page.locator("canvas[data-ready]")).toHaveCSS("opacity", "1");
     await page.getByRole("button", { name: "Paket öffnen" }).press("Enter");
     await expect(card).toBeVisible();
-    await expect(page.getByText("Beispiel: Regenjacke, 89,90")).toBeVisible();
+    await expect(page.getByText("Beispiel: Kopfhörer, 89,90")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toBeHidden();
     await page.keyboard.press("Home");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -69,7 +69,7 @@ test.describe("a visitor from Germany", () => {
   test("opens, turns and closes the example parcel", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("/login");
-    await expect(page.getByText(/Beispiel: Regenjacke/)).toBeVisible();
+    await expect(page.getByText(/Beispiel: Kopfhörer/)).toBeVisible();
     const invoice = page.getByRole("button", { name: /^Die Rechnung/ });
     await invoice.click();
     await expect(invoice).toHaveAttribute("aria-pressed", "true");
@@ -106,7 +106,44 @@ test.describe("a visitor from Germany", () => {
         scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight - 160, behavior: "instant" }),
       );
     await expect(place).toHaveCSS("opacity", "0");
-    await expect(entry.getByText("Regenjacke.pdf")).toHaveCSS("opacity", "1");
+    await expect(entry.getByText("Kopfhörer.pdf")).toHaveCSS("opacity", "1");
+  });
+
+  test("a note can be picked up and swings back", async ({ page }) => {
+    await page.goto("/");
+    const note = page.locator("[data-loose] dl > div", { hasText: "in deinem Download-Ordner" });
+    await note.evaluate((el) => {
+      const track = el.closest("[data-loose]")!.parentElement!;
+      scrollTo({ top: track.getBoundingClientRect().top + scrollY, behavior: "instant" });
+    });
+    const moved = () => note.evaluate((el) => Math.abs(parseFloat(el.style.translate || "0")));
+    const box = (await note.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 - 200, box.y + box.height / 2, { steps: 5 });
+    expect(await moved()).toBeGreaterThan(150);
+    await page.mouse.up();
+    await expect.poll(moved).toBeLessThan(2);
+  });
+
+  test("the headphones go through four words, by button and by hand", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("/");
+    const choice = page.getByRole("navigation", { name: "Was zu einem Kauf gehört" });
+    const last = page.getByText("Du siehst, wie lange du noch Rechte gegenüber dem Shop hast.");
+    await expect(last).toBeHidden();
+    await expect(page.locator("canvas[data-ready]")).toHaveCSS("opacity", "1");
+    await choice.getByRole("button", { name: "Kaputt?" }).press("Enter");
+    await expect(choice.getByRole("button", { name: "Kaputt?" })).toHaveAttribute("aria-current", "step");
+    await expect(last).toBeVisible();
+    await expect(page.locator("section[data-model] canvas")).toHaveCSS("opacity", "1");
+    expect(errors).toEqual([]);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await expect(choice).toBeHidden();
+    await expect(last).toBeVisible();
+    await expect(page.getByText("Nach zwei Wochen nichts da?")).toBeVisible();
   });
 
   test("checks a deadline and saves it as a calendar file", async ({ page }) => {

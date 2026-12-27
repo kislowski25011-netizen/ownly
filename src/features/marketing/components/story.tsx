@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Translate } from "@/i18n/translate";
 import { cn } from "@/lib/utils";
+import { Lamp } from "./lamp";
 import { wrap } from "./parts";
 import { Magnet } from "./react-bits/magnet";
 import { ScrollFloat } from "./react-bits/scroll-float";
@@ -16,9 +17,9 @@ export function DoorstepPhoto({ t, children }: { t: Translate; children: ReactNo
       className={cn(styles.photo, "relative mx-2 h-[min(80svh,125vw)] sm:mx-4 lg:h-[min(88svh,52vw)]")}
     >
       <picture>
-        <source media="(max-width: 63.99rem)" srcSet="/film/1/label-tall.webp" />
+        <source media="(max-width: 63.99rem)" srcSet="/film/2/label-tall.webp" />
         <img
-          src="/film/1/label.webp"
+          src="/film/2/label.webp"
           alt={t("The closed parcel from close up, with its label")}
           loading="lazy"
           className="object-right"
@@ -31,36 +32,18 @@ export function DoorstepPhoto({ t, children }: { t: Translate; children: ReactNo
   );
 }
 
-export type Row = { word: string; text: string; value: string; note: string };
-
-/** Four things one buys along with everything, in letters as large as they matter afterwards. */
-export function BigRows({ rows, title, children }: { rows: Row[]; title: string; children: ReactNode }) {
+/** What happens after the parcel went back, on a dark ground of its own. */
+export function Waiting({ title, children, letter }: { title: string; children: ReactNode; letter: ReactNode }) {
   return (
-    <section className={cn(styles.chapter, "mt-24 pt-20 pb-16 sm:mt-36 sm:pt-32 sm:pb-28")}>
-      <div className={wrap}>
-        <h2 className="max-w-[12em] text-[1.875rem] leading-[1.1] font-semibold tracking-[-0.03em] text-balance sm:text-[2.75rem]">
-          {title}
-        </h2>
-        <dl className="mt-12 sm:mt-20">
-          {rows.map(({ word, text, value, note }) => (
-            <div
-              key={word}
-              data-scene="row"
-              className="relative grid gap-x-10 gap-y-3 py-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] lg:items-end"
-            >
-              <dt className="text-[clamp(2.75rem,11.4vw,8.5rem)] leading-[1.02] font-semibold tracking-[-0.05em] break-words">
-                <ScrollFloat>{word}</ScrollFloat>
-              </dt>
-              <dd className="lg:pb-3">
-                <span className="block text-xl font-semibold text-night-green">{value}</span>
-                <span className="block text-sm text-night-muted">{note}</span>
-                <span className="mt-3 block text-lg text-night-text">{text}</span>
-                <span aria-hidden className={cn(styles.rule, "absolute inset-x-0 bottom-0 h-px bg-night-line")} />
-              </dd>
-            </div>
-          ))}
-        </dl>
-        {children}
+    <section className={cn(styles.chapter, "py-20 sm:py-32")}>
+      <div className={cn(wrap, "grid items-center gap-10 lg:grid-cols-2 lg:gap-20")}>
+        <div>
+          <h2 className="text-[clamp(2.25rem,4.6vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.04em] text-balance">
+            <ScrollFloat>{title}</ScrollFloat>
+          </h2>
+          {children}
+        </div>
+        {letter}
       </div>
     </section>
   );
@@ -81,9 +64,10 @@ export function Evening({
   return (
     <section data-scene="evening" className={cn(styles.evening, "mx-2 rounded-xl sm:mx-4")}>
       <picture>
-        <source media="(max-aspect-ratio: 4/5)" srcSet="/film/1/evening-tall.webp" />
-        <img src="/film/1/evening.webp" alt="" loading="lazy" />
+        <source media="(max-aspect-ratio: 4/5)" srcSet="/film/2/evening-tall.webp" />
+        <img src="/film/2/evening.webp" alt="" loading="lazy" />
       </picture>
+      <Lamp className={styles.lamp!} />
       <div
         className={cn(
           wrap,

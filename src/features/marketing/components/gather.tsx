@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { PlainMessage, Translate } from "@/i18n/translate";
 import { cn } from "@/lib/utils";
 import styles from "./gather.module.css";
+import { Loose } from "./loose";
 
 const ROWS: { key: string; thing: PlainMessage; place: PlainMessage; from: Record<`--${string}`, string> }[] = [
   {
@@ -56,15 +57,16 @@ export function Gather({
 }) {
   return (
     <div className={styles.track}>
-      <div className={cn(styles.pin, "grid items-center gap-10 py-16 lg:grid-cols-2 lg:gap-28")}>
+      <div data-loose className={cn(styles.pin, "grid items-center gap-10 py-16 lg:grid-cols-2 lg:gap-28")}>
         <div>{children}</div>
         <div className="relative lg:justify-self-end">
           <div
             aria-hidden
+            data-sheet
             className={cn(styles.sheet, "absolute -inset-3 rounded-xl bg-surface shadow-float sm:-inset-5")}
           />
           <div className={cn(styles.sheet, "relative mb-2 px-3 py-2")}>{name}</div>
-          <dl className="relative w-full lg:w-[30rem]">
+          <Loose className={cn(styles.notes, "relative w-full lg:w-[30rem]")}>
             {ROWS.map(({ key, thing, place, from }) => (
               <div
                 key={key}
@@ -78,7 +80,7 @@ export function Gather({
                 </dd>
               </div>
             ))}
-          </dl>
+          </Loose>
         </div>
       </div>
     </div>

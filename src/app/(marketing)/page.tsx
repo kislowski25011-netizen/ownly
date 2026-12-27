@@ -8,7 +8,8 @@ import { Gather } from "@/features/marketing/components/gather";
 import { h2, Out, shareImage, wrap } from "@/features/marketing/components/parts";
 import { ScrollReveal } from "@/features/marketing/components/react-bits/scroll-reveal";
 import { Scroll } from "@/features/marketing/components/scroll";
-import { BigRows, DoorstepPhoto, Evening } from "@/features/marketing/components/story";
+import { Headphones } from "@/features/marketing/components/headphones";
+import { DoorstepPhoto, Evening, Waiting } from "@/features/marketing/components/story";
 import { Waitlist } from "@/features/marketing/components/waitlist";
 import { questions } from "@/features/marketing/content";
 import { getShopsOrNone } from "@/features/marketing/shop-queries";
@@ -140,9 +141,11 @@ export default async function LandingPage() {
         </Gather>
       </section>
 
-      <BigRows
+      <Headphones
+        hint={t("Drag to turn")}
+        label={t("What comes with a purchase")}
         title={t("What you buy along with everything")}
-        rows={[
+        steps={[
           {
             word: t("Send back"),
             value: example.deadline,
@@ -168,16 +171,11 @@ export default async function LandingPage() {
             text: t("You see how long you still have rights against the shop."),
           },
         ]}
-      >
-        <div className="mt-20 grid items-center gap-10 sm:mt-32 lg:grid-cols-2 lg:gap-20">
-          <div>
-            <h2 className={h2}>{t("You sent it back. Where's the money?")}</h2>
-            <p className="mt-5 max-w-[34rem] text-lg text-night-text">
-              {t(
-                "OWNLY AI remembers the day, the parcel number and the amount. If the money hasn't come after two weeks, you see it on your overview, with a ready-made message to the shop.",
-              )}
-            </p>
-          </div>
+      />
+
+      <Waiting
+        title={t("You sent it back. Where's the money?")}
+        letter={
           <figure className="rounded-lg bg-surface p-5 text-ink shadow-float sm:p-8">
             <figcaption className="mb-4 border-b pb-3 text-sm text-muted">{t("Example message")}</figcaption>
             <p lang="de" className="whitespace-pre-line">
@@ -192,8 +190,14 @@ export default async function LandingPage() {
               }
             </p>
           </figure>
-        </div>
-      </BigRows>
+        }
+      >
+        <p className="mt-6 max-w-[34rem] text-lg text-night-text">
+          {t(
+            "OWNLY AI remembers the day, the parcel number and the amount. If the money hasn't come after two weeks, you see it on your overview, with a ready-made message to the shop.",
+          )}
+        </p>
+      </Waiting>
 
       <section id="privacy" className={`${wrap} scroll-mt-16 py-16 sm:py-28`}>
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-20">

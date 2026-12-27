@@ -240,6 +240,8 @@ export const site = {
   "The box is gone. The deadline is still running.": "Der Karton ist weg. Die Frist läuft weiter.",
   "The closed parcel from close up, with its label": "Das geschlossene Paket mit seinem Aufkleber aus der Nähe",
   "What you buy along with everything": "Was du immer mitkaufst",
+  "Drag to turn": "Zum Drehen ziehen",
+  "What comes with a purchase": "Was zu einem Kauf gehört",
   "Send back": "Zurückgeben",
   "Money back": "Geld zurück",
   "Invoice||big word": "Rechnung",

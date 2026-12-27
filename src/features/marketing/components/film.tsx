@@ -9,17 +9,25 @@ import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
 import type { PlainMessage } from "@/i18n/translate";
 import { cn } from "@/lib/utils";
+import { createPainter, type Cut } from "./film-painter";
 import styles from "./film.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
 /** Rendered for this page, see docs/design/film.md. The folder's number changes with the pictures, so they can be kept for good. */
-const FOLDER = "/film/1";
-/** Every second place has a picture. While the parcel opens, where most moves, every place has one. */
+const FOLDER = "/film/2";
+/** The camera's way has `last` steps, a picture was taken at each of `at`. */
+const taken = (last: number, at: number[]) => at.map((step) => step / last);
+const upTo = (end: number) => Array.from({ length: end + 1 }, (_, i) => i);
 const CUTS = {
-  wide: { folder: "land", count: 127, dense: [31, 85] },
-  tall: { folder: "port", count: 95, dense: [23, 63] },
-} as const;
+  wide: {
+    folder: "land",
+    columns: 128,
+    rows: 72,
+    places: taken(63, [...upTo(38), 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 63]),
+  },
+  tall: { folder: "port", columns: 54, rows: 96, places: taken(47, [...upTo(28), 30, 32, 34, 36, 38, 40, 42, 44, 47]) },
+} satisfies Record<string, Cut>;
 const TALL = "(max-aspect-ratio: 4/5)";
 /** The last picture is reached here, the rest of the way belongs to the light. */
 const FILM_ENDS = 0.88;
@@ -64,14 +72,6 @@ const between = (from: number, to: number, x: number) => {
   return part * part * (3 - 2 * part);
 };
 
-/** First every sixteenth place, then the gaps: the film can be scrolled early and gets smoother while it loads. */
-const loadingOrder = ({ count, dense: [from, to] }: (typeof CUTS)[keyof typeof CUTS]) =>
-  [16, 8, 4, 2, 1].flatMap((step) =>
-    Array.from({ length: count }, (_, i) => i).filter(
-      (i) => i % step === 0 && (step === 16 || i % (step * 2) !== 0) && (step > 1 || (i >= from && i <= to)),
-    ),
-  );
-
 export function Film({ values, example }: { values: Record<Card, string>; example: string }) {
   const t = useT();
   const track = useRef<HTMLElement>(null);
@@ -87,58 +87,31 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
     const part = (name: string) => root.querySelector<HTMLElement>(`[data-part="${name}"]`)!;
     const canvas = root.querySelector("canvas")!;
     const lens = part("lens");
-    const context = canvas.getContext("2d")!;
     const tall = matchMedia(TALL);
-    const camera = { at: 0, resting: 1 };
-    let pictures: (HTMLImageElement | undefined)[] = [];
-    let run = 0;
-    let shown = -1;
-
-    /** The finished picture closest to `index` in one direction, or -1. */
-    const nearest = (index: number, direction: 1 | -1) => {
-      let i = index;
-      while (i >= 0 && i < pictures.length && !pictures[i]) i += direction;
-      return pictures[i] ? i : -1;
-    };
-
-    function paint(index: number, at: number, opacity: number) {
-      const picture = pictures[index]!;
-      const scale = Math.max(canvas.width / picture.naturalWidth, canvas.height / picture.naturalHeight);
-      const width = picture.naturalWidth * scale;
-      const height = picture.naturalHeight * scale;
-      // On a narrow window the door stays in the picture. Further in the parcel is in the middle.
-      const x = 0.7 - 0.2 * between(0.15, 0.5, at);
-      const y = 1 - 0.5 * between(0.2, 0.5, at);
-      context.globalAlpha = opacity;
-      context.drawImage(picture, (canvas.width - width) * x, (canvas.height - height) * y, width, height);
-    }
+    const camera = { at: 0, settling: 0 };
+    let painter: ReturnType<typeof createPainter> = null;
+    let ratio = 1;
 
     function draw() {
       const { at } = camera;
-      const wanted = clamp(at / FILM_ENDS) * (pictures.length - 1);
-      if (wanted === shown) return;
-      const before = nearest(Math.floor(wanted), -1);
-      const after = nearest(Math.ceil(wanted), 1);
-      if (before < 0 && after < 0) return;
-      const base = before < 0 ? after : before;
-      paint(base, at, 1);
-      // Between two pictures one goes over into the other, so slow scrolling shows no steps.
-      // At rest one sharp picture stands there, a mixture would show the flaps twice.
-      if (after > base) {
-        const mixed = between(0.2, 0.8, (wanted - base) / (after - base));
-        paint(after, at, mixed + (Math.round(mixed) - mixed) * camera.resting);
-      }
-      shown = wanted;
-      canvas.dataset.ready = "";
+      const width = Math.max(canvas.width, canvas.height * ratio);
+      const height = width / ratio;
+      // On a narrow window the door stays in the picture. Further in the parcel is in the middle.
+      const x = 0.7 - 0.2 * between(0.15, 0.5, at);
+      const y = 1 - 0.5 * between(0.2, 0.5, at);
+      // Standing still, the camera settles on the picture next to it, which is sharper than a place in between.
+      const settled = clamp(at / FILM_ENDS) + camera.settling;
+      const drawn = painter?.draw(settled, [
+        width / canvas.width,
+        height / canvas.height,
+        (1 - width / canvas.width) * x,
+        (1 - height / canvas.height) * y,
+      ]);
+      if (drawn) canvas.dataset.ready = "";
     }
 
-    const redraw = () => {
-      shown = -1;
-      draw();
-    };
-
     // One time line for the whole section, its length is 1. The scroll position moves it back and forth.
-    const rest = gsap.quickTo(camera, "resting", { duration: 0.25, ease: "power1.out", onUpdate: redraw });
+    const rest = gsap.quickTo(camera, "settling", { duration: 0.6, ease: "power2.out", onUpdate: draw });
     const story = gsap.context(() => {
       const line = gsap.timeline({
         defaults: { ease: "power1.inOut" },
@@ -148,7 +121,10 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
           end: "bottom bottom",
           scrub: 0.3,
           onUpdate: () => rest(0),
-          onScrubComplete: () => rest(1),
+          onScrubComplete: () => {
+            const place = clamp(camera.at / FILM_ENDS);
+            rest(painter ? painter.closest(place) - place : 0);
+          },
         },
       });
       line
@@ -180,35 +156,21 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
       { x: lean(cards, "x"), y: lean(cards, "y"), by: 16 },
     ];
 
-    async function load() {
+    function start() {
       const cut = tall.matches ? CUTS.tall : CUTS.wide;
-      const mine = ++run;
-      pictures = Array.from({ length: cut.count });
-      shown = -1;
-      const waiting = loadingOrder(cut);
-      const worker = async () => {
-        for (let i = waiting.shift(); i !== undefined; i = waiting.shift()) {
-          const picture = new Image();
-          picture.src = `${FOLDER}/${cut.folder}/${String(i).padStart(3, "0")}.webp`;
-          // A picture that does not arrive is left out, its neighbour stands in.
-          const arrived = await picture.decode().then(
-            () => true,
-            () => false,
-          );
-          if (mine !== run) return;
-          if (arrived) {
-            pictures[i] = picture;
-            redraw();
-          }
-        }
-      };
-      await Promise.all(Array.from({ length: 6 }, worker));
+      ratio = tall.matches ? 9 / 16 : 16 / 9;
+      painter?.stop();
+      painter = createPainter(canvas, FOLDER, cut, draw);
+      if (painter) void painter.load();
+      // Without a graphics card the first picture stands there, like with reduced motion.
+      else root.dataset.still = "true";
     }
     const resize = () => {
-      const density = Math.min(devicePixelRatio, 2);
+      // The pictures are not sharper than this, more points would only cost time.
+      const density = Math.min(devicePixelRatio, 2, 2560 / lens.offsetWidth);
       canvas.width = Math.round(lens.offsetWidth * density);
       canvas.height = Math.round(lens.offsetHeight * density);
-      redraw();
+      draw();
     };
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
@@ -221,15 +183,19 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
     };
 
     // The page itself comes first, the film after it.
-    const start = () => void load();
     if (document.readyState === "complete") start();
     else addEventListener("load", start, { once: true });
     const size = new ResizeObserver(resize);
     size.observe(root.firstElementChild!);
     root.addEventListener("pointermove", move, { passive: true });
     tall.addEventListener("change", start);
+    const lost = (event: Event) => event.preventDefault();
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", start);
     return () => {
-      run++;
+      painter?.stop();
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", start);
       story.revert();
       size.disconnect();
       removeEventListener("load", start);

@@ -41,12 +41,6 @@ export function Scroll() {
             scrollTrigger: { ...arriving, start: "top 44%" },
           });
         }
-        if (scene.dataset.scene === "row")
-          gsap.from(scene.querySelector("[data-rule]"), {
-            scaleX: 0,
-            ease: "none",
-            scrollTrigger: { ...arriving, end: "top 45%" },
-          });
       }
     });
     return () => media.revert();
