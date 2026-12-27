@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Skill files are full of class names the app does not use. */
+@source not "../../.claude";
 
 /*
  * Design tokens. docs/design/design-system.md explains the choices.

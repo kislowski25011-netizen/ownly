@@ -1,5 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignore": ["src/types/database.ts", "tests/support/server-only.ts", "public/sw.js"],
+  "ignore": ["src/types/database.ts", "tests/support/server-only.ts", "public/sw.js", ".claude/**"],
   "ignoreExportsUsedInFile": true
 }

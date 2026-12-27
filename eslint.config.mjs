@@ -20,6 +20,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Skills are copies of other projects.
+    ".claude/**",
   ]),
 ]);
 

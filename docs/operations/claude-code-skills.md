@@ -1,6 +1,6 @@
 # Claude Code skills
 
-Skills are instructions that Claude Code reads while working on this repository. Five external ones were added and one was written for this project. All lie in `.claude/skills` as copies, so an update happens only when someone reads and commits it.
+Skills are instructions that Claude Code reads while working on this repository. Six external ones were added and one was written for this project. All lie in `.claude/skills` as copies, so an update happens only when someone reads and commits it.
 
 ## How they were checked (26 December 2026)
 
@@ -15,9 +15,12 @@ The repositories were cloned into a separate folder. **No script from them was r
 | `web-design-guidelines` | vercel-labs/agent-skills | same | same | Check list for interfaces. Its rules are a fixed copy whose checksum we compared |
 | `supabase-postgres-best-practices` | supabase/agent-skills | c9be0e9, 2 Oct 2026 | MIT | Indexes, access rules, queries |
 | `react-view-transitions` | vercel-labs/agent-skills | same commit, added 27 December | MIT | How to use React's own page transitions. Stable since React 19.3 |
+| `hallmark` | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | 2.0.0, 04977e1, 11 Nov 2026 | MIT | Chosen by the owner on 27 December. Checks and directions against interchangeable design |
 | `ownly-product-builder` | this project | | | How OWNLY AI is built |
 
-All five are text only: no scripts, no dependencies, no keys, no access to user data. Two files mention commands (`npx svgo`, an update with `curl`). Neither is needed for use.
+All except `hallmark` are text only: no scripts, no dependencies, no keys, no access to user data. Two files mention commands (`npx svgo`, an update with `curl`). Neither is needed for use.
+
+**`hallmark` brings scripts.** They were searched for network calls, shell calls, file access and hidden characters, not read line by line and not run. Found: a page check and screenshots with a local browser, and a download of free photos from Wikimedia only when asked. Left out on purpose: the installer, the hook that changes Claude's settings, the image generator that needs a Together AI key, tests and examples. It only starts on this app when it is named (`/hallmark audit <path>`, `/hallmark redesign <path>`). Our design system, German texts and honest data count more than its themes. Its browser check needs `puppeteer-core`, which is not installed.
 
 **Compatibility:** they load as normal skills. The React skill covers more than Next.js 16 needs. Where a rule disagrees with `ownly-product-builder` or `docs/`, ours counts.
 
