@@ -90,7 +90,15 @@ export async function answerBuiltin(
               .join(" ")
           : t("Its status is {status}. No tracking number is saved.", { status: quoted(o.status) });
       return {
-        text: `${t("Your latest order is from {shop}, placed on {date} for {total}.", { shop: o.shop, date: day(o.ordered_on), total: o.total })} ${where}`,
+        text: `${
+          o.ordered_on
+            ? t("Your latest order is from {shop}, placed on {date} for {total}.", {
+                shop: o.shop,
+                date: day(o.ordered_on),
+                total: o.total,
+              })
+            : t("Your latest order is from {shop} for {total}.", { shop: o.shop, total: o.total })
+        } ${where}`,
         records,
       };
     }

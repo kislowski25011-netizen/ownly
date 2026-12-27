@@ -8,7 +8,9 @@ import { getAccount } from "@/features/account/context";
 import { OrderRow } from "@/features/orders/components/order-row";
 import { currentOrders } from "@/features/orders/queries";
 import { OPEN_RETURN_STATUSES, RETURN_LABELS } from "@/features/returns/lifecycle";
+import { canStillGoBack } from "@/features/returns/pieces";
 import { listReturns, type ReturnRecord } from "@/features/returns/queries";
+import { moneyState, openAmount, openRefunds } from "@/features/returns/refund";
 import { returnTone } from "@/features/returns/tone";
 import { daysBetween } from "@/lib/dates";
 import { formatDay } from "@/lib/format";
@@ -23,14 +25,15 @@ export default async function ReturnsPage() {
   const open = returns.filter((r) => OPEN_RETURN_STATUSES.includes(r.status));
   const past = returns.filter((r) => !OPEN_RETURN_STATUSES.includes(r.status));
   const returnable = orders
-    .filter((o) => ["open", "due_soon"].includes(o.returnWindow.state) && o.returns.length === 0)
+    .filter(canStillGoBack)
     .sort((a, b) => a.returnWindow.daysLeft! - b.returnWindow.daysLeft!);
-  const pending = open
-    .filter((r) => r.refund && r.order.currency === account.currency)
-    .reduce((s, r) => s + r.refund!.expectedMinor, 0);
+  // One amount per currency: francs and euros are never added up, and none is left out.
+  const pending = openRefunds(open).map((x) => formatMoney(x.minor, x.currency, account.locale));
 
   const row = (r: ReturnRecord) => {
     const waited = r.shippedOn ? daysBetween(r.shippedOn, account.today) : null;
+    const isShort = r.refund !== null && r.refund.receivedMinor > 0 && openAmount(r.refund) > 0;
+    const ask = ["late", "short"].includes(moneyState(r, account.today));
     return (
       <li key={r.id}>
         <Link
@@ -44,23 +47,25 @@ export default async function ReturnsPage() {
             </span>
             <span className="block text-sm text-muted">
               {r.order.retailer}
-              {r.shippedOn && `, ${t("sent {date}", { date: formatDay(r.shippedOn, account.locale) })}`}
+              {r.shippedOn && `, ${t("sent {date}", { date: formatDay(r.shippedOn, account.locale, account.today) })}`}
               {waited !== null &&
                 OPEN_RETURN_STATUSES.includes(r.status) &&
                 ` (${waited === 0 ? t("today") : t.count(waited, "1 day ago", "{n} days ago")})`}
             </span>
           </span>
           <span className="text-right">
-            {r.refund && (
+            {r.refund && r.refund.status !== "rejected" && (
               <span className="block font-medium">
                 {formatMoney(
-                  r.refund.status === "received" ? r.refund.receivedMinor : r.refund.expectedMinor,
+                  r.refund.status === "received" ? r.refund.receivedMinor : openAmount(r.refund),
                   r.order.currency,
                   account.locale,
                 )}
               </span>
             )}
-            <Status tone={returnTone(r.status)}>{t(RETURN_LABELS[r.status])}</Status>
+            <Status tone={ask ? "warning" : returnTone(r.status)}>
+              {isShort ? t("Still missing") : ask ? t("Ask the shop") : t(RETURN_LABELS[r.status])}
+            </Status>
           </span>
         </Link>
       </li>
@@ -72,13 +77,10 @@ export default async function ReturnsPage() {
       <PageHeader
         title={t("Returns")}
         description={
-          open.length
-            ? t.count(
-                open.length,
-                "{amount} still to come back from 1 open return.",
-                "{amount} still to come back from {n} open returns.",
-                { amount: formatMoney(pending, account.currency, account.locale) },
-              )
+          pending.length
+            ? t("{amounts} still to come back.", {
+                amounts: new Intl.ListFormat(t.language, { type: "conjunction" }).format(pending),
+              })
             : undefined
         }
       />

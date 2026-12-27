@@ -73,8 +73,13 @@ export function ConfirmButton({
   action,
   onDone,
   success,
+  open: shown,
+  onOpenChange,
 }: {
-  trigger: ReactNode;
+  /** Left out when something else opens it, such as a menu entry. */
+  trigger?: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   title: string;
   description: string;
   confirm: string;
@@ -83,11 +88,16 @@ export function ConfirmButton({
   success?: PlainMessage;
 }) {
   const t = useT();
-  const [open, setOpen] = useState(false);
+  const [own, setOwn] = useState(false);
+  const open = shown ?? own;
+  const setOpen = (next: boolean) => {
+    setOwn(next);
+    onOpenChange?.(next);
+  };
   const { run, pending, error } = useAction();
   return (
     <Alert.Root open={open} onOpenChange={setOpen}>
-      <Alert.Trigger asChild>{trigger}</Alert.Trigger>
+      {trigger && <Alert.Trigger asChild>{trigger}</Alert.Trigger>}
       <Alert.Portal>
         <Alert.Overlay className={overlay} />
         <Alert.Content className={panel}>

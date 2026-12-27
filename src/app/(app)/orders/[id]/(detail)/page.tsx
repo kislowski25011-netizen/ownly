@@ -2,20 +2,25 @@ import { getT, titled } from "@/i18n/server";
 import { ExternalLink, FileText } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { SampleTag, Status } from "@/components/ui/feedback";
+import { SampleTag, Tag } from "@/components/ui/feedback";
 import { Lifeline, LifelineMorph } from "@/components/ui/lifeline";
 import { Facts, PageHeader, Panel, Section } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
 import { UploadButton } from "@/features/documents/components/upload";
 import { DOCUMENT_LABELS, WARRANTY_LABELS, type DocumentKind, type WarrantyKind } from "@/features/documents/kinds";
-import { AddWarranty, MarkDelivered, OrderMenu, RemoveWarranty } from "@/features/orders/components/order-actions";
+import { OrderAnswer } from "@/features/orders/components/answer";
+import { AddCredit, AddWarranty, OrderMenu, RemoveCredit, RemoveWarranty } from "@/features/orders/components/order-actions";
 import { PolicySource } from "@/features/orders/components/policy-source";
+import { LegalRights } from "@/features/orders/components/rights";
 import { ShopDialog } from "@/features/orders/components/shop-dialog";
-import { buildLifeline, orderHeadline } from "@/features/orders/lifeline";
+import { answerFor } from "@/features/orders/answer";
+import { buildLifeline } from "@/features/orders/lifeline";
 import { getOrder, listCategories } from "@/features/orders/queries";
-import { ORDER_LABELS } from "@/features/orders/status";
 import { RETURN_LABELS } from "@/features/returns/lifecycle";
+import { openAmount } from "@/features/returns/refund";
+import { hasTwoYearRights } from "@/features/returns/rights";
+import { arrivalDay } from "@/features/tracking/arrival";
+import { carrierName } from "@/features/tracking/carriers";
 import { AddParcel, Parcel } from "@/features/tracking/components/parcel";
 import { toParcelView } from "@/features/tracking/view";
 import { formatDate } from "@/lib/format";
@@ -36,40 +41,46 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
   const day = (d: string) => formatDate(d, account.locale);
   const names = new Map(categories.map((c) => [c.id, c.name]));
   const w = order.returnWindow;
-  const open = order.status === "ordered" || order.status === "shipped";
-  const activeReturn = order.returns.find((r) => !["closed", "rejected", "refunded"].includes(r.status));
-  const canReturn = order.status === "delivered" && !activeReturn && w.state !== "passed";
   const start = order.deliveredOn ?? order.orderedOn;
+  const back = order.refunds.reduce((sum, r) => sum + r.receivedMinor, 0);
+  const credits = order.refunds.filter((r) => r.returnId === null);
+  // The day came from the carrier when its own report of the last parcel names the same day.
+  const carrier =
+    order.deliveredOn &&
+    order.shipments.length > 0 &&
+    order.shipments.every((s) => s.statusSource === "carrier") &&
+    arrivalDay(
+      order.shipments.flatMap((s) => s.events),
+      account.timezone,
+    ) === order.deliveredOn
+      ? order.shipments[0]!.carrier
+      : null;
+  const link = "underline decoration-line underline-offset-4 hover:decoration-current";
 
   return (
     <>
       <PageHeader
-        above={
-          <div className="mb-1 flex items-center gap-2">
-            <Status {...orderHeadline(order, account)}>{orderHeadline(order, account).text}</Status>
-            {order.isSample && <SampleTag />}
-          </div>
-        }
         title={order.title}
-        description={`${order.retailer.name}, ${money(order.totalMinor)}`}
-        actions={
-          <>
-            {open && <MarkDelivered id={order.id} orderedOn={order.orderedOn} today={account.today} />}
-            {canReturn && (
-              <Button asChild>
-                <Link href={`/orders/${order.id}/return`}>{t("Start return")}</Link>
-              </Button>
-            )}
-            <OrderMenu id={order.id} title={order.title} />
-          </>
+        description={
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {[
+              order.retailer.name,
+              money(order.totalMinor),
+              order.orderedOnKnown
+                ? t("ordered on {date}", { date: day(order.orderedOn) })
+                : t("order date not given"),
+            ].join(", ")}
+            {order.isSample && <SampleTag />}
+          </span>
         }
+        actions={<OrderMenu id={order.id} title={order.title} />}
       />
-
-      <Panel className="mb-10 p-5 sm:p-7">
+      <OrderAnswer order={order} account={account} />
+      <div className="mb-10 border-y py-6">
         <LifelineMorph orderId={order.id} size="large">
           <Lifeline label={t("Timeline of this purchase")} stages={buildLifeline(order, account)} />
         </LifelineMorph>
-      </Panel>
+      </div>
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-12">
         <div className="grid min-w-0 content-start gap-10">
@@ -90,6 +101,15 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                           .filter(Boolean)
                           .join(", ")}
                       </span>
+                      {i.openQuantity < i.quantity && (
+                        <Tag className="mt-1">
+                          {i.refundedQuantity >= i.quantity
+                            ? t("Refunded")
+                            : i.openQuantity === 0
+                              ? t("In a return")
+                              : t("{n} of {total} in a return", { n: i.quantity - i.openQuantity, total: i.quantity })}
+                        </Tag>
+                      )}
                     </span>
                     <span>{money(i.quantity * i.unitPriceMinor)}</span>
                   </li>
@@ -112,7 +132,47 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                   <dt>{t("You paid")}</dt>
                   <dd>{money(order.totalMinor)}</dd>
                 </div>
+                {order.refunds
+                  .filter((r) => r.returnId !== null && r.receivedMinor > 0)
+                  .map((r) => (
+                    <div key={r.id} className="flex justify-between text-muted">
+                      <dt>{t("Refund")}</dt>
+                      <dd>-{money(r.receivedMinor)}</dd>
+                    </div>
+                  ))}
+                {credits.map((r) => {
+                  const name = t.known(r.note ?? "Credit from the shop");
+                  return (
+                    <div key={r.id} className="flex items-center justify-between gap-3 text-muted">
+                      <dt>
+                        {name}
+                        {r.receivedOn && `, ${day(r.receivedOn)}`}
+                      </dt>
+                      <dd className="flex items-center gap-1">
+                        -{money(r.receivedMinor)} <RemoveCredit id={r.id} name={name} />
+                      </dd>
+                    </div>
+                  );
+                })}
+                {back > 0 && (
+                  <div className="flex justify-between font-medium">
+                    <dt>{t("After refunds")}</dt>
+                    <dd>{money(Math.max(0, order.totalMinor - back))}</dd>
+                  </div>
+                )}
               </dl>
+              {order.status !== "cancelled" && (
+                <div className="border-t px-2 py-1.5 sm:px-3">
+                  <AddCredit
+                    variant="quiet"
+                    orderId={order.id}
+                    today={account.today}
+                    currency={order.currency}
+                    locale={account.locale}
+                    paidMinor={Math.max(0, order.totalMinor - back)}
+                  />
+                </div>
+              )}
             </Panel>
           </Section>
 
@@ -144,10 +204,25 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                           href={`/returns/${r.id}`}
                           className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-sunken/60 focus-visible:-outline-offset-2 sm:px-5"
                         >
-                          <span>{t(RETURN_LABELS[r.status])}</span>
-                          {refund && (
-                            <span className="font-medium">
+                          <span className="min-w-0">
+                            {t(RETURN_LABELS[r.status])}
+                            <span className="block text-sm break-words text-muted">
+                              {r.items
+                                .map((i) => {
+                                  const name = order.items.find((x) => x.id === i.orderItemId)?.name ?? "";
+                                  return i.quantity > 1 ? `${i.quantity} x ${name}` : name;
+                                })
+                                .join(", ")}
+                            </span>
+                          </span>
+                          {refund && refund.status !== "rejected" && (
+                            <span className="text-right font-medium">
                               {money(refund.status === "received" ? refund.receivedMinor : refund.expectedMinor)}
+                              {refund.receivedMinor > 0 && openAmount(refund) > 0 && (
+                                <span className="block text-sm font-normal text-warning">
+                                  {t("{amount} still missing", { amount: money(openAmount(refund)) })}
+                                </span>
+                              )}
                             </span>
                           )}
                         </Link>
@@ -159,9 +234,22 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
             </Section>
           )}
 
-          <Section title={t("Warranty")} action={<AddWarranty orderId={order.id} items={order.items} start={start} />}>
+          <Section
+            title={t("If something breaks")}
+            action={
+              order.status !== "cancelled" && (
+                <AddWarranty
+                  orderId={order.id}
+                  items={order.items}
+                  start={start}
+                  twoYears={hasTwoYearRights(account.country)}
+                />
+              )
+            }
+          >
+            <LegalRights order={order} account={account} />
             {order.warranties.length ? (
-              <Panel>
+              <Panel className={order.rights ? "mt-5" : undefined}>
                 <ul className="divide-y">
                   {order.warranties.map((x) => {
                     const label = WARRANTY_LABELS[x.kind as WarrantyKind];
@@ -189,72 +277,12 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                 </ul>
               </Panel>
             ) : (
-              <p className="max-w-prose text-muted">
-                {t(
-                  "Nothing saved. Legal rights against the shop and a guarantee from the maker are different things, so you can save both.",
-                )}
-              </p>
+              <p className="mt-3 max-w-prose text-sm text-muted first:mt-0">{t("No guarantee added yet.")}</p>
             )}
           </Section>
         </div>
 
         <aside aria-label={t("Details")} className="grid min-w-0 content-start gap-10 md:grid-cols-2 lg:grid-cols-1">
-          <section>
-            <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
-              <h2 className="text-lg">{t("Return window")}</h2>
-              {!order.isSample && <ShopDialog key={order.retailer.id} shop={order.retailer} />}
-            </div>
-            {w.deadline ? (
-              <p className="font-medium">
-                {w.state === "passed"
-                  ? t("Ended {date}", { date: day(w.deadline) })
-                  : t("Until {date}", { date: day(w.deadline) })}
-                {w.estimated && <span className="font-normal text-muted"> {t("(estimated)")}</span>}
-              </p>
-            ) : (
-              <p className="font-medium">
-                {w.state === "none" ? t("Not needed") : w.state === "waiting" ? t("Not started") : t("Not known")}
-              </p>
-            )}
-            <p className="mt-1 text-sm text-muted">{w.explanation}</p>
-            {w.estimated && order.retailer.windowDays !== null && !order.retailer.own && (
-              <PolicySource retailer={order.retailer} account={account} />
-            )}
-            {w.estimated && w.state !== "passed" && (
-              <p className="mt-2 text-sm">
-                <Link
-                  href={`/orders/${order.id}/edit`}
-                  className="underline decoration-line underline-offset-4 hover:decoration-current"
-                >
-                  {t("Enter the shop's date")}
-                </Link>
-              </p>
-            )}
-          </section>
-          <section>
-            <h2 className="mb-3 flex min-h-9 items-center text-lg">{t("Details")}</h2>
-            <Facts
-              items={[
-                [t("Status"), t(ORDER_LABELS[order.status])],
-                [t("Order no."), order.orderNumber ?? t("Not saved")],
-                [t("Ordered"), day(order.orderedOn)],
-                ...(order.deliveredOn ? [[t("Delivered"), day(order.deliveredOn)] as [string, string]] : []),
-              ]}
-            />
-            {order.retailer.website && !order.isSample && (
-              <p className="mt-3 text-sm">
-                <a
-                  href={`https://${order.retailer.website}`}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="inline-flex items-center gap-1.5 underline decoration-line underline-offset-4 hover:decoration-current"
-                >
-                  {order.retailer.website}
-                  <ExternalLink aria-hidden className="size-3.5" />
-                </a>
-              </p>
-            )}
-          </section>
           <section>
             <h2 className="mb-3 flex min-h-9 items-center text-lg">{t("Documents")}</h2>
             {order.documents.length > 0 && (
@@ -280,6 +308,67 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
               label={order.documents.length ? t("Upload another") : t("Upload invoice")}
               small
             />
+          </section>
+          <section>
+            <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
+              <h2 className="text-lg">{t("Return window")}</h2>
+              {!order.isSample && <ShopDialog key={order.retailer.id} shop={order.retailer} />}
+            </div>
+            {w.deadline ? (
+              <p className="font-medium">
+                {w.state === "passed"
+                  ? t("Ended {date}", { date: day(w.deadline) })
+                  : t("Until {date}", { date: day(w.deadline) })}
+                {w.estimated && <span className="font-normal text-muted"> {t("(estimated)")}</span>}
+              </p>
+            ) : (
+              <p className="font-medium">
+                {w.state === "none" ? t("Not needed") : w.state === "waiting" ? t("Not started") : t("Not known")}
+              </p>
+            )}
+            {!["can_return", "unknown_period", "ask_seller"].includes(answerFor(order, account).situation) && (
+              <>
+                <p className="mt-1 text-sm text-muted">{w.explanation}</p>
+                {w.estimated && w.basis === "retailer" && !order.retailer.own && (
+                  <PolicySource retailer={order.retailer} account={account} />
+                )}
+              </>
+            )}
+          </section>
+          <section>
+            <h2 className="mb-3 flex min-h-9 items-center text-lg">{t("Details")}</h2>
+            <Facts
+              items={[
+                [t("Order no."), order.orderNumber ?? t("Not saved")],
+                [t("Ordered"), order.orderedOnKnown ? day(order.orderedOn) : t("Date not given")],
+                ...(order.deliveredOn
+                  ? [
+                      [
+                        t("Delivered"),
+                        carrier
+                          ? t("{date}, according to {carrier}", {
+                              date: day(order.deliveredOn),
+                              carrier: t.known(carrierName(carrier)),
+                            })
+                          : day(order.deliveredOn),
+                      ] as [string, string],
+                    ]
+                  : []),
+              ]}
+            />
+            {order.retailer.website && !order.isSample && (
+              <p className="mt-3 text-sm">
+                <a
+                  href={`https://${order.retailer.website}`}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className={`inline-flex items-center gap-1.5 ${link}`}
+                >
+                  {order.retailer.website}
+                  <ExternalLink aria-hidden className="size-3.5" />
+                </a>
+              </p>
+            )}
           </section>
           {order.notes && (
             <section>
