@@ -4,8 +4,7 @@ import { LoginForm } from "@/features/auth/forms";
 
 export const generateMetadata = titled("Log in");
 const NOTICES: Record<string, PlainMessage> = {
-  "link-expired": "This link has expired or was already used. Log in, or request a new one.",
-  "account-deleted": "Your account and all its data were deleted.",
+  "account-deleted": "Your account is deleted, with all your records and files.",
 };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {

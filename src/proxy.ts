@@ -8,7 +8,10 @@ import {
   preferredLanguage,
   readPublicPath,
 } from "@/i18n/config";
+import { contentPolicy, NONCE_HEADER } from "@/lib/content-policy";
 import { env } from "@/lib/env";
+import { sessionCookie } from "@/lib/supabase/cookies";
+import { safeNextPath } from "@/lib/utils";
 
 const PUBLIC_PATHS = [
   "/",
@@ -46,14 +49,32 @@ function moveToLanguage(
   return response;
 }
 
-/** Refreshes the session and sends visitors to the right side of the login wall. Data access is still checked by RLS. */
+/** Every answer gets its own script policy. Next.js reads the nonce from the request and puts it on its scripts. */
 export async function proxy(request: NextRequest) {
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const policy = contentPolicy({
+    files: env.NEXT_PUBLIC_SUPABASE_URL,
+    nonce,
+    development: process.env.NODE_ENV === "development",
+  });
+  request.headers.set(NONCE_HEADER, nonce);
+  request.headers.set("Content-Security-Policy", policy);
+  const response = await route(request);
+  response.headers.set("Content-Security-Policy", policy);
+  return response;
+}
+
+/** Refreshes the session and sends visitors to the right side of the login wall. Data access is still checked by RLS. */
+async function route(request: NextRequest) {
   // Nobody outside decides this header, only the address below.
   request.headers.delete(LANGUAGE_HEADER);
   const page = readPublicPath(request.nextUrl.pathname);
   const saved = request.cookies.get(LANGUAGE_COOKIE)?.value;
+  // The browser waits for the result of a Server Action and cannot follow a redirect from here. Actions check the session
+  // themselves and say when it has ended.
+  const isAction = request.method === "POST" && request.headers.has("next-action");
   if (page) {
-    const moved = moveToLanguage(request, page, saved);
+    const moved = isAction ? null : moveToLanguage(request, page, saved);
     if (moved) return moved;
     request.headers.set(LANGUAGE_HEADER, page.language);
   }
@@ -72,13 +93,14 @@ export async function proxy(request: NextRequest) {
       setAll(toSet, headers) {
         for (const { name, value } of toSet) request.cookies.set(name, value);
         response = forward();
-        for (const { name, value, options } of toSet) response.cookies.set(name, value, options);
+        for (const { name, value, options } of toSet) response.cookies.set(name, value, sessionCookie(options));
         for (const [key, value] of Object.entries(headers ?? {})) response.headers.set(key, value);
       },
     },
   });
 
   const { data } = await supabase.auth.getClaims();
+  if (isAction) return response;
   const signedIn = Boolean(data?.claims.sub);
   const { pathname, search } = request.nextUrl;
 
@@ -92,12 +114,13 @@ export async function proxy(request: NextRequest) {
     if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
     return redirectTo(`/login?next=${encodeURIComponent(pathname + search)}`);
   }
-  if (signedIn && SIGNED_OUT_ONLY.includes(pathname)) return redirectTo("/overview");
+  if (signedIn && SIGNED_OUT_ONLY.includes(pathname))
+    return redirectTo(safeNextPath(request.nextUrl.searchParams.get("next")));
   return response;
 }
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|share/|manifest\\.webmanifest|sw\\.js|offline\\.|.*\\.(?:svg|png|jpg|webp|woff2)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|share/|manifest\\.webmanifest|sw\\.js|offline\\.|.*\\.(?:svg|png|jpg|webp|woff2|mjs|wasm)$).*)",
   ],
 };

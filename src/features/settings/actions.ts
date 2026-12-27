@@ -100,28 +100,36 @@ export async function dismissNotice(key: string): Promise<ActionResult> {
   return done(undefined);
 }
 
-/** Removes stored files first, then the account. Every row goes with it. */
+const FILES_PER_ROUND = 100;
+const MAX_ROUNDS = 50;
+
+/** Every file in the person's folder, also those without a document. False when something is left. */
+async function removeFiles(db: Awaited<ReturnType<typeof requireUser>>["db"]) {
+  for (let round = 0; round < MAX_ROUNDS; round++) {
+    const { data: paths, error } = await db.rpc("my_file_paths", { p_limit: FILES_PER_ROUND });
+    if (error) return false;
+    if (paths.length === 0) return true;
+    const { data: removed, error: storageError } = await db.storage.from("documents").remove(paths);
+    // Without progress the next round would find the same files again.
+    if (storageError || removed.length === 0) return false;
+  }
+  return false;
+}
+
+/**
+ * Files first, then the account, and every row goes with it. The database refuses the second step while a file is left,
+ * so a failure at any point leaves an account that can try again.
+ */
 export async function deleteAccount(confirmation: string): Promise<ActionResult> {
   const { db } = await requireUser();
   const word = (await getT())("DELETE");
   if (confirmation.trim() !== word) return fail("Type {word} to confirm", { values: { word } });
-  for (;;) {
-    const { data: files, error } = await db.from("documents").select("id, storage_path").limit(100);
-    if (error) return databaseError(error, "Your account could not be deleted. Try again.");
-    if (files.length === 0) break;
-    const { error: storageError } = await db.storage.from("documents").remove(files.map((f) => f.storage_path));
-    if (storageError) return fail("Your files could not be removed, so the account was kept. Try again.");
-    const { error: rowError } = await db
-      .from("documents")
-      .delete()
-      .in(
-        "id",
-        files.map((f) => f.id),
-      );
-    if (rowError) return databaseError(rowError, "Your account could not be deleted. Try again.");
-  }
+  if (!(await removeFiles(db)))
+    return fail("Not all of your files could be removed, so your account is still there. Try again.");
   const { error } = await db.rpc("delete_my_account");
-  if (error) return databaseError(error, "Your account could not be deleted. Try again.");
+  if (error) return databaseError(error, "Your account could not be deleted. Your files are already gone. Try again.");
+  // An upload that was still running could have stored a file in between. The session is good enough to remove it.
+  await removeFiles(db);
   await db.auth.signOut({ scope: "local" });
   redirect("/login?notice=account-deleted");
 }

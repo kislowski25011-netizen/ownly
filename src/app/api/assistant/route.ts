@@ -5,6 +5,8 @@ import { createLookups } from "@/features/assistant/lookups";
 import type { RecordLink, StreamEvent } from "@/features/assistant/records";
 import { assistantInstructions, createAssistantTools } from "@/features/assistant/tools";
 import { getAiProvider } from "@/lib/ai";
+import { takeAiCall } from "@/lib/ai/limits";
+import type { Usage } from "@/lib/ai/types";
 import { isSameOrigin } from "@/lib/same-origin";
 import { uuid } from "@/lib/validation";
 
@@ -27,6 +29,14 @@ async function openConversation(account: Account, id: string | null | undefined,
   return data.id;
 }
 
+const saveUsage = (account: Account, model: string, usage: Usage) =>
+  account.db.from("ai_usage").insert({
+    feature: "assistant",
+    model,
+    input_tokens: usage.inputTokens,
+    output_tokens: usage.outputTokens,
+  });
+
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return Response.json({ error: "Request not allowed." }, { status: 403 });
 
@@ -38,7 +48,10 @@ export async function POST(request: Request) {
     return Response.json({ error: "You have asked a lot in the last hour. Try again later." }, { status: 429 });
 
   const { message } = parsed.data;
-  const provider = account.aiConsent ? getAiProvider() : null;
+  const configured = account.aiConsent ? getAiProvider() : null;
+  // Counted before the call, so a call that fails half way is not free. Without AI the built-in answers go on.
+  const limit = configured ? await takeAiCall(account.db) : "ok";
+  const provider = limit === "ok" ? configured : null;
   const engine = provider ? "model" : "builtin";
   const encoder = new TextEncoder();
 
@@ -71,22 +84,25 @@ export async function POST(request: Request) {
             .reverse()
             .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
           while (history[0]?.role === "assistant") history.shift();
-          const result = await provider.runAssistant({
-            system: assistantInstructions(account),
-            messages: [...history, { role: "user", content: message }],
-            tools,
-            signal: request.signal,
-            onEvent: (event) => {
-              if (event.type === "text") text += event.delta;
-              send(event);
-            },
-          });
-          await account.db.from("ai_usage").insert({
-            feature: "assistant",
-            model: provider.model,
-            input_tokens: result.usage.inputTokens,
-            output_tokens: result.usage.outputTokens,
-          });
+          let usage: Usage | null = null;
+          const result = await provider
+            .runAssistant({
+              system: assistantInstructions(account),
+              messages: [...history, { role: "user", content: message }],
+              tools,
+              signal: request.signal,
+              onUsage: (sum) => {
+                usage = sum;
+              },
+              onEvent: (event) => {
+                if (event.type === "text") text += event.delta;
+                send(event);
+              },
+            })
+            .finally(async () => {
+              // Also when the person pressed stop: the rounds until then were paid for.
+              if (usage) await saveUsage(account, provider.model, usage);
+            });
           if (result.stop !== "complete" || !text.trim()) {
             const note =
               result.stop === "declined"
@@ -99,7 +115,13 @@ export async function POST(request: Request) {
           records = shown;
         } else {
           const answer = await answerBuiltin(message, lookups, account);
-          text = answer.text;
+          const note =
+            limit === "person"
+              ? account.t("You have used your AI answers for today, so this one was made without AI. More tomorrow.")
+              : limit === "service"
+                ? account.t("AI has reached its limit for today, so this answer was made without it. More tomorrow.")
+                : null;
+          text = note ? `${answer.text}\n\n${note}` : answer.text;
           records = answer.records.slice(0, 8);
           send({ type: "text", delta: text });
         }

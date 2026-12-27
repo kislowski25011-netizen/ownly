@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/dialog";
 import { FormError, Textarea } from "@/components/ui/field";
+import { askToLogIn } from "@/lib/signed-out";
 import { deleteConversation } from "../actions";
 import type { ChatMessage, RecordLink, StreamEvent } from "../records";
 
@@ -17,7 +18,7 @@ const SUGGESTIONS: PlainMessage[] = [
   "What can I still return?",
   "Which refunds are still open?",
   "How much did I spend this month?",
-  "Find my invoice for headphones",
+  "Until when do I have a warranty?",
 ];
 
 /** Plain text with "- " lists. Nothing from an answer is rendered as HTML or as a link. */
@@ -69,12 +70,39 @@ const Records = ({ records }: { records: RecordLink[] }) =>
     </ul>
   ) : null;
 
-export function Chat({
+type Props = { conversationId: string | null; initial: ChatMessage[]; fresh: string };
+
+/**
+ * A new question gets its own address as soon as it is answered, so going back from an order shows the answer again.
+ * The chat on the screen has to survive that change of address, while any other conversation starts a new one.
+ */
+export function Chat({ conversationId, initial, fresh }: Props) {
+  const wanted = conversationId ?? `new-${fresh}`;
+  const [shown, setShown] = useState({ key: wanted, address: wanted, own: null as string | null });
+  if (shown.address !== wanted)
+    setShown({
+      key: conversationId !== null && conversationId === shown.own ? shown.key : wanted,
+      address: wanted,
+      own: null,
+    });
+  return (
+    <Conversation
+      key={shown.key}
+      conversationId={conversationId}
+      initial={initial}
+      onStarted={(id) => setShown((now) => ({ ...now, own: id }))}
+    />
+  );
+}
+
+function Conversation({
   conversationId: initialId,
   initial,
+  onStarted,
 }: {
   conversationId: string | null;
   initial: ChatMessage[];
+  onStarted: (id: string) => void;
 }) {
   const t = useT();
   const router = useRouter();
@@ -99,10 +127,8 @@ export function Chat({
     setBusy(true);
     setActivity(t("Looking it up"));
     const answerId = crypto.randomUUID();
-    setMessages((m) => [
-      ...m,
-      { id: crypto.randomUUID(), role: "user", content: message, records: [], engine: "builtin" },
-    ]);
+    const questionId = crypto.randomUUID();
+    setMessages((m) => [...m, { id: questionId, role: "user", content: message, records: [], engine: "builtin" }]);
     const patch = (change: (m: ChatMessage) => ChatMessage) =>
       setMessages((all) => {
         const existing = all.find((m) => m.id === answerId) ?? {
@@ -115,6 +141,7 @@ export function Chat({
         const next = change(existing);
         return all.some((m) => m.id === answerId) ? all.map((m) => (m.id === answerId ? next : m)) : [...all, next];
       });
+    const takeBack = () => setMessages((all) => all.filter((m) => m.id !== questionId));
     const controller = new AbortController();
     abort.current = controller;
     try {
@@ -124,6 +151,11 @@ export function Chat({
         body: JSON.stringify({ message, conversationId }),
         signal: controller.signal,
       });
+      if (response.status === 401) {
+        askToLogIn(() => void ask(message));
+        takeBack();
+        throw new Error(t("You are logged out. What you typed stays here."));
+      }
       if (!response.ok || !response.body)
         throw new Error(
           t.known((await response.json().catch(() => null))?.error ?? "The answer could not be loaded. Try again."),
@@ -147,6 +179,10 @@ export function Chat({
             finished = true;
             patch((m) => ({ ...m, records: event.records, engine: event.engine }));
             setConversationId(event.conversationId);
+            onStarted(event.conversationId);
+            // Loads the page for this address, so Back finds the whole conversation and "Earlier" lists it.
+            router.replace(`/assistant?c=${event.conversationId}`, { scroll: false });
+            router.refresh();
           } else {
             finished = true;
             setError(t.known(event.message));
@@ -161,7 +197,8 @@ export function Chat({
             ? cause.message
             : t("No connection to the server. Try again."),
         );
-        setText(message);
+        // The next question may already be typed. It must not be overwritten.
+        setText((now) => now || message);
       }
     } finally {
       setBusy(false);

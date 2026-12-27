@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Checkbox, Field, FormError, Input, Select } from "@/components/ui/field";
 import { useAction } from "@/components/ui/use-action";
+import { signOutEverywhere } from "@/features/auth/actions";
 import { CURRENCIES } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { setEmailReminders } from "@/features/reminders/actions";
@@ -243,6 +244,17 @@ export const ExportButton = () => {
     </Button>
   );
 };
+
+export function SignOutEverywhere() {
+  const t = useT();
+  return (
+    <form action={signOutEverywhere}>
+      <Button type="submit" variant="secondary">
+        {t("Log out on all devices")}
+      </Button>
+    </form>
+  );
+}
 
 export function DeleteAccount() {
   const t = useT();

@@ -477,6 +477,9 @@ isOneToOne: false
 "join_waitlist":
 { Args: { "p_email": string,"p_locale"?: string }; Returns: undefined
                            },
+"my_file_paths":
+{ Args: { "p_limit"?: number }; Returns: string[]
+                           },
 "record_refund":
 { Args: { "p_on": string,"p_received_minor": number,"p_rest_open": boolean,"p_return_id": string }; Returns: undefined
                            },
@@ -501,6 +504,9 @@ isOneToOne: false
 { Args: { "p_category"?: string,"p_from"?: string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_retailer"?: string,"p_sort"?: string,"p_status"?: string,"p_to"?: string }; Returns: {
               "id": string,"total_count": number
             }[]
+                           },
+"take_ai_call":
+{ Args: { "p_per_person": number,"p_total": number }; Returns: string
                            },
 "set_month_budgets":
 { Args: { "p_currency": string,"p_months": Json }; Returns: undefined

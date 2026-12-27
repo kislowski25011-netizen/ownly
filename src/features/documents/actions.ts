@@ -6,6 +6,7 @@ import { z } from "zod";
 import { getAccount } from "@/features/account/context";
 import { databaseError, done, fail, invalid, type ActionResult } from "@/lib/action-result";
 import { getAiProvider } from "@/lib/ai";
+import { takeAiCall } from "@/lib/ai/limits";
 import { requireUser } from "@/lib/supabase/server";
 import { uuid } from "@/lib/validation";
 import { EXTRACTION_INSTRUCTIONS, extractionSchema, normalizeExtraction } from "./extraction";
@@ -103,6 +104,8 @@ export async function readDocument(id: string): Promise<ActionResult> {
   if (!allowed) return fail("You have read a lot of documents in the last hour. Try again later.");
   const { data: blob } = await account.db.storage.from("documents").download(doc.storage_path);
   if (!blob) return fail("The file could not be opened. Try again.");
+  if ((await takeAiCall(account.db)) !== "ok")
+    return fail("Today's limit for AI is reached. Enter the details yourself, or try again tomorrow.");
 
   try {
     const { data, usage } = await provider.extract({

@@ -1,22 +1,8 @@
 import type { NextConfig } from "next";
+import { contentPolicy } from "./src/lib/content-policy";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-
-// Baseline policy. Next.js needs inline scripts for hydration data, so script-src keeps
-// 'unsafe-inline' until nonces are added (tracked in TODO.md).
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' blob: data: ${supabaseUrl}`,
-  "font-src 'self'",
-  `connect-src 'self' ${supabaseUrl}${process.env.NODE_ENV === "development" ? " ws:" : ""}`,
-  `frame-src 'self' ${supabaseUrl}`,
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join("; ");
+// Pages get their policy with a nonce from src/proxy.ts. These addresses never pass through it.
+const WITHOUT_PROXY = ["/share/:path*", "/sw.js", "/offline.:language.html", "/_next/image"];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -29,13 +15,21 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
-          { key: "Content-Security-Policy", value: contentSecurityPolicy },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
         ],
       },
+      ...WITHOUT_PROXY.map((source) => ({
+        source,
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: contentPolicy({ files: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "" }),
+          },
+        ],
+      })),
     ];
   },
 };

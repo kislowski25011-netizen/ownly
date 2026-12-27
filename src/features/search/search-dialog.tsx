@@ -2,21 +2,48 @@
 
 import { useT } from "@/i18n/client";
 import type { PlainMessage } from "@/i18n/translate";
-import { CornerDownLeft, FileText, PackageOpen, Search } from "lucide-react";
+import { CornerDownLeft, FileText, ListFilter, PackageOpen, Plus, Search, Upload, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Dialog as Radix } from "radix-ui";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { NAV, SETTINGS } from "@/components/layout/nav-items";
+import { askToLogIn } from "@/lib/signed-out";
 import { cn } from "@/lib/utils";
+import { markWords } from "./match";
 import type { SearchHit } from "./types";
 
-const PAGES: { kind: "page"; href: string; title: PlainMessage }[] = [
-  { kind: "page", href: "/orders/new", title: "Add order" },
-  { kind: "page", href: "/documents?upload=1", title: "Upload document" },
-  ...[...NAV, SETTINGS].map((n) => ({ kind: "page" as const, href: n.href, title: n.label })),
+/** What people call a page besides its name, in both languages. */
+const OTHER_WORDS: Record<string, string> = {
+  "/orders": "einkäufe käufe purchases",
+  "/tracking": "paket pakete sendung versand parcel parcels shipping",
+  "/returns": "rückgabe retoure erstattung geld zurück refund refunds money back",
+  "/documents":
+    "garantie gewährleistung rechnung rechnungen anleitung warranty warranties guarantee invoice receipt manual",
+  "/spending": "budget geld ausgeben kategorien categories",
+  "/assistant": "frage fragen hilfe assistent question help assistant",
+  "/settings":
+    "konto abmelden löschen herunterladen export sprache dunkel erinnerung account delete download language dark theme reminder",
+};
+type PageEntry = { href: string; title: PlainMessage; icon: LucideIcon };
+const PAGES: PageEntry[] = [
+  { href: "/orders/new", title: "Add order", icon: Plus },
+  { href: "/documents?upload=1", title: "Upload document", icon: Upload },
+  ...[...NAV, SETTINGS].map((n) => ({ href: n.href, title: n.label, icon: n.icon })),
 ];
-const ICONS = { order: PackageOpen, document: FileText, page: CornerDownLeft };
-const GROUPS = { order: "Orders", document: "Documents", page: "Go to" } as const;
+const PAGE_ICONS = new Map(PAGES.map((p) => [p.href, p.icon]));
+const ICONS = { order: PackageOpen, document: FileText, list: ListFilter, page: CornerDownLeft };
+const GROUPS = { order: "Orders", document: "Documents", list: "Lists", page: "Go to" } as const;
+
+const Marked = ({ text, query }: { text: string; query: string }) =>
+  markWords(text, query).map((part, n) =>
+    part.found ? (
+      <mark key={n} className="bg-transparent font-semibold text-inherit">
+        {part.text}
+      </mark>
+    ) : (
+      part.text
+    ),
+  );
 
 /** Finds orders, documents and pages from anywhere. Opens with Cmd or Ctrl and K. */
 export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -57,6 +84,7 @@ function SearchPanel({ close }: { close: () => void }) {
   const [text, setText] = useState("");
   const [found, setFound] = useState<Found>({ query: "", hits: [] });
   const [active, setActive] = useState(0);
+  const [attempt, setAttempt] = useState(0);
   const query = text.trim();
   const searching = query.length >= 2 && found.query !== query;
 
@@ -66,6 +94,7 @@ function SearchPanel({ close }: { close: () => void }) {
     const timer = setTimeout(async () => {
       try {
         const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal: abort.signal });
+        if (response.status === 401) askToLogIn(() => setAttempt((n) => n + 1));
         if (!response.ok) throw new Error(String(response.status));
         setFound({ query, hits: (await response.json()) as SearchHit[] });
       } catch {
@@ -76,11 +105,15 @@ function SearchPanel({ close }: { close: () => void }) {
       clearTimeout(timer);
       abort.abort();
     };
-  }, [query]);
+  }, [query, attempt]);
 
-  const pages: SearchHit[] = PAGES.map((p) => ({ ...p, title: t(p.title) })).filter((p) =>
-    p.title.toLowerCase().includes(query.toLowerCase()),
-  );
+  const wanted = query.toLowerCase();
+  const pages: SearchHit[] = PAGES.flatMap((p) => {
+    const title = t(p.title);
+    const other = (OTHER_WORDS[p.href] ?? "").split(" ");
+    const fits = title.toLowerCase().includes(wanted) || (wanted.length > 2 && other.some((w) => w.startsWith(wanted)));
+    return fits ? [{ kind: "page" as const, href: p.href, title }] : [];
+  });
   // Earlier results stay while the next ones load, so the list does not flicker.
   const hits = [...(query.length < 2 ? [] : found.hits), ...pages];
   const current = Math.min(active, hits.length - 1);
@@ -146,7 +179,7 @@ function SearchPanel({ close }: { close: () => void }) {
         className="max-h-[60dvh] overflow-y-auto p-2"
       >
         {hits.map((hit, n) => {
-          const Icon = ICONS[hit.kind];
+          const Icon = (hit.kind === "page" && PAGE_ICONS.get(hit.href)) || ICONS[hit.kind];
           return (
             <li key={`${hit.kind}${hit.href}`} role="presentation">
               {hits[n - 1]?.kind !== hit.kind && (
@@ -167,10 +200,22 @@ function SearchPanel({ close }: { close: () => void }) {
                 )}
               >
                 <Icon aria-hidden className="size-4 shrink-0 text-muted" />
-                <span className="min-w-0">
-                  <span className="block truncate">{hit.title}</span>
-                  {hit.detail && <span className="block truncate text-sm text-muted">{hit.detail}</span>}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">
+                    <Marked text={hit.title} query={query} />
+                  </span>
+                  {hit.detail && (
+                    <span className="block truncate text-sm text-muted">
+                      <Marked text={hit.detail} query={query} />
+                    </span>
+                  )}
+                  {hit.why && (
+                    <span className="block truncate text-sm text-muted">
+                      <Marked text={hit.why} query={query} />
+                    </span>
+                  )}
                 </span>
+                {n === current && <CornerDownLeft aria-hidden className="size-4 shrink-0 text-muted" />}
               </div>
             </li>
           );

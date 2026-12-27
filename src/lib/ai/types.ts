@@ -25,6 +25,8 @@ export interface AiProvider {
     tools: AiTool[];
     onEvent: (event: AssistantEvent) => void;
     signal: AbortSignal;
+    /** Called after every round with the sum so far, so an answer that breaks off is counted as well. */
+    onUsage?: (usage: Usage) => void;
   }): Promise<{ stop: StopKind; usage: Usage }>;
   extract<S extends z.ZodType>(input: {
     instructions: string;

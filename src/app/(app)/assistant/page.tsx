@@ -39,7 +39,7 @@ export default async function AssistantPage({ searchParams }: PageProps<"/assist
         }
       />
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_15rem]">
-        <Chat key={id ?? `new-${String(fresh)}`} conversationId={id} initial={messages} />
+        <Chat conversationId={id} initial={messages} fresh={String(fresh)} />
         {conversations.length > 0 && (
           <nav aria-label={t("Earlier questions")} className="max-lg:border-t max-lg:pt-6">
             <h2 className="mb-2 text-sm text-muted">{t("Earlier")}</h2>
