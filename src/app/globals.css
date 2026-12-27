@@ -396,6 +396,10 @@
   .turn[data-state="wait"] .still {
     animation: fade 200ms ease-out 2.6s both;
   }
+  .stage[data-ready] .turn[data-state="wait"] .still {
+    animation: none;
+    opacity: 0;
+  }
 }
 .turn[data-state="play"] .strip {
   opacity: 1;

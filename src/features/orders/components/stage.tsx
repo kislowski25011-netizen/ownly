@@ -81,6 +81,8 @@ export function Stage({
   useEffect(() => {
     if (state !== "wait" || !box.current) return;
     let left = false;
+    // From here on the script shows the model, however late someone scrolls to it.
+    box.current.dataset.ready = "";
     const strips = [...box.current.querySelectorAll<HTMLImageElement>("[data-strip]")];
     const seen = new IntersectionObserver(
       async ([entry]) => {

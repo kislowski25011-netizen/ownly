@@ -44,7 +44,7 @@ Forwarding emails, mailbox connection, households, price watching, payments, pag
 
 ## Checks
 
-393 unit tests, 134 database tests, 100 browser tests (one of them, the assistant page, failed once on a page title read too early and passed four times after that), types, lint, the search for unused code and the production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
+393 unit tests, 134 database tests, 101 browser tests (one of them, the assistant page, failed once on a page title read too early and passed four times after that), types, lint, the search for unused code and the production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
 
 Six independent reviews (product, design, texts, rules and law, code and security, data) led to this version, and a seventh checked the result. All its eleven findings are fixed.
 

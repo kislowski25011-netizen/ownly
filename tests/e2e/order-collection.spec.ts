@@ -84,6 +84,18 @@ test.describe("the collection of orders", () => {
     await expect(link).toBeVisible();
   });
 
+  test("a model further down turns even when someone scrolls there late", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 600 });
+    await page.goto("/orders");
+    const model = tile(page, "Hand blender").locator(".turn");
+    await page.waitForTimeout(3000);
+    await expect(model.locator(".still")).toHaveCSS("opacity", "0");
+    await model.scrollIntoViewIfNeeded();
+    await expect(model).toHaveAttribute("data-state", "play");
+    await expect(model).toHaveAttribute("data-state", "done", { timeout: 5000 });
+    await expect(model.locator(".still")).toHaveCSS("opacity", "1");
+  });
+
   test("stands still when less motion is wanted", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const turns: string[] = [];
