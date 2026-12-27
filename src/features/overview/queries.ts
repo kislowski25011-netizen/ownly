@@ -9,8 +9,8 @@ import { loadBudgets, loadSpendingOrders } from "@/features/spending/queries";
 import { addDays, monthOf, monthRange, shiftMonth, todayIn } from "@/lib/dates";
 import { formatDay } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
-import { waitingWithoutParcel, orderRows } from "./horizon";
-import { buildScene, PERIODS } from "./scene";
+import { waitingElsewhere, orderRows } from "./horizon";
+import { buildGlance, PERIODS } from "./glance";
 
 /** Everything the start page shows, loaded in parallel. */
 export async function loadOverview(account: Account) {
@@ -23,11 +23,7 @@ export async function loadOverview(account: Account) {
     listCategories(account),
     account.db.from("documents").select("id, title").eq("extraction_status", "extracted").limit(20),
     account.db.from("dismissed_notices").select("notice_key"),
-    account.db
-      .from("documents")
-      .select("id, title, kind, created_at")
-      .order("created_at", { ascending: false })
-      .limit(8),
+    account.db.from("documents").select("id, title, created_at").order("created_at", { ascending: false }).limit(1),
   ]);
   // A custom budget period can start before the months shown here.
   const from = [
@@ -49,6 +45,7 @@ export async function loadOverview(account: Account) {
   const byCategory = spendByCategory(spending, range, account.currency);
 
   const documents = review.data ?? [];
+  const latest = added.data?.[0];
   const notices = buildNotices({
     today: account.today,
     orders,
@@ -65,27 +62,20 @@ export async function loadOverview(account: Account) {
   return {
     orders,
     answer,
-    rows: rows.filter((r) => r.end !== null),
-    also: waitingWithoutParcel(answer, rows),
-    carrierDates: orders.some((o) => o.shipments.some((s) => s.statusSource === "carrier" && s.estimatedOn)),
-    scene: buildScene({
+    rows,
+    also: waitingElsewhere(answer, rows),
+    glance: buildGlance({
       orders,
       spending,
-      documents: (added.data ?? []).map((d) => ({
-        id: d.id,
-        title: d.title,
-        kind: d.kind,
-        createdOn: todayIn(account.timezone, new Date(d.created_at)),
-      })),
-      toReview: documents.length,
-      answer,
+      document: latest
+        ? { id: latest.id, title: latest.title, createdOn: todayIn(account.timezone, new Date(latest.created_at)) }
+        : null,
       today: account.today,
       locale: account.locale,
       currency: account.currency,
       dayOf: (moment) => todayIn(account.timezone, new Date(moment)),
       t: account.t,
     }),
-    toReview: documents.map((d) => d.id),
     budget,
     insights: buildInsights({
       t: account.t,
@@ -106,6 +96,5 @@ export async function loadOverview(account: Account) {
         .filter((o) => o.orderedOn >= addDays(account.today, -180) && o.returns.length === 0)
         .flatMap((o) => o.items.map((i) => i.name)),
     }),
-    hasSamples: orders.some((o) => o.isSample),
   };
 }

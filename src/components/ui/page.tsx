@@ -28,7 +28,6 @@ export function PageHeader({
 
 /** Rows stand on the page itself. Hover reaches a little over the edges, so the text stays in line with the headings. */
 export const rowStyle = "-mx-3 rounded-md px-3 transition-colors hover:bg-sunken focus-visible:-outline-offset-2";
-export const linkStyle = "underline decoration-line underline-offset-4 hover:text-ink hover:decoration-current";
 
 export function Section({
   title,

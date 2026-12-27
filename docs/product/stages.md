@@ -29,7 +29,7 @@ Since 27 December 2026 the owner releases the work stage by stage. This file say
 
 Stage 1 changed colours, type, depth, motion, the frame of the app, all shared controls, empty and loading states, the landing page, the login and the first steps. It solved three findings below: the sample note (now on top of every page), the light start, and the weak menu and empty wide screens. The areas themselves keep their content and order until their own stage.
 
-Stage 2 made the overview one screen that does not scroll on a computer: every purchase is a parcel in 3D, five views to choose from (up next, deliveries, returns and money, spending, documents), time that can be pulled ahead, a period to choose, a list beside it that says the same in words. It solved the findings below that name stage 2: every expected day now says where it comes from.
+Stage 2 made the overview one screen that does not scroll on a computer: a picture of the front door, one sentence that says what is due, and a sheet with what ends when, deliveries, money to come back, spending, the last change and documents. A first attempt with 3D parcels was withdrawn because the owner found it too interactive.
 
 Functions exist in most areas already. A stage counts as done only when the owner has seen it.
 

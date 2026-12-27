@@ -7,15 +7,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 ### Stage 2, the overview, 27 December 2026
 
 **Added**
-- Every purchase as a parcel in 3D that flies to its new place when another view is chosen, opens when it is pressed, and can be reached with the keyboard through the list
-- Five views: up next, deliveries, returns and money, spending, documents. The address keeps the choice
-- Time that can be pulled ahead: which return windows end until then, which parcels and which money should have come
-- Spending for 1, 3, 6 or 12 months with every purchase behind the sum, latest changes, recently added documents
-- For every expected day where it comes from: worked out, entered or from the carrier
-- An example parcel for accounts without a purchase
+- Our own picture of a front door behind the overview, by day and in the evening. The light changes once when the page opens
+- Figures for deliveries on the way, money to come back and spending for 1, 3, 6 or 12 months, with bars that carry their amounts
+- The last change, missing invoices and the document added last
+- For money that is late: that its day is estimated, and from what
 
 **Changed**
 - The overview fills the window on a computer and no longer scrolls
+
+**Removed**
+- The first attempt with purchases as 3D parcels, five views and time that could be pulled ahead. It was online for a few hours
 
 ### Stage 1, second round: the landing page as a film, 27 December 2026
 

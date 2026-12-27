@@ -38,3 +38,11 @@ go(B + "hip/000.png", O + "tall.webp", (1080, 1920), 88)
 go(B + "hi/001.png", O + "evening.webp", (2400, 1200), 78)
 go(B + "hi/003.png", O + "evening-tall.webp", (1080, 1500), 78)
 go(B + "hi/002.png", O + "label.webp", (2400, 1200), 78)
+
+# The front door of the overview, by day and in the evening.
+if os.path.exists(B + "overview"):
+    V = os.path.join(O, "../../overview/")
+    os.makedirs(V, exist_ok=True)
+    for light in ("day", "evening"):
+        go(f"{B}overview/{light}/000.png", f"{V}{light}.webp", (2400, 1760), 88)
+        go(f"{B}overview/{light}/001.png", f"{V}{light}-tall.webp", (1080, 1800), 84)

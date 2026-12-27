@@ -158,6 +158,12 @@
   --animate-wait: fade 160ms ease-out 200ms both;
   --animate-pulse: pulse 1.6s ease-in-out infinite;
 
+  --animate-grow: grow 500ms var(--ease) both;
+  @keyframes grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
   @keyframes rise {
     from {
       opacity: 0;
@@ -358,119 +364,94 @@
   }
 }
 
-/* What stands on the floor of the overview. The scene moves these signs, the same words are in the list beside it. */
-.stage-sign {
-  position: absolute;
-  top: 0;
-  left: 0;
-  transition: opacity 220ms ease-out var(--wait, 0s);
-  will-change: transform;
-}
-.stage-sign > span {
-  display: block;
-  width: max-content;
-  max-width: 11rem;
-  transform: translateX(-50%);
-  font-size: var(--text-xs);
-  line-height: 1.125rem;
-  text-align: center;
-  color: var(--muted);
-}
-.stage-sign[data-kind="date"] > span {
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--lift);
-  padding: 0.125rem 0.5rem;
-  font-weight: 500;
-  color: var(--ink);
-}
-/* The same ring and dot as in the legend: worked out, or given. */
-.stage-sign[data-known] > span::before {
-  content: "";
-  display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-right: 0.3125rem;
-  border: 2px solid currentColor;
-  border-radius: 999px;
-}
-.stage-sign[data-known="given"] > span::before {
-  background: currentColor;
-}
-.stage-sign[data-tone="accent"] > span {
-  color: var(--accent);
-}
-.stage-sign[data-tone="transit"] > span {
-  color: var(--transit);
-}
-.stage-sign[data-tone="warning"] > span {
-  color: var(--warning);
-}
-.stage-sign[data-tone="danger"] > span {
-  color: var(--danger);
-}
-.stage-sign[data-state="neutral1"] > span {
-  color: var(--muted);
-}
-.stage-sign[data-kind="group"] strong {
-  display: block;
-  font-size: var(--text-lg);
-  line-height: 1.5rem;
+/* The large figures of the overview. */
+@utility figure {
+  font-size: 2rem;
+  line-height: 2.5rem;
   font-weight: 600;
-  color: var(--ink);
-}
-.stage-sign[data-kind="value"] > span {
-  transform: translate(-50%, -100%);
-  padding-bottom: 0.25rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-.stage-sign[data-kind="more"] > span {
-  transform: translate(-50%, -100%);
-  border-radius: var(--radius-sm);
-  background: var(--ink);
-  padding: 0.1875rem 0.5rem;
-  color: var(--canvas);
-}
-.stage-sign[data-now] > span {
-  font-weight: 600;
-  color: var(--ink);
+  letter-spacing: -0.032em;
+  overflow-wrap: break-word;
 }
 
-/* Time that can be pulled ahead. */
-.time-range {
-  appearance: none;
-  height: 1.5rem;
-  background: transparent;
-  cursor: grab;
+/*
+ * The front door behind the overview. The picture for the chosen look lies on top of the other one and fades in over
+ * it: the sun comes up, or the lamp goes on. Without scripting it is simply there.
+ */
+.door {
+  --day-first: 1;
+  --evening-first: 0;
 }
-.time-range::-webkit-slider-runnable-track {
-  height: 0.25rem;
-  border-radius: 999px;
-  background: linear-gradient(to right, var(--ink) var(--share), var(--track) var(--share));
+:root[data-theme="dark"] .door {
+  --day-first: 0;
+  --evening-first: 1;
 }
-.time-range::-moz-range-track {
-  height: 0.25rem;
-  border-radius: 999px;
-  background: linear-gradient(to right, var(--ink) var(--share), var(--track) var(--share));
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .door {
+    --day-first: 0;
+    --evening-first: 1;
+  }
 }
-.time-range::-webkit-slider-thumb {
-  appearance: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-top: -0.5rem;
-  border: 0;
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--raise);
+/* Words on the wall are darker, or lighter, than on paper: the shadows of the tree run under them. */
+.door-words {
+  --muted: light-dark(#36435b, #dbe1ec);
 }
-.time-range::-moz-range-thumb {
-  width: 1.25rem;
-  height: 1.25rem;
-  border: 0;
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--raise);
+.door img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 30%;
+}
+.door [data-light="day"] {
+  z-index: var(--day-first);
+}
+.door [data-light="evening"] {
+  z-index: var(--evening-first);
+}
+/* The lamp is bright, so the part of the wall with the words lies in the shade in the evening. */
+.door::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: var(--evening-first);
+  background: linear-gradient(
+    var(--shade-way),
+    var(--wall-shade) 0 var(--shade-end),
+    transparent calc(var(--shade-end) + 11%)
+  );
+  --wall-shade: rgb(9 16 32 / 0.62);
+  --shade-way: to bottom;
+  --shade-end: 56%;
+}
+@media (width >= 40rem) {
+  .door::after {
+    --shade-way: to right;
+    --shade-end: 43%;
+  }
+}
+@media (scripting: enabled) {
+  .door[data-state="wait"] {
+    opacity: 0;
+  }
+}
+.door[data-state="play"] {
+  animation: arrive 2200ms var(--ease) both;
+}
+.door[data-state="play"] [data-first] {
+  animation: light 1500ms ease-in-out both;
+}
+/* Starts more than half way, so the words can be read from the first moment. */
+@keyframes light {
+  from {
+    opacity: 0.6;
+  }
+}
+@keyframes arrive {
+  from {
+    transform: scale(1.045);
+  }
 }
 
 /* The header of the website gets its line once the page has moved under it. */

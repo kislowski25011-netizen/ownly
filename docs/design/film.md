@@ -48,6 +48,10 @@ FN=47 /tmp/film/bin/python scene.py motion "$PORT" 1080x1920 1 out/port.bin moti
 /tmp/film/bin/python scene.py still "[3]" 1080x1500 40 out/hi dusk.py
 /tmp/film/bin/python scene.py still "[2]" 2400x1200 40 out/hi closeup.py
 /tmp/film/bin/python scene.py still "[2]" 1080x1440 36 out/hit closeup_tall.py
+for S in "[0] 2400x1760" "[1] 1080x1800"; do set -- $S                 # the front door of the overview
+  /tmp/film/bin/python scene.py still "$1" $2 32 out/overview/day overview.py
+  EVENING=1 /tmp/film/bin/python scene.py still "$1" $2 40 out/overview/evening overview.py
+done
 /tmp/film/bin/python pack.py out ../../public/film/3
 ```
 

@@ -139,15 +139,12 @@ export function Horizon({
   rows,
   context,
   label,
-  carrierDates,
   more = 6,
   legend = true,
 }: {
   rows: HorizonRow[];
   context: Context;
   label: string;
-  /** True when a carrier reported one of the dates. */
-  carrierDates?: boolean;
   /** Rows after this many stay folded away. */
   more?: number;
   /** Off when another horizon on the page already explains ring and point. */
@@ -194,7 +191,7 @@ export function Horizon({
           {dated.some((r) => !r.estimated) && (
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden className="size-2.5 rounded-full bg-muted" />
-              {carrierDates ? t("date from you or the carrier") : t("date from you")}
+              {t("date from you")}
             </span>
           )}
         </p>

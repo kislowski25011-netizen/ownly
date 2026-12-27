@@ -59,6 +59,17 @@ export const AHEAD_DAYS = 28;
 export const drawHorizon = (term: Term, today: IsoDate): Drawing =>
   drawTerm(term, today, addDays(today, -PAST_DAYS), PAST_DAYS + AHEAD_DAYS);
 
+/** Days before and after today that a few lines share, so that all their dates fit and today stands in one place. */
+export type Reach = { past: number; ahead: number };
+export function reachOf(terms: Pick<Term, "end">[], today: IsoDate): Reach {
+  const days = terms.flatMap((term) => (term.end ? [daysBetween(today, term.end)] : []));
+  const ahead = Math.min(AHEAD_DAYS, Math.max(7, ...days));
+  const late = Math.min(AHEAD_DAYS, Math.max(0, ...days.map((d) => -d)));
+  return { ahead, past: Math.max(Math.round(ahead / 3), late + 1) };
+}
+export const drawBetween = (term: Term, today: IsoDate, { past, ahead }: Reach): Drawing =>
+  drawTerm(term, today, addDays(today, -past), past + ahead);
+
 /** The Mondays on the horizon. A label too close to "today" or to the edge would touch it. */
 export function horizonWeeks(today: IsoDate) {
   const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();

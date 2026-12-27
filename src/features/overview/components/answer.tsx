@@ -28,7 +28,7 @@ export function OverviewAnswerView({
         <AnswerHeading
           level="h1"
           situation={first}
-          className="max-w-3xl text-2xl tracking-[-0.022em] break-words tall:lg:text-answer short:text-xl"
+          className="text-2xl tracking-[-0.022em] break-words tall:lg:text-answer short:text-[1.625rem] short:leading-8"
         >
           {first}
           {second && (

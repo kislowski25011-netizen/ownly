@@ -163,7 +163,7 @@ export function returnRows(returns: ReturnRow[], orders: HorizonOrder[], context
 const DRAWN: readonly Notice["topic"][] = ["window", "refund", "declare", "send", "late_parcel"];
 
 /** What is waiting and cannot be seen on a line: questions about a delivery, documents, a budget. */
-export function waitingWithoutParcel(answer: Pick<OverviewAnswer, "rest">, rows: HorizonRow[]) {
+export function waitingElsewhere(answer: Pick<OverviewAnswer, "rest">, rows: HorizonRow[]) {
   const standing = new Set(rows.map((r) => r.id));
   return answer.rest
     .filter((n) => !(DRAWN.includes(n.topic) && n.orderId && standing.has(n.orderId)))

@@ -18,7 +18,7 @@ The owner releases further work stage by stage. Stage 0 (inventory) and stage 1 
 | First steps | Country and currency, then order, invoice or labelled sample data |
 | Adding an order | Four questions: shop, arrived, what, paid. Everything else is optional. Drafts stay on the device for seven days |
 | Reading invoices | PDF or pasted text, read on the device without AI and only filled in where it is certain |
-| Overview | One screen: one sentence that says what is due, every purchase as a parcel in 3D, five views, time that can be pulled ahead, spending for 1, 3, 6 or 12 months, latest changes, recent documents, budget |
+| Overview | One calm screen: a sentence that says what is due with the way to do it, in front of our own picture of a front door. Below it what ends when, deliveries on the way, money to come back, spending for 1, 3, 6 or 12 months, the last change and missing invoices |
 | Orders | "What can I do now?" on every order, search by words, filters, unknown prices and dates stay marked as unknown |
 | Something is wrong | Send back, broken, never arrived, wrong amount. Each with the next step and a message to the shop |
 | Returns | Date with reason, periods of 29 shops with link and exceptions, announced Christmas extensions, partial refunds, corrections, money without a return, six messages in German and English, calendar file |

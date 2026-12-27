@@ -121,17 +121,16 @@ The overview has no heading "Overview". It starts with what needs doing, in ink,
 - If a deadline is not known, the sentence says so. "Nothing is due" appears only when that is known.
 - Someone who hides a sentence gets the next one, not a false all-clear.
 
-## The parcels on the overview
+## The front door of the overview
 
-One parcel is one purchase, and it stays the same parcel in all five views: it flies to its new place, so nobody has to search for it. Its place always means something.
+The overview is one calm screen: our own picture of a front door, the sentence that says what is due on the empty wall, and one sheet with the facts in front of it. By day in the light look, in the evening with the lamp on in the dark one.
 
-- **Up next**: the parcel stands on its day. The line between it and today is the time that is left. A ring is a day we worked out, a dot is a known one. Pulling the time ahead shows what happens if nothing is changed.
-- **Deliveries, returns and money, documents**: stations. The figure in front of each one counts what stands on it.
-- **Spending**: the height of a parcel is its price. Small ones at the top share one parcel, so a column is always as high as its sum. Other currencies are named, never drawn.
-
-`scene.ts` works out every text and figure on the server, `stage/arrange.ts` every place (both without a browser, tested). The picture is hidden from screen readers, because the list beside it says the same. Without WebGL 2 the time line of the other pages takes its place. It draws only while something moves, and lowers its resolution when a device is too slow.
-
-Texts and figures never wait for a movement. On windows lower than 52 rem the first sentence gets smaller (`short:`), so that the parcels keep their room.
+- There is nothing to open, turn or drag. Names of figures, rows and the lines at the bottom are plain links. The only choice is the period of the spending.
+- The sheet holds three dates, three figures and one line each for the last change and the documents. More belongs on its own page.
+- The three lines share one scale (`reachOf`), so today stands in one place. A ring is an estimated day, and the words say so too.
+- The light changes once per visit: the sun comes up over the evening picture, or the lamp goes on (`.door`, CSS, 1.5 s, decoration only). The words are readable from the start and never wait for it. Reduced motion shows the finished picture.
+- Words on the wall use a darker, or lighter, muted colour (`.door-words`), because shadows run under them.
+- On windows lower than 52 rem the first sentence gets smaller (`tall:`, `short:`). If a sentence is still too long, the page grows and scrolls, nothing is covered.
 
 ## Motion
 
@@ -149,7 +148,7 @@ Texts and figures never wait for a movement. On windows lower than 52 rem the fi
 - *The film* (`film.tsx`): the camera drives to a parcel on a doorstep while the page scrolls, it opens and the cards rise. Own renderings, see [film.md](film.md).
 - *Words come into focus* (`react-bits/scroll-reveal.tsx`): one sentence, at the pace of reading.
 - *A picture opens wide* (`scroll.tsx`) and *the letters of a heading rise* (`react-bits/scroll-float.tsx`). The last button leans towards the mouse (`react-bits/magnet.tsx`).
-- GSAP moves the landing page and the parcels on the overview. Everything else in the app keeps CSS and React's own transitions. Lenis is for the landing page only: the overview does not scroll.
+- GSAP moves the landing page only. The app keeps CSS and React's own transitions. Lenis is for the landing page only: the overview does not scroll.
 - *The parcel* (`parcel.tsx`), on the login: CSS 3D without a library. It opens once, turns with the pointer or a finger, and gives out what belongs to a purchase. A button opens and closes it, so nothing depends on dragging. The hidden half of the box is really there: it can be turned all the way round.
 - *What you buy along* (`book.tsx`, `book-painter.ts`): the page holds still while a clothbound book opens and its pages turn, one double page per word. A click turns a page, dragging turns the book, four buttons lead to each word. Drawn by our own WebGL code, the shape of the paper is calculated for every moment, and the pages are printed with the page's own typeface and texts. Only while visible. Without WebGL the words stand alone, with "reduce motion", on very low windows or without scripts there is a plain list.
 - *A light follows the mouse* over the evening picture (`lamp.tsx`). Touch screens get it while scrolling.

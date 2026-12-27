@@ -1,62 +1,44 @@
 import { getT, titled } from "@/i18n/server";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Horizon, type HorizonRow } from "@/components/ui/horizon";
+import type { HorizonRow } from "@/components/ui/horizon";
 import { getAccount, type Account } from "@/features/account/context";
 import { OverviewAnswerView } from "@/features/overview/components/answer";
-import { ExampleDesk } from "@/features/overview/components/example";
-import { OverviewDesk } from "@/features/overview/components/overview-desk";
+import { Ends, Facts, Front } from "@/features/overview/components/facts";
 import { loadOverview } from "@/features/overview/queries";
-import { exampleScene, isView } from "@/features/overview/scene";
 import { LoadSamples } from "@/features/samples/buttons";
 import { addDays } from "@/lib/dates";
-import { formatDay, formatNear } from "@/lib/format";
+import { formatNear } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 
 export const generateMetadata = titled("Overview");
 
-export default async function OverviewPage({ searchParams }: PageProps<"/overview">) {
+export default async function OverviewPage() {
   const t = await getT();
   const account = await getAccount();
-  const [data, { view }] = await Promise.all([loadOverview(account), searchParams]);
+  const data = await loadOverview(account);
   if (data.orders.length === 0) return <NewHere account={account} />;
 
   const { budget } = data;
   const [insight] = data.insights;
   const money = (minor: number, currency: string) => formatMoney(minor, currency, account.locale);
-  const values = budget && {
-    spent: money(budget.spentMinor, budget.budget.currency),
-    budget: money(budget.budget.amountMinor, budget.budget.currency),
-    rest: money(Math.abs(budget.remainingMinor), budget.budget.currency),
-  };
   return (
-    <OverviewDesk
-      scene={data.scene}
-      initialView={isView(view) ? view : "next"}
-      answer={<OverviewAnswerView answer={data.answer} orders={data.orders} account={account} />}
-      plain={
-        <Horizon rows={data.rows} context={account} label={t("What ends when")} carrierDates={data.carrierDates} />
-      }
-      also={data.also}
-      budget={
-        budget && values
-          ? {
-              ratio: budget.ratio,
-              text: t("{spent} of {budget} spent", values),
-              rest: [
-                t(budget.remainingMinor >= 0 ? "{rest} left of {budget}" : "{rest} over {budget}", values),
-                budget.budget.label && !budget.budget.month && budget.budget.label,
-                !budget.budget.month &&
-                  budget.budget.label &&
-                  t("until {date}", { date: formatDay(budget.range.end, account.locale, account.today) }),
-              ]
-                .filter(Boolean)
-                .join(", "),
-            }
-          : null
-      }
-      hint={insight ? { href: insight.href ?? "/spending", text: insight.text, because: insight.because } : null}
-    />
+    <Front answer={<OverviewAnswerView answer={data.answer} orders={data.orders} account={account} />}>
+      <Facts
+        rows={data.rows}
+        glance={data.glance}
+        also={data.also}
+        extra={
+          budget
+            ? t(budget.remainingMinor >= 0 ? "{rest} left of {budget}" : "{rest} over {budget}", {
+                budget: money(budget.budget.amountMinor, budget.budget.currency),
+                rest: money(Math.abs(budget.remainingMinor), budget.budget.currency),
+              })
+            : (insight?.text ?? null)
+        }
+        account={account}
+      />
+    </Front>
   );
 }
 
@@ -79,23 +61,30 @@ function NewHere({ account }: { account: Account }) {
     spoken: t("Return by {date}, estimated", { date }),
   };
   return (
-    <ExampleDesk
-      {...exampleScene(example, account)}
-      caption={`${t("This is what it will look like")}: ${example.name}, ${example.spoken}`}
-      plain={<Horizon label={t("This is what it will look like")} context={account} rows={[example]} />}
+    <Front
+      answer={
+        <>
+          <h1 className="text-2xl tracking-[-0.022em] text-balance tall:lg:text-answer">
+            {t("Enter something you might send back.")}
+          </h1>
+          <p className="mt-3 text-muted">
+            {t("You will see until when it can go back and which money is still missing.")}
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2 sm:mt-6 max-sm:[&>*]:flex-1">
+            <Button asChild>
+              <Link href="/orders/new">{t("Add order")}</Link>
+            </Button>
+            <LoadSamples />
+          </div>
+        </>
+      }
     >
-      <h1 className="max-w-3xl text-2xl tracking-[-0.022em] text-balance lg:text-answer">
-        {t("Enter something you might send back.")}
-      </h1>
-      <p className="mt-3 max-w-[64ch] text-muted">
-        {t("You will see until when it can go back and which money is still missing.")}
-      </p>
-      <div className="mt-5 flex flex-wrap gap-2 sm:mt-6 max-sm:[&>*]:flex-1">
-        <Button asChild>
-          <Link href="/orders/new">{t("Add order")}</Link>
-        </Button>
-        <LoadSamples />
-      </div>
-    </ExampleDesk>
+      <h2 id="example" className="text-sm text-muted">
+        {t("This is what it will look like")}
+      </h2>
+      <ul aria-labelledby="example" className="mt-2 max-w-2xl">
+        <Ends row={example} reach={{ past: 3, ahead: 7 }} account={account} />
+      </ul>
+    </Front>
   );
 }
