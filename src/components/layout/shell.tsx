@@ -9,12 +9,14 @@ import { Button, buttonStyles } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Menu, MenuItem, MenuSeparator } from "@/components/ui/menu";
 import { signOut } from "@/features/auth/actions";
+import { forgetDrafts } from "@/features/orders/draft";
 import { SearchDialog } from "@/features/search/search-dialog";
 import { cn } from "@/lib/utils";
+import { KeepFocus } from "./keep-focus";
 import { Logo } from "./logo";
 import { isActive, NAV, SETTINGS, type NavItem } from "./nav-items";
 
-function SideLink({ item, active }: { item: NavItem; active: boolean }) {
+function SideLink({ item, active, children }: { item: NavItem; active: boolean; children?: ReactNode }) {
   const t = useT();
   return (
     <Link
@@ -25,8 +27,9 @@ function SideLink({ item, active }: { item: NavItem; active: boolean }) {
         active ? "font-medium text-ink" : "text-muted hover:bg-sunken hover:text-ink",
       )}
     >
-      <item.icon aria-hidden className={cn("size-[18px]", active && "text-accent")} strokeWidth={1.8} />
+      <item.icon aria-hidden className="size-[18px]" strokeWidth={1.8} />
       {t(item.label)}
+      {children}
     </Link>
   );
 }
@@ -38,20 +41,36 @@ function Tab({ item, active }: { item: NavItem; active: boolean }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[0.75rem]",
+        "flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[0.6875rem] min-[360px]:text-[0.75rem]",
         active ? "font-medium text-ink" : "text-muted",
       )}
     >
-      <item.icon aria-hidden className={cn("size-5", active && "text-accent")} strokeWidth={1.8} />
+      <item.icon aria-hidden className="size-5" strokeWidth={1.8} />
       {t(item.label)}
     </Link>
   );
 }
 
 const rowStyle =
-  "flex min-h-12 w-full items-center gap-3 rounded-md px-3 text-left hover:bg-sunken [&_svg]:size-5 [&_svg]:text-muted";
+  "flex min-h-12 w-full items-center gap-3 rounded-md px-3 py-2 text-left hover:bg-sunken [&_svg]:size-5 [&_svg]:text-muted";
 
-export function Shell({ name, email, children }: { name: string | null; email: string; children: ReactNode }) {
+/** What was typed and not saved stays on this device, but not for the next person who uses it. */
+function leave() {
+  forgetDrafts();
+  return signOut();
+}
+
+export function Shell({
+  name,
+  email,
+  returnsWaiting,
+  children,
+}: {
+  name: string | null;
+  email: string;
+  returnsWaiting?: ReactNode;
+  children: ReactNode;
+}) {
   const t = useT();
   const pathname = usePathname();
   const [more, setMore] = useState(false);
@@ -74,7 +93,7 @@ export function Shell({ name, email, children }: { name: string | null; email: s
         <Link href="/overview" className="mb-6 rounded-md px-3">
           <Logo />
         </Link>
-        <Link href="/orders/new" className={cn(buttonStyles(), "mx-1 mb-5")}>
+        <Link href="/orders/new" className={cn(buttonStyles({ variant: "secondary" }), "mx-1 mb-5")}>
           <Plus aria-hidden />
           {t("Add order")}
         </Link>
@@ -101,7 +120,9 @@ export function Shell({ name, email, children }: { name: string | null; email: s
             style={{ translate: `0 calc(${Math.max(0, activeIndex)} * 2.625rem)` }}
           />
           {NAV.map((item) => (
-            <SideLink key={item.href} item={item} active={isActive(pathname, item.href)} />
+            <SideLink key={item.href} item={item} active={isActive(pathname, item.href)}>
+              {item.href === "/returns" && returnsWaiting}
+            </SideLink>
           ))}
         </nav>
         <div className="mt-auto">
@@ -128,7 +149,7 @@ export function Shell({ name, email, children }: { name: string | null; email: s
               </Link>
             </MenuItem>
             <MenuSeparator />
-            <MenuItem onSelect={() => void signOut()}>
+            <MenuItem onSelect={() => void leave()}>
               <LogOut />
               {t("Log out")}
             </MenuItem>
@@ -138,7 +159,7 @@ export function Shell({ name, email, children }: { name: string | null; email: s
 
       <div className="min-w-0">
         <header className="flex h-14 items-center px-4 sm:px-6 lg:hidden">
-          <Link href="/overview" className="rounded-md">
+          <Link href="/overview" className="flex rounded-md">
             <Logo />
           </Link>
           <Button
@@ -160,11 +181,12 @@ export function Shell({ name, email, children }: { name: string | null; email: s
         </main>
       </div>
 
+      <KeepFocus />
       <SearchDialog open={search} onOpenChange={setSearch} />
 
       <nav
         aria-label={t("Main")}
-        className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-canvas/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-canvas px-1 pb-[env(safe-area-inset-bottom)] lg:hidden [@media(height<25rem)]:static"
       >
         {tabs.slice(0, 2).map((item) => (
           <Tab key={item.href} item={item} active={isActive(pathname, item.href)} />
@@ -184,11 +206,17 @@ export function Shell({ name, email, children }: { name: string | null; email: s
               <div className="-mx-2 grid">
                 <Link href="/orders/new" onClick={close} className={rowStyle}>
                   <ShoppingBag aria-hidden />
-                  {t("Order||noun")}
+                  <span>
+                    {t("Order||noun")}
+                    <span className="block text-sm text-muted">{t("Shop, product and price")}</span>
+                  </span>
                 </Link>
                 <Link href="/documents?upload=1" onClick={close} className={rowStyle}>
                   <FilePlus aria-hidden />
-                  {t("Invoice or document")}
+                  <span>
+                    {t("Invoice or document")}
+                    <span className="block text-sm text-muted">{t("PDF or photo")}</span>
+                  </span>
                 </Link>
               </div>
             )}
@@ -203,14 +231,11 @@ export function Shell({ name, email, children }: { name: string | null; email: s
             <button
               type="button"
               className={cn(
-                "flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[0.75rem]",
+                "flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[0.6875rem] min-[360px]:text-[0.75rem]",
                 rest.some((r) => isActive(pathname, r.href)) ? "font-medium text-ink" : "text-muted",
               )}
             >
-              <Ellipsis
-                aria-hidden
-                className={cn("size-5", rest.some((r) => isActive(pathname, r.href)) && "text-accent")}
-              />
+              <Ellipsis aria-hidden className="size-5" />
               {t("More")}
             </button>
           }
@@ -229,7 +254,7 @@ export function Shell({ name, email, children }: { name: string | null; email: s
                   {t(item.label)}
                 </Link>
               ))}
-              <form action={signOut}>
+              <form action={signOut} onSubmit={forgetDrafts} className="mt-2 border-t pt-2">
                 <button type="submit" className={rowStyle}>
                   <LogOut aria-hidden />
                   {t("Log out")}

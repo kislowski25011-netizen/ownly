@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
 
 /**
- * One series, one hue. Every bar carries its value as text (visible for the highlighted bar, on hover and focus for
- * the rest) and the whole chart is a list for screen readers.
+ * One series, one hue: money is drawn in ink, colour belongs to deadlines. Every bar carries its value as text on hover
+ * and focus, and the whole chart is a list for screen readers. The amount of the chosen month stands above it.
  */
 export function BarChart({
   bars,
@@ -27,17 +27,13 @@ export function BarChart({
           >
             <span
               className={cn(
-                "block w-full max-w-9 rounded-t-[4px] transition-colors",
-                bar.highlight ? "bg-accent" : "bg-track group-hover:bg-control group-focus:bg-control",
+                "block w-full max-w-9 transition-colors",
+                bar.highlight ? "bg-ink" : "bg-track group-hover:bg-control group-focus:bg-control",
               )}
               style={{ height: `${bar.value === 0 ? 0 : Math.max(2, (bar.value / max) * 82)}%` }}
             />
             <span
-              className={cn(
-                "absolute text-xs whitespace-nowrap",
-                bar.highlight ? "font-medium" : "opacity-0 group-hover:opacity-100 group-focus:opacity-100",
-                "rounded-sm bg-surface px-1",
-              )}
+              className="absolute rounded-sm bg-canvas px-1 text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus:opacity-100"
               style={{ bottom: `calc(${(bar.value / max) * 82}% + 4px)` }}
             >
               {bar.text}
@@ -52,7 +48,26 @@ export function BarChart({
   );
 }
 
-export function Meter({ ratio, label, className }: { ratio: number; label: string; className?: string }) {
+/**
+ * A budget as a thin line in ink. Only the part above the budget has a colour. With `today`, a mark shows how much of the
+ * month has passed, so that "ahead" or "behind" can be seen without a sentence.
+ */
+export function Meter({
+  ratio,
+  label,
+  text,
+  today,
+  className,
+}: {
+  ratio: number;
+  label: string;
+  /** "128 € of 300 €". Read out, because a percentage stops at 100. */
+  text?: string;
+  /** Share of the period that has passed, 0 to 1. */
+  today?: number;
+  className?: string;
+}) {
+  const over = ratio > 1;
   return (
     <div
       role="meter"
@@ -60,15 +75,16 @@ export function Meter({ ratio, label, className }: { ratio: number; label: strin
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.min(100, Math.round(ratio * 100))}
-      className={cn("h-2 overflow-hidden rounded-full bg-track", className)}
+      aria-valuetext={text}
+      className={cn("relative h-1", over ? "bg-warning-mark" : "bg-track", className)}
     >
       <div
-        className={cn(
-          "h-full origin-left rounded-full transition-transform duration-500",
-          ratio > 1 ? "bg-danger" : ratio >= 0.9 ? "bg-warning" : "bg-accent",
-        )}
-        style={{ transform: `scaleX(${Math.min(1, ratio)})` }}
+        className="h-full origin-left bg-ink transition-transform duration-500 ease-out"
+        style={{ transform: `scaleX(${over ? 1 / ratio : Math.max(0, ratio)})` }}
       />
+      {today !== undefined && !over && (
+        <span aria-hidden className="absolute -top-1 -ml-px h-3 w-0.5 bg-ink" style={{ left: `${today * 100}%` }} />
+      )}
     </div>
   );
 }

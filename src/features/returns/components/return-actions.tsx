@@ -114,7 +114,7 @@ function StepForm({ id, targets, today, close }: Shared & { targets: Target[]; c
 }
 
 /** Records what happened. With one target it asks only for the details, with several it first asks which one. */
-function Step({
+export function Step({
   targets,
   label,
   variant,
@@ -240,7 +240,7 @@ function MoneyForm({
   );
 }
 
-function Money({
+export function Money({
   label,
   variant,
   ...props

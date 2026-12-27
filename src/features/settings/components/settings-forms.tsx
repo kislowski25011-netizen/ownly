@@ -9,6 +9,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Checkbox, Field, FormError, Input, Select } from "@/components/ui/field";
 import { useAction } from "@/components/ui/use-action";
 import { signOutEverywhere } from "@/features/auth/actions";
+import { forgetDrafts } from "@/features/orders/draft";
 import { CURRENCIES } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { setEmailReminders } from "@/features/reminders/actions";
@@ -248,7 +249,7 @@ export const ExportButton = () => {
 export function SignOutEverywhere() {
   const t = useT();
   return (
-    <form action={signOutEverywhere}>
+    <form action={signOutEverywhere} onSubmit={forgetDrafts}>
       <Button type="submit" variant="secondary">
         {t("Log out on all devices")}
       </Button>
@@ -272,6 +273,7 @@ export function DeleteAccount() {
           className="grid gap-4"
           onSubmit={(e) => {
             e.preventDefault();
+            forgetDrafts();
             run(() => deleteAccount(text));
           }}
         >

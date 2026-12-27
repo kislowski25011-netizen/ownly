@@ -22,7 +22,7 @@ import { nextReturnStep, RETURN_LABELS } from "@/features/returns/lifecycle";
 import { getReturn } from "@/features/returns/queries";
 import { moneyState, openAmount, REFUND_CHECK_DAYS } from "@/features/returns/refund";
 import { addDays, daysBetween } from "@/lib/dates";
-import { formatDate, formatDateTime, formatWeekday } from "@/lib/format";
+import { formatDateTime, formatDay, formatWeekday } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import { uuid } from "@/lib/validation";
 
@@ -40,7 +40,7 @@ export default async function ReturnPage({ params, searchParams }: PageProps<"/r
 
   const { today, locale } = account;
   const money = (minor: number) => formatMoney(minor, record.order.currency, locale);
-  const day = (d: string) => formatDate(d, locale);
+  const day = (d: string) => formatDay(d, locale, today);
   const refund = record.refund ?? { status: "pending", expectedMinor: 0, receivedMinor: 0, receivedOn: null };
   const missing = refund.expectedMinor - refund.receivedMinor;
   const shop = record.order.retailer;
@@ -256,7 +256,10 @@ export default async function ReturnPage({ params, searchParams }: PageProps<"/r
         menu={<ReturnMenu id={record.id} />}
       />
       <section aria-label={t("What can I do now?")} className="mb-10">
-        <AnswerHeading situation={situation} className="max-w-3xl text-2xl font-semibold text-balance">
+        <AnswerHeading
+          situation={situation}
+          className="max-w-3xl text-2xl font-semibold tracking-[-0.022em] text-balance lg:text-answer"
+        >
           {answer.title}
         </AnswerHeading>
         <p className="mt-2 mb-5 max-w-prose text-muted">{answer.reason}</p>
@@ -291,7 +294,7 @@ export default async function ReturnPage({ params, searchParams }: PageProps<"/r
           </div>
         )}
       </section>
-      <div className="mb-10 border-y py-6">
+      <div className="mb-10 sm:mb-12">
         <Lifeline
           label={t("Timeline of this purchase")}
           stages={buildLifeline(
@@ -300,7 +303,7 @@ export default async function ReturnPage({ params, searchParams }: PageProps<"/r
           )}
         />
       </div>
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-12">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-16">
         <div className="grid min-w-0 content-start gap-10">
           <Section title={t("How far it is")}>
             <Steps label={t("How far it is")} steps={steps} />

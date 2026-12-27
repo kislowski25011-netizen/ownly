@@ -1,4 +1,1 @@
-import { PageSkeleton } from "@/components/ui/feedback";
-export default function Loading() {
-  return <PageSkeleton />;
-}
+export { PageSkeleton as default } from "@/components/layout/page-skeleton";

@@ -1,16 +1,18 @@
 import { getT, titled } from "@/i18n/server";
-import { PackageOpen, Plus, SearchX } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/feedback";
-import { PageHeader, Panel } from "@/components/ui/page";
+import { PageHeader } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
 import { OrderFilterBar } from "@/features/orders/components/filters";
 import { OrderRow } from "@/features/orders/components/order-row";
 import { listCategories, listRetailers, searchOrders } from "@/features/orders/queries";
 import { isOrderStatus } from "@/features/orders/status";
 import { LoadSamples } from "@/features/samples/buttons";
-import { isIsoDate } from "@/lib/dates";
+import { SampleNote } from "@/features/samples/note";
+import { isIsoDate, monthOf } from "@/lib/dates";
+import { formatMonth } from "@/lib/format";
 import { uuid } from "@/lib/validation";
 
 export const generateMetadata = titled("Orders");
@@ -50,22 +52,17 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
     return `/orders?${p}`;
   };
 
+  // An old bookmark can point behind the end of the list. Page 1 is better than "0 orders".
+  if (orders.length === 0 && filters.page > 1) redirect(pageHref(1));
+  // Sorted by price, a month would head a single order.
+  const byMonth = filters.sort !== "highest";
+  const months = byMonth ? [...new Set(orders.map((o) => monthOf(o.orderedOn)))] : [null];
+
   return (
     <>
-      <PageHeader
-        title={t("Orders")}
-        actions={
-          <Button asChild>
-            <Link href="/orders/new">
-              <Plus aria-hidden />
-              {t("Add order")}
-            </Link>
-          </Button>
-        }
-      />
+      <PageHeader title={t("Orders")} />
       {total === 0 && !filtered && page === 1 ? (
         <Empty
-          icon={PackageOpen}
           title={t("No orders yet")}
           action={
             <>
@@ -81,21 +78,28 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
       ) : (
         <>
           <OrderFilterBar retailers={retailers} categories={categories} />
-          <p role="status" className="mb-2 text-sm text-muted">
+          <p role="status" className="text-sm text-muted">
             {t.count(total, "1 order", "{n} orders")}
           </p>
           {orders.length === 0 ? (
-            <Empty icon={SearchX} title={t("No order matches")}>
-              {t("Try a shorter word, or clear the filters.")}
-            </Empty>
+            <Empty title={t("No order matches")}>{t("Try a shorter word, or clear the filters.")}</Empty>
           ) : (
-            <Panel className="overflow-hidden">
-              <ul className="divide-y">
-                {orders.map((o) => (
-                  <OrderRow key={o.id} order={o} account={account} />
-                ))}
-              </ul>
-            </Panel>
+            months.map((month) => (
+              <section key={month} className="mt-6 first-of-type:mt-3">
+                {month && (
+                  <h2 className="border-b pb-1.5 text-xs font-normal tracking-normal text-muted">
+                    {formatMonth(month, "long", account.locale)}
+                  </h2>
+                )}
+                <ul className="divide-y">
+                  {orders
+                    .filter((o) => month === null || monthOf(o.orderedOn) === month)
+                    .map((o) => (
+                      <OrderRow key={o.id} order={o} account={account} />
+                    ))}
+                </ul>
+              </section>
+            ))
           )}
           {pageCount > 1 && (
             <nav aria-label={t("Pages")} className="mt-4 flex items-center justify-between gap-3 text-sm">
@@ -116,6 +120,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
               )}
             </nav>
           )}
+          {orders.some((o) => o.isSample) && <SampleNote t={t} />}
         </>
       )}
     </>

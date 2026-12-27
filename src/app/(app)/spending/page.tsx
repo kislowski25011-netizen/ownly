@@ -4,9 +4,10 @@ import Link from "next/link";
 import { BarChart, Meter } from "@/components/ui/bar-chart";
 import { AnimatedMoney } from "@/components/ui/animated-money";
 import { Button } from "@/components/ui/button";
-import { PageHeader, Panel, Section } from "@/components/ui/page";
+import { PageHeader, rowStyle, Section } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
 import { listCategories } from "@/features/orders/queries";
+import { SampleNote } from "@/features/samples/note";
 import {
   monthBudget,
   netSpend,
@@ -18,9 +19,10 @@ import {
 } from "@/features/spending/calculations";
 import { DefaultBudget, MonthBudgets, PeriodBudget, RemoveBudget } from "@/features/spending/components/budgets";
 import { loadBudgets, loadSpendingOrders } from "@/features/spending/queries";
-import { isMonth, monthOf, monthRange, shiftMonth } from "@/lib/dates";
+import { daysBetween, isMonth, monthOf, monthRange, shiftMonth } from "@/lib/dates";
 import { formatDate, formatDay, formatMonth } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
+import { cn } from "@/lib/utils";
 
 export const generateMetadata = titled("Spending");
 
@@ -74,7 +76,7 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
       <PageHeader
         title={t("Spending")}
         actions={
-          <nav aria-label={t("Month")} className="flex items-center gap-1">
+          <nav aria-label={t("Month")} className="flex items-center gap-1 max-sm:-mx-2">
             <Button asChild variant="quiet" size="icon">
               <Link href={`/spending?month=${shiftMonth(month, -1)}`} aria-label={t("Previous month")} scroll={false}>
                 <ChevronLeft aria-hidden />
@@ -93,11 +95,11 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
           </nav>
         }
       />
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-16">
         <div className="grid min-w-0 content-start gap-10">
           <section>
             <h2 className="sr-only">{t("Total")}</h2>
-            <p className="text-[2.5rem] leading-none font-semibold tracking-[-0.025em]">
+            <p className="text-2xl font-semibold tracking-[-0.022em] lg:text-answer">
               <AnimatedMoney minor={total} currency={account.currency} locale={account.locale} />
             </p>
             <p className="mt-2 text-muted">
@@ -118,7 +120,19 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
             </p>
             {budget && (
               <div className="mt-5 max-w-md">
-                <Meter ratio={budget.ratio} label={t("Budget used this month")} />
+                <Meter
+                  ratio={budget.ratio}
+                  label={t("Budget used this month")}
+                  text={t("{spent} of {budget} spent", {
+                    spent: money(budget.budget.amountMinor - budget.remainingMinor, budget.budget.currency),
+                    budget: money(budget.budget.amountMinor, budget.budget.currency),
+                  })}
+                  today={
+                    month === thisMonth
+                      ? daysBetween(range.start, account.today) / daysBetween(range.start, range.end)
+                      : undefined
+                  }
+                />
                 <p className="mt-2 text-sm text-muted">
                   {t(budget.remainingMinor >= 0 ? "{rest} left of {budget}" : "{rest} over {budget}", {
                     rest: money(Math.abs(budget.remainingMinor), budget.budget.currency),
@@ -163,26 +177,21 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
           )}
           {inMonth.length > 0 && (
             <Section title={t("Orders this month")}>
-              <Panel className="overflow-hidden">
-                <ul className="divide-y">
-                  {inMonth.slice(0, 10).map((o) => (
-                    <li key={o.id}>
-                      <Link
-                        href={`/orders/${o.id}`}
-                        className="flex justify-between gap-4 px-4 py-3 hover:bg-sunken/60 focus-visible:-outline-offset-2 sm:px-5"
-                      >
-                        <span>
-                          {o.retailer}
-                          {o.orderedOnKnown !== false && (
-                            <span className="text-muted">, {formatDay(o.orderedOn, account.locale)}</span>
-                          )}
-                        </span>
-                        <span className="font-medium">{money(netSpend(o), o.currency)}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
+              <ul className="divide-y">
+                {inMonth.slice(0, 10).map((o) => (
+                  <li key={o.id}>
+                    <Link href={`/orders/${o.id}`} className={cn(rowStyle, "flex justify-between gap-4 py-3")}>
+                      <span>
+                        {o.retailer}
+                        {o.orderedOnKnown !== false && (
+                          <span className="text-muted">, {formatDay(o.orderedOn, account.locale, account.today)}</span>
+                        )}
+                      </span>
+                      <span className="font-medium">{money(netSpend(o), o.currency)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
               {inMonth.length > 10 && (
                 <p className="mt-2 text-sm">
                   <Link
@@ -195,48 +204,7 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
               )}
             </Section>
           )}
-        </div>
-        <aside
-          aria-label={t("Categories and budgets")}
-          className="grid min-w-0 content-start gap-10 md:grid-cols-2 lg:grid-cols-1"
-        >
-          <section>
-            <h2 className="mb-3 flex min-h-9 items-center text-lg">{t("Categories")}</h2>
-            {byCategory.length === 0 ? (
-              <p className="text-muted">{t("No spending yet.")}</p>
-            ) : (
-              <ul className="grid gap-3.5">
-                {byCategory.map((c) => (
-                  <li key={c.categoryId ?? "none"}>
-                    <Link
-                      href={
-                        c.categoryId
-                          ? `/orders?category=${c.categoryId}&from=${range.start}&to=${range.end}`
-                          : `/orders?from=${range.start}&to=${range.end}`
-                      }
-                      className="group block rounded-sm"
-                    >
-                      <span className="flex justify-between gap-3 text-sm">
-                        <span className="underline-offset-4 group-hover:underline">
-                          {names.get(c.categoryId ?? "") ?? t("No category")}
-                        </span>
-                        <span>{money(c.minor)}</span>
-                      </span>
-                      <span
-                        aria-hidden
-                        className="mt-1.5 block h-1.5 rounded-full bg-accent"
-                        style={{ width: `${Math.max(1.5, (c.minor / byCategory[0].minor) * 100)}%` }}
-                      />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-          <section>
-            <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
-              <h2 className="text-lg">{t("Budgets")}</h2>
-            </div>
+          <Section title={t("Budgets")}>
             <div className="flex items-center justify-between gap-3 border-b pb-3">
               <p>
                 <span className="block font-medium">{t("Every month")}</span>
@@ -280,7 +248,7 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
                         <span className="block truncate font-medium">{b.label}</span>
                         <span className="block text-sm text-muted">
                           {t("{from} to {to}", {
-                            from: formatDay(b.startsOn!, account.locale),
+                            from: formatDay(b.startsOn!, account.locale, account.today),
                             to: formatDate(b.endsOn!, account.locale),
                           })}
                         </span>
@@ -300,7 +268,15 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
                         <RemoveBudget id={b.id} name={b.label!} />
                       </span>
                     </div>
-                    <Meter ratio={status.ratio} label={t("{name}: budget used", { name: b.label! })} className="mt-2" />
+                    <Meter
+                      ratio={status.ratio}
+                      label={t("{name}: budget used", { name: b.label! })}
+                      text={t("{spent} of {budget} spent", {
+                        spent: money(status.spentMinor, b.currency),
+                        budget: money(b.amountMinor, b.currency),
+                      })}
+                      className="mt-2.5"
+                    />
                     <p className="mt-1.5 text-sm text-muted">
                       {t("{spent} of {budget}", {
                         spent: money(status.spentMinor, b.currency),
@@ -328,12 +304,48 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
                 locale={account.locale}
               />
             </div>
+          </Section>
+        </div>
+        <aside aria-label={t("Categories")} className="min-w-0">
+          <section>
+            <h2 className="mb-3 flex min-h-9 items-center text-lg">{t("Categories")}</h2>
+            {byCategory.length === 0 ? (
+              <p className="text-muted">{t("No spending yet.")}</p>
+            ) : (
+              <ul className="grid gap-3.5">
+                {byCategory.map((c) => (
+                  <li key={c.categoryId ?? "none"}>
+                    <Link
+                      href={
+                        c.categoryId
+                          ? `/orders?category=${c.categoryId}&from=${range.start}&to=${range.end}`
+                          : `/orders?from=${range.start}&to=${range.end}`
+                      }
+                      className="group block rounded-sm"
+                    >
+                      <span className="flex justify-between gap-3 text-sm">
+                        <span className="underline-offset-4 group-hover:underline">
+                          {names.get(c.categoryId ?? "") ?? t("No category")}
+                        </span>
+                        <span>{money(c.minor)}</span>
+                      </span>
+                      <span
+                        aria-hidden
+                        className="mt-1.5 block h-1 bg-ink"
+                        style={{ width: `${Math.max(1.5, (c.minor / byCategory[0].minor) * 100)}%` }}
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
-          <p className="text-sm text-muted md:col-span-2 lg:col-span-1">
+          <p className="mt-6 text-sm text-muted">
             {t("Only orders you added here count. Refunds are taken off the month of the purchase.")}
           </p>
         </aside>
       </div>
+      {inMonth.some((o) => o.isSample) && <SampleNote t={t} />}
     </>
   );
 }

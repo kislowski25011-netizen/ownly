@@ -77,7 +77,7 @@ export function OrderAnswer({ order, account }: { order: Order; account: Account
       <AnswerHeading situation={situation} className="text-xl font-semibold text-balance">
         {answer.title}
       </AnswerHeading>
-      <p className="mt-2 max-w-prose text-sm text-muted">{answer.reason}</p>
+      <p className="mt-2 max-w-[64ch] text-sm text-muted">{answer.reason}</p>
       {situation === "can_return" && w.estimated && (
         <div className="max-w-prose">
           {order.retailer.windowDays !== null && !order.retailer.own && w.basis === "retailer" && (

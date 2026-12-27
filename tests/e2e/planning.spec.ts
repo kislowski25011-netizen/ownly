@@ -100,7 +100,7 @@ test("a period from the shop's own page shows its source, its exceptions and an 
   await page.getByRole("button", { name: "Add order" }).last().click();
   await page.waitForURL(/orders\/[0-9a-f-]{36}$/);
   const details = page.getByRole("complementary", { name: "Details" });
-  await expect(details).toContainText(/(Until|Ended) 12 Jan 2027 \(estimated\)/);
+  await expect(details).toContainText(/(Until|Ended) 12 Jan( 2027)? \(estimated\)/);
   // Where the deadline comes from stands with the answer to "What can I do now?".
   const answer = page.getByRole("region", { name: "What can I do now?" });
   await expect(answer).toContainText("Nike allows 60 days for orders from 1 Nov 2026 to 31 Dec 2026.");

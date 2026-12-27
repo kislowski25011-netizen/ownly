@@ -54,3 +54,9 @@ export function dropDraft(storage: Storage, user: string, place: string, now = D
   const stored = load(storage, user, now);
   store(storage, { ...stored, drafts: Object.fromEntries(Object.entries(stored.drafts).filter(([p]) => p !== place)) });
 }
+/** For logging out: nothing that was typed is left for the next person on this device. */
+export function forgetDrafts() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {}
+}

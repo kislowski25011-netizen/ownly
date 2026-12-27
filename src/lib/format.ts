@@ -1,4 +1,4 @@
-import { type IsoDate, type Month } from "./dates";
+import { daysBetween, type IsoDate, type Month } from "./dates";
 
 /**
  * A locale here is language plus country, such as "en-DE": the language names the months, the country decides how
@@ -25,6 +25,23 @@ export const formatDay = (date: IsoDate, locale: string, today?: IsoDate) =>
 export const formatWeekday = (date: IsoDate, locale: string, today: IsoDate) =>
   new Intl.DateTimeFormat(dateLocale(locale), {
     weekday: "long",
+    day: "numeric",
+    month: "long",
+    ...(today.slice(0, 4) !== date.slice(0, 4) ? { year: "numeric" } : {}),
+    timeZone: "UTC",
+  }).format(utc(date));
+
+/** A day this close is easier to place by its weekday: "Wed, 30 Dec". Further away it is "14 Jan", with a year if needed. */
+export const formatNear = (date: IsoDate, locale: string, today: IsoDate) =>
+  Math.abs(daysBetween(today, date)) > 6
+    ? formatDay(date, locale, today)
+    : `${new Intl.DateTimeFormat(dateLocale(locale), { weekday: "short", timeZone: "UTC" }).format(utc(date)).replace(".", "")}, ${formatDay(date, locale, today)}`;
+/** Only the name of the day, for a date within the next six days. */
+export const formatWeekdayName = (date: IsoDate, locale: string) =>
+  new Intl.DateTimeFormat(dateLocale(locale), { weekday: "long", timeZone: "UTC" }).format(utc(date));
+/** "14 January" in a sentence, with the year when it is another one. */
+export const formatLongDay = (date: IsoDate, locale: string, today: IsoDate) =>
+  new Intl.DateTimeFormat(dateLocale(locale), {
     day: "numeric",
     month: "long",
     ...(today.slice(0, 4) !== date.slice(0, 4) ? { year: "numeric" } : {}),

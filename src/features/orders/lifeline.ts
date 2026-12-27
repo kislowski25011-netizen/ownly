@@ -1,9 +1,11 @@
 import type { Translate } from "@/i18n/translate";
-import { daysBetween, type IsoDate } from "@/lib/dates";
+import { addDays, daysBetween, type IsoDate } from "@/lib/dates";
 import { formatDay, formatMonth } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
-import type { ReturnStatus } from "@/features/returns/lifecycle";
-import { openAmount } from "@/features/returns/refund";
+import { drawWhole, type Drawing } from "@/lib/timeline";
+import { nextReturnStep, type ReturnStatus } from "@/features/returns/lifecycle";
+import { openAmount, REFUND_CHECK_DAYS } from "@/features/returns/refund";
+import { expectedArrival } from "./next-event";
 import type { Order } from "./queries";
 
 export type Tone = "neutral" | "accent" | "transit" | "warning" | "danger";
@@ -11,8 +13,17 @@ export type Stage = {
   key: "ordered" | "delivered" | "return" | "refund" | "warranty";
   label: string;
   detail: string;
-  /** Share of this stage that lies behind us, 0 to 1. */
-  progress: number;
+  /**
+   * done: over. now: where the purchase stands, drawn wide. next: still to come.
+   * Only dates fill the line. A stage without an end says so instead of showing progress nobody knows.
+   */
+  state: "done" | "now" | "next";
+  start: IsoDate | null;
+  end: IsoDate | null;
+  /** Where today stands between two known days. Only set for the stage we are in, and only when both are known. */
+  line?: Drawing;
+  /** "4 days left". Only where counting days helps. */
+  left?: string;
   tone: Tone;
   estimated?: boolean;
 };
@@ -22,12 +33,22 @@ export type LifelineOrder = Pick<
   Order,
   "status" | "orderedOn" | "deliveredOn" | "returnWindow" | "warranties" | "shipments" | "currency"
 > & {
-  returns: { id: string; status: ReturnStatus; createdAt: string; items?: { quantity: number }[] }[];
+  returns: {
+    id: string;
+    status: ReturnStatus;
+    createdAt: string;
+    declaredOn?: IsoDate | null;
+    shippedOn?: IsoDate | null;
+    askedOn?: IsoDate | null;
+    items?: { quantity: number }[];
+  }[];
   refunds: (Pick<Order["refunds"][number], "returnId" | "status" | "expectedMinor" | "receivedMinor"> & {
     id?: string;
     receivedOn: IsoDate | null;
   })[];
-} & Partial<Pick<Order, "orderedOnKnown" | "openPieces" | "keptOn" | "rights">> & { items?: { quantity: number }[] };
+} & Partial<Pick<Order, "orderedOnKnown" | "openPieces" | "keptOn" | "rights" | "withdrawalUntil">> & {
+    items?: { quantity: number }[];
+  };
 
 const newest = (order: LifelineOrder) => [...order.returns].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
 const sum = (items: { quantity: number }[] = []) => items.reduce((total, i) => total + i.quantity, 0);
@@ -36,146 +57,168 @@ const restOpen = (order: LifelineOrder) =>
   (order.openPieces ?? 0) > 0 && !order.keptOn && ["open", "due_soon"].includes(order.returnWindow.state);
 const isOver = (status: ReturnStatus) => status === "closed" || status === "rejected";
 
-const clamp = (n: number) => Math.min(1, Math.max(0, n));
-const elapsed = (start: IsoDate, end: IsoDate, today: IsoDate) =>
-  clamp(daysBetween(start, today) / Math.max(1, daysBetween(start, end)));
+/** Two years of warranty are not counted in days. */
+const COUNTED_DAYS = 60;
+function daysLeft(end: IsoDate | null, { today, t }: Context): string | undefined {
+  if (!end) return undefined;
+  const days = daysBetween(today, end);
+  if (days > COUNTED_DAYS || days < -COUNTED_DAYS) return undefined;
+  if (days < 0) return t.count(-days, "expected since yesterday", "expected for {n} days");
+  return days === 0 ? t("until today") : t.count(days, "1 day left", "{n} days left");
+}
 
-/** The life of a purchase as stages. Drawn as the "lifeline" in lists, on the order page and on the landing page. */
+/** The life of a purchase as stages. Drawn as the "lifeline" on the order page, the return page and the landing page. */
 export function buildLifeline(order: LifelineOrder, context: Context): Stage[] {
   const { today, t } = context;
   const day = (d: IsoDate) => formatDay(d, context.locale, today);
+  const orderedOn = order.orderedOnKnown === false ? null : order.orderedOn;
   const stages: Stage[] = [
     {
       key: "ordered",
       label: t("Ordered"),
-      detail: order.orderedOnKnown === false ? t("Date not given") : day(order.orderedOn),
-      progress: 1,
+      detail: orderedOn ? day(orderedOn) : t("Date not given"),
+      state: "done",
+      start: orderedOn,
+      end: orderedOn,
       tone: "neutral",
     },
   ];
   if (order.status === "cancelled")
     return [
       ...stages,
-      { key: "delivered", label: t("Cancelled"), detail: t("No delivery"), progress: 0, tone: "neutral" },
+      {
+        key: "delivered",
+        label: t("Cancelled"),
+        detail: t("No delivery"),
+        state: "next",
+        start: null,
+        end: null,
+        tone: "neutral",
+      },
     ];
 
   const problem = order.shipments.some((s) => s.status === "problem");
-  const expected = order.shipments
-    .map((s) => s.estimatedOn)
-    .filter((d): d is string => Boolean(d))
-    .sort()
-    .at(-1);
-  if (order.status === "delivered") {
+  const expected = expectedArrival(order);
+  const arrived = order.status === "delivered";
+  if (arrived) {
     stages.push({
       key: "delivered",
       label: t("Delivered"),
       detail: order.deliveredOn ? day(order.deliveredOn) : t("Date missing"),
-      progress: 1,
+      state: "done",
+      start: orderedOn,
+      end: order.deliveredOn,
       tone: "neutral",
     });
   } else {
     stages.push({
       key: "delivered",
       label: order.status === "shipped" ? t("On the way") : t("Preparing"),
-      tone: problem ? "danger" : "transit",
+      tone: problem ? "danger" : expected && expected < today ? "warning" : "transit",
       detail: problem
         ? t("Problem reported")
         : expected
           ? t("Expected {date}", { date: day(expected) })
           : t("No date yet"),
-      progress: order.status === "shipped" ? 0.6 : 0.15,
+      state: "now",
+      start: orderedOn,
+      end: expected,
+      left: daysLeft(expected, context),
     });
   }
 
   const latestReturn = newest(order);
   if (latestReturn && !(isOver(latestReturn.status) && restOpen(order))) {
     const sent = latestReturn.status !== "initiated";
-    const { deadline, daysLeft } = order.returnWindow;
     const n = sum(latestReturn.items);
     const total = sum(order.items);
+    const declaredOn = latestReturn.declaredOn ?? null;
+    const next = sent ? null : nextReturnStep({ declaredOn }, order.returnWindow, order.withdrawalUntil ?? null, today);
+    const by = next ? (next.step === "late" ? next.ended : next.by) : null;
+    const sentOn = latestReturn.shippedOn ?? null;
     stages.push({
       key: "return",
       label: t("Return"),
-      progress: sent ? 1 : 0.4,
-      tone: sent ? "neutral" : "warning",
+      state: sent ? "done" : "now",
+      start: sent ? order.deliveredOn : (declaredOn ?? order.deliveredOn),
+      end: sent ? sentOn : by,
+      left: next && next.step !== "late" ? daysLeft(by, context) : undefined,
+      tone: sent ? "neutral" : next?.step === "late" ? "danger" : "warning",
       detail: sent
         ? n > 0 && n < total
           ? t("{n} of {total} sent back", { n, total })
           : t("Sent back")
-        : deadline && daysLeft !== null && daysLeft >= 0
-          ? t("Send by {date}", { date: day(deadline) })
-          : t("Not sent yet"),
-      estimated: !sent && order.returnWindow.estimated,
+        : by && next?.step === "late"
+          ? t("Ended {date}", { date: day(by) })
+          : by
+            ? t(next?.step === "declare" ? "Tell the shop by {date}" : "Send by {date}", { date: day(by) })
+            : t("Not sent yet"),
+      estimated: !sent && by !== null && Boolean(next?.estimated),
     });
     const refund = order.refunds.find((r) => r.returnId === latestReturn.id);
+    const base = { key: "refund" as const, label: t("Refund"), start: sentOn, end: null };
     if (latestReturn.status === "refunded" || refund?.status === "received")
       stages.push({
-        key: "refund",
-        label: t("Refund"),
+        ...base,
         detail: refund?.receivedOn ? t("Received {date}", { date: day(refund.receivedOn) }) : t("Received"),
-        progress: 1,
+        state: "done",
+        end: refund?.receivedOn ?? null,
         tone: "accent",
       });
     else if (latestReturn.status === "rejected")
-      stages.push({ key: "refund", label: t("Refund"), detail: t("Rejected"), progress: 1, tone: "danger" });
+      stages.push({ ...base, detail: t("Rejected"), state: "done", tone: "danger" });
     else if (latestReturn.status === "closed")
+      stages.push({ ...base, detail: t("Closed without refund"), state: "done", tone: "neutral" });
+    else {
+      const end = sentOn && addDays(sentOn, REFUND_CHECK_DAYS);
+      const late = end !== null && end < today;
+      const asked = latestReturn.askedOn && daysBetween(latestReturn.askedOn, today) <= REFUND_CHECK_DAYS;
       stages.push({
-        key: "refund",
-        label: t("Refund"),
-        detail: t("Closed without refund"),
-        progress: 0,
-        tone: "neutral",
-      });
-    else
-      stages.push({
-        key: "refund",
-        label: t("Refund"),
+        ...base,
         detail:
           refund && refund.receivedMinor > 0
             ? t("{amount} still missing", {
                 amount: formatMoney(openAmount(refund), order.currency, context.locale),
               })
-            : sent
-              ? t("Waiting for money")
-              : t("After you send it"),
-        progress: sent ? 0.5 : 0,
-        tone: sent ? "warning" : "neutral",
+            : !sent
+              ? t("After you send it")
+              : end
+                ? t(late ? "Expected since {date}" : "Expected by {date}", { date: day(end) })
+                : t("Waiting for money"),
+        state: sent ? "now" : "next",
+        end,
+        left: daysLeft(end, context),
+        estimated: end !== null,
+        tone: !sent ? "neutral" : late ? (asked ? "warning" : "danger") : "transit",
       });
+    }
   } else {
     const w = order.returnWindow;
-    const start = order.deliveredOn ?? order.orderedOn;
+    const base = {
+      key: "return" as const,
+      label: t("Return window"),
+      start: order.deliveredOn ?? orderedOn,
+      end: w.deadline,
+      estimated: w.deadline !== null && w.estimated,
+    };
     if (order.keptOn)
-      stages.push({
-        key: "return",
-        label: t("Return window"),
-        detail: t("You are keeping it"),
-        progress: 1,
-        tone: "neutral",
-      });
+      stages.push({ ...base, detail: t("You are keeping it"), state: "done", tone: "neutral", estimated: false });
     else if (w.deadline && w.state === "passed")
-      stages.push({
-        key: "return",
-        label: t("Return window"),
-        detail: t("Ended {date}", { date: day(w.deadline) }),
-        progress: 1,
-        tone: "neutral",
-        estimated: w.estimated,
-      });
+      stages.push({ ...base, detail: t("Ended {date}", { date: day(w.deadline) }), state: "done", tone: "neutral" });
     else if (w.deadline)
       stages.push({
-        key: "return",
-        label: t("Return window"),
+        ...base,
         detail: t("Until {date}", { date: day(w.deadline) }),
-        progress: Math.max(0.04, elapsed(start, w.deadline, today)),
+        // Until it has arrived, the delivery is where the purchase stands.
+        state: arrived ? "now" : "next",
+        left: arrived ? daysLeft(w.deadline, context) : undefined,
         tone: w.state === "due_soon" ? "warning" : "accent",
-        estimated: w.estimated,
       });
     else
       stages.push({
-        key: "return",
-        label: t("Return window"),
+        ...base,
         detail: w.state === "waiting" ? t("Starts on delivery") : t("Not known"),
-        progress: 0,
+        state: arrived ? "now" : "next",
         tone: "neutral",
       });
   }
@@ -188,13 +231,17 @@ export function buildLifeline(order: LifelineOrder, context: Context): Stage[] {
     ...saved.map((w) => ({ ...w, legal: w.kind === "statutory", estimated: false })),
     ...(rights ? [{ ...rights, legal: true, estimated: true }] : []),
   ].sort((a, b) => b.endsOn.localeCompare(a.endsOn));
+  const busy = stages.some((s) => s.state === "now");
   if (running) {
     const date = formatMonth(running.endsOn.slice(0, 7), "short-year", context.locale);
     stages.push({
       key: "warranty",
       label: running.legal ? t("Legal rights") : t("Guarantee"),
       detail: running.estimated ? t("At least until {date}", { date }) : t("Until {date}", { date }),
-      progress: Math.max(0.04, elapsed(running.startsOn, running.endsOn, today)),
+      state: busy ? "next" : "now",
+      start: running.startsOn,
+      end: running.endsOn,
+      left: busy ? undefined : daysLeft(running.endsOn, context),
       tone: "accent",
       estimated: running.estimated,
     });
@@ -204,17 +251,22 @@ export function buildLifeline(order: LifelineOrder, context: Context): Stage[] {
       key: "warranty",
       label: order.rights?.over && !order.warranties.length ? t("Legal rights") : t("Guarantee"),
       detail: ended ? t("Ended") : t("Nothing saved"),
-      progress: ended ? 1 : 0,
+      state: ended ? "done" : "next",
+      start: null,
+      end: null,
       tone: "neutral",
     });
   }
-  return stages;
+  return stages.map((stage) => {
+    const { state, start, end } = stage;
+    return state === "now" && start && end && start <= end
+      ? { ...stage, line: drawWhole({ start, end }, today) }
+      : stage;
+  });
 }
 
-const endsIn = (days: number, t: Translate) =>
-  days === 0
-    ? t("Return window ends today")
-    : t.count(days, "Return window ends tomorrow", "Return window ends in {n} days");
+const returnLeft = (days: number, t: Translate) =>
+  days === 0 ? t("Last day to return") : t.count(days, "1 day left to return", "{n} days left to return");
 
 /** The one thing worth saying about an order in a list. */
 export function orderHeadline(order: LifelineOrder, context: Context): { text: string; tone: Tone } {
@@ -229,12 +281,7 @@ export function orderHeadline(order: LifelineOrder, context: Context): { text: s
     // A part came back: what is left still has its deadline.
     if (rest && !isOver(latest.status) && (latest.status === "refunded" || order.returnWindow.state === "due_soon"))
       return {
-        text: t(
-          latest.status === "refunded"
-            ? "{n} of {total} refunded, return the rest by {date}"
-            : "{n} of {total} sent back, return the rest by {date}",
-          { n: sum(latest.items), total: sum(order.items), date: day(order.returnWindow.deadline!) },
-        ),
+        text: t("Return the rest by {date}", { date: day(order.returnWindow.deadline!) }),
         tone: order.returnWindow.state === "due_soon" ? "warning" : "accent",
       };
     if (latest.status === "refunded") return { text: t("Refunded"), tone: "accent" };
@@ -254,18 +301,17 @@ export function orderHeadline(order: LifelineOrder, context: Context): { text: s
     if (order.shipments.some((s) => s.status === "problem")) return { text: t("Delivery problem"), tone: "danger" };
     if (order.shipments.some((s) => s.status === "ready_for_pickup"))
       return { text: t("Ready for pickup"), tone: "warning" };
-    const expected = order.shipments
-      .map((s) => s.estimatedOn)
-      .filter((d): d is string => Boolean(d))
-      .sort()
-      .at(-1);
-    if (order.status === "shipped")
-      return { text: expected ? t("Expected {date}", { date: day(expected) }) : t("On the way"), tone: "transit" };
+    const expected = expectedArrival(order);
+    if (expected)
+      return expected < context.today
+        ? { text: t("Expected {date}", { date: day(expected) }), tone: "warning" }
+        : { text: t("Arrives {date}", { date: day(expected) }), tone: "transit" };
+    if (order.status === "shipped") return { text: t("On the way"), tone: "transit" };
     return { text: t("Ordered"), tone: "neutral" };
   }
   const w = order.returnWindow;
   if (order.keptOn) return { text: t("You are keeping it"), tone: "neutral" };
-  if (w.state === "due_soon" && w.daysLeft !== null) return { text: endsIn(w.daysLeft, t), tone: "warning" };
+  if (w.state === "due_soon" && w.daysLeft !== null) return { text: returnLeft(w.daysLeft, t), tone: "warning" };
   if (w.state === "open" && w.deadline)
     return { text: t("Return by {date}", { date: day(w.deadline) }), tone: "accent" };
   return {

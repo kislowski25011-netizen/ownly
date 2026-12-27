@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SampleTag, Tag } from "@/components/ui/feedback";
 import { Lifeline, LifelineMorph } from "@/components/ui/lifeline";
-import { Facts, PageHeader, Panel, Section } from "@/components/ui/page";
+import { Facts, PageHeader, rowStyle, Section } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
 import { UploadButton } from "@/features/documents/components/upload";
 import { DOCUMENT_LABELS, WARRANTY_LABELS, type DocumentKind, type WarrantyKind } from "@/features/documents/kinds";
@@ -29,8 +29,9 @@ import { arrivalDay } from "@/features/tracking/arrival";
 import { carrierName } from "@/features/tracking/carriers";
 import { AddParcel, Parcel } from "@/features/tracking/components/parcel";
 import { toParcelView } from "@/features/tracking/view";
-import { formatDate } from "@/lib/format";
+import { formatDay } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { uuid } from "@/lib/validation";
 
 export const generateMetadata = titled("Order");
@@ -44,7 +45,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
   if (!order) notFound();
 
   const money = (minor: number) => formatMoney(minor, order.currency, account.locale);
-  const day = (d: string) => formatDate(d, account.locale);
+  const day = (d: string) => formatDay(d, account.locale, account.today);
   const names = new Map(categories.map((c) => [c.id, c.name]));
   const w = order.returnWindow;
   const start = order.deliveredOn ?? order.orderedOn;
@@ -80,123 +81,119 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
         menu={<OrderMenu id={order.id} title={order.title} />}
       />
       <OrderAnswer order={order} account={account} />
-      <div className="mb-10 border-y py-6">
+      <div className="mb-10 sm:mb-12">
         <LifelineMorph orderId={order.id} size="large">
           <Lifeline label={t("Timeline of this purchase")} stages={buildLifeline(order, account)} />
         </LifelineMorph>
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-12">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-16">
         <div className="grid min-w-0 content-start gap-10">
           <Section title={t("Products")}>
-            <Panel>
-              <ul className="divide-y">
-                {order.items.map((i) => (
-                  <li key={i.id} className="flex items-baseline justify-between gap-4 px-4 py-3 sm:px-5">
-                    <span className="min-w-0">
-                      <span className="break-words">{i.name}</span>
-                      <span className="block text-sm text-muted">
-                        {[
-                          i.quantity > 1
-                            ? i.unitPriceMinor === null
-                              ? t("{n} pieces", { n: i.quantity })
-                              : t("{n} pieces, {price} each", { n: i.quantity, price: money(i.unitPriceMinor) })
-                            : null,
-                          names.get(i.categoryId ?? ""),
-                        ]
-                          .filter(Boolean)
-                          .join(", ")}
-                      </span>
-                      {i.openQuantity < i.quantity && (
-                        <Tag className="mt-1">
-                          {i.refundedQuantity >= i.quantity
-                            ? t("Refunded")
-                            : i.openQuantity === 0
-                              ? t("In a return")
-                              : t("{n} of {total} in a return", { n: i.quantity - i.openQuantity, total: i.quantity })}
-                        </Tag>
-                      )}
+            <ul className="divide-y">
+              {order.items.map((i) => (
+                <li key={i.id} className="flex items-baseline justify-between gap-4 py-3 first:pt-0">
+                  <span className="min-w-0">
+                    <span className="break-words">{i.name}</span>
+                    <span className="block text-sm text-muted">
+                      {[
+                        i.quantity > 1
+                          ? i.unitPriceMinor === null
+                            ? t("{n} pieces", { n: i.quantity })
+                            : t("{n} pieces, {price} each", { n: i.quantity, price: money(i.unitPriceMinor) })
+                          : null,
+                        names.get(i.categoryId ?? ""),
+                      ]
+                        .filter(Boolean)
+                        .join(", ")}
                     </span>
-                    {i.unitPriceMinor === null ? (
-                      <span className="text-sm text-muted">{t("Price not given")}</span>
-                    ) : (
-                      <span>{money(i.quantity * i.unitPriceMinor)}</span>
+                    {i.openQuantity < i.quantity && (
+                      <Tag className="mt-1">
+                        {i.refundedQuantity >= i.quantity
+                          ? t("Refunded")
+                          : i.openQuantity === 0
+                            ? t("In a return")
+                            : t("{n} of {total} in a return", { n: i.quantity - i.openQuantity, total: i.quantity })}
+                      </Tag>
                     )}
-                  </li>
-                ))}
-              </ul>
-              <dl className="grid gap-1 border-t px-4 py-3 text-sm sm:px-5">
-                {order.shippingMinor > 0 && (
-                  <div className="flex justify-between text-muted">
-                    <dt>{t("Shipping")}</dt>
-                    <dd>{money(order.shippingMinor)}</dd>
-                  </div>
-                )}
-                {order.discountMinor > 0 && (
-                  <div className="flex justify-between text-muted">
-                    <dt>{t("Discount")}</dt>
-                    <dd>-{money(order.discountMinor)}</dd>
-                  </div>
-                )}
-                <div className="flex justify-between text-base font-medium">
-                  <dt>{t("You paid")}</dt>
-                  <dd>{money(order.totalMinor)}</dd>
-                </div>
-                {order.refunds
-                  .filter((r) => r.returnId !== null && r.receivedMinor > 0)
-                  .map((r) => (
-                    <div key={r.id} className="flex justify-between text-muted">
-                      <dt>{t("Refund")}</dt>
-                      <dd>-{money(r.receivedMinor)}</dd>
-                    </div>
-                  ))}
-                {credits.map((r) => {
-                  const name = t.known(r.note ?? "Credit from the shop");
-                  return (
-                    <div key={r.id} className="flex items-center justify-between gap-3 text-muted">
-                      <dt>
-                        {name}
-                        {r.receivedOn && `, ${day(r.receivedOn)}`}
-                      </dt>
-                      <dd className="flex items-center gap-1">
-                        -{money(r.receivedMinor)} <RemoveCredit id={r.id} name={name} />
-                      </dd>
-                    </div>
-                  );
-                })}
-                {back > 0 && (
-                  <div className="flex justify-between font-medium">
-                    <dt>{t("After refunds")}</dt>
-                    <dd>{money(Math.max(0, order.totalMinor - back))}</dd>
-                  </div>
-                )}
-              </dl>
-              {order.status !== "cancelled" && (
-                <div className="border-t px-2 py-1.5 sm:px-3">
-                  <AddCredit
-                    variant="quiet"
-                    orderId={order.id}
-                    today={account.today}
-                    currency={order.currency}
-                    locale={account.locale}
-                    paidMinor={Math.max(0, order.totalMinor - back)}
-                  />
+                  </span>
+                  {i.unitPriceMinor === null ? (
+                    <span className="text-sm text-muted">{t("Price not given")}</span>
+                  ) : (
+                    <span>{money(i.quantity * i.unitPriceMinor)}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <dl className="grid gap-1 border-t py-3 text-sm">
+              {order.shippingMinor > 0 && (
+                <div className="flex justify-between text-muted">
+                  <dt>{t("Shipping")}</dt>
+                  <dd>{money(order.shippingMinor)}</dd>
                 </div>
               )}
-            </Panel>
+              {order.discountMinor > 0 && (
+                <div className="flex justify-between text-muted">
+                  <dt>{t("Discount")}</dt>
+                  <dd>-{money(order.discountMinor)}</dd>
+                </div>
+              )}
+              <div className="flex justify-between text-base font-medium">
+                <dt>{t("You paid")}</dt>
+                <dd>{money(order.totalMinor)}</dd>
+              </div>
+              {order.refunds
+                .filter((r) => r.returnId !== null && r.receivedMinor > 0)
+                .map((r) => (
+                  <div key={r.id} className="flex justify-between text-muted">
+                    <dt>{t("Refund")}</dt>
+                    <dd>-{money(r.receivedMinor)}</dd>
+                  </div>
+                ))}
+              {credits.map((r) => {
+                const name = t.known(r.note ?? "Credit from the shop");
+                return (
+                  <div key={r.id} className="flex items-center justify-between gap-3 text-muted">
+                    <dt>
+                      {name}
+                      {r.receivedOn && `, ${day(r.receivedOn)}`}
+                    </dt>
+                    <dd className="flex items-center gap-1">
+                      -{money(r.receivedMinor)} <RemoveCredit id={r.id} name={name} />
+                    </dd>
+                  </div>
+                );
+              })}
+              {back > 0 && (
+                <div className="flex justify-between font-medium">
+                  <dt>{t("After refunds")}</dt>
+                  <dd>{money(Math.max(0, order.totalMinor - back))}</dd>
+                </div>
+              )}
+            </dl>
+            {order.status !== "cancelled" && (
+              <div className="-ml-3">
+                <AddCredit
+                  variant="quiet"
+                  orderId={order.id}
+                  today={account.today}
+                  currency={order.currency}
+                  locale={account.locale}
+                  paidMinor={Math.max(0, order.totalMinor - back)}
+                />
+              </div>
+            )}
           </Section>
 
           <Section title={t("Delivery")} action={order.status !== "cancelled" && <AddParcel orderId={order.id} />}>
             {order.shipments.length ? (
-              <Panel>
-                <ul className="divide-y">
-                  {order.shipments.map((s) => (
-                    <li key={s.id} className="p-4 sm:px-5">
-                      <Parcel parcel={toParcelView(s, order, account)} />
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
+              <ul className="divide-y">
+                {order.shipments.map((s) => (
+                  <li key={s.id} className="py-4 first:pt-0">
+                    <Parcel parcel={toParcelView(s, order, account)} />
+                  </li>
+                ))}
+              </ul>
             ) : (
               <p className="text-muted">{t("No tracking number saved.")}</p>
             )}
@@ -204,43 +201,41 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
 
           {order.returns.length > 0 && (
             <Section title={t("Returns")}>
-              <Panel className="overflow-hidden">
-                <ul className="divide-y">
-                  {order.returns.map((r) => {
-                    const refund = order.refunds.find((x) => x.returnId === r.id);
-                    return (
-                      <li key={r.id}>
-                        <Link
-                          href={`/returns/${r.id}`}
-                          className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-sunken/60 focus-visible:-outline-offset-2 sm:px-5"
-                        >
-                          <span className="min-w-0">
-                            {t(RETURN_LABELS[r.status])}
-                            <span className="block text-sm break-words text-muted">
-                              {r.items
-                                .map((i) => {
-                                  const name = order.items.find((x) => x.id === i.orderItemId)?.name ?? "";
-                                  return i.quantity > 1 ? `${i.quantity} x ${name}` : name;
-                                })
-                                .join(", ")}
-                            </span>
+              <ul className="divide-y">
+                {order.returns.map((r) => {
+                  const refund = order.refunds.find((x) => x.returnId === r.id);
+                  return (
+                    <li key={r.id}>
+                      <Link
+                        href={`/returns/${r.id}`}
+                        className={cn(rowStyle, "flex items-center justify-between gap-4 py-3")}
+                      >
+                        <span className="min-w-0">
+                          {t(RETURN_LABELS[r.status])}
+                          <span className="block text-sm break-words text-muted">
+                            {r.items
+                              .map((i) => {
+                                const name = order.items.find((x) => x.id === i.orderItemId)?.name ?? "";
+                                return i.quantity > 1 ? `${i.quantity} x ${name}` : name;
+                              })
+                              .join(", ")}
                           </span>
-                          {refund && refund.status !== "rejected" && (
-                            <span className="text-right font-medium">
-                              {money(refund.status === "received" ? refund.receivedMinor : refund.expectedMinor)}
-                              {refund.receivedMinor > 0 && openAmount(refund) > 0 && (
-                                <span className="block text-sm font-normal text-warning">
-                                  {t("{amount} still missing", { amount: money(openAmount(refund)) })}
-                                </span>
-                              )}
-                            </span>
-                          )}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </Panel>
+                        </span>
+                        {refund && refund.status !== "rejected" && (
+                          <span className="text-right font-medium">
+                            {money(refund.status === "received" ? refund.receivedMinor : refund.expectedMinor)}
+                            {refund.receivedMinor > 0 && openAmount(refund) > 0 && (
+                              <span className="block text-sm font-normal text-warning">
+                                {t("{amount} still missing", { amount: money(openAmount(refund)) })}
+                              </span>
+                            )}
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             </Section>
           )}
 
@@ -259,33 +254,31 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
           >
             <LegalRights order={order} account={account} />
             {order.warranties.length ? (
-              <Panel className={order.rights ? "mt-5" : undefined}>
-                <ul className="divide-y">
-                  {order.warranties.map((x) => {
-                    const label = WARRANTY_LABELS[x.kind as WarrantyKind];
-                    return (
-                      <li key={x.id} className="flex items-start justify-between gap-4 py-3 pr-2 pl-4 sm:pl-5">
-                        <div className="min-w-0">
-                          <p className="font-medium">
-                            {t(label.name)}
-                            {x.provider && `, ${x.provider}`}
-                          </p>
-                          <p className="text-sm">
-                            {x.endsOn < account.today
-                              ? t("Ended {date}", { date: day(x.endsOn) })
-                              : t("Until {date}", { date: day(x.endsOn) })}
-                            {x.itemId &&
-                              order.items.length > 1 &&
-                              `, ${order.items.find((i) => i.id === x.itemId)?.name}`}
-                          </p>
-                          <p className="mt-1 text-xs text-muted">{t(label.help)}</p>
-                        </div>
-                        <RemoveWarranty id={x.id} name={t(label.name)} />
-                      </li>
-                    );
-                  })}
-                </ul>
-              </Panel>
+              <ul className={cn("divide-y", order.rights && "mt-4 border-t")}>
+                {order.warranties.map((x) => {
+                  const label = WARRANTY_LABELS[x.kind as WarrantyKind];
+                  return (
+                    <li key={x.id} className="flex items-start justify-between gap-4 py-3">
+                      <div className="min-w-0">
+                        <p className="font-medium">
+                          {t(label.name)}
+                          {x.provider && `, ${x.provider}`}
+                        </p>
+                        <p className="text-sm">
+                          {x.endsOn < account.today
+                            ? t("Ended {date}", { date: day(x.endsOn) })
+                            : t("Until {date}", { date: day(x.endsOn) })}
+                          {x.itemId &&
+                            order.items.length > 1 &&
+                            `, ${order.items.find((i) => i.id === x.itemId)?.name}`}
+                        </p>
+                        <p className="mt-1 text-xs text-muted">{t(label.help)}</p>
+                      </div>
+                      <RemoveWarranty id={x.id} name={t(label.name)} />
+                    </li>
+                  );
+                })}
+              </ul>
             ) : (
               <p className="mt-3 max-w-prose text-sm text-muted first:mt-0">{t("No guarantee added yet.")}</p>
             )}

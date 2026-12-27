@@ -9,9 +9,11 @@ import { useEffect, useRef, type ReactNode } from "react";
 export function AnswerHeading({
   situation,
   className,
+  level: Heading = "h2",
   children,
 }: {
   situation: string;
+  level?: "h1" | "h2";
   className: string;
   children: ReactNode;
 }) {
@@ -27,8 +29,8 @@ export function AnswerHeading({
     return () => clearTimeout(timer);
   }, [situation]);
   return (
-    <h2 ref={heading} tabIndex={-1} className={className}>
+    <Heading ref={heading} tabIndex={-1} className={className}>
       {children}
-    </h2>
+    </Heading>
   );
 }

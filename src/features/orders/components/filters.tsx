@@ -1,7 +1,8 @@
 "use client";
 
 import { useT } from "@/i18n/client";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Plus, Search, SlidersHorizontal, X } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,31 @@ import { cn } from "@/lib/utils";
 import { ORDER_LABELS, ORDER_STATUSES } from "../status";
 
 const EXTRA = ["category", "retailer", "from", "to", "sort"] as const;
+
+/**
+ * While someone types the year, the browser already reports 0002, 0020 and 0202. The field keeps what is typed, and the
+ * list only hears about years that can be meant.
+ */
+function DateFilter({ value, onValue, ...props }: { value: string; onValue: (date: string) => void; id: string }) {
+  const [typed, setTyped] = useState(value);
+  const [seen, setSeen] = useState(value);
+  if (seen !== value) {
+    setSeen(value);
+    setTyped(value);
+  }
+  return (
+    <Input
+      {...props}
+      type="date"
+      value={typed}
+      onChange={(e) => {
+        const date = e.target.value;
+        setTyped(date);
+        if (date === "" || date >= "2000") onValue(date);
+      }}
+    />
+  );
+}
 
 /** Filters live in the address, so a filtered list can be bookmarked and the back button works. */
 export function OrderFilterBar({
@@ -27,15 +53,29 @@ export function OrderFilterBar({
   const [open, setOpen] = useState(() => EXTRA.some((k) => params.get(k)));
   const [text, setText] = useState(params.get("q") ?? "");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const box = useRef<HTMLInputElement>(null);
+  // What was asked for last. The address follows a moment later, and a second choice must not undo the first.
+  const wanted = useRef(new URLSearchParams(params));
   useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (pending) return;
+    wanted.current = new URLSearchParams(params);
+    // The menu entry "Orders" clears the filters, so the box must not keep the old word.
+    if (document.activeElement !== box.current) setText(params.get("q") ?? "");
+  }, [params, pending]);
 
+  const go = () => {
+    const next = wanted.current;
+    start(() => router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false }));
+  };
   const update = (changes: Record<string, string>) => {
-    const next = new URLSearchParams(params);
+    const next = wanted.current;
+    const before = next.toString();
     for (const [key, value] of Object.entries(changes))
       if (value) next.set(key, value);
       else next.delete(key);
     next.delete("page");
-    start(() => router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false }));
+    if (next.toString() !== before) go();
   };
   const active = EXTRA.filter((k) => params.get(k)).length;
   const status = params.get("status") ?? "";
@@ -46,6 +86,7 @@ export function OrderFilterBar({
         <div className="relative flex-1 sm:max-w-md">
           <Search aria-hidden className="pointer-events-none absolute top-3 left-3 size-4 text-muted" />
           <Input
+            ref={box}
             type="search"
             aria-label={t("Search orders")}
             placeholder={t("Search shop, product or order number")}
@@ -69,8 +110,18 @@ export function OrderFilterBar({
             </span>
           )}
         </Button>
+        {/* From the lg breakpoint up the button in the sidebar does this. */}
+        <Button asChild size="icon" className="lg:hidden">
+          <Link href="/orders/new" aria-label={t("Add order")}>
+            <Plus aria-hidden />
+          </Link>
+        </Button>
       </div>
-      <div role="group" aria-label={t("Status")} className="-mx-1 flex gap-1 overflow-x-auto px-1 py-1">
+      <div
+        role="group"
+        aria-label={t("Status")}
+        className="flex [scrollbar-width:none] gap-5 overflow-x-auto border-b max-sm:-mx-4 max-sm:px-4"
+      >
         {["", ...ORDER_STATUSES].map((s) => (
           <button
             key={s}
@@ -78,10 +129,8 @@ export function OrderFilterBar({
             aria-pressed={status === s}
             onClick={() => update({ status: s })}
             className={cn(
-              "h-9 shrink-0 rounded-md px-3 text-sm transition-colors",
-              status === s
-                ? "bg-surface font-medium shadow-lift ring-1 ring-line"
-                : "text-muted hover:bg-sunken hover:text-ink",
+              "h-10 shrink-0 border-b-2 text-sm transition-colors focus-visible:-outline-offset-2",
+              status === s ? "border-ink font-medium" : "border-transparent text-muted hover:text-ink",
             )}
           >
             {s ? t(ORDER_LABELS[s as keyof typeof ORDER_LABELS]) : t("All")}
@@ -123,24 +172,10 @@ export function OrderFilterBar({
             )}
           </Field>
           <Field label={t("Ordered from")}>
-            {(p) => (
-              <Input
-                {...p}
-                type="date"
-                value={params.get("from") ?? ""}
-                onChange={(e) => update({ from: e.target.value })}
-              />
-            )}
+            {(p) => <DateFilter {...p} value={params.get("from") ?? ""} onValue={(date) => update({ from: date })} />}
           </Field>
           <Field label={t("Ordered until")}>
-            {(p) => (
-              <Input
-                {...p}
-                type="date"
-                value={params.get("to") ?? ""}
-                onChange={(e) => update({ to: e.target.value })}
-              />
-            )}
+            {(p) => <DateFilter {...p} value={params.get("to") ?? ""} onValue={(date) => update({ to: date })} />}
           </Field>
           <Field label={t("Sort")}>
             {(p) => (
@@ -161,7 +196,9 @@ export function OrderFilterBar({
             className="-ml-2"
             onClick={() => {
               setText("");
-              start(() => router.replace(pathname, { scroll: false }));
+              clearTimeout(timer.current);
+              wanted.current = new URLSearchParams();
+              go();
             }}
           >
             <X aria-hidden />

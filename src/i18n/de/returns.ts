@@ -170,8 +170,6 @@ export const returns = {
   "In a return": "In einer Rücksendung",
   "{n} of {total} in a return": "{n} von {total} in einer Rücksendung",
   "{n} of {total} sent back": "{n} von {total} zurückgeschickt",
-  "{n} of {total} refunded, return the rest by {date}": "{n} von {total} erstattet, Rest zurück bis {date}",
-  "{n} of {total} sent back, return the rest by {date}": "{n} von {total} zurückgeschickt, Rest zurück bis {date}",
   "No price is saved for these products. Enter what you paid for them.":
     "Für diese Artikel ist kein Preis gespeichert. Trag ein, was du dafür bezahlt hast.",
   "Your discount is shared across the items. If everything goes back, standard delivery is included.":

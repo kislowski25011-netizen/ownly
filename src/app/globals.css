@@ -12,7 +12,7 @@
   --ink: light-dark(#16233b, #e8ecf1);
   --muted: light-dark(#5b6679, #9aa6b8);
   --line: light-dark(#dfe3e1, #26313f);
-  --control: light-dark(#8a93a2, #66748a);
+  --control: light-dark(#7d8798, #66748a);
   --track: light-dark(#d5dad8, #2e3a4a);
   --accent: light-dark(#1f6b4f, #5cc79b);
   --accent-soft: light-dark(#e2f0e9, #17352b);
@@ -22,6 +22,11 @@
   --warning-soft: light-dark(#fbf0df, #382a14);
   --danger: light-dark(#b3382c, #f0897c);
   --danger-soft: light-dark(#fbebe8, #3d1f1c);
+  /* Lines and points only, never text: brighter, because a thin line in the text colours looks like dirt. */
+  --accent-mark: light-dark(#1f8a62, #5cc79b);
+  --transit-mark: light-dark(#3f69cf, #8faef0);
+  --warning-mark: light-dark(#c47200, #f0b04f);
+  --danger-mark: light-dark(#d0402f, #f5796a);
   --overlay: light-dark(rgb(22 35 59 / 0.38), rgb(4 7 12 / 0.66));
   --lift: light-dark(0 1px 2px rgb(22 35 59 / 0.06), 0 1px 2px rgb(0 0 0 / 0.3));
   --float: light-dark(0 12px 32px -8px rgb(22 35 59 / 0.22), 0 12px 32px -8px rgb(0 0 0 / 0.7));
@@ -54,6 +59,10 @@
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-accent-mark: var(--accent-mark);
+  --color-transit-mark: var(--transit-mark);
+  --color-warning-mark: var(--warning-mark);
+  --color-danger-mark: var(--danger-mark);
   --color-overlay: var(--overlay);
   --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --text-xs: 0.8125rem;
@@ -68,6 +77,10 @@
   --text-xl--line-height: 1.625rem;
   --text-2xl: 1.625rem;
   --text-2xl--line-height: 2rem;
+  /* The first sentence of the overview and of a return: 26/32 on phones, 36/44 from the lg breakpoint up. */
+  --text-answer: 2.25rem;
+  --text-answer--line-height: 2.75rem;
+  --text-answer--letter-spacing: -0.022em;
   --radius-sm: 6px;
   --radius-md: 9px;
   --radius-lg: 14px;
@@ -79,6 +92,11 @@
   --animate-fade: fade 160ms ease-out both;
   --animate-sheet: sheet 260ms var(--ease) both;
   --animate-pop: pop 180ms var(--ease) both;
+  --animate-draw: draw 500ms var(--ease) both;
+  --animate-draw-down: draw-down 500ms var(--ease) both;
+  --animate-mark: fade 160ms ease-out 340ms both;
+  /* A quick page shows no skeleton at all. */
+  --animate-wait: fade 160ms ease-out 200ms both;
   --animate-pulse: pulse 1.6s ease-in-out infinite;
 
   @keyframes rise {
@@ -90,6 +108,16 @@
   @keyframes fade {
     from {
       opacity: 0;
+    }
+  }
+  @keyframes draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes draw-down {
+    from {
+      transform: scaleY(0);
     }
   }
   @keyframes sheet {
@@ -117,6 +145,15 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 5rem;
+  }
+  /* The bar at the bottom must not cover the field that has the focus. Some forms have their button above the bar. */
+  @media (width < 64rem) and (height >= 25rem) {
+    html {
+      scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+    html:has(#main .sticky) {
+      scroll-padding-bottom: calc(9.5rem + env(safe-area-inset-bottom));
+    }
   }
   body {
     @apply bg-canvas font-sans text-base text-ink antialiased;
@@ -183,12 +220,20 @@
   animation: none;
 }
 
+/* The lines draw themselves once per visit, not every time someone comes back to a page. */
+[data-drawn] .animate-draw,
+[data-drawn] .animate-draw-down,
+[data-drawn] .animate-mark {
+  animation: none;
+}
+
 /* People who ask for less motion get state changes without movement. */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
