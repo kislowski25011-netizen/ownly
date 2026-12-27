@@ -23,16 +23,30 @@ export function preferredLanguage(acceptLanguage: string | null | undefined): La
   return wanted.map((entry) => entry.tag).find(isLanguage) ?? "en";
 }
 
-/** The start page and the privacy page exist at two addresses, so each language can be found and shared. */
-export const PUBLIC_PAGES = ["/", "/privacy"] as const;
-export type PublicPage = (typeof PUBLIC_PAGES)[number];
-export const localPath = (path: PublicPage, language: Language) =>
-  language === "de" ? path : path === "/" ? "/en" : `/en${path}`;
+/** Pages for everyone exist at two addresses, so each language can be found and shared. German address, then English. */
+const ADDRESSES = {
+  "/": "/en",
+  "/rueckgabefrist": "/en/return-deadline",
+  "/privacy": "/en/privacy",
+  "/impressum": "/en/legal-notice",
+  "/kontakt": "/en/contact",
+} as const;
+export const PUBLIC_PAGES = Object.keys(ADDRESSES) as (keyof typeof ADDRESSES)[];
+/** One page per shop, below the deadline check. The shop's part of the address is the same in both languages. */
+export type PublicPage = keyof typeof ADDRESSES | `/rueckgabefrist/${string}`;
+const SHOP_PAGE = /^(\/rueckgabefrist|\/en\/return-deadline)\/([a-z0-9-]+)$/;
+
+export function localPath(path: PublicPage, language: Language): string {
+  if (language === "de") return path;
+  const shop = path.match(SHOP_PAGE)?.[2];
+  return shop ? `${ADDRESSES["/rueckgabefrist"]}/${shop}` : ADDRESSES[path as keyof typeof ADDRESSES];
+}
 /** "/en/privacy" is the page "/privacy" in English. Null for every other address. */
 export function readPublicPath(pathname: string): { path: PublicPage; language: Language } | null {
   for (const path of PUBLIC_PAGES)
     for (const language of ["de", "en"] as const) if (localPath(path, language) === pathname) return { path, language };
-  return null;
+  const shop = pathname.match(SHOP_PAGE);
+  return shop && { path: `/rueckgabefrist/${shop[2]}`, language: shop[1] === "/rueckgabefrist" ? "de" : "en" };
 }
 export const languageAlternates = (path: PublicPage, language: Language) => ({
   canonical: localPath(path, language),

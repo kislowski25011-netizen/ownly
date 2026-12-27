@@ -41,7 +41,7 @@ export function Waitlist() {
           aria-hidden
           className="absolute -left-[9999px]"
         />
-        <Button type="submit" pending={pending} className="h-11">
+        <Button type="submit" variant="secondary" pending={pending} className="h-11">
           {t("Notify me")}
         </Button>
       </div>

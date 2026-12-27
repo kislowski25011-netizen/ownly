@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { translator } from "@/i18n/translate";
-import { buildLifeline, orderHeadline } from "@/features/orders/lifeline";
-import { demoOrder, MOMENTS } from "@/features/marketing/demo-data";
+import { buildLifeline, orderHeadline, type LifelineOrder } from "@/features/orders/lifeline";
 import {
   getReturnWindow,
   RETURN_STATUSES,
@@ -108,36 +107,47 @@ describe("return lifecycle", () => {
 });
 
 describe("lifeline", () => {
+  const c = (today: string) => ({ today, locale: "en-GB", t });
+  /** One jacket, ordered on 1 March and delivered on 5 March, seen on some day. */
+  function jacket(today: string, returned?: "initiated" | "shipped" | "refunded"): LifelineOrder {
+    const base = { status: "delivered", orderedOn: "2027-03-01", deliveredOn: "2027-03-05" };
+    return {
+      ...base,
+      status: "delivered",
+      currency: "EUR",
+      returnWindow: getReturnWindow(order(base), { ...context, today }),
+      shipments: [],
+      returns: returned ? [{ id: "r", status: returned, createdAt: "2027-03-05" }] : [],
+      refunds: returned
+        ? [
+            {
+              returnId: "r",
+              status: returned === "refunded" ? "received" : "pending",
+              expectedMinor: 8990,
+              receivedMinor: returned === "refunded" ? 8990 : 0,
+              receivedOn: returned === "refunded" ? today : null,
+            },
+          ]
+        : [],
+      warranties: [],
+    };
+  }
   it("adds return and refund stages only when something goes back", () => {
-    const kept = demoOrder("keep", 3, t);
-    const back = demoOrder("return", 4, t);
-    const c = (today: string) => ({ today, locale: "en-GB", t });
-    expect(buildLifeline(kept.order, c(kept.today)).map((s) => s.key)).toEqual([
-      "ordered",
-      "delivered",
-      "return",
-      "warranty",
-    ]);
-    expect(buildLifeline(back.order, c(back.today)).map((s) => s.key)).toEqual([
-      "ordered",
-      "delivered",
-      "return",
-      "refund",
-      "warranty",
-    ]);
-    expect(orderHeadline(kept.order, c(kept.today))).toEqual({ text: "Return window ends in 3 days", tone: "warning" });
-    expect(orderHeadline(back.order, c(back.today)).text).toBe("Waiting for refund");
+    const keys = (o: LifelineOrder, today: string) => buildLifeline(o, c(today)).map((s) => s.key);
+    const kept = jacket("2027-04-01");
+    const back = jacket("2027-03-26", "shipped");
+    expect(keys(kept, "2027-04-01")).toEqual(["ordered", "delivered", "return", "warranty"]);
+    expect(keys(back, "2027-03-26")).toEqual(["ordered", "delivered", "return", "refund", "warranty"]);
+    expect(orderHeadline(kept, c("2027-04-01"))).toEqual({ text: "Return window ends in 3 days", tone: "warning" });
+    expect(orderHeadline(back, c("2027-03-26")).text).toBe("Waiting for refund");
+    expect(orderHeadline(jacket("2027-03-30", "refunded"), c("2027-03-30")).text).toBe("Refunded");
   });
-  it("tells the landing page story in order, with progress inside 0 to 1", () => {
-    for (const path of ["keep", "return"] as const)
-      MOMENTS[path].forEach((_, i) => {
-        const { order: o, today } = demoOrder(path, i, t);
-        for (const stage of buildLifeline(o, { today, locale: "en-GB", t })) {
+  it("keeps every progress between 0 and 1", () => {
+    for (const today of ["2027-03-05", "2027-04-04", "2027-05-01", "2029-06-01"])
+      for (const returned of [undefined, "initiated", "shipped", "refunded"] as const)
+        for (const stage of buildLifeline(jacket(today, returned), c(today))) {
           expect(stage.progress).toBeGreaterThanOrEqual(0);
           expect(stage.progress).toBeLessThanOrEqual(1);
         }
-      });
-    const last = demoOrder("return", MOMENTS.return.length - 1, t);
-    expect(orderHeadline(last.order, { today: last.today, locale: "en-GB", t }).text).toBe("Refunded");
   });
 });
