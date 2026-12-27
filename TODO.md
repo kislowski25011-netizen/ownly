@@ -5,7 +5,7 @@
 - [x] Hosting on Vercel, visible to the owner only
 - [x] Hosted Supabase in Frankfurt
 - [ ] Owner: settings in Supabase, see [deployment](docs/operations/deployment.md#1-supabase)
-- [ ] Mail provider: set the four variables, SPF, DKIM and DMARC, confirmation on, mail templates from `supabase/templates`
+- [ ] Mail provider (also switches on sending to shops): set the four variables, SPF, DKIM and DMARC, confirmation on, mail templates from `supabase/templates`
 - [ ] Have two or three people read the German texts aloud and mark what sounds odd
 - [ ] Return periods by hand: Amazon, adidas, dm, Rossmann, Kaufland, Cyberport, Shein, and the Christmas rules of Douglas and Breuninger
 - [ ] Three to five real invoices with personal data blacked out, to measure how much is read correctly

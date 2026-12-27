@@ -77,6 +77,24 @@ test.describe("one calm screen", () => {
     await expect(spent.locator("p").first()).not.toHaveText(month!);
   });
 
+  test("the picture and its light are there again after another page", async ({ page }) => {
+    await page.goto("/overview");
+    const door = page.locator(".door");
+    await expect(door).toHaveAttribute("data-state", "play");
+    for (let i = 0; i < 2; i++) {
+      await page.getByRole("link", { name: "Orders", exact: true }).first().click();
+      await page.waitForURL("**/orders");
+      await expect(door).toHaveCount(0);
+      await page.getByRole("link", { name: "Overview", exact: true }).first().click();
+      await page.waitForURL("**/overview");
+      await expect(door).toHaveAttribute("data-state", "play");
+      await expect(door.locator("[data-first]")).toHaveCount(1);
+      await expect
+        .poll(() => door.evaluate((e) => e.getAnimations({ subtree: true }).some((a) => a.playState === "running")))
+        .toBe(true);
+    }
+  });
+
   test("on a computer nothing scrolls and nothing covers the buttons", async ({ page }) => {
     for (const [width, height] of [
       [1280, 720],

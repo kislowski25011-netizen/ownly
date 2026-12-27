@@ -246,8 +246,41 @@ export const returns = {
     "Prüf den Text, bevor du ihn abschickst. Er ist keine Rechtsberatung.",
   Subject: "Betreff",
   "Open in email": "Im E-Mail-Programm öffnen",
-  "OWNLY AI does not send it. Tell us once it is out, so the dates are right.":
-    "OWNLY AI verschickt nichts. Sag Bescheid, wenn sie raus ist, damit die Termine stimmen.",
+  "Did you send it yourself? Tell us once it is out, so the dates are right.":
+    "Hast du sie selbst verschickt? Sag uns kurz Bescheid, damit die Termine stimmen.",
+  "Send email": "E-Mail schicken",
+  "Email sent. A copy is in your mailbox.": "E-Mail verschickt. Eine Kopie liegt in deinem Postfach.",
+  "Email address of {shop}": "E-Mail-Adresse von {shop}",
+  "From {link}, read on {date}. Did another seller on the marketplace sell it? Then use their address.":
+    "Von {link}, gelesen am {date}. Hat dir ein anderer Händler auf dem Marktplatz verkauft? Dann nimm seine Adresse.",
+  "the shop's own page": "der Seite des Shops",
+  "You find it on {website}, usually under contact or imprint.":
+    "Du findest sie auf {website}, meist unter Kontakt oder Impressum.",
+  "You find it on the shop's website, usually under contact or imprint.":
+    "Du findest sie auf der Website des Shops, meist unter Kontakt oder Impressum.",
+  "Sent to {address} on {date}.": "Am {date} an {address} verschickt.",
+  "It is not clear whether the email of {date} went out. Look for the copy in your mailbox.":
+    "Es ist nicht klar, ob die E-Mail vom {date} rausgegangen ist. Such die Kopie in deinem Postfach.",
+  "It is not clear whether the email went out. Look for the copy in your mailbox.":
+    "Es ist nicht klar, ob die E-Mail rausgegangen ist. Such die Kopie in deinem Postfach.",
+  "OWNLY AI sends it now. You get a copy, and answers go to {email}.":
+    "OWNLY AI verschickt sie sofort. Du bekommst eine Kopie, und Antworten gehen an {email}.",
+  "This is sample data, so nothing is sent.": "Das sind Beispieldaten, deshalb wird nichts verschickt.",
+  "Photos can't be sent from here yet. Open the message in your email program and attach them there.":
+    "Fotos können wir von hier noch nicht mitschicken. Öffne die Nachricht in deinem E-Mail-Programm und häng sie dort an.",
+  "Enter the shop's email address.": "Trag die E-Mail-Adresse des Shops ein.",
+  "Enter your name, so the shop knows who is writing.": "Trag deinen Namen ein, damit der Shop weiß, wer schreibt.",
+  "Sending is not set up yet. Open the message in your email program.":
+    "Der Versand ist noch nicht eingerichtet. Öffne die Nachricht in deinem E-Mail-Programm.",
+  "Confirm your own email address first.": "Bestätige zuerst deine eigene E-Mail-Adresse.",
+  "Something has changed in the meantime. Reload the page.":
+    "In der Zwischenzeit hat sich etwas geändert. Lade die Seite neu.",
+  "The email was not sent. Try again.": "Die E-Mail wurde nicht verschickt. Versuch es noch einmal.",
+  "The email was not sent. Check the address or use your email program.":
+    "Die E-Mail wurde nicht verschickt. Prüf die Adresse oder nimm dein E-Mail-Programm.",
+  "You sent this message a moment ago.": "Diese Nachricht hast du gerade erst verschickt.",
+  "You can send ten messages a day.": "Du kannst zehn Nachrichten am Tag verschicken.",
+  "No more messages can be sent today.": "Heute können keine Nachrichten mehr verschickt werden.",
   "I sent it today": "Heute abgeschickt",
   "Noted for today": "Für heute notiert",
 

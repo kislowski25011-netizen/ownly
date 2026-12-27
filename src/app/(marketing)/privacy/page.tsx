@@ -29,6 +29,10 @@ const STORED: Item[] = [
     "Purchases:",
     "shops, products, prices, order and tracking numbers, returns, refunds, warranties, budgets and your notes.",
   ],
+  [
+    "Messages to shops:",
+    "when you sent which kind of message to which address, and whether it worked. The text is not stored, it is in the copy in your mailbox.",
+  ],
   ["Files:", "the invoices and documents you upload."],
   ["Conversations:", "your questions to the assistant and its answers, until you delete them."],
   [
@@ -61,6 +65,10 @@ const OTHERS: Item[] = [
   [
     "Email provider:",
     "receives your address and the text when we send you a message, such as a confirmation. Reminders are off until you switch them on, and name the product, the shop and the date.",
+  ],
+  [
+    "Shops:",
+    "only when you press “Send email”. Then the shop receives the message you see, your name and your email address, so it can answer you. The email provider carries it.",
   ],
   ["DHL:", "only if automatic tracking is set up. Then DHL receives the tracking number."],
   ["Anthropic:", "only if you allow AI, see above."],
@@ -139,7 +147,7 @@ export default async function PrivacyPage() {
           <Part title={t("What it is used for")}>
             <p>
               {t(
-                "To show you your own purchases, work out deadlines, add up spending and answer your questions. It is not sold, not used for advertising and not shared with shops.",
+                "To show you your own purchases, work out deadlines, add up spending and answer your questions. It is not sold and not used for advertising. A shop only receives something when you send it a message yourself.",
               )}
             </p>
           </Part>

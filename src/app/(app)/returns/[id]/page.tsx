@@ -17,10 +17,11 @@ import {
 } from "@/features/returns/components/return-actions";
 import { Steps, type StepLine } from "@/features/returns/components/steps";
 import type { LetterProps } from "@/features/returns/components/letter";
-import { quotesTheLaw, refundLetter, suggestedReplyBy } from "@/features/returns/letters";
+import { returnLetter } from "@/features/returns/letter-facts";
 import { nextReturnStep, RETURN_LABELS } from "@/features/returns/lifecycle";
 import { getReturn } from "@/features/returns/queries";
 import { moneyState, openAmount, REFUND_CHECK_DAYS } from "@/features/returns/refund";
+import { loadShopMail } from "@/features/returns/shop-mail";
 import { addDays, daysBetween } from "@/lib/dates";
 import { formatDateTime, formatDay, formatWeekday } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
@@ -165,35 +166,11 @@ export default async function ReturnPage({ params, searchParams }: PageProps<"/r
     }
   })();
 
-  const letterKind = situation === "declare" ? "withdrawal" : situation === "refunded" ? null : refundLetter(record);
-  const letter: LetterProps | null = letterKind && {
-    kind: letterKind,
-    language: ["DE", "AT", "CH"].includes(account.country) ? ("de" as const) : ("en" as const),
-    today,
-    remember: { id: record.id, about: letterKind === "withdrawal" ? ("withdrawal" as const) : ("money" as const) },
-    facts: {
-      products: record.items,
-      currency: record.order.currency,
-      orderNumber: record.order.number,
-      orderedOn: order.orderedOnKnown ? order.orderedOn : null,
-      deliveredOn: order.deliveredOn,
-      declaredOn: record.declaredOn,
-      sentOn: record.shippedOn,
-      askedOn: record.askedOn,
-      receivedOn: refund.receivedOn,
-      expectedMinor: refund.expectedMinor,
-      receivedMinor: refund.receivedMinor,
-      parcel: [record.carrier === "Other" ? null : record.carrier, record.trackingNumber].filter(Boolean).join(" "),
-      replyBy: suggestedReplyBy(today, account.country),
-      name: account.name,
-      law: quotesTheLaw({
-        country: account.country,
-        declaredOn: record.declaredOn,
-        sentOn: record.shippedOn,
-        withdrawalUntil: order.withdrawalUntil,
-        today,
-      }),
-    },
+  const draft = returnLetter(record, order, account);
+  const letter: LetterProps | null = draft && {
+    ...draft,
+    mail: await loadShopMail(account, order, draft.kind, record.id),
+    remember: { id: record.id, about: draft.kind === "withdrawal" ? "withdrawal" : "money" },
   };
 
   const over = record.status === "closed" || record.status === "rejected";

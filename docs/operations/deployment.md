@@ -27,6 +27,8 @@ The Vercel project `ownly-ai` is linked to this repository: region `fra1`, Node.
 
 **Email reminders:** set `SUPABASE_SECRET_KEY`, `CRON_SECRET` (at least 16 random characters), `SMTP_URL` and `MAIL_FROM`. `vercel.json` calls the job daily at 7:00 UTC. With another host, call `/api/jobs/reminders` once a day with `Authorization: Bearer <CRON_SECRET>`. Until all four are set, the switch in Settings is off and says why. The sender's domain needs SPF, DKIM and DMARC, otherwise mails land in spam.
 
+**Messages to shops:** need only `SMTP_URL` and `MAIL_FROM`, and a new deployment afterwards. `vercel.app` cannot be a sender, a domain of our own is needed. Look at a mail to an address of your own before the first real shop.
+
 Use a second Supabase project for previews. Never the live data.
 
 ## 3. After every release

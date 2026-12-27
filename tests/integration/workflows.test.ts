@@ -109,6 +109,7 @@ describe("returns", () => {
           "status, shipped_on, tracking_number, refund:refunds (status, received_minor, received_on), events:return_events (to_status)",
         )
         .eq("id", id)
+        .order("created_at", { referencedTable: "events" })
         .single(),
     );
     expect(row).toMatchObject({

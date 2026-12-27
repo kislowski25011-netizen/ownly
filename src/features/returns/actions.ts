@@ -84,7 +84,7 @@ export async function recordRefund(input: {
   return done(undefined);
 }
 
-/** The person told the shop something: that they withdraw, or that the money is missing. We never send anything. */
+/** The person told the shop something: that they withdraw, or that the money is missing. For messages they sent themselves. */
 export async function rememberMessage(id: string, about: "withdrawal" | "money", on: string): Promise<ActionResult> {
   const { db } = await requireUser();
   const parsed = z

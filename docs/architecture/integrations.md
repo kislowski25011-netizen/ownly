@@ -15,6 +15,10 @@ State: **none is live.** DHL is written and tested with recorded answers but has
 
 Aggregators compared: AfterShip from $35 a month, TrackingMore from $9, Ship24 with ten parcels free. **Decision:** none before there is income. The link to the carrier is free and always right.
 
+## Messages to shops
+
+One button sends the letter over the same mail provider as the reminders. `start_shop_message` notes it and checks owner and limits, then the mail leaves, then `finish_shop_message` notes the result. If it stays unclear whether the mail arrived, the note stays at "sending" and the person is told to look for the copy. Addresses are columns of `retailers` with source and day.
+
 ## Import from email, in five stages
 
 | Stage | What | State |

@@ -9,6 +9,7 @@
 | Email, password hash | Account | Contract, Art. 6(1)(b) | Until the account is deleted |
 | First name, country, currency, time zone | Correct rules, dates and amounts | Contract | same |
 | Orders, prices, parcels, returns, refunds, warranties, notes | The product itself | Contract | same, or until the entry is deleted |
+| Messages to shops: kind, address, time, whether sent. Not the text | Showing what was sent, no double messages | Contract | same, or until the order is deleted |
 | Uploaded documents. Can contain address, customer number, payment details | Keeping invoices | Contract | same |
 | Questions and answers | Conversation history | Contract, and consent for the AI part | Until the conversation or the account is deleted |
 | Question, records or file sent to Anthropic | Free answers, reading documents | Consent, Art. 6(1)(a) | Up to 30 days at the provider with the default model |
@@ -52,7 +53,7 @@ Backups at Supabase keep deleted data until they expire (seven days on Pro when 
 | Hosting (Vercel suggested) | Running the app | `fra1`. US company | same |
 | Anthropic | AI, optional | United States | same, and the consent text |
 | DHL | Live status, optional | Germany | Check the roles. The tracking number is sent |
-| Mail sender | Confirmation, reminders. A reminder contains product name, shop and date | Not chosen | Prefer the EU |
+| Mail sender | Confirmation, reminders. A reminder contains product name, shop and date. A message to a shop contains name, email address, order number, products and dates | Not chosen | Prefer the EU |
 
 **Transfers to the United States** (lawyer): check for each company whether it is certified under the EU-US Data Privacy Framework, or whether standard contractual clauses are needed. We have not checked this.
 

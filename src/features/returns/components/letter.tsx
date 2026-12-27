@@ -2,14 +2,17 @@
 
 import { useT } from "@/i18n/client";
 import type { Language } from "@/i18n/config";
-import { Check, Copy, Mail } from "lucide-react";
+import { Check, Copy, Mail, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/field";
+import { Checkbox, Field, FormError, Input, Select, Textarea } from "@/components/ui/field";
+import { Notice } from "@/components/ui/feedback";
 import { useAction } from "@/components/ui/use-action";
 import { rememberMessage } from "../actions";
 import { mailLink, writeLetter, type LetterFacts, type LetterKind, type Remedy } from "../letters";
+import { sendLetter } from "../send-letter";
+import type { ShopMail } from "../shop-mail";
 
 const HAS_REPLY_DATE: LetterKind[] = ["reminder", "missing", "defect", "short"];
 
@@ -19,14 +22,17 @@ export type LetterProps = {
   /** The shop's language, which has nothing to do with the language of the app. */
   language: Language;
   today: string;
-  /** Lets the person note that the letter is out. We never send anything ourselves. */
+  /** Where it goes, and whether we can send it. */
+  mail: ShopMail;
+  /** Lets the person note that they sent the letter themselves. */
   remember?: { id: string; about: "withdrawal" | "money" };
 };
 
-/** A letter from the person's own records. It is written in the browser, copied or opened in their mail program. */
-export function Letter({ kind, facts, language: preset, today, remember }: LetterProps) {
+/** A letter from the person's own records. Sent by us on their word, opened in their mail program or copied. */
+export function Letter({ kind, facts, language: preset, today, mail, remember }: LetterProps) {
   const t = useT();
   const { run, pending } = useAction();
+  const sending = useAction();
   const [language, setLanguage] = useState<Language>(preset);
   const [own, setOwn] = useState({
     name: facts.name ?? "",
@@ -38,6 +44,7 @@ export function Letter({ kind, facts, language: preset, today, remember }: Lette
     photos: false,
     product: 0,
   });
+  const [to, setTo] = useState(mail.to);
   const [copied, setCopied] = useState(false);
   const change = (next: Partial<typeof own>) => setOwn({ ...own, ...next });
   const isDefect = kind === "defect";
@@ -50,6 +57,12 @@ export function Letter({ kind, facts, language: preset, today, remember }: Lette
     ...(isDefect ? { products: facts.products.slice(product, product + 1) } : {}),
   });
   const waiting = isDefect && !own.defect.trim();
+
+  const ours = mail.canSend && !mail.sample && !(isDefect && own.photos);
+  const send = () =>
+    sending.run(() => sendLetter({ orderId: mail.orderId, returnId: mail.returnId, kind, language, to, ...own }), {
+      success: "Email sent. A copy is in your mailbox.",
+    });
 
   const copy = async () => {
     try {
@@ -126,7 +139,7 @@ export function Letter({ kind, facts, language: preset, today, remember }: Lette
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("Your full name")} hint={t("As in your order.")}>
+            <Field label={t("Your full name")} hint={t("As in your order.")} error={sending.fields.name}>
               {(p) => (
                 <Input
                   {...p}
@@ -172,6 +185,44 @@ export function Letter({ kind, facts, language: preset, today, remember }: Lette
               )}
             </Field>
           </div>
+          <Field
+            label={t("Email address of {shop}", { shop: mail.shop })}
+            error={sending.fields.to}
+            hint={
+              mail.source && to === mail.to
+                ? t.rich(
+                    "From {link}, read on {date}. Did another seller on the marketplace sell it? Then use their address.",
+                    {
+                      link: (
+                        <a
+                          href={mail.source.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="underline underline-offset-2"
+                        >
+                          {t("the shop's own page")}
+                        </a>
+                      ),
+                      date: mail.source.date,
+                    },
+                  )
+                : mail.website
+                  ? t("You find it on {website}, usually under contact or imprint.", { website: mail.website })
+                  : t("You find it on the shop's website, usually under contact or imprint.")
+            }
+          >
+            {(p) => (
+              <Input
+                {...p}
+                type="email"
+                inputMode="email"
+                autoComplete="off"
+                maxLength={200}
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+              />
+            )}
+          </Field>
           <p className="text-sm text-muted">{t("Check the text before you send it. It is not legal advice.")}</p>
           <Field label={t("Subject")}>{(p) => <Input {...p} readOnly value={letter.subject} lang={language} />}</Field>
           <Field label={t("Message")}>
@@ -186,22 +237,52 @@ export function Letter({ kind, facts, language: preset, today, remember }: Lette
               />
             )}
           </Field>
+          {mail.last && (
+            <Notice tone={mail.last.clear ? "neutral" : "warning"}>
+              {mail.last.clear
+                ? t("Sent to {address} on {date}.", { address: mail.last.to, date: mail.last.at })
+                : t("It is not clear whether the email of {date} went out. Look for the copy in your mailbox.", {
+                    date: mail.last.at,
+                  })}
+            </Notice>
+          )}
+          {ours && (
+            <p className="text-sm text-muted">
+              {t("OWNLY AI sends it now. You get a copy, and answers go to {email}.", { email: mail.replyTo })}
+            </p>
+          )}
+          {mail.canSend && !ours && (
+            <p className="text-sm text-muted">
+              {mail.sample
+                ? t("This is sample data, so nothing is sent.")
+                : t(
+                    "Photos can't be sent from here yet. Open the message in your email program and attach them there.",
+                  )}
+            </p>
+          )}
+          <FormError>{sending.error}</FormError>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={copy}>
-              {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-              {copied ? t("Copied") : t("Copy message")}
-            </Button>
-            <Button asChild variant="secondary">
-              <a href={mailLink(letter)}>
+            {ours && (
+              <Button onClick={send} pending={sending.pending}>
+                <Send aria-hidden />
+                {t("Send email")}
+              </Button>
+            )}
+            <Button asChild variant={ours ? "secondary" : "primary"}>
+              <a href={mailLink(letter, to)}>
                 <Mail aria-hidden />
                 {t("Open in email")}
               </a>
+            </Button>
+            <Button onClick={copy} variant="secondary">
+              {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+              {copied ? t("Copied") : t("Copy message")}
             </Button>
           </div>
           {remember && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-4 text-sm">
               <p className="min-w-0 flex-1 basis-56 text-muted">
-                {t("OWNLY AI does not send it. Tell us once it is out, so the dates are right.")}
+                {t("Did you send it yourself? Tell us once it is out, so the dates are right.")}
               </p>
               <Button
                 variant="secondary"

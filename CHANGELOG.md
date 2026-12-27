@@ -4,6 +4,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 
 ## Unreleased
 
+### Messages to shops, 27 December 2026
+
+**Added**
+- "Send email": the message to the shop leaves from the app, to the right address, with a copy to you. Needs a mail provider, until then the finished message opens in your email program with the address filled in
+- Addresses of 19 shops, read on their own pages. Withdrawals go to a shop's own address for them where it has one
+- When a message was sent, and to whom. The export contains it too
+- A written withdrawal can also be sent where the shop's own return is the usual way
+
+**Changed**
+- The picture and its light on the overview are there every time the page opens
+
 ### Stage 2, the overview, 27 December 2026
 
 **Added**

@@ -26,6 +26,7 @@ const PRIVATE = [
   "audit_log",
   "user_preferences",
   "sent_reminders",
+  "shop_messages",
 ] as const;
 const file = () => new Blob(["%PDF-1.4 test"], { type: "application/pdf" });
 
@@ -77,6 +78,14 @@ async function fill(db: Db, id: string) {
   const chat = await must(db.from("ai_conversations").insert({ title: "Hi" }).select("id").single());
   await must(db.from("ai_messages").insert({ conversation_id: chat.id, role: "user", content: "Hi" }).select());
   await must(db.from("ai_usage").insert({ feature: "assistant", model: "m" }).select());
+  await must(
+    db.rpc("start_shop_message", {
+      p_order_id: orderId,
+      p_return_id: null as never,
+      p_kind: "defect",
+      p_recipient: "shop@example.com",
+    }),
+  );
   const gone = await addOrder(db);
   await db.from("orders").delete().eq("id", gone); // leaves an audit entry
   return orderId;

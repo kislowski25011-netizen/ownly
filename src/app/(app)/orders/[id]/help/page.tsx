@@ -11,11 +11,11 @@ import { AddCredit, MarkDelivered } from "@/features/orders/components/order-act
 import { LegalRights } from "@/features/orders/components/rights";
 import { getOrder } from "@/features/orders/queries";
 import { Letter } from "@/features/returns/components/letter";
-import { suggestedReplyBy, type LetterFacts } from "@/features/returns/letters";
+import { orderLetter } from "@/features/returns/letter-facts";
 import { canStillGoBack } from "@/features/returns/pieces";
 import { openAmount } from "@/features/returns/refund";
 import { repairExtends } from "@/features/returns/rights";
-import { carrierName } from "@/features/tracking/carriers";
+import { loadShopMail } from "@/features/returns/shop-mail";
 import { formatDate } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import { uuid } from "@/lib/validation";
@@ -24,7 +24,6 @@ export const generateMetadata = titled("Something is wrong");
 
 const TOPICS = ["broken", "missing", "money"] as const;
 type Topic = (typeof TOPICS)[number];
-const GERMAN_SPEAKING = ["DE", "AT", "CH"];
 
 /** Four things go wrong with a purchase. Each leads to what the person can do, never to a dead end. */
 export default async function HelpPage({ params, searchParams }: PageProps<"/orders/[id]/help">) {
@@ -42,15 +41,9 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/ord
   const money = (minor: number) => formatMoney(minor, order.currency, account.locale);
   const shop = order.retailer.name;
   const delivered = order.status === "delivered";
-  const language = GERMAN_SPEAKING.includes(account.country) ? "de" : "en";
-  const facts: LetterFacts = {
-    products: order.items.map((i) => ({ name: i.name, quantity: i.quantity })),
-    currency: order.currency,
-    orderNumber: order.orderNumber,
-    orderedOn: order.orderedOnKnown ? order.orderedOn : null,
-    deliveredOn: order.deliveredOn,
-    replyBy: suggestedReplyBy(account.today, account.country),
-    name: account.name,
+  const letterAbout = async (kind: "defect" | "missing") => {
+    const draft = orderLetter(order, account, kind);
+    return draft && <Letter {...draft} mail={await loadShopMail(account, order, kind)} />;
   };
   const back = (
     <Link
@@ -180,7 +173,7 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/ord
         </div>
         <section className="grid gap-4">
           <h2 className="text-lg">{t("Write to {shop}", { shop })}</h2>
-          <Letter kind="defect" facts={facts} language={language} today={account.today} />
+          {await letterAbout("defect")}
         </section>
         <section className="grid justify-items-start gap-3 border-t pt-6">
           <p className="max-w-prose text-sm text-muted">
@@ -213,8 +206,6 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/ord
           </Button>
         </NotDelivered>,
       );
-    const parcel = order.shipments.find((s) => s.status !== "delivered") ?? order.shipments[0];
-    const reported = parcel?.events.find((e) => e.source === "carrier" && e.description);
     return page(
       t("It never arrived"),
       <>
@@ -224,21 +215,7 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/ord
         </div>
         <section className="grid gap-4">
           <h2 className="text-lg">{t("Write to {shop}", { shop })}</h2>
-          <Letter
-            kind="missing"
-            language={language}
-            today={account.today}
-            facts={{
-              ...facts,
-              expectedOn: parcel?.estimatedOn,
-              parcel: parcel?.trackingNumber
-                ? [parcel.carrier === "other" ? "" : carrierName(parcel.carrier), parcel.trackingNumber]
-                    .filter(Boolean)
-                    .join(" ")
-                : null,
-              lastStatus: reported?.description,
-            }}
-          />
+          {await letterAbout("missing")}
         </section>
         <Advice t={t} />
       </>,

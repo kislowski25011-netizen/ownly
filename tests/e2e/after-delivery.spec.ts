@@ -77,7 +77,7 @@ test("withdraw, send back, get too little and ask for the rest", async ({ page, 
     await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue(/Alex Example$/);
     await expect(page.getByRole("link", { name: "Open in email" })).toHaveAttribute(
       "href",
-      /^mailto:\?subject=Widerruf/,
+      /^mailto:[^?]*\?subject=Widerruf/,
     );
     await page.getByLabel("Language of the message").selectOption("en");
     await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue(/I withdraw from my contract/);
@@ -216,4 +216,59 @@ test("parcels that arrive and parcels that do not", async ({ page }) => {
   await page.getByRole("dialog").getByLabel("Delivered on").fill(daysAgo(1));
   await page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("heading", { name: /^You can return this until/ })).toBeVisible();
+});
+
+test("a message goes to the right address of the shop, with a copy, and is remembered", async ({ page, request }) => {
+  const errors = watchErrors(page);
+  const email = await newAccount(page);
+  const mails = async () =>
+    (await (await request.get("http://127.0.0.1:54324/api/v1/search", { params: { query: `cc:${email}` } })).json())
+      .messages as { ID: string }[];
+  const url = await addOrder(page, { shop: "Zalando", ordered: 40, products: [["Coat", "120"]] });
+  await page.goto(`${url}/help?about=missing`);
+  const to = page.getByLabel("Email address of Zalando");
+  await expect(to).toHaveValue("impressum@zalando.de");
+
+  await test.step("without a name or an address nothing leaves", async () => {
+    await to.fill("nobody");
+    await page.getByLabel("Your full name").fill("");
+    await page.getByRole("button", { name: "Send email" }).click();
+    await expect(page.getByText("Enter the shop's email address.")).toBeVisible();
+    await expect(page.getByText("Enter your name, so the shop knows who is writing.")).toBeVisible();
+    expect(await mails()).toHaveLength(0);
+  });
+  await test.step("one press sends it", async () => {
+    await to.fill("impressum@zalando.de");
+    await page.getByLabel("Your full name").fill("Alex Example");
+    await expectAccessible(page);
+    await page.getByRole("button", { name: "Send email" }).click();
+    await expect(page.getByText(/^Sent to impressum@zalando\.de on /)).toBeVisible();
+    const [found, ...more] = await mails();
+    expect(more).toHaveLength(0);
+    const mail = await (await request.get(`http://127.0.0.1:54324/api/v1/message/${found.ID}`)).json();
+    expect(mail.To[0].Address).toBe("impressum@zalando.de");
+    expect(mail.ReplyTo[0].Address).toBe(email);
+    expect(mail.From.Name).toBe("Alex Example (OWNLY AI)");
+    expect(mail.Text).toContain("1 x Coat");
+    expect(mail.Text).toContain(`Antworten bitte an ${email}`);
+  });
+  await test.step("a second press right after does not", async () => {
+    await page.getByRole("button", { name: "Send email" }).click();
+    await expect(page.getByText("You sent this message a moment ago.")).toBeVisible();
+    expect(await mails()).toHaveLength(1);
+  });
+  await test.step("a withdrawal goes to its own address and counts as told", async () => {
+    await addOrder(page, { shop: "Zalando", ordered: 5, delivered: 2, products: [["Scarf", "30"]] });
+    await page.getByRole("link", { name: "Start return" }).click();
+    await page.getByRole("button", { name: "Start return" }).click();
+    await page.waitForURL(/returns\/[0-9a-f-]{36}$/);
+    await page.getByRole("button", { name: "Write to the shop" }).click();
+    await expect(page.getByLabel("Email address of Zalando")).toHaveValue("widerruf@zalando.de");
+    await page.getByLabel("Your full name").fill("Alex Example");
+    await page.getByRole("button", { name: "Send email" }).click();
+    await toast(page, "Email sent. A copy is in your mailbox.");
+    await expect(page.getByText("Told the shop", { exact: true })).toBeVisible();
+    expect(await mails()).toHaveLength(2);
+  });
+  expect(errors).toEqual([]);
 });

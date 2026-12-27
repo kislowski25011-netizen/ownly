@@ -339,9 +339,15 @@ export function writeLetter(kind: LetterKind, language: Language, f: LetterFacts
   return { subject: line(fill(subject, values)).slice(0, 200), body: fill(body, values) };
 }
 
-/** Opens the person's own mail program. Nothing is sent, and the address stays empty for them to fill in. */
-export const mailLink = (letter: { subject: string; body: string }) =>
-  `mailto:?subject=${encodeURIComponent(letter.subject)}&body=${encodeURIComponent(letter.body.replace(/\n/g, "\r\n"))}`;
+/** Says honestly who sent it, because the shop sees our address and not the one of the person. */
+export const signature = (language: Language, name: string, email: string) =>
+  language === "de"
+    ? `\n\n--\nGesendet über OWNLY AI für ${line(name)}. Antworten bitte an ${email}`
+    : `\n\n--\nSent through OWNLY AI for ${line(name)}. Please answer to ${email}`;
+
+/** Opens the person's own mail program. Nothing is sent. Without a known address the field stays empty. */
+export const mailLink = (letter: { subject: string; body: string }, to = "") =>
+  `mailto:${encodeURIComponent(to.trim()).replace("%40", "@")}?subject=${encodeURIComponent(letter.subject)}&body=${encodeURIComponent(letter.body.replace(/\n/g, "\r\n"))}`;
 
 /** A suggestion to answer by, not a legal period: two weeks, on a working day. */
 export const suggestedReplyBy = (today: IsoDate, country: string) => lastWorkingDay(addDays(today, 14), country);

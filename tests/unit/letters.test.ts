@@ -105,5 +105,8 @@ describe("letters", () => {
     expect(suggestedReplyBy("2026-12-18", "DE")).toBe("2027-01-04");
     const link = mailLink({ subject: "Rückgabe & mehr", body: "Zeile 1\nZeile 2" });
     expect(link).toBe("mailto:?subject=R%C3%BCckgabe%20%26%20mehr&body=Zeile%201%0D%0AZeile%202");
+    expect(mailLink({ subject: "a", body: "b" }, "shop+x@example.com")).toBe(
+      "mailto:shop%2Bx@example.com?subject=a&body=b",
+    );
   });
 });

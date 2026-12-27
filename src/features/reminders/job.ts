@@ -21,7 +21,7 @@ const AT_ONCE = 5;
 const CLAIM_MS = 60 * 60 * 1000;
 
 /** Emails everyone who asked for it about deadlines and open refunds. Safe to run twice at the same time: nothing is sent again. */
-export async function sendReminders(db: ServiceClient, mailer: Mailer, secret: string) {
+export async function sendReminders(db: ServiceClient, mailer: Pick<Mailer, "send">, secret: string) {
   const result = { checked: 0, sent: 0, failed: 0 };
   for (let last = "00000000-0000-0000-0000-000000000000"; ;) {
     const { data: people, error } = await db
@@ -51,7 +51,13 @@ export async function sendReminders(db: ServiceClient, mailer: Mailer, secret: s
   }
 }
 
-async function remindOne(db: ServiceClient, mailer: Mailer, secret: string, userId: string, reminderDays: number) {
+async function remindOne(
+  db: ServiceClient,
+  mailer: Pick<Mailer, "send">,
+  secret: string,
+  userId: string,
+  reminderDays: number,
+) {
   const stale = new Date(Date.now() - CLAIM_MS).toISOString();
   const [profile, dismissed, sent] = await Promise.all([
     db.from("profiles").select("display_name, country, locale, currency, timezone").eq("id", userId).single(),

@@ -3,16 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 
 const LIGHTS = ["day", "evening"] as const;
-/** The light only changes once per visit. Someone who comes back from an order finds the page as it was. */
-let arrived = false;
-
-/** Our own picture of a front door, by day for the light look and in the evening for the dark one. Decoration only. */
+/**
+ * Our own picture of a front door, by day for the light look and in the evening for the dark one. The
+ * light changes each time the page is opened. Decoration only.
+ */
 export function Door() {
   const box = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState<"wait" | "play" | "still">(() => (arrived ? "still" : "wait"));
+  const [state, setState] = useState<"wait" | "play">("wait");
   const [first, setFirst] = useState<string | null>(null);
   useEffect(() => {
-    if (arrived || !box.current) return;
+    if (!box.current) return;
     let left = false;
     const images = [...box.current.querySelectorAll("img")];
     const top = images.reduce((a, b) => (getComputedStyle(b).zIndex > getComputedStyle(a).zIndex ? b : a));
@@ -23,7 +23,6 @@ export function Door() {
       // The second picture is only worth a short wait.
       const both = await Promise.race([seen(other), new Promise<boolean>((done) => setTimeout(done, 400, false))]);
       if (left) return;
-      arrived = true;
       setFirst(both ? top.dataset.light! : null);
       setState("play");
     })();

@@ -6,7 +6,7 @@ As of 27 December 2026.
 
 The app is online at https://ownly-ai.vercel.app for the owner only (Vercel, free plan, functions in Frankfurt). Everyone else is sent to the Vercel login. The database is in Frankfurt as well (Supabase, free plan). A push to `main` is meant to update the app.
 
-The owner releases further work stage by stage. Stage 0 (inventory) and stage 1 (design basis and frame) are done, stage 2 waits for an okay: [docs/product/stages.md](docs/product/stages.md).
+The owner releases further work stage by stage. Stage 0 (inventory) and stage 1 (design basis and frame) and stage 2 (overview) are done, stage 3 waits for an okay: [docs/product/stages.md](docs/product/stages.md).
 
 ## Works, with saved data
 
@@ -35,6 +35,7 @@ The owner releases further work stage by stage. Stage 0 (inventory) and stage 1 
 |---|---|
 | Free questions to the AI, reading photos of invoices | `ANTHROPIC_API_KEY` |
 | Live DHL status | `DHL_API_KEY` |
+| Sending messages to shops from the app | A mail provider: `SMTP_URL` and `MAIL_FROM`. Tested completely with a local mailbox. Until then the finished message opens in the person's own email program, with the address of 19 shops filled in |
 | Email reminders | A mail provider and three more variables. Tested completely with a local mailbox |
 
 ## Not built
@@ -43,7 +44,7 @@ Forwarding emails, mailbox connection, households, price watching, payments, pag
 
 ## Checks
 
-365 unit tests, 121 database tests, 83 browser tests, types, lint, the search for unused code and the production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
+372 unit tests, 130 database tests, 92 browser tests, types, lint, the search for unused code and the production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
 
 Six independent reviews (product, design, texts, rules and law, code and security, data) led to this version, and a seventh checked the result. All its eleven findings are fixed.
 

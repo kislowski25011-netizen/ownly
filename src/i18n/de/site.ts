@@ -207,8 +207,14 @@ export const site = {
   "the browser keeps a page that says you are offline. It holds no purchases.":
     "der Browser behält eine Seite, die sagt, dass du offline bist. Einkäufe stehen darin nicht.",
   "There are no analytics or advertising cookies.": "Es gibt keine Analyse- oder Werbe-Cookies.",
-  "To show you your own purchases, work out deadlines, add up spending and answer your questions. It is not sold, not used for advertising and not shared with shops.":
-    "Um dir deine eigenen Einkäufe zu zeigen, Fristen zu berechnen, Ausgaben zu summieren und deine Fragen zu beantworten. Deine Daten werden nicht verkauft, nicht für Werbung genutzt und nicht an Shops gegeben.",
+  "To show you your own purchases, work out deadlines, add up spending and answer your questions. It is not sold and not used for advertising. A shop only receives something when you send it a message yourself.":
+    "Um dir deine eigenen Einkäufe zu zeigen, Fristen zu berechnen, Ausgaben zu summieren und deine Fragen zu beantworten. Deine Daten werden nicht verkauft und nicht für Werbung genutzt. Ein Shop bekommt nur etwas, wenn du ihm selbst eine Nachricht schickst.",
+  "Messages to shops:": "Nachrichten an Shops:",
+  "when you sent which kind of message to which address, and whether it worked. The text is not stored, it is in the copy in your mailbox.":
+    "wann du welche Art von Nachricht an welche Adresse geschickt hast und ob es geklappt hat. Der Text wird nicht gespeichert, er steht in der Kopie in deinem Postfach.",
+  "Shops:": "Shops:",
+  "only when you press “Send email”. Then the shop receives the message you see, your name and your email address, so it can answer you. The email provider carries it.":
+    "nur, wenn du auf „E-Mail schicken“ drückst. Dann bekommt der Shop die Nachricht, die du siehst, deinen Namen und deine E-Mail-Adresse, damit er dir antworten kann. Der E-Mail-Anbieter überträgt sie.",
   "Reading invoices and order emails": "Rechnungen und Bestellmails lesen",
   "When you choose a PDF or paste an order email, your browser reads it on your device, without AI. The pasted text is not sent anywhere. Only what you save is stored: the order, and the file if you add it.":
     "Wählst du eine PDF-Datei aus oder fügst du eine Bestellmail ein, liest dein Browser sie auf deinem Gerät, ohne KI. Der eingefügte Text wird nirgendwohin gesendet. Gespeichert wird nur, was du speicherst: die Bestellung und die Datei, wenn du sie dazulegst.",

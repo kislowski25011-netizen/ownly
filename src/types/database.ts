@@ -247,14 +247,14 @@ isOneToOne: false
                   ]
                 },"retailers": {
                   Row: {
-                    "created_at": string,"id": string,"name": string,"policy_checked_on": string | null,"policy_note": string | null,"policy_source": string | null,"return_policy_url": string | null,"return_window_basis": string,"return_window_days": number | null,"sellers": string,"user_id": string | null,"website": string | null
+                    "contact_checked_on": string | null,"contact_email": string | null,"contact_url": string | null,"created_at": string,"id": string,"name": string,"policy_checked_on": string | null,"policy_note": string | null,"policy_source": string | null,"return_policy_url": string | null,"return_window_basis": string,"return_window_days": number | null,"sellers": string,"user_id": string | null,"website": string | null,"withdrawal_email": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"name": string,"policy_checked_on"?: string | null,"policy_note"?: string | null,"policy_source"?: string | null,"return_policy_url"?: string | null,"return_window_basis"?: string,"return_window_days"?: number | null,"sellers"?: string,"user_id"?: string | null,"website"?: string | null
+                    "contact_checked_on"?: string | null,"contact_email"?: string | null,"contact_url"?: string | null,"created_at"?: string,"id"?: string,"name": string,"policy_checked_on"?: string | null,"policy_note"?: string | null,"policy_source"?: string | null,"return_policy_url"?: string | null,"return_window_basis"?: string,"return_window_days"?: number | null,"sellers"?: string,"user_id"?: string | null,"website"?: string | null,"withdrawal_email"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string,"policy_checked_on"?: string | null,"policy_note"?: string | null,"policy_source"?: string | null,"return_policy_url"?: string | null,"return_window_basis"?: string,"return_window_days"?: number | null,"sellers"?: string,"user_id"?: string | null,"website"?: string | null
+                    "contact_checked_on"?: string | null,"contact_email"?: string | null,"contact_url"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"policy_checked_on"?: string | null,"policy_note"?: string | null,"policy_source"?: string | null,"return_policy_url"?: string | null,"return_window_basis"?: string,"return_window_days"?: number | null,"sellers"?: string,"user_id"?: string | null,"website"?: string | null,"withdrawal_email"?: string | null
                   }
                   Relationships: [
                     
@@ -385,6 +385,32 @@ isOneToOne: false
       referencedColumns: ["id","user_id"]
     }
                   ]
+                },"shop_messages": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": string,"order_id": string,"recipient": string,"return_id": string | null,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind": string,"order_id": string,"recipient": string,"return_id"?: string | null,"status"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"order_id"?: string,"recipient"?: string,"return_id"?: string | null,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shop_messages_order_id_user_id_fkey"
+      columns: ["order_id","user_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id","user_id"]
+    },{
+      foreignKeyName: "shop_messages_return_id_user_id_fkey"
+      columns: ["return_id","user_id"]
+isOneToOne: false
+      referencedRelation: "returns"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
                 },"spending_categories": {
                   Row: {
                     "id": string,"name": string,"slug": string,"sort_order": number,"user_id": string | null
@@ -474,6 +500,9 @@ isOneToOne: false
 "delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"finish_shop_message":
+{ Args: { "p_id": string,"p_sent": boolean }; Returns: undefined
+                           },
 "join_waitlist":
 { Args: { "p_email": string,"p_locale"?: string }; Returns: undefined
                            },
@@ -507,6 +536,9 @@ isOneToOne: false
                            },
 "set_month_budgets":
 { Args: { "p_currency": string,"p_months": Json }; Returns: undefined
+                           },
+"start_shop_message":
+{ Args: { "p_kind": string,"p_order_id": string,"p_recipient": string,"p_return_id": string }; Returns: string
                            },
 "take_ai_call":
 { Args: { "p_per_person": number,"p_total": number }; Returns: string

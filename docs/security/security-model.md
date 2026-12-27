@@ -9,6 +9,7 @@
 | Someone opens another person's invoice | Private storage, folder per person, links valid for a short time | same |
 | A stolen server key | One key skips the access rules, for the reminder job only. The database limits it: it reads purchases and returns, but no chats, budgets or logs, and in the tables it changes nothing but the reminder setting. See the first known gap | `tests/integration/reminders.test.ts` |
 | Someone starts the job or stops another person's emails | The job needs a secret, the link in an email is signed for one person and can only switch off | `tests/e2e/planning.spec.ts`, `tests/unit/reminders.test.ts` |
+| Someone uses the app to send mail to strangers | Fixed letters written by the server from saved records (free text only for name, address and defect), only for a confirmed email address, not for sample data, ten a day per person and 200 for everybody, a copy to the person each time | `integration/shop-messages`, `e2e/after-delivery` |
 | A file that pretends to be an invoice | Type is read from the content. PDF, PNG, JPEG, WebP up to 10 MB. SVG and HTML are refused | `unit/documents-tracking`, `e2e/journeys` |
 | Text in documents that gives orders to the AI | Read-only tools, answers as plain text, no tools when reading documents | `unit/assistant` |
 | Another website sends requests with the user's cookie | Server Actions compare the origin, the assistant route does the same | `e2e/journeys` |
@@ -37,6 +38,7 @@
 | Gap | Weight | Plan |
 |---|---|---|
 | No confirmation of the email address in the local settings | **High before launch** | The owner switches it on in the hosted project, together with a real mail sender |
+| Product names and the order number are typed by the person and stand in a message to a shop. The address can be typed too | Low while closed, **medium after launch** | Confirmation of the email address on, watch the numbers |
 | No second factor | Medium | Supabase supports it. After launch |
 | Uploaded files are not checked for malware | Medium | They are only shown to their owner. Needed before sharing exists |
 | Signup says when an address already has an account | Low | Goes away when confirmation is on |
