@@ -7,8 +7,8 @@ test.describe("a visitor from Germany", () => {
   test("signs up, looks around and changes the language", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Alles, was du kaufst.");
-    await page.getByRole("link", { name: "Kostenloses Konto erstellen" }).first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Dein Paket ist da.");
+    await page.getByRole("link", { name: "Konto erstellen" }).first().click();
     await page.getByLabel("Vorname").fill("Jule");
     await page.getByLabel("E-Mail").fill(`e2e-de-${Date.now()}@example.com`);
     await page.getByLabel("Passwort").fill("kurz");
@@ -29,7 +29,7 @@ test.describe("a visitor from Germany", () => {
     await page.goto("/orders");
     await expect(page.locator("main")).toContainText("Kabellose Kopfhörer");
     await page.goto("/assistant");
-    await page.getByRole("button", { name: "Welche Einkäufe kann ich noch zurückgeben?" }).click();
+    await page.getByRole("button", { name: "Was kann ich noch zurückgeben?" }).click();
     await expect(page.getByText("Das kannst du wahrscheinlich noch zurückgeben:")).toBeVisible();
 
     await page.goto("/settings");

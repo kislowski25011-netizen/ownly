@@ -175,6 +175,13 @@ describe("expected refund", () => {
     expect(expectedRefund(paid, { a: 1, b: 1 }, 3600, { a: 1 })).toBe(5900);
     expect(expectedRefund(paid, { a: 1 }, 9000)).toBe(500);
   });
+  it("never puts the price of an unknown product on a known one", () => {
+    const some = { ...paid, lines: lines.map((l, i) => ({ ...l, unitPriceMinor: i === 0 ? 4000 : null })) };
+    expect(expectedRefund(some, { a: 1 })).toBe(4000);
+    expect(expectedRefund(some, { b: 1 })).toBeNull();
+    expect(expectedRefund({ ...some, discountMinor: 500 }, { a: 1 })).toBeNull();
+    expect(expectedRefund(some, { a: 2, b: 1 })).toBe(9500);
+  });
   it("gives no number when no price is known", () => {
     const free = { ...paid, lines: lines.map((l) => ({ ...l, unitPriceMinor: 0 })) };
     expect(expectedRefund(free, { a: 1 })).toBeNull();

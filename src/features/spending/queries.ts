@@ -12,7 +12,7 @@ export async function loadSpendingOrders(account: Account, from: IsoDate, to: Is
     const { data, error } = await account.db
       .from("orders")
       .select(
-        "id, ordered_on, currency, status, total_minor, retailer:retailers (name), refunds (received_minor, return_id), items:order_items (id, category_id, quantity, unit_price_minor), returns (id, items:return_items!return_items_return_id_user_id_fkey (order_item_id, quantity))",
+        "id, ordered_on, ordered_on_known, currency, status, total_minor, retailer:retailers (name), refunds (received_minor, return_id), items:order_items (id, category_id, quantity, unit_price_minor, price_known), returns (id, items:return_items!return_items_return_id_user_id_fkey (order_item_id, quantity))",
       )
       .gte("ordered_on", from)
       .lte("ordered_on", to)
@@ -21,19 +21,29 @@ export async function loadSpendingOrders(account: Account, from: IsoDate, to: Is
       .range(offset, offset + PAGE - 1);
     if (error) throw new Error(`Could not load spending (${error.code}).`);
     for (const o of data) {
-      const price = new Map(o.items.map((i) => [i.id, i.unit_price_minor]));
+      // Products without a price share what the known ones leave of the total.
+      const known = o.items.reduce((sum, i) => sum + (i.price_known ? i.quantity * i.unit_price_minor : 0), 0);
+      const left = allocate(
+        Math.max(0, o.total_minor - known),
+        o.items.map((i) => (i.price_known ? 0 : i.quantity)),
+      );
+      const line = new Map(
+        o.items.map((i, n) => [i.id, i.price_known ? i.quantity * i.unit_price_minor : left[n]!] as const),
+      );
+      const pieces = new Map(o.items.map((i) => [i.id, i.quantity]));
       const back = new Map<string, number>();
       for (const refund of o.refunds) {
         const lines = o.returns.find((r) => r.id === refund.return_id)?.items ?? [];
         const shares = allocate(
           refund.received_minor,
-          lines.map((l) => l.quantity * (price.get(l.order_item_id) ?? 0)),
+          lines.map((l) => (l.quantity * (line.get(l.order_item_id) ?? 0)) / (pieces.get(l.order_item_id) ?? 1)),
         );
         lines.forEach((l, i) => back.set(l.order_item_id, (back.get(l.order_item_id) ?? 0) + shares[i]!));
       }
       orders.push({
         id: o.id,
         orderedOn: o.ordered_on,
+        orderedOnKnown: o.ordered_on_known,
         currency: o.currency,
         status: o.status,
         totalMinor: o.total_minor,
@@ -42,7 +52,7 @@ export async function loadSpendingOrders(account: Account, from: IsoDate, to: Is
         refundedMinor: o.refunds.reduce((sum, r) => sum + r.received_minor, 0),
         items: o.items.map((i) => ({
           categoryId: i.category_id,
-          lineMinor: i.quantity * i.unit_price_minor,
+          lineMinor: line.get(i.id)!,
           refundedMinor: back.get(i.id) ?? 0,
         })),
       });

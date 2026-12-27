@@ -13,6 +13,7 @@ import {
   ExportButton,
   LanguagePicker,
   ProfileForm,
+  SignOutEverywhere,
   ThemePicker,
 } from "@/features/settings/components/settings-forms";
 import { getAiProvider } from "@/lib/ai";
@@ -111,6 +112,12 @@ export default async function SettingsPage() {
         <p className="mt-3 text-sm text-muted">
           {t("The export is a zip file with all your records and every file you uploaded.")}
         </p>
+      </Block>
+      <Block
+        title={t("Your devices")}
+        text={t("Lost a phone, or logged in somewhere you no longer trust? This ends every session, also this one.")}
+      >
+        <SignOutEverywhere />
       </Block>
       <Block title={t("Delete account")} text={t("Removes everything, including files.")}>
         <DeleteAccount />

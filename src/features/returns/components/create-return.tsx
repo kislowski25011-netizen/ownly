@@ -25,7 +25,7 @@ const REASONS: PlainMessage[] = [
 type Props = {
   orderId: string;
   /** Only what can still go back, with the pieces that are left. */
-  items: { id: string; name: string; quantity: number; unitPriceMinor: number }[];
+  items: { id: string; name: string; quantity: number; unitPriceMinor: number | null }[];
   /** What was bought and paid, and what earlier returns and credits already took from it. */
   paid: { totalMinor: number; shippingMinor: number; discountMinor: number; lines: Line[] };
   earlier: { refundsMinor: number; pieces: Record<string, number> };
@@ -87,7 +87,11 @@ export function CreateReturn({ orderId, items, paid, earlier, broken, currency, 
                   />
                   <span className="min-w-0">
                     <span className="block break-words">{i.name}</span>
-                    <span className="block text-sm text-muted">{formatMoney(i.unitPriceMinor, currency, locale)}</span>
+                    <span className="block text-sm text-muted">
+                      {i.unitPriceMinor === null
+                        ? t("Price not given")
+                        : formatMoney(i.unitPriceMinor, currency, locale)}
+                    </span>
                   </span>
                 </label>
                 {i.quantity > 1 && (chosen[i.id] ?? 0) > 0 && (

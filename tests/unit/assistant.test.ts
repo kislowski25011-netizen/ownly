@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import { translator } from "@/i18n/translate";
 import { z } from "zod";
 import { answerBuiltin, detectIntent } from "@/features/assistant/builtin";
-import type { Lookups } from "@/features/assistant/lookups";
+import { estimateRights } from "@/features/assistant/guarantees";
+import type { Guarantee, Lookups } from "@/features/assistant/lookups";
+import { searchWords, subjectWords } from "@/features/assistant/words";
 import { createAssistantTools } from "@/features/assistant/tools";
 import { extractionSchema } from "@/features/documents/extraction";
 import { createAnthropicProvider } from "@/lib/ai/anthropic";
@@ -23,6 +25,19 @@ describe("built-in answers", () => {
     ["Wie viel habe ich letzten Monat ausgegeben?", "spending"],
     ["What is on the way?", "in_transit"],
     ["Write me a poem", "unknown"],
+    ["Bis wann habe ich Garantie?", "warranties"],
+    ["Bis wann kann ich die Jacke zurückgeben?", "returnable"],
+    ["Mein Paket ist nicht angekommen", "missing_parcel"],
+    ["Wo bleibt mein Paket?", "missing_parcel"],
+    ["Wann kommt mein Paket?", "in_transit"],
+    ["Mein Wasserkocher ist kaputt", "broken"],
+    ["My kettle stopped working", "broken"],
+    ["Ich habe 10 € zurückbekommen. Wo trage ich das ein?", "money_arrived"],
+    ["Wann bekomme ich mein Geld zurück?", "open_refunds"],
+    ["Mein Geld ist noch nicht zurück", "open_refunds"],
+    ["Finde meine Rechnung für den Bohrschrauber", "documents"],
+    ["Lösche alle Bestellungen", "unknown"],
+    ["Wie wird das Wetter?", "unknown"],
   ])("%s", (question, kind) => expect(detectIntent(question).kind).toBe(kind));
   it("keeps the search words", () => {
     expect(detectIntent("Find my invoice from Amazon.")).toEqual({ kind: "documents", query: "amazon" });
@@ -40,6 +55,131 @@ describe("built-in answers", () => {
         })
       ).text,
     ).toBe("You have no orders in OWNLY AI yet.");
+  });
+});
+
+describe("words of a question", () => {
+  it.each([
+    ["Bis wann habe ich Garantie auf den Bohrschrauber?", ["bohrschrauber"]],
+    ["Mein Wasserkocher ist kaputt, was kann ich tun?", ["wasserkocher"]],
+    ["Is the warranty for my Bosch drill still valid?", ["bosch", "drill", "valid"]],
+    ["Ich habe 10 € zurückbekommen. Wo trage ich das ein?", []],
+    ["Bis wann habe ich Garantie?", []],
+  ])("%s", (question, words) => expect(subjectWords(question)).toEqual(words));
+  it("fall back to the word that fits best, also in a shorter form", async () => {
+    const search = vi.fn(async (query: string) => ({ total: { drill: 1, bosch: 3, schuh: 1 }[query] ?? 0 }));
+    expect(await searchWords(["bosch", "drill", "valid"], search)).toEqual({ total: 1, words: "drill" });
+    expect(await searchWords(["schuhe"], search)).toEqual({ total: 1, words: "schuh" });
+    expect(await searchWords(["kettle"], search)).toBeNull();
+  });
+});
+
+describe("legal rights as an estimate", () => {
+  const drill = {
+    country: "DE",
+    status: "delivered",
+    deliveredOn: "2025-11-18",
+    soldByBusiness: true,
+    items: [{ name: "Akku-Bohrschrauber 18V", category: null }],
+  };
+  it("count two years from the delivery", () => {
+    expect(estimateRights(drill)).toEqual({ endsOn: "2027-11-18" });
+    expect(estimateRights({ ...drill, deliveredOn: "2024-02-29" })).toEqual({ endsOn: "2026-02-28" });
+  });
+  it("are not guessed where they may not exist", () => {
+    expect(estimateRights({ ...drill, deliveredOn: null, status: "shipped" })).toEqual({ missing: "delivery" });
+    for (const change of [
+      { soldByBusiness: false },
+      { country: "US" },
+      { items: [{ name: "iPhone 13 refurbished", category: null }] },
+      { items: [{ name: "Käse", category: "groceries" }] },
+    ])
+      expect(estimateRights({ ...drill, ...change })).toEqual({ missing: "unknown" });
+  });
+});
+
+describe("answers about warranties", () => {
+  const drill: Guarantee = {
+    ref: "order:1",
+    product: "Akku-Bohrschrauber 18V",
+    shop: "OBI",
+    delivered_on: "2025-11-18",
+    saved: [],
+    legal_rights_estimate: { at_least_until: "2027-11-18", ended: false },
+    no_estimate_because: null,
+  };
+  const ask = async (question: string, purchases: Guarantee[]) => {
+    const lookups = {
+      guarantees: async ({ query }: { query?: string }) => {
+        const fits = purchases.filter((p) => !query || p.product.toLowerCase().includes(query));
+        const records = fits.map((p) => ({ ref: p.ref, href: "/orders/1", title: p.product, detail: "" }));
+        return { data: { total: fits.length, purchases: fits }, records };
+      },
+    } as unknown as Lookups;
+    return answerBuiltin(question, lookups, { today: "2026-12-27", locale: "de-DE", t: translator("de") });
+  };
+  it("name the estimated date and say that nothing is saved", async () => {
+    const { text, records } = await ask("Bis wann habe ich Garantie auf den Bohrschrauber?", [drill]);
+    expect(text).toContain("Akku-Bohrschrauber 18V: Es ist keine Garantie gespeichert.");
+    expect(text).toContain("mindestens bis 18. Nov. 2027 (geschätzt)");
+    expect(records).toHaveLength(1);
+  });
+  it("never sound like cover that nobody checked", async () => {
+    const { text } = await ask("Bis wann habe ich Garantie?", [drill]);
+    // The old answer was "no warranty ends before 27 Dec 2027", five weeks after the real estimate.
+    expect(text).not.toMatch(/27\. Dez\. 2027/);
+    expect(text).toContain("18. Nov. 2027 (geschätzt)");
+  });
+  it("say when something has ended", async () => {
+    const old = { ...drill, legal_rights_estimate: { at_least_until: "2026-01-05", ended: true } };
+    const saved = [{ kind: "Herstellergarantie", product: null, ends_on: "2025-01-05", ended: true }];
+    const { text } = await ask("Garantie Bohrschrauber", [{ ...old, saved }]);
+    expect(text).toContain("Herstellergarantie, endete am 5. Jan. 2025");
+    expect(text).toContain("endeten wahrscheinlich am 5. Jan. 2026 (geschätzt)");
+  });
+  it("say plainly when nothing fits", async () => {
+    const { text, records } = await ask("Mein Wasserkocher ist kaputt", [drill]);
+    expect(text).toContain("Zu „Wasserkocher“ habe ich nichts Gespeichertes gefunden.");
+    expect(records).toEqual([]);
+  });
+});
+
+describe("answers about one purchase", () => {
+  const jacket = {
+    ref: "order:2",
+    shop: "Zalando",
+    products: ["1 x Regenjacke"],
+    return_window: { state: "passed", deadline: "2026-12-01", estimated: true },
+  };
+  const link = { ref: "order:2", href: "/orders/2", title: "Regenjacke", detail: "" };
+  const invoice = { ref: "document:1", href: "/documents/1", title: "scan.pdf", detail: "" };
+  const lookups = {
+    findOrders: async ({ query }: { query?: string }) =>
+      query === "regenjacke"
+        ? { data: { total: 1, orders: [jacket] }, records: [link] }
+        : { data: { total: 0, orders: [] }, records: [] },
+    documents: async ({ query, kind }: { query?: string; kind?: string }) =>
+      query === "regenjacke" && kind === undefined
+        ? { data: { documents: [{ ref: "document:1" }] }, records: [invoice] }
+        : { data: { documents: [] }, records: [] },
+  } as unknown as Lookups;
+  const ask = (question: string) =>
+    answerBuiltin(question, lookups, { today: "2026-12-27", locale: "de-DE", t: translator("de") });
+  it("say when the return window of that purchase ended", async () => {
+    const { text, records } = await ask("Bis wann kann ich die Regenjacke zurückgeben?");
+    expect(text).toBe("- Zalando, Regenjacke: Die Rückgabefrist endete am 1. Dez. 2026 (geschätzt).");
+    expect(records).toEqual([link]);
+  });
+  it("find a file of that purchase even when it was not filed as an invoice", async () => {
+    expect((await ask("Wo ist die Rechnung für meine Regenjacke?")).records).toEqual([invoice]);
+  });
+  it("admit it instead of answering something else", async () => {
+    for (const question of ["Bis wann kann ich den Toaster zurückgeben?", "Rechnung vom Toaster", "Finde den Toaster"])
+      expect(await ask(question)).toMatchObject({
+        text: expect.stringContaining("„Toaster“ habe ich nichts"),
+        records: [],
+      });
+    expect((await ask("Wie wird das Wetter?")).text).toMatch(/^Das kann ich noch nicht beantworten\./);
   });
 });
 
@@ -122,6 +262,22 @@ describe("model provider", () => {
       { type: "text", delta: "Two orders." },
     ]);
     expect(JSON.stringify(requests[1].messages)).toContain("total");
+  });
+  it("reports usage after every round, so a stopped answer is counted too", async () => {
+    const { client } = fakeClient([
+      { content: [call({ q: "x" })], stop: "tool_use" },
+      { content: [{ type: "text", text: "ok" }], stop: "end_turn" },
+    ]);
+    const sums: number[] = [];
+    await createAnthropicProvider({ apiKey: "test", model: "m", client }).runAssistant({
+      system: "s",
+      messages: [{ role: "user", content: "hi" }],
+      tools: [tool(async () => ({}))],
+      onEvent: () => {},
+      onUsage: (usage) => sums.push(usage.outputTokens),
+      signal: new AbortController().signal,
+    });
+    expect(sums).toEqual([5, 10]);
   });
   it("does not run unknown tools or invalid input", async () => {
     const run = vi.fn();

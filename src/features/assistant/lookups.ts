@@ -1,7 +1,7 @@
 import "server-only";
 import type { Account } from "@/features/account/context";
 import { DOCUMENT_LABELS, WARRANTY_LABELS } from "@/features/documents/kinds";
-import { listDocuments, listWarranties } from "@/features/documents/queries";
+import type { DocumentKind } from "@/features/documents/kinds";
 import { currentOrders, listCategories, searchOrders, type Order } from "@/features/orders/queries";
 import { isOrderStatus, ORDER_LABELS } from "@/features/orders/status";
 import { canStillGoBack } from "@/features/returns/pieces";
@@ -11,9 +11,11 @@ import { OPEN_RETURN_STATUSES, RETURN_LABELS } from "@/features/returns/lifecycl
 import { otherCurrencies, spendByCategory, totalSpend } from "@/features/spending/calculations";
 import { loadSpendingOrders } from "@/features/spending/queries";
 import { carrierName, SHIPMENT_LABELS } from "@/features/tracking/carriers";
-import { addDays, todayIn } from "@/lib/dates";
+import { findDocuments } from "@/features/search/documents";
+import { todayIn, type IsoDate } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
+import { estimateRights } from "./guarantees";
 import type { RecordLink } from "./records";
 
 type Lookup<T> = Promise<{ data: T; records: RecordLink[] }>;
@@ -22,7 +24,7 @@ const orderLink = (account: Account, o: Order): RecordLink => ({
   ref: `order:${o.id}`,
   href: `/orders/${o.id}`,
   title: o.title,
-  detail: `${o.retailer.name}, ${formatDate(o.orderedOn, account.locale)}, ${formatMoney(o.totalMinor, o.currency, account.locale)}`,
+  detail: `${o.retailer.name}, ${o.orderedOnKnown ? formatDate(o.orderedOn, account.locale) : account.t("order date not given")}, ${formatMoney(o.totalMinor, o.currency, account.locale)}`,
 });
 
 const describeOrder = (account: Account, o: Order) => ({
@@ -54,6 +56,24 @@ const describeOrder = (account: Account, o: Order) => ({
   has_invoice: o.documents.some((d) => d.kind === "invoice"),
 });
 export type OrderFacts = ReturnType<typeof describeOrder>;
+
+const GUARANTEE_FIELDS = `
+  id, status, ordered_on, ordered_on_known, delivered_on, bought_from_business, retailer:retailers (name, sellers),
+  items:order_items (name, position, category:spending_categories (slug)),
+  warranties (kind, ends_on, item:order_items (name))
+` as const;
+
+/** One purchase and everything that protects it: what the person saved, and the legal rights as an estimate. */
+export type Guarantee = {
+  ref: string;
+  product: string;
+  shop: string;
+  delivered_on: IsoDate | null;
+  saved: { kind: string; product: string | null; ends_on: IsoDate; ended: boolean }[];
+  legal_rights_estimate: { at_least_until: IsoDate; ended: boolean } | null;
+  /** Why there is no estimate. "saved": the person entered the legal rights, and their entry counts. */
+  no_estimate_because: "saved" | "not delivered" | "unknown" | null;
+};
 
 /** Read-only questions the assistant can ask. Both engines (built-in and model) use exactly these. */
 export function createLookups(account: Account) {
@@ -190,16 +210,14 @@ export function createLookups(account: Account) {
       query?: string;
       kind?: string;
     }): Lookup<{ documents: { ref: string; name: string; kind: string; shop: string | null; added_on: string }[] }> {
-      const docs = (await listDocuments(account, { query: input.query }))
-        .filter((d) => !input.kind || d.kind === input.kind)
-        .slice(0, 20);
+      const docs = await findDocuments(account, { query: input.query, kind: input.kind as DocumentKind | undefined });
       return {
         data: {
           documents: docs.map((d) => ({
             ref: `document:${d.id}`,
             name: d.title,
             kind: account.t(DOCUMENT_LABELS[d.kind]),
-            shop: d.order?.retailer ?? null,
+            shop: d.retailer,
             added_on: todayIn(account.timezone, new Date(d.createdAt)),
           })),
         },
@@ -207,35 +225,80 @@ export function createLookups(account: Account) {
           ref: `document:${d.id}`,
           href: `/documents/${d.id}`,
           title: d.title,
-          detail: [account.t(DOCUMENT_LABELS[d.kind]), d.order?.retailer].filter(Boolean).join(", "),
+          detail: [account.t(DOCUMENT_LABELS[d.kind]), d.retailer].filter(Boolean).join(", "),
         })),
       };
     },
 
-    async warranties(input: {
-      withinDays?: number;
-    }): Lookup<{ warranties: { ref: string; product: string | null; shop: string; kind: string; ends_on: string }[] }> {
-      const until = input.withinDays ? addDays(account.today, input.withinDays) : null;
-      const list = (await listWarranties(account)).filter(
-        (w) => w.endsOn >= account.today && (!until || w.endsOn <= until),
-      );
-      const label = (kind: string) =>
+    /** Purchases matching the words, or the newest ones. Cancelled orders have nothing to claim. */
+    async guarantees(input: { query?: string }): Lookup<{ total: number; purchases: Guarantee[] }> {
+      const { data: found, error: searchError } = await account.db.rpc("search_orders", {
+        p_query: input.query || undefined,
+        p_limit: input.query ? 10 : 100,
+      });
+      if (searchError) throw new Error(`Could not search orders (${searchError.code}).`);
+      if (found.length === 0) return { data: { total: 0, purchases: [] }, records: [] };
+      const { data, error } = await account.db
+        .from("orders")
+        .select(GUARANTEE_FIELDS)
+        .in(
+          "id",
+          found.map((f) => f.id),
+        )
+        .neq("status", "cancelled")
+        .order("ordered_on", { ascending: false });
+      if (error) throw new Error(`Could not load warranties (${error.code}).`);
+      const kindName = (kind: string) =>
         account.t.known(WARRANTY_LABELS[kind as keyof typeof WARRANTY_LABELS]?.name ?? kind);
+      const purchases = data.map((o): Guarantee => {
+        const items = [...o.items].sort((a, b) => a.position - b.position);
+        const legalSaved = o.warranties.some((w) => w.kind === "statutory");
+        const estimate = legalSaved
+          ? null
+          : estimateRights({
+              country: account.country,
+              status: o.status,
+              deliveredOn: o.delivered_on,
+              soldByBusiness:
+                o.bought_from_business === true || (o.bought_from_business === null && o.retailer.sellers === "shop"),
+              items: items.map((i) => ({ name: i.name, category: i.category?.slug ?? null })),
+            });
+        return {
+          ref: `order:${o.id}`,
+          product:
+            items.length > 1
+              ? account.t("{product} and {n} more", { product: items[0]!.name, n: items.length - 1 })
+              : (items[0]?.name ?? account.t("Order||noun")),
+          shop: o.retailer.name,
+          delivered_on: o.delivered_on,
+          saved: o.warranties
+            .map((w) => ({
+              kind: kindName(w.kind),
+              product: w.item?.name ?? null,
+              ends_on: w.ends_on,
+              ended: w.ends_on < account.today,
+            }))
+            .sort((a, b) => a.ends_on.localeCompare(b.ends_on)),
+          legal_rights_estimate:
+            estimate && "endsOn" in estimate
+              ? { at_least_until: estimate.endsOn, ended: estimate.endsOn < account.today }
+              : null,
+          no_estimate_because: legalSaved
+            ? "saved"
+            : estimate && "missing" in estimate
+              ? estimate.missing === "delivery"
+                ? "not delivered"
+                : "unknown"
+              : null,
+        };
+      });
       return {
-        data: {
-          warranties: list.map((w) => ({
-            ref: `order:${w.orderId}`,
-            product: w.item,
-            shop: w.retailer,
-            kind: label(w.kind),
-            ends_on: w.endsOn,
-          })),
-        },
-        records: list.map((w) => ({
-          ref: `order:${w.orderId}`,
-          href: `/orders/${w.orderId}`,
-          title: w.item ?? account.t("Order from {shop}", { shop: w.retailer }),
-          detail: `${label(w.kind)}, ${account.t("until {date}", { date: formatDate(w.endsOn, account.locale) })}`,
+        data: { total: purchases.length, purchases },
+        records: data.map((o, n) => ({
+          ref: `order:${o.id}`,
+          href: `/orders/${o.id}`,
+          title: purchases[n]!.product,
+          detail: `${o.retailer.name}, ${o.ordered_on_known ? formatDate(o.ordered_on, account.locale) : account.t("order date not given")}`,
         })),
       };
     },

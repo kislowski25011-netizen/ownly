@@ -41,7 +41,7 @@ describe("German texts", () => {
     expect(kind(t("What can I still return?"))).toBe("returnable");
     expect(kind(t("Which refunds are still open?"))).toBe("open_refunds");
     expect(kind(t("How much did I spend this month?"))).toBe("spending");
-    expect(detectIntent(t("Find my invoice for headphones"))).toEqual({ kind: "documents", query: "kopfhörer" });
+    expect(kind(t("Until when do I have a warranty?"))).toBe("warranties");
   });
 });
 

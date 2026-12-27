@@ -5,11 +5,6 @@ import type { DocumentKind } from "./kinds";
 const FIELDS =
   "id, title, kind, mime_type, size_bytes, storage_path, issued_on, extraction_status, extracted, is_sample, created_at, item:order_items (id, name), order:orders (id, order_number, retailer:retailers (name))" as const;
 
-/** The first matches, for the search and the assistant. */
-export async function listDocuments(account: Account, filters: { query?: string; kind?: DocumentKind } = {}) {
-  return (await searchDocuments(account, { ...filters, pageSize: 100 })).documents;
-}
-
 /** One page of documents. The database searches all of them: their names and the purchases they belong to. */
 export async function searchDocuments(
   account: Account,
@@ -128,26 +123,4 @@ export async function warrantyList(account: Account, which: "running" | "ended",
       retailer: w.order.retailer.name,
     })),
   };
-}
-
-export async function listWarranties(account: Account) {
-  const { data, error } = await account.db
-    .from("warranties")
-    .select(
-      "id, kind, provider, starts_on, ends_on, notes, item:order_items (name), order:orders (id, retailer:retailers (name))",
-    )
-    .order("ends_on")
-    .limit(300);
-  if (error) throw new Error(`Could not load warranties (${error.code}).`);
-  return data.map((w) => ({
-    id: w.id,
-    kind: w.kind,
-    provider: w.provider,
-    startsOn: w.starts_on,
-    endsOn: w.ends_on,
-    notes: w.notes,
-    item: w.item?.name ?? null,
-    orderId: w.order.id,
-    retailer: w.order.retailer.name,
-  }));
 }

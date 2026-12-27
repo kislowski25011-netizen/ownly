@@ -6,8 +6,9 @@ import { toast } from "sonner";
 import { useT } from "@/i18n/client";
 import { message, type PlainMessage } from "@/i18n/translate";
 import type { ActionResult } from "@/lib/action-result";
+import { askToLogIn, isSignedOut } from "@/lib/signed-out";
 
-/** Runs a Server Action with pending, error and success handling, including a lost connection. */
+/** Runs a Server Action with pending, error and success handling, including a lost connection and an ended session. */
 export function useAction() {
   const t = useT();
   const [pending, start] = useTransition();
@@ -22,11 +23,25 @@ export function useAction() {
     setFields({});
     start(async () => {
       let result: ActionResult<T>;
+      const offline = !navigator.onLine;
       try {
         result = await action();
       } catch (cause) {
         unstable_rethrow(cause);
-        result = { ok: false, error: message("No connection to the server. Nothing was changed. Try again.") };
+        if (isSignedOut(cause)) {
+          result = { ok: false, error: message("You are logged out. What you typed stays here.") };
+          askToLogIn(() => run(action, options));
+        } else if (offline)
+          result = {
+            ok: false,
+            error: message("You are offline. Nothing was saved. Try again when you are connected."),
+          };
+        // The answer can get lost after the server has saved, so this must not claim that nothing happened.
+        else
+          result = {
+            ok: false,
+            error: message("No answer from the server. It may have been saved anyway. Check before you try again."),
+          };
       }
       if (!result) return; // The action redirected.
       if (result.ok) {

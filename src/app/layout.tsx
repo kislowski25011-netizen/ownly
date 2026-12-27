@@ -1,9 +1,12 @@
 import "@fontsource-variable/schibsted-grotesk";
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Toaster } from "sonner";
+import { SignInAgain } from "@/features/auth/sign-in-again";
 import { ErrorWatch } from "@/features/errors/watch";
 import { LanguageProvider } from "@/i18n/client";
 import { getLanguage, getT } from "@/i18n/server";
+import { NONCE_HEADER } from "@/lib/content-policy";
 import { env } from "@/lib/env";
 import "./globals.css";
 
@@ -31,17 +34,26 @@ export const viewport: Viewport = {
 const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const language = await getLanguage();
+  const [language, t, head] = await Promise.all([getLanguage(), getT(), headers()]);
   return (
     <html lang={language} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Browsers hide the nonce from the page after loading, so React must not compare it. */}
+        <script
+          nonce={head.get(NONCE_HEADER) ?? undefined}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: themeScript }}
+        />
       </head>
       <body>
-        <LanguageProvider language={language}>{children}</LanguageProvider>
+        <LanguageProvider language={language}>
+          {children}
+          <SignInAgain />
+        </LanguageProvider>
         <ErrorWatch />
         <Toaster
           position="top-center"
+          containerAriaLabel={t("Notifications")}
           toastOptions={{
             classNames: { toast: "!rounded-md !border-line !bg-surface !text-ink !shadow-float !font-sans" },
           }}

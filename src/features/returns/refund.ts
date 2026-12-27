@@ -2,13 +2,13 @@ import { allocate } from "@/features/spending/calculations";
 import { daysBetween, type IsoDate } from "@/lib/dates";
 import type { Minor } from "@/lib/money";
 
-export type Line = { id: string; quantity: number; unitPriceMinor: Minor };
-type PaidOrder = { totalMinor: Minor; shippingMinor: Minor; lines: Line[] };
+export type Line = { id: string; quantity: number; unitPriceMinor: Minor | null };
+type PaidOrder = { totalMinor: Minor; shippingMinor: Minor; discountMinor?: Minor; lines: Line[] };
 type Pieces = Record<string, number>;
 
 /**
  * What to expect back. A discount is shared by price. Standard delivery comes back only when everything goes back.
- * Null means: a part goes back and no price per product is known, so any number would be invented.
+ * Null means: a part goes back and its price is not known, so any number would be invented.
  */
 export function expectedRefund(
   order: PaidOrder,
@@ -20,11 +20,20 @@ export function expectedRefund(
   const chosen = order.lines.reduce((sum, l) => sum + (returning[l.id] ?? 0), 0);
   if (chosen === 0) return 0;
   if (order.lines.every((l) => (returning[l.id] ?? 0) + (earlierPieces[l.id] ?? 0) >= l.quantity)) return rest;
-  if (order.lines.every((l) => l.unitPriceMinor === 0)) return null;
+  if (order.lines.every((l) => !l.unitPriceMinor)) return null;
+  if (order.lines.some((l) => l.unitPriceMinor === null)) {
+    // Without every price a discount cannot be shared, and the total says nothing about the chosen products.
+    const priced = order.lines.filter((l) => (returning[l.id] ?? 0) > 0);
+    if (order.discountMinor || priced.some((l) => l.unitPriceMinor === null)) return null;
+    return Math.min(
+      rest,
+      priced.reduce((sum, l) => sum + (l.unitPriceMinor ?? 0) * returning[l.id]!, 0),
+    );
+  }
   const goods = Math.max(0, order.totalMinor - order.shippingMinor);
   const parts = allocate(
     goods,
-    order.lines.map((l) => l.quantity * l.unitPriceMinor),
+    order.lines.map((l) => l.quantity * (l.unitPriceMinor ?? 0)),
   );
   const share = order.lines.reduce(
     (sum, l, i) => sum + Math.round((parts[i]! * (returning[l.id] ?? 0)) / l.quantity),

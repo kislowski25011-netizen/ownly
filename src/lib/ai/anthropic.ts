@@ -5,6 +5,8 @@ import { z } from "zod";
 import type { AiProvider } from "./types";
 
 const MAX_TURNS = 6;
+/** Thinking counts as well. A longer answer is cut off, and the app says so. */
+const MAX_ANSWER_TOKENS = 8000;
 // If a safety classifier declines, the API retries on a fallback model within the same call.
 const FALLBACK = { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" } as const;
 
@@ -21,7 +23,7 @@ export function createAnthropicProvider(options: { apiKey: string; model: string
   return {
     model,
 
-    async runAssistant({ system, messages, tools, onEvent, signal }) {
+    async runAssistant({ system, messages, tools, onEvent, onUsage, signal }) {
       const usage = { inputTokens: 0, outputTokens: 0 };
       const history: MessageParam[] = [...messages];
       const definitions = tools.map((t) => ({
@@ -37,7 +39,7 @@ export function createAnthropicProvider(options: { apiKey: string; model: string
             ...FALLBACK,
             betas: [...FALLBACK.betas],
             model,
-            max_tokens: 16000,
+            max_tokens: MAX_ANSWER_TOKENS,
             output_config: { effort: "low" },
             cache_control: { type: "ephemeral" },
             system,
@@ -53,6 +55,7 @@ export function createAnthropicProvider(options: { apiKey: string; model: string
         const message = await stream.finalMessage();
         usage.inputTokens += countInput(message.usage);
         usage.outputTokens += message.usage.output_tokens;
+        onUsage?.({ ...usage });
 
         if (message.stop_reason === "end_turn") return { stop: "complete", usage };
         if (message.stop_reason === "refusal") return { stop: "declined", usage };

@@ -38,13 +38,13 @@ describe("error reports in the database", () => {
     await report({ p_frames: ["my order for Anna", "a.js:1:2"] });
     expect((await rows()).map((r) => r.frames)).toEqual(["a.js:1:2"]);
   });
-  it("stop growing at 500 different errors and forget old ones", async () => {
+  it("stop growing at 500 different errors, forget old ones and always let new ones in", async () => {
     await pg.query("begin");
     try {
       await pg.query("delete from private.error_reports");
       await pg.query(
         `insert into private.error_reports (fingerprint, side, name, place, frames, release, last_seen)
-         select n::text, 'server', 'Error', '/', '', $1, now() - case when n = 1 then interval '91 days' else interval '0' end
+         select n::text, 'server', 'Error', '/', '', $1, now() - case when n = 1 then interval '91 days' else n * interval '1 minute' end
          from generate_series(1, 501) n`,
         [RELEASE],
       );
@@ -52,9 +52,9 @@ describe("error reports in the database", () => {
         pg.query("select public.report_error('server', $1, '/', '{}', $2)", [name, RELEASE]);
       await call("RangeError");
       const count = await pg.query(
-        "select count(*)::int as n, count(*) filter (where fingerprint = '1')::int as old from private.error_reports",
+        "select count(*)::int as n, count(*) filter (where fingerprint = '1')::int as old, count(*) filter (where name = 'RangeError')::int as new from private.error_reports",
       );
-      expect(count.rows[0]).toEqual({ n: 500, old: 0 });
+      expect(count.rows[0]).toEqual({ n: 500, old: 0, new: 1 });
     } finally {
       await pg.query("rollback");
     }

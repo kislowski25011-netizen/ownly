@@ -39,9 +39,7 @@ export type Rights = {
 export function statutoryEstimate(o: RightsInput): Rights | null {
   if (o.hasSavedStatutory || o.privateSeller || o.status !== "delivered" || !o.deliveredOn) return null;
   if (!hasTwoYearRights(o.country)) return null;
-  const covered = o.items.filter(
-    (i) => i.refundedQuantity < i.quantity && !USED.test(i.name) && !NOT_LASTING.has(i.categorySlug ?? ""),
-  );
+  const covered = o.items.filter((i) => i.refundedQuantity < i.quantity && lasts(i.name, i.categorySlug));
   if (covered.length === 0) return null;
   let endsOn = addMonths(o.deliveredOn, 24);
   const extended =
@@ -57,5 +55,6 @@ export function statutoryEstimate(o: RightsInput): Rights | null {
     onlySomeItems: covered.length < o.items.length,
   };
 }
-/** Used goods can have a shorter period, so no date is estimated for them. */
+/** Used goods can have a shorter period and food has none, so no date is estimated for them. */
+export const lasts = (name: string, category: string | null) => !USED.test(name) && !NOT_LASTING.has(category ?? "");
 export const looksUsed = (name: string) => USED.test(name);

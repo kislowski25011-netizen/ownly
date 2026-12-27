@@ -44,8 +44,13 @@ test("without a connection the app says so in the chosen language and keeps no p
   await expect(page.getByRole("heading", { level: 1, name: "Orders" })).toBeVisible();
   await speak(context, "de");
   await page.reload();
+  await page.waitForLoadState("networkidle");
+  // The new version takes over at the latest when the app is opened the next time.
+  await page.close();
+  const next = await context.newPage();
+  await next.goto("/orders");
   await expect
-    .poll(() => page.evaluate(async () => (await caches.keys()).join()), { timeout: 10_000 })
+    .poll(() => next.evaluate(async () => (await caches.keys()).join()), { timeout: 10_000 })
     .toBe("ownly-offline-1-de");
 });
 
@@ -71,6 +76,8 @@ test("the app can be installed", async ({ page, request }) => {
 
 test("an error in the browser is reported without what the person typed", async ({ page, request }) => {
   await page.goto("/login");
+  // The page listens for errors once its scripts have run.
+  await page.waitForLoadState("networkidle");
   const [report] = await Promise.all([
     page.waitForRequest((r) => r.url().endsWith("/api/errors")),
     page.evaluate(

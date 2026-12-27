@@ -4,6 +4,8 @@ import type { Minor } from "@/lib/money";
 export type SpendingOrder = {
   id: string;
   orderedOn: IsoDate;
+  /** False when orderedOn is only a stand-in, which is never shown. */
+  orderedOnKnown?: boolean;
   currency: string;
   status: string;
   totalMinor: Minor;

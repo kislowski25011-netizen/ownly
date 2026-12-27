@@ -1,5 +1,7 @@
 /** German texts of one area, see ./index.ts. Form of address: du. */
 export const returns = {
+  "{n} pieces": "{n} Stück",
+  "Price not given": "Preis nicht angegeben",
   // ---------------------------------------------------------------- deadlines
   "There is no right of withdrawal with private sellers. Check quickly whether {shop} protects your purchase.":
     "Bei privaten Verkäufern gibt es kein Widerrufsrecht. Prüfe schnell, ob {shop} deinen Kauf absichert.",
@@ -13,10 +15,8 @@ export const returns = {
     "Geschätzt nach dem allgemeinen EU-Widerrufsrecht von 14 Tagen. {shop} zählt {n} Tage ab Bestellung, aber das Bestelldatum fehlt. Manche Artikel sind ausgenommen.",
   "{shop} counts {n} days from the order. Add the order date to see the deadline.":
     "{shop} zählt {n} Tage ab Bestellung. Trag das Bestelldatum ein, dann siehst du die Frist.",
-  "There is no right of withdrawal with private sellers.": "Bei privaten Verkäufern gibt es kein Widerrufsrecht.",
   "Date not given": "Datum nicht angegeben",
   "order date not given": "Bestelldatum nicht angegeben",
-  "ordered on {date}": "bestellt am {date}",
   "By {date}": "Bis {date}",
   "This day has not happened yet.": "Dieser Tag liegt in der Zukunft.",
 
@@ -79,7 +79,6 @@ export const returns = {
   "No more reminders about it.": "Dazu kommen keine Erinnerungen mehr.",
   "Everything went back.": "Alles ist zurückgegangen.",
   "Did you buy this from a business?": "Hast du das bei einem Händler gekauft?",
-  "Yes, a business": "Ja, Händler",
   "No, a private person": "Nein, privat",
   "Answer saved": "Antwort gespeichert",
   "The return window is not known.": "Die Rückgabefrist ist nicht bekannt.",

@@ -261,7 +261,10 @@ test("a forgotten password can be replaced", async ({ page, request }) => {
     })
     .not.toBe("");
   const { HTML } = await (await request.get(`${mailpit}/message/${id}`)).json();
-  await page.goto(HTML.match(/href="([^"]+)"/)[1].replaceAll("&amp;", "&"));
+  // The mail names the address from the settings of Supabase, which is not the port of every checkout.
+  const { pathname, search } = new URL(HTML.match(/href="([^"]+)"/)[1].replaceAll("&amp;", "&"));
+  await page.goto(pathname + search);
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL("**/update-password");
   await page.getByLabel("New password").fill("a different horse 2");
   await page.getByRole("button").first().click();

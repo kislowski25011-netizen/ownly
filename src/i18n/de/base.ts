@@ -19,7 +19,6 @@ export const base = {
   "1 order has not arrived yet.": "1 Bestellung ist noch nicht angekommen.",
   "1 result": "1 Treffer",
   "1 return is still open": "1 Rücksendung ist noch offen",
-  "1 warranty ends within a year:": "1 Garantie endet innerhalb eines Jahres:",
   "49% in a {link}, 978 online shoppers aged 16 and over.": "49 % in einer {link}, 978 Online-Käufer ab 16 Jahren.",
   "A budget that fits your year": "Ein Budget, das zu deinem Jahr passt",
   "A cancelled order cannot be returned.": "Eine stornierte Bestellung kann nicht zurückgegeben werden.",
@@ -316,7 +315,6 @@ export const base = {
   Filters: "Filter",
   "We'll remember the rest.": "Den Rest merken wir uns.",
   "Find the invoice when something breaks": "Finde die Rechnung, wenn etwas kaputtgeht",
-  "Find my invoice for headphones": "Zeig mir die Rechnung für meine Kopfhörer",
   Finished: "Abgeschlossen",
   Finland: "Finnland",
   "First name": "Vorname",
@@ -361,8 +359,6 @@ export const base = {
   "How many of {product}": "Wie viele von {product}",
   "How much did I spend this month?": "Wie viel habe ich diesen Monat ausgegeben?",
   "how your data is handled": "wie wir mit deinen Daten umgehen",
-  "I can answer questions about your orders, deliveries, returns, refunds, spending, documents and warranties. For example:":
-    "Ich kann Fragen zu Bestellungen, Lieferungen, Rücksendungen, Erstattungen, Ausgaben, Dokumenten und Garantien beantworten. Zum Beispiel:",
   "I can't help with that request.": "Dabei kann ich nicht helfen.",
   "I sent it back": "Ich habe es zurückgeschickt",
   "You enter the shop's date, or OWNLY AI estimates it: from the shop's usual period or the 14-day withdrawal period that usually applies online in the EU. Estimates are always marked. If in doubt, check with the shop.":
@@ -460,8 +456,6 @@ export const base = {
   "No category": "Keine Kategorie",
   "No clear currency was found. Your main currency is assumed.":
     "Es wurde keine eindeutige Währung gefunden. Deine Hauptwährung wird angenommen.",
-  "No connection to the server. Nothing was changed. Try again.":
-    "Keine Verbindung zum Server. Es wurde nichts geändert. Versuch es noch einmal.",
   "No connection to the server. Try again.": "Keine Verbindung zum Server. Versuch es noch einmal.",
   "No date was found.": "Es wurde kein Datum gefunden.",
   "No date yet": "Noch kein Datum",
@@ -469,6 +463,7 @@ export const base = {
   "No delivery": "Keine Lieferung",
   "No document matches": "Kein passendes Dokument",
   "No document matches {words}.": "Kein Dokument passt zu {words}.",
+  "No documents yet": "Noch keine Dokumente",
   "No inbox access needed. You decide what goes in.":
     "Kein Zugriff auf dein Postfach nötig. Du entscheidest, was hineinkommt.",
   "Free. No access to your inbox.": "Kostenlos. Kein Zugriff auf dein Postfach.",
@@ -480,14 +475,12 @@ export const base = {
   "No order has an open return window that OWNLY AI knows of.":
     "OWNLY AI kennt keine Bestellung mit offener Rückgabefrist.",
   "No order matches": "Keine passende Bestellung",
-  "No order matches {words}.": "Keine Bestellung passt zu {words}.",
   "No orders this month.": "Keine Bestellungen in diesem Monat.",
   "No orders yet": "Noch keine Bestellungen",
   "No preview? {link}.": "Keine Vorschau? {link}.",
   "No returns yet": "Noch keine Rücksendungen",
   "No running warranty saved. You can add one on any order.":
     "Keine laufende Garantie gespeichert. Du kannst sie bei jeder Bestellung hinzufügen.",
-  "No saved warranty ends before {date}.": "Keine gespeicherte Garantie endet vor dem {date}.",
   "No tracking number saved.": "Keine Sendungsnummer gespeichert.",
   "No. You add orders yourself and attach the invoice if you like. OWNLY AI doesn't read your inbox.":
     "Nein. Du trägst Bestellungen selbst ein und legst die Rechnung dazu, wenn du magst. Dein Postfach liest OWNLY AI nicht.",
@@ -905,8 +898,6 @@ export const base = {
     "Dieser Dateityp wird nicht unterstützt. Nimm PDF, PNG, JPG oder WebP.",
   "This link does not work": "Dieser Link funktioniert nicht",
   "This link does not work.": "Dieser Link funktioniert nicht.",
-  "This link has expired or was already used. Log in, or request a new one.":
-    "Dieser Link ist abgelaufen oder wurde schon benutzt. Melde dich an oder fordere einen neuen an.",
   "This month has not started yet.": "Dieser Monat hat noch nicht begonnen.",
   "This notice no longer exists.": "Diesen Hinweis gibt es nicht mehr.",
   "This order was cancelled.": "Diese Bestellung wurde storniert.",
@@ -1059,15 +1050,11 @@ export const base = {
   "You will want the invoice if something breaks and you need to prove the purchase.":
     "Du brauchst die Rechnung, wenn etwas kaputtgeht und du den Kauf nachweisen musst.",
   "Your account": "Dein Konto",
-  "Your account and all its data were deleted.": "Dein Konto und alle Daten darin wurden gelöscht.",
-  "Your account could not be deleted. Try again.": "Dein Konto konnte nicht gelöscht werden. Versuch es noch einmal.",
   "Your country decides which return rules OWNLY AI assumes.": "Nach deinem Land richten sich die Rückgaberegeln.",
   "Your data": "Deine Daten",
   "Your data is safe. This is usually a short connection problem.":
     "Deine Daten sind sicher. Meist ist das nur eine kurze Verbindungsstörung.",
   "Your data is safe. Try again in a moment.": "Deine Daten sind sicher. Versuch es gleich noch einmal.",
-  "Your files could not be removed, so the account was kept. Try again.":
-    "Deine Dateien konnten nicht entfernt werden, deshalb besteht das Konto noch. Versuch es noch einmal.",
   "Your latest order is from {shop}, placed on {date} for {total}.":
     "Zuletzt hast du am {date} bei {shop} für {total} bestellt.",
   "Your legal rights against the seller (Gewährleistung). In the EU usually at least 2 years for new goods.":
@@ -1115,7 +1102,6 @@ export const base = {
   "{n} purchases need your attention": "Bei {n} Einkäufen steht etwas an",
   "{n} results": "{n} Treffer",
   "{n} returns are still open": "{n} Rücksendungen sind noch offen",
-  "{n} warranties end within a year:": "{n} Garantien enden innerhalb eines Jahres:",
   "{part} of {total}.": "{part} von {total}.",
   "{product} and {n} more": "{product} und {n} mehr",
   "{product} is 1 day past its expected delivery": "{product} ist seit 1 Tag überfällig",

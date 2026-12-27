@@ -18,7 +18,7 @@ const SUMMARY = `
   return_deadline, notes, source, is_sample, created_at,
   retailer:retailers (id, user_id, name, website, return_window_days, return_window_basis, return_policy_url, policy_source, policy_checked_on, policy_note, sellers,
     special:retailer_special_periods (counted_on, from_on, to_on, until_on, days)),
-  items:order_items (id, position, name, quantity, unit_price_minor, category_id, category:spending_categories (slug)),
+  items:order_items (id, position, name, quantity, unit_price_minor, price_known, category_id, category:spending_categories (slug)),
   shipments (id, carrier, tracking_number, status, status_source, estimated_delivery_on, last_synced_at, events:shipment_events (id, status, description, location, occurred_at, source)),
   returns (id, status, created_at, declared_on, shipped_on, asked_on, items:return_items!return_items_return_id_user_id_fkey (order_item_id, quantity)),
   refunds (id, return_id, status, expected_minor, received_minor, received_on, note),
@@ -51,7 +51,8 @@ export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country
       id: i.id,
       name: i.name,
       quantity: i.quantity,
-      unitPriceMinor: i.unit_price_minor,
+      /** Null when only the total is known. */
+      unitPriceMinor: i.price_known ? i.unit_price_minor : null,
       categoryId: i.category_id,
       categorySlug: i.category?.slug ?? null,
       /** Pieces that are not in a return. */

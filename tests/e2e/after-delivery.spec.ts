@@ -10,16 +10,21 @@ async function addOrder(
   order: { shop: string; ordered: number; delivered?: number; products: [string, string][] },
 ) {
   await page.goto("/orders/new");
-  await page.getByLabel("Shop").fill(order.shop);
-  await page.getByLabel("Ordered on").fill(daysAgo(order.ordered));
-  await page.getByLabel("Status").selectOption(order.delivered === undefined ? "shipped" : "delivered");
+  await page.getByRole("combobox", { name: "Shop" }).fill(order.shop);
+  await page.getByText(order.delivered === undefined ? "Not yet" : "Another day", { exact: true }).click();
   if (order.delivered !== undefined) await page.getByLabel("Delivered on").fill(daysAgo(order.delivered));
-  for (const [i, [name, price]] of order.products.entries()) {
+  for (const [i, [name]] of order.products.entries()) {
     if (i > 0) await page.getByRole("button", { name: "Add product" }).click();
     await page.getByRole("textbox", { name: "Product" }).nth(i).fill(name);
-    await page.getByLabel("Price each").nth(i).fill(price);
-    await page.getByLabel("Price each").nth(i).blur();
   }
+  await page.getByText("Add more").click();
+  await page.getByLabel("Ordered on").fill(daysAgo(order.ordered));
+  if (order.products.length === 1) await page.getByLabel("You paid").fill(order.products[0][1]);
+  else
+    for (const [i, [, price]] of order.products.entries()) {
+      await page.getByLabel("Price each").nth(i).fill(price);
+      await page.getByLabel("Price each").nth(i).blur();
+    }
   await page.getByRole("button", { name: "Add order" }).click();
   await page.waitForURL(/orders\/[0-9a-f-]{36}$/);
   return page.url();

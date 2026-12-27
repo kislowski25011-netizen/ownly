@@ -173,7 +173,9 @@ export default async function SpendingPage({ searchParams }: PageProps<"/spendin
                       >
                         <span>
                           {o.retailer}
-                          <span className="text-muted">, {formatDay(o.orderedOn, account.locale)}</span>
+                          {o.orderedOnKnown !== false && (
+                            <span className="text-muted">, {formatDay(o.orderedOn, account.locale)}</span>
+                          )}
                         </span>
                         <span className="font-medium">{money(netSpend(o), o.currency)}</span>
                       </Link>

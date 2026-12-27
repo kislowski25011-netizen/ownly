@@ -98,7 +98,9 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                       <span className="block text-sm text-muted">
                         {[
                           i.quantity > 1
-                            ? t("{n} pieces, {price} each", { n: i.quantity, price: money(i.unitPriceMinor) })
+                            ? i.unitPriceMinor === null
+                              ? t("{n} pieces", { n: i.quantity })
+                              : t("{n} pieces, {price} each", { n: i.quantity, price: money(i.unitPriceMinor) })
                             : null,
                           names.get(i.categoryId ?? ""),
                         ]
@@ -115,7 +117,11 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                         </Tag>
                       )}
                     </span>
-                    <span>{money(i.quantity * i.unitPriceMinor)}</span>
+                    {i.unitPriceMinor === null ? (
+                      <span className="text-sm text-muted">{t("Price not given")}</span>
+                    ) : (
+                      <span>{money(i.quantity * i.unitPriceMinor)}</span>
+                    )}
                   </li>
                 ))}
               </ul>
