@@ -1,4 +1,3 @@
-import type { Translate } from "@/i18n/translate";
 import type { IsoDate } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
 import { getReturnWindow, type ReturnPolicyInput } from "@/features/returns/lifecycle";

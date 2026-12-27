@@ -22,7 +22,6 @@ export const orders = {
   "Without the order date only the general 14 days are counted. {shop} counts from the order.":
     "Ohne Bestelldatum zählen wir nur die allgemeinen 14 Tage ab Lieferung. {shop} zählt ab der Bestellung.",
   "The return window probably ended on {date}.": "Die Rückgabefrist ist vermutlich am {date} abgelaufen.",
-  "The return window ended on {date}.": "Die Rückgabefrist ist am {date} abgelaufen.",
   "Return by {date} (estimated)": "Rückgabe bis {date} (geschätzt)",
   "Choose whether it has arrived.": "Wähle aus, ob es schon angekommen ist.",
   "Enter what you paid.": "Trag ein, was du bezahlt hast.",
@@ -33,4 +32,86 @@ export const orders = {
   "This is after the delivery. Check both dates.": "Das ist nach der Lieferung. Prüfe beide Daten.",
   "This order was already saved and changed since. Check that it is right.":
     "Diese Bestellung war schon gespeichert und wurde danach geändert. Prüfe, ob alles stimmt.",
+  "Do you mean {small} or {large}?": "Meinst du {small} oder {large}?",
+  "Your storage is full. Delete documents you no longer need.":
+    "Dein Speicherplatz ist voll. Lösche Dokumente, die du nicht mehr brauchst.",
+  "This file is empty.": "Diese Datei ist leer.",
+  "The file could not be uploaded. Check your connection and try again.":
+    "Die Datei konnte nicht hochgeladen werden. Prüfe deine Verbindung und versuch es noch einmal.",
+  "What did you buy?": "Was hast du gekauft?",
+  "Fill in from an invoice": "Aus einer Rechnung übernehmen",
+  "PDF or photo": "PDF oder Foto",
+  "Paste text": "Text einfügen",
+  "Copy the whole order mail or invoice. It is read on this device and not sent anywhere.":
+    "Kopier die ganze Bestellmail oder Rechnung hinein. Sie wird auf diesem Gerät gelesen und nirgendwohin geschickt.",
+  "Text of the order": "Text der Bestellung",
+  "Read the details": "Angaben auslesen",
+  "Reading on this device": "Wird auf diesem Gerät gelesen",
+  "Fills in what it finds. Read on this device, without AI.":
+    "Füllt aus, was sicher zu erkennen ist. Auf diesem Gerät, ohne KI.",
+  "This document is attached to the order.": "Wird an die Bestellung angehängt.",
+  View: "Ansehen",
+  "{size}, saved with the order": "{size}, wird mit der Bestellung gespeichert",
+  "Choose {name} again. Files are not kept in a draft.":
+    "Wähle {name} noch einmal aus. Dateien bleiben nicht im Entwurf.",
+  "Filled in what is clear. Compare the marked fields before you save.":
+    "Übernommen, was eindeutig ist. Vergleich die markierten Felder, bevor du speicherst.",
+  "Nothing certain was found in it. Enter the details yourself.":
+    "Darin war nichts sicher zu erkennen. Trag die Angaben selbst ein.",
+  "Photos can't be read here. The picture is saved with the order, enter the details yourself.":
+    "Fotos können wir hier nicht lesen. Das Bild wird mit der Bestellung gespeichert, trag die Angaben selbst ein.",
+  "This PDF holds no text, it is probably a scan. Enter the details yourself, the file is saved with the order.":
+    "In dieser PDF steht kein lesbarer Text, vermutlich ist sie ein Scan. Trag die Angaben selbst ein, die Datei wird mit der Bestellung gespeichert.",
+  "This PDF is protected with a password. Enter the details yourself, the file is saved with the order.":
+    "Diese PDF ist mit einem Passwort geschützt. Trag die Angaben selbst ein, die Datei wird mit der Bestellung gespeichert.",
+  "This PDF could not be read. Enter the details yourself, the file is saved with the order.":
+    "Diese PDF ließ sich nicht lesen. Trag die Angaben selbst ein, die Datei wird mit der Bestellung gespeichert.",
+  "Your last shops": "Deine letzten Shops",
+  Shops: "Shops",
+  "Did you buy from a business?": "Hast du bei einem Händler gekauft?",
+  "There is no right of withdrawal with private sellers.": "Bei privaten Verkäufern gibt es kein Widerrufsrecht.",
+  "Yes, a business": "Ja, Händler",
+  "No, private": "Nein, privat",
+  "Has it arrived?": "Angekommen?",
+  Yesterday: "Gestern",
+  "2 days ago": "Vorgestern",
+  "Another day": "Anderer Tag",
+  "Not yet": "Noch nicht",
+  "What is it?": "Was ist es?",
+  "One product per line": "Ein Artikel pro Zeile",
+  "Product {n}": "Artikel {n}",
+  "A price can stay empty. The amount you paid is what counts.":
+    "Ein Preis kann leer bleiben. Es zählt, was du bezahlt hast.",
+  "Add more": "Mehr angeben",
+  "Order date, order number, prices, shipping, parcel, notes":
+    "Bestelldatum, Bestellnummer, Preise, Versand, Paket, Notizen",
+  "Found:": "Gefunden:",
+  "The order is saved, the file is not. Upload it again on this page.":
+    "Die Bestellung ist gespeichert, die Datei nicht. Lade sie hier noch einmal hoch.",
+  "Saved. {deadline}": "Gespeichert. {deadline}",
+  "Your draft is still here.": "Dein Entwurf ist noch da.",
+  "Discard draft": "Entwurf verwerfen",
+  "{shop} counts the days from the order.": "{shop} zählt die Tage ab der Bestellung.",
+  "The whole amount, with shipping.": "Der ganze Betrag, mit Versand.",
+  "An amount can't be read. Nothing was saved yet.": "Ein Betrag ist nicht lesbar. Es wurde noch nichts gespeichert.",
+  "{n} days": "{n} Tage",
+  Today: "Heute",
+  "Search name, shop or product": "Name, Shop oder Artikel suchen",
+  "Open PDF": "PDF öffnen",
+  "Add as order": "Als Bestellung hinzufügen",
+  "The PDF is read on your device, without AI. You check everything before it is saved.":
+    "Die PDF wird auf deinem Gerät gelesen, ohne KI. Du prüfst alles, bevor es gespeichert wird.",
+  "Upload an invoice. If something breaks in a year, you will find it here.":
+    "Lade eine Rechnung hoch. Wenn in einem Jahr etwas kaputtgeht, findest du sie hier.",
+  "This is what it will look like": "So sieht das dann aus",
+  "Headphones invoice": "Rechnung Kopfhörer",
+  "your shop": "dein Shop",
+  "1 document": "1 Dokument",
+  "{n} documents": "{n} Dokumente",
+  "Ended warranties": "Abgelaufene Garantien",
+  "Show running ones": "Laufende anzeigen",
+  "Show ended ones": "Abgelaufene anzeigen",
+  "No warranty has ended.": "Keine Garantie ist abgelaufen.",
+  "{shown} of {total} shown.": "{shown} von {total} werden angezeigt.",
+  "Show all": "Alle anzeigen",
 } as const;

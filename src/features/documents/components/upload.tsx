@@ -10,8 +10,8 @@ import { Field, FormError, Select } from "@/components/ui/field";
 import { useAction } from "@/components/ui/use-action";
 import { formatBytes } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { uploadDocument } from "../actions";
 import { ACCEPTED_TYPES, DOCUMENT_KINDS, DOCUMENT_LABELS, MAX_FILE_BYTES, type DocumentKind } from "../kinds";
+import { uploadFile } from "../upload-file";
 
 export function UploadButton({
   orderId,
@@ -36,11 +36,7 @@ export function UploadButton({
 
   const submit = () => {
     if (!file || tooLarge) return;
-    const form = new FormData();
-    form.set("file", file);
-    form.set("kind", kind);
-    if (orderId) form.set("orderId", orderId);
-    run(() => uploadDocument(form), {
+    run(() => uploadFile(file, { kind, orderId }), {
       success: "Document saved",
       onSuccess: ({ id }) => {
         setOpen(false);
@@ -51,10 +47,16 @@ export function UploadButton({
     });
   };
 
+  const change = (next: boolean) => {
+    setOpen(next);
+    // The link that opened this ends in "?upload=1". Without it a reload shows the list again.
+    if (!next && defaultOpen) router.replace("/documents", { scroll: false });
+  };
+
   return (
     <Dialog
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={change}
       title={t("Upload a document")}
       trigger={
         <Button variant={small ? "secondary" : "primary"} size={small ? "sm" : "md"}>
@@ -84,7 +86,7 @@ export function UploadButton({
             }}
             className={cn(
               "grid min-h-32 place-content-center rounded-lg border border-dashed p-5 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-accent",
-              over ? "border-accent bg-accent-soft" : "border-control/70 hover:border-control",
+              over ? "border-accent bg-accent-soft" : "border-control hover:border-ink/60",
             )}
           >
             <input

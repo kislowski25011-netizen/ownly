@@ -55,6 +55,19 @@ export function parseMoney(input: string, currency: string): Minor | null {
   return Number.isSafeInteger(value) && value <= 100_000_000_000 ? value : null;
 }
 
+/**
+ * "12,345" typed in Germany is either 12,35 with one digit too many or 12.345,00 with the wrong mark. Returns both, so
+ * the person can be asked. "1.299" in Germany is a normal group and clear.
+ */
+export function looksLikeTwoAmounts(input: string, currency: string, locale: string): [Minor, Minor] | null {
+  const digits = minorDigits(currency);
+  if (digits !== 2) return null;
+  const mark = new Intl.NumberFormat(notation(locale)).formatToParts(1.5).find((p) => p.type === "decimal")?.value;
+  const match = /^(\d{1,3})([.,])(\d{3})$/.exec(input.replace(/[\s\u00a0€$£]/g, ""));
+  if (!match || match[2] !== mark) return null;
+  return [Number(match[1]) * 100 + Math.round(Number(match[3]) / 10), Number(`${match[1]}${match[3]}`) * 100];
+}
+
 /** The value shown inside an input field, in the user's own notation. */
 export function moneyInputValue(minor: Minor, currency: string, locale: string) {
   const digits = minorDigits(currency);

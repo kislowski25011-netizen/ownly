@@ -23,7 +23,8 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
-  experimental: { serverActions: { bodySizeLimit: "11mb" } },
+  // Files go straight to storage. Forms never come close to this.
+  experimental: { serverActions: { bodySizeLimit: "1mb" } },
   async headers() {
     return [
       {

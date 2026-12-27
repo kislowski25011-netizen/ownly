@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { message } from "@/i18n/translate";
 import { addDays, todayIn } from "@/lib/dates";
-import { currencyCode, isoDate, minor, optionalDate, optionalText, uuid } from "@/lib/validation";
+import { currencyCode, minor, optionalDate, optionalText, uuid } from "@/lib/validation";
 import { ORDER_STATUSES } from "./status";
 
 const EARLIEST = "2000-01-01";

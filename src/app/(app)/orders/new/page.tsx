@@ -3,8 +3,10 @@ import { PageHeader } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
 import type { Extracted } from "@/features/documents/extraction";
 import { getDocument } from "@/features/documents/queries";
-import { OrderForm, type OrderDraft } from "@/features/orders/components/order-form";
-import { listCategories, listRetailers } from "@/features/orders/queries";
+import { OrderForm } from "@/features/orders/components/order-form";
+import { listShops, recentShops } from "@/features/orders/form-queries";
+import { emptyItem, type FormState } from "@/features/orders/form-state";
+import { listCategories } from "@/features/orders/queries";
 import { uuid } from "@/lib/validation";
 
 export const generateMetadata = titled("Add order");
@@ -13,46 +15,63 @@ export default async function NewOrderPage({ searchParams }: PageProps<"/orders/
   const t = await getT();
   const { document: documentId } = await searchParams;
   const account = await getAccount();
-  const [retailers, categories, document] = await Promise.all([
-    listRetailers(account),
+  const [shops, recent, categories, found] = await Promise.all([
+    listShops(account),
+    recentShops(account),
     listCategories(account),
     uuid.safeParse(documentId).success ? getDocument(account, documentId as string) : null,
   ]);
+  const document = found && !found.order ? found : null;
   const read = document?.extractionStatus === "extracted" ? (document.extracted as Extracted | null) : null;
-  const categoryId = (slug?: string | null) => categories.find((c) => c.slug === slug)?.id ?? "";
-  const draft: OrderDraft = {
-    documentId: document && !document.order ? document.id : undefined,
+  const start: FormState = {
     retailerName: read?.retailer ?? "",
-    orderNumber: read?.orderNumber ?? "",
+    arrival: null,
     status: "ordered",
-    orderedOn: read?.orderDate ?? read?.invoiceDate ?? account.today,
     deliveredOn: "",
+    // The date of an invoice is not the day someone ordered.
+    orderedOn: read?.orderDate ?? "",
+    fromBusiness: null,
+    items: read?.items.length
+      ? read.items.map((i, n) => ({
+          key: `read-${n}`,
+          name: i.name,
+          quantity: String(i.quantity),
+          price: i.unitPriceMinor,
+          categoryId: categories.find((c) => c.slug === i.category)?.id ?? "",
+        }))
+      : [emptyItem("first")],
+    total: read?.totalMinor ?? null,
+    orderNumber: read?.orderNumber ?? "",
     currency: read?.currency ?? account.currency,
     shipping: read?.shippingMinor ?? null,
     discount: read?.discountMinor ?? null,
-    total: read?.totalMinor ?? null,
     returnDeadline: "",
     notes: "",
-    items: read?.items.length
-      ? read.items.map((i) => ({
-          name: i.name,
-          quantity: i.quantity,
-          price: i.unitPriceMinor,
-          categoryId: categoryId(i.category),
-        }))
-      : [{ name: "", quantity: 1, price: null, categoryId: "" }],
+    tracking: { carrier: "", number: "" },
   };
   return (
-    <div className="mx-auto max-w-4xl">
-      <PageHeader title={t("Add order")} />
+    <>
+      <PageHeader title={t("What did you buy?")} />
       <OrderForm
-        draft={draft}
-        retailers={retailers.map((r) => r.name)}
+        key={document?.id ?? "new"}
+        start={start}
+        shops={shops}
+        recent={recent}
         categories={categories}
-        locale={account.locale}
-        today={account.today}
-        documentTitle={read ? document?.title : undefined}
+        document={
+          document
+            ? { id: document.id, title: document.title, readable: !read && document.mimeType === "application/pdf" }
+            : undefined
+        }
+        filledFrom={read ? document?.title : undefined}
+        account={{
+          id: account.userId,
+          locale: account.locale,
+          today: account.today,
+          country: account.country,
+          reminderDays: account.reminderDays,
+        }}
       />
-    </div>
+    </>
   );
 }

@@ -3,11 +3,14 @@
 import { useT } from "@/i18n/client";
 import { ChevronDown } from "lucide-react";
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
-import { formatMoney, moneyInputValue, parseMoney, type Minor } from "@/lib/money";
+import { formatMoney, looksLikeTwoAmounts, moneyInputValue, parseMoney, type Minor } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
+/*
+ * Text in fields stays at 16 px wherever a finger types: iPhones zoom into anything smaller, also in landscape.
+ */
 const control =
-  "w-full rounded-md border border-control/70 bg-surface px-3 text-ink transition-colors placeholder:text-muted hover:border-control focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 aria-invalid:border-danger disabled:bg-sunken disabled:text-muted";
+  "w-full rounded-md border border-control bg-surface px-3 text-ink transition-colors placeholder:text-muted hover:border-ink/60 focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 aria-invalid:border-danger disabled:bg-sunken disabled:text-muted";
 
 type FieldProps = {
   label: ReactNode;
@@ -46,16 +49,16 @@ export function Field({ label, hint, error, optional, className, children }: Fie
 }
 
 export const Input = ({ className, ...props }: ComponentProps<"input">) => (
-  <input className={cn(control, "h-10 text-[1rem] sm:text-sm", className)} {...props} />
+  <input className={cn(control, "h-10 text-[1rem] sm:pointer-fine:text-sm", className)} {...props} />
 );
 export const Textarea = ({ className, ...props }: ComponentProps<"textarea">) => (
-  <textarea className={cn(control, "min-h-24 py-2 text-[1rem] sm:text-sm", className)} {...props} />
+  <textarea className={cn(control, "min-h-24 py-2 text-[1rem] sm:pointer-fine:text-sm", className)} {...props} />
 );
 
 export function Select({ className, children, ...props }: ComponentProps<"select">) {
   return (
     <span className={cn("relative block", className)}>
-      <select className={cn(control, "h-10 appearance-none pr-9 text-[1rem] sm:text-sm")} {...props}>
+      <select className={cn(control, "h-10 appearance-none pr-9 text-[1rem] sm:pointer-fine:text-sm")} {...props}>
         {children}
       </select>
       <ChevronDown aria-hidden className="pointer-events-none absolute top-3 right-3 size-4 text-muted" />
@@ -70,41 +73,64 @@ type MoneyInputProps = Omit<ComponentProps<"input">, "value" | "onChange"> & {
   onValue: (minor: Minor | null) => void;
 };
 
-/** Accepts "1.299,95" and "1299.95". Reports integers in cents and shows what it understood on blur. */
+/**
+ * Accepts "1.299,95" and "1299.95". Reports integers in cents and shows what it understood on blur. Null means empty or
+ * unreadable: a form asks `unreadableAmount` before it saves, so that a typing mistake never counts as "nothing".
+ */
 export function MoneyInput({ value, currency, locale, onValue, className, onBlur, ...props }: MoneyInputProps) {
   const t = useT();
+  const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
-  const invalid = draft !== null && draft.trim() !== "" && parseMoney(draft, currency) === null;
+  const two = draft === null ? null : looksLikeTwoAmounts(draft, currency, locale);
+  const read = (text: string) => (looksLikeTwoAmounts(text, currency, locale) ? null : parseMoney(text, currency));
+  const invalid = draft !== null && draft.trim() !== "" && read(draft) === null;
+  const described = [props["aria-describedby"], invalid && id].filter(Boolean).join(" ") || undefined;
   return (
-    <span className="relative block">
-      <input
-        inputMode="decimal"
-        autoComplete="off"
-        className={cn(control, "h-10 pr-14 text-right text-[1rem] sm:text-sm", className)}
-        placeholder={moneyInputValue(0, currency, locale)}
-        value={draft ?? (value === null ? "" : moneyInputValue(value, currency, locale))}
-        onChange={(e) => {
-          setDraft(e.target.value);
-          onValue(e.target.value.trim() ? parseMoney(e.target.value, currency) : null);
-        }}
-        onBlur={(e) => {
-          if (!invalid) setDraft(null);
-          onBlur?.(e);
-        }}
-        {...props}
-        aria-invalid={invalid || props["aria-invalid"]}
-      />
-      <span aria-hidden className="pointer-events-none absolute top-2.5 right-3 text-sm text-muted">
-        {currency}
+    <span className="block">
+      <span className="relative block">
+        <input
+          inputMode="decimal"
+          autoComplete="off"
+          className={cn(control, "h-10 pr-14 text-right text-[1rem] sm:pointer-fine:text-sm", className)}
+          placeholder={moneyInputValue(0, currency, locale)}
+          value={draft ?? (value === null ? "" : moneyInputValue(value, currency, locale))}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            onValue(e.target.value.trim() ? read(e.target.value) : null);
+          }}
+          onBlur={(e) => {
+            if (!invalid) setDraft(null);
+            onBlur?.(e);
+          }}
+          {...props}
+          aria-invalid={invalid || props["aria-invalid"]}
+          aria-describedby={described}
+          data-unreadable={invalid || undefined}
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted"
+        >
+          {currency}
+        </span>
       </span>
       {invalid && (
-        <span role="alert" className="mt-1 block text-xs text-danger">
-          {t("Enter an amount like {example}.", { example: formatMoney(129995, currency, locale) })}
+        <span role="alert" id={id} className="mt-1 block text-xs text-danger">
+          {two
+            ? t("Do you mean {small} or {large}?", {
+                small: formatMoney(two[0], currency, locale),
+                large: formatMoney(two[1], currency, locale),
+              })
+            : t("Enter an amount like {example}.", { example: formatMoney(129995, currency, locale) })}
         </span>
       )}
     </span>
   );
 }
+
+/** The first amount in a form that could not be read, or null. */
+export const unreadableAmount = (form: HTMLElement | null) =>
+  form?.querySelector<HTMLElement>("[data-unreadable]") ?? null;
 
 export const Checkbox = ({ className, ...props }: ComponentProps<"input">) => (
   <input type="checkbox" className={cn("size-5 shrink-0 cursor-pointer accent-(--accent)", className)} {...props} />

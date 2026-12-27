@@ -1,432 +1,440 @@
 "use client";
 
-import { useT } from "@/i18n/client";
-import { Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Field, FormError, Input, MoneyInput, Select, Textarea } from "@/components/ui/field";
-import { Panel } from "@/components/ui/page";
+import { Field, FormError, Input, MoneyInput, Select, unreadableAmount } from "@/components/ui/field";
 import { useAction } from "@/components/ui/use-action";
-import { CARRIERS, suggestCarrier, type CarrierId } from "@/features/tracking/carriers";
-import { CURRENCIES, formatMoney, type Minor } from "@/lib/money";
+import { applyCapture, type Sources } from "@/features/capture/apply";
+import { CaptureBox, type Reading } from "@/features/capture/components/capture-box";
+import { readFileText } from "@/features/capture/read-file";
+import { checkFile, uploadFile } from "@/features/documents/upload-file";
+import { useT } from "@/i18n/client";
+import type { PlainMessage } from "@/i18n/translate";
+import { done } from "@/lib/action-result";
+import { formatMoney } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { saveOrder } from "../actions";
-import { suggestCategory } from "../categories";
-import { suggestedTotal } from "../total";
-import { ORDER_LABELS, ORDER_STATUSES, type OrderStatus } from "../status";
+import { draftPlace, dropDraft, keepDraft, readDraft } from "../draft";
+import { countsFromOrder, findShop, previewReturn, type Shop } from "../estimate";
+import { ARRIVALS, arrivalDay, productSum, toInput, type Arrival, type FormState } from "../form-state";
+import { ORDER_LABELS } from "../status";
+import { Choice } from "./form-choice";
+import { ItemLines, type Category } from "./form-items";
+import { isInside, MoreFields, OrderDate } from "./form-more";
+import { ShopField } from "./form-shop";
 
-type Item = { key: string; id?: string; name: string; quantity: string; price: Minor | null; categoryId: string };
-export type OrderDraft = {
-  id?: string;
-  documentId?: string;
-  retailerName: string;
-  orderNumber: string;
-  status: OrderStatus;
-  orderedOn: string;
-  deliveredOn: string;
-  currency: string;
-  shipping: Minor | null;
-  discount: Minor | null;
-  total: Minor | null;
-  returnDeadline: string;
-  notes: string;
-  items: { id?: string; name: string; quantity: number; price: Minor | null; categoryId: string }[];
+const ARRIVAL_LABELS: Record<Arrival, PlainMessage> = {
+  today: "Today",
+  yesterday: "Yesterday",
+  before_yesterday: "2 days ago",
+  other: "Another day",
+  not_yet: "Not yet",
 };
-
 export function OrderForm({
-  draft,
-  retailers,
+  start,
+  order,
+  document: attached,
+  filledFrom,
+  shops,
+  recent = [],
   categories,
-  locale,
-  today,
-  documentTitle,
+  account,
 }: {
-  draft: OrderDraft;
-  retailers: string[];
-  categories: { id: string; slug: string; name: string }[];
-  locale: string;
-  today: string;
-  documentTitle?: string;
+  start: FormState;
+  /** Set when a saved order is changed. */
+  order?: { id: string; updatedAt: string };
+  /** An uploaded document the new order belongs to. Its text is read when nothing was read before. */
+  document?: { id: string; title: string; readable: boolean };
+  filledFrom?: string;
+  shops: (Shop & { website: string | null })[];
+  recent?: string[];
+  categories: Category[];
+  account: { id: string; locale: string; today: string; country: string; reminderDays: number };
 }) {
   const t = useT();
   const router = useRouter();
   const { run, pending, error, fields } = useAction();
-  const counter = useRef(draft.items.length);
-  const form = useRef<HTMLFormElement>(null);
-  const [o, setO] = useState(draft);
-  const [items, setItems] = useState<Item[]>(() =>
-    draft.items.map((i, n) => ({ ...i, key: String(n), quantity: String(i.quantity) })),
-  );
-  const [tracking, setTracking] = useState<{ carrier: CarrierId; number: string }>({ carrier: "dhl", number: "" });
-  // The total follows the products until someone types their own.
-  const [ownTotal, setOwnTotal] = useState(draft.total !== null);
-  const set = <K extends keyof OrderDraft>(key: K, value: OrderDraft[K]) => setO((prev) => ({ ...prev, [key]: value }));
-  const setItem = (key: string, change: Partial<Item>) =>
-    setItems((prev) => prev.map((i) => (i.key === key ? { ...i, ...change } : i)));
+  const element = useRef<HTMLFormElement>(null);
+  const place = draftPlace({ id: order?.id, updatedAt: order?.updatedAt, documentId: attached?.id });
 
-  const quantity = (i: Item) => Math.max(0, Math.trunc(Number(i.quantity)) || 0);
-  const sum = suggestedTotal({
-    items: items.map((i) => ({ quantity: quantity(i), unitPriceMinor: i.price ?? 0 })),
-    shippingMinor: o.shipping ?? 0,
-    discountMinor: o.discount ?? 0,
+  const [{ form, sources }, setState] = useState<{ form: FormState; sources: Sources }>({ form: start, sources: {} });
+  const [requestId, setRequestId] = useState<string>();
+  const [restored, setRestored] = useState<{ fileName?: string } | null>(null);
+  const [more, setMore] = useState(Boolean(order || filledFrom));
+  const [unreadable, setUnreadable] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const [reading, setReading] = useState<Reading | null>(null);
+  const touched = useRef(false);
+  const saved = useRef(false);
+
+  /** Changes made by the person. A found value they change is theirs from then on. */
+  const set = (change: Partial<FormState>) => {
+    touched.current = true;
+    setUnreadable(false);
+    setState((now) => ({
+      form: { ...now.form, ...change },
+      sources: Object.fromEntries(Object.entries(now.sources).filter(([key]) => !(key in change))),
+    }));
+  };
+
+  const read = async (text: string) => {
+    const { foundAnything, readPurchase } = await import("@/features/capture/parse");
+    const capture = readPurchase(text, { shops, today: account.today, currency: start.currency });
+    if (!foundAnything(capture))
+      return setReading({
+        tone: "nothing",
+        text: "Nothing certain was found in it. Enter the details yourself.",
+        unclear: capture.unclear,
+      });
+    touched.current = true;
+    setState((now) => applyCapture(now.form, now.sources, capture, categories));
+    if (capture.orderNumber || capture.orderedOn || capture.shipping || capture.discount || capture.items.length)
+      setMore(true);
+    setReading({
+      tone: "found",
+      text: "Filled in what is clear. Compare the marked fields before you save.",
+      unclear: capture.unclear,
+    });
+  };
+
+  const readFrom = async (load: () => Promise<Blob>) => {
+    setBusy(true);
+    setReading(null);
+    try {
+      const result = await readFileText(await load());
+      if ("text" in result) await read(result.text);
+      else setReading({ tone: "nothing", text: result.problem, unclear: [] });
+    } catch {
+      setReading({ tone: "nothing", text: "The file could not be opened. Try again.", unclear: [] });
+    }
+    setBusy(false);
+  };
+
+  const chooseFile = async (chosen: File | null) => {
+    setFileError(undefined);
+    setReading(null);
+    setFile(null);
+    if (!chosen) return;
+    const checked = await checkFile(chosen);
+    if ("error" in checked) return setFileError(checked.error);
+    setFile(chosen);
+    await readFrom(async () => chosen);
+  };
+
+  // What was typed before comes back. It can only be read in the browser, so it follows right after the first picture.
+  const begin = useEffectEvent(() => {
+    const draft = readDraft(localStorage, account.id, place);
+    setRequestId(draft?.requestId ?? crypto.randomUUID());
+    if (draft && !touched.current) {
+      setState({ form: draft.form, sources: draft.found });
+      setRestored({ fileName: draft.fileName });
+      if (draft.form.orderNumber || draft.form.notes || draft.form.returnDeadline) setMore(true);
+    } else if (attached?.readable)
+      void readFrom(async () => {
+        const response = await fetch(`/api/documents/${attached.id}/file`);
+        if (!response.ok) throw new Error("not available");
+        return response.blob();
+      });
   });
-  const total = ownTotal ? o.total : sum;
-  const differs = ownTotal && total !== null && total !== sum && items.some((i) => i.price !== null);
+  useEffect(() => {
+    const timer = setTimeout(() => begin(), 0);
+    return () => clearTimeout(timer);
+  }, []);
+  useEffect(() => {
+    if (requestId && touched.current && !saved.current)
+      keepDraft(localStorage, account.id, place, { form, found: sources, requestId, fileName: file?.name });
+  }, [form, sources, file, requestId, account.id, place]);
+
+  const discard = () => {
+    dropDraft(localStorage, account.id, place);
+    touched.current = false;
+    setState({ form: start, sources: {} });
+    setRequestId(crypto.randomUUID());
+    setRestored(null);
+    setReading(null);
+    setFile(null);
+  };
 
   useEffect(() => {
-    if (Object.keys(fields).length) form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+    if (Object.keys(fields).length) element.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
   }, [fields]);
 
-  const submit = () =>
+  const shop = findShop(shops, form.retailerName);
+  const askBusiness = shop?.sellers === "mixed";
+  const waiting = form.arrival === "not_yet";
+  // Needed for the return date, so it is asked up here instead of behind "Add more".
+  const orderDateAbove = waiting || (form.arrival !== null && countsFromOrder(shop));
+  const sum = productSum(form);
+  const total = form.total ?? sum;
+  const differs = form.total !== null && sum !== null && form.total !== sum;
+  const status = form.arrival === null ? null : waiting ? form.status : "delivered";
+  const preview = status
+    ? previewReturn(
+        {
+          shop,
+          shopName: form.retailerName,
+          status,
+          orderedOn: form.orderedOn || null,
+          deliveredOn: waiting ? null : form.deliveredOn || null,
+          returnDeadline: form.returnDeadline || null,
+          fromBusiness: form.fromBusiness,
+        },
+        {
+          today: account.today,
+          country: account.country,
+          reminderDays: account.reminderDays,
+          locale: account.locale,
+          t,
+        },
+      )
+    : null;
+  const note = (key: keyof Sources) =>
+    sources[key] ? (
+      <span className="block rounded-sm bg-accent-soft px-2 py-1 text-ink">
+        {t("Found:")} <q className="break-words whitespace-pre-line">{sources[key]}</q>
+      </span>
+    ) : undefined;
+
+  const submit = () => {
+    const bad = unreadableAmount(element.current);
+    setUnreadable(Boolean(bad));
+    if (bad) {
+      // It may stand in the closed part.
+      if (bad.closest("details:not([open])")) flushSync(() => setMore(true));
+      return bad.focus();
+    }
+    const input = toInput(form, {
+      askBusiness,
+      hasFile: Boolean(file && Object.keys(sources).length),
+      documentId: attached?.id,
+      requestId: order ? undefined : requestId,
+      seenUpdatedAt: order?.updatedAt,
+    });
     run(
-      () =>
-        saveOrder(
-          {
-            retailerName: o.retailerName,
-            orderNumber: o.orderNumber,
-            status: o.status,
-            orderedOn: o.orderedOn,
-            deliveredOn: o.status === "delivered" ? o.deliveredOn : "",
-            currency: o.currency,
-            shippingMinor: o.shipping ?? 0,
-            discountMinor: o.discount ?? 0,
-            totalMinor: total ?? -1,
-            returnDeadline: o.returnDeadline,
-            notes: o.notes,
-            documentId: o.documentId,
-            items: items.map((i) => ({
-              id: i.id,
-              name: i.name,
-              quantity: quantity(i),
-              unitPriceMinor: i.price ?? 0,
-              categoryId: i.categoryId,
-            })),
-            tracking: tracking.number.trim() ? tracking : undefined,
-          },
-          o.id,
-        ),
+      async () => {
+        const result = await saveOrder(input, order?.id);
+        if (!result.ok) return result;
+        saved.current = true;
+        dropDraft(localStorage, account.id, place);
+        if (!file) return result;
+        const sent = await uploadFile(file, { kind: "invoice", orderId: result.data.id }).catch(() => null);
+        if (sent?.ok) return result;
+        return done({
+          ...result.data,
+          warnings: [
+            ...result.data.warnings,
+            "The order is saved, the file is not. Upload it again on this page." as const,
+          ],
+        });
+      },
       {
-        success: o.id ? "Changes saved" : "Order added",
+        success: order ? "Changes saved" : undefined,
         onSuccess: ({ id, warnings }) => {
-          if (warnings.length) toast.warning(warnings.map((w) => t.known(w)).join(" "));
+          if (!order)
+            toast.success(preview?.deadline ? t("Saved. {deadline}", { deadline: preview.text }) : t("Order added"));
+          if (warnings.length) toast.warning(warnings.map((w) => t.known(w)).join(" "), { duration: 10_000 });
           router.push(`/orders/${id}`);
         },
       },
     );
+  };
 
   return (
     <form
-      ref={form}
+      ref={element}
       noValidate
-      className="grid gap-8"
+      // The bar at the bottom of a phone must never cover the field in use.
+      className="grid max-w-[35rem] gap-6 **:scroll-mb-44 lg:**:scroll-mb-8"
       onSubmit={(e) => {
         e.preventDefault();
-        submit();
+        if (!pending) submit();
       }}
     >
-      {documentTitle && (
-        <p className="rounded-md bg-accent-soft px-3.5 py-2.5 text-sm">
-          {t("Filled in from {document}. Compare it with the document before you save.", { document: documentTitle })}
+      {restored && (
+        <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md bg-sunken py-1.5 pr-1.5 pl-3.5 text-sm">
+          {t("Your draft is still here.")}
+          <Button variant="quiet" size="sm" onClick={discard}>
+            {t("Discard draft")}
+          </Button>
         </p>
       )}
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 text-lg font-semibold">{t("Order||noun")}</legend>
-        <Field label={t("Shop")} error={fields.retailerName}>
-          {(p) => (
-            <>
-              <Input
-                {...p}
-                list="shops"
-                value={o.retailerName}
-                onChange={(e) => set("retailerName", e.target.value)}
-                maxLength={80}
-                autoComplete="off"
-                required
-              />
-              <datalist id="shops">
-                {retailers.map((r) => (
-                  <option key={r} value={r} />
-                ))}
-              </datalist>
-            </>
-          )}
-        </Field>
-        <Field label={t("Order number")} optional error={fields.orderNumber}>
-          {(p) => (
-            <Input
-              {...p}
-              value={o.orderNumber}
-              onChange={(e) => set("orderNumber", e.target.value)}
-              maxLength={80}
-              autoComplete="off"
-            />
-          )}
-        </Field>
-        <Field label={t("Ordered on")} error={fields.orderedOn}>
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              max={today}
-              value={o.orderedOn}
-              onChange={(e) => set("orderedOn", e.target.value)}
-              required
-            />
-          )}
-        </Field>
-        <Field label={t("Status")}>
-          {(p) => (
-            <Select {...p} value={o.status} onChange={(e) => set("status", e.target.value as OrderStatus)}>
-              {ORDER_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {t(ORDER_LABELS[s])}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        {o.status === "delivered" && (
-          <Field label={t("Delivered on")} error={fields.deliveredOn} className="animate-rise">
+      {filledFrom && (
+        <p className="rounded-md bg-accent-soft px-3.5 py-2.5 text-sm">
+          {t("Filled in from {document}. Compare it with the document before you save.", { document: filledFrom })}
+        </p>
+      )}
+      {!order && (
+        <CaptureBox
+          file={file}
+          attached={attached}
+          reading={reading}
+          busy={busy}
+          error={fileError}
+          lostFile={restored?.fileName}
+          onFile={(chosen) => void chooseFile(chosen)}
+          onText={(text) => void read(text)}
+        />
+      )}
+      <ShopField
+        value={form.retailerName}
+        shops={shops}
+        recent={recent}
+        error={fields.retailerName}
+        hint={note("retailerName")}
+        onChange={(retailerName) => set({ retailerName })}
+      />
+      {askBusiness && (
+        <Choice
+          label={t("Did you buy from a business?")}
+          hint={t("There is no right of withdrawal with private sellers.")}
+          options={[
+            { value: "yes", label: t("Yes, a business") },
+            { value: "no", label: t("No, private") },
+          ]}
+          value={form.fromBusiness === null ? null : form.fromBusiness ? "yes" : "no"}
+          onChange={(value) => set({ fromBusiness: value === "yes" })}
+        />
+      )}
+      <div className="grid gap-3">
+        <Choice
+          label={t("Has it arrived?")}
+          error={fields.status}
+          options={ARRIVALS.map((value) => ({ value, label: t(ARRIVAL_LABELS[value]) }))}
+          value={form.arrival}
+          onChange={(arrival) =>
+            set({
+              arrival,
+              // Another day keeps what was there, so it can be corrected instead of typed again.
+              deliveredOn: arrival === "other" ? form.deliveredOn : arrivalDay(arrival, account.today),
+            })
+          }
+        />
+        {form.arrival === "other" && (
+          <Field label={t("Delivered on")} error={fields.deliveredOn} className="animate-rise sm:max-w-60">
             {(p) => (
               <Input
                 {...p}
                 type="date"
-                max={today}
-                min={o.orderedOn}
-                value={o.deliveredOn}
-                onChange={(e) => set("deliveredOn", e.target.value)}
+                min="2000-01-01"
+                max={account.today}
+                value={form.deliveredOn}
+                onChange={(e) => set({ deliveredOn: e.target.value })}
               />
             )}
           </Field>
         )}
-        <Field
-          label={t("Return deadline")}
-          optional
-          error={fields.returnDeadline}
-          hint={t("Leave empty for an estimate. Enter the shop's date to be sure.")}
-        >
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              min={o.orderedOn}
-              value={o.returnDeadline}
-              onChange={(e) => set("returnDeadline", e.target.value)}
+        {orderDateAbove && (
+          <div className="animate-rise sm:max-w-60">
+            <OrderDate
+              form={form}
+              set={set}
+              error={fields.orderedOn}
+              today={account.today}
+              optional={!waiting}
+              hint={
+                note("orderedOn") ??
+                (waiting ? undefined : t("{shop} counts the days from the order.", { shop: form.retailerName.trim() }))
+              }
             />
-          )}
-        </Field>
-      </fieldset>
-
-      <fieldset>
-        <legend className="mb-3 text-lg font-semibold">{t("Products")}</legend>
-        {fields.items && <p className="mb-2 text-sm text-danger">{t.known(fields.items)}</p>}
-        <Panel>
-          <ul className="divide-y">
-            {items.map((item, n) => (
-              <li
-                key={item.key}
-                className="grid grid-cols-[4.5rem_minmax(0,1fr)_2.5rem] items-start gap-3 p-4 md:grid-cols-[minmax(0,1fr)_10rem_4.5rem_9rem_2.5rem]"
-              >
-                <Field label={t("Product")} error={fields[`items.${n}.name`]} className="col-span-3 md:col-span-1">
-                  {(p) => (
-                    <Input
-                      {...p}
-                      value={item.name}
-                      onChange={(e) => setItem(item.key, { name: e.target.value })}
-                      onBlur={() => {
-                        const slug = item.categoryId ? null : suggestCategory(item.name);
-                        const found = categories.find((c) => c.slug === slug);
-                        if (found) setItem(item.key, { categoryId: found.id });
-                      }}
-                      maxLength={200}
-                      autoComplete="off"
-                    />
-                  )}
-                </Field>
-                <Field label={t("Category")} className="col-span-3 md:col-span-1">
-                  {(p) => (
-                    <Select
-                      {...p}
-                      value={item.categoryId}
-                      onChange={(e) => setItem(item.key, { categoryId: e.target.value })}
-                    >
-                      <option value="">{t("None")}</option>
-                      {categories.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </Select>
-                  )}
-                </Field>
-                <Field label={t("Qty")} error={fields[`items.${n}.quantity`]}>
-                  {(p) => (
-                    <Input
-                      {...p}
-                      inputMode="numeric"
-                      value={item.quantity}
-                      onChange={(e) => setItem(item.key, { quantity: e.target.value.replace(/\D/g, "").slice(0, 3) })}
-                    />
-                  )}
-                </Field>
-                <Field label={t("Price each")} error={fields[`items.${n}.unitPriceMinor`]}>
-                  {(p) => (
-                    <MoneyInput
-                      {...p}
-                      key={o.currency}
-                      value={item.price}
-                      currency={o.currency}
-                      locale={locale}
-                      onValue={(price) => setItem(item.key, { price })}
-                    />
-                  )}
-                </Field>
-                <Button
-                  variant="quiet"
-                  size="icon"
-                  aria-label={t("Remove {name}", { name: item.name || t("product {n}", { n: n + 1 }) })}
-                  disabled={items.length === 1}
-                  className="mt-[1.7rem]"
-                  onClick={() => setItems((prev) => prev.filter((i) => i.key !== item.key))}
-                >
-                  <Trash2 aria-hidden />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-        <Button
-          variant="quiet"
-          size="sm"
-          className="mt-2 -ml-1"
-          disabled={items.length >= 100}
-          onClick={() =>
-            setItems((prev) => [
-              ...prev,
-              { key: String(counter.current++), name: "", quantity: "1", price: null, categoryId: "" },
-            ])
-          }
-        >
-          <Plus aria-hidden />
-          {t("Add product")}
-        </Button>
-      </fieldset>
-
-      <fieldset className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <legend className="mb-3 text-lg font-semibold">{t("Total")}</legend>
-        <Field label={t("Shipping")} optional>
-          {(p) => (
-            <MoneyInput
-              {...p}
-              key={o.currency}
-              value={o.shipping}
-              currency={o.currency}
-              locale={locale}
-              onValue={(v) => set("shipping", v)}
-            />
-          )}
-        </Field>
-        <Field label={t("Discount")} optional>
-          {(p) => (
-            <MoneyInput
-              {...p}
-              key={o.currency}
-              value={o.discount}
-              currency={o.currency}
-              locale={locale}
-              onValue={(v) => set("discount", v)}
-            />
-          )}
-        </Field>
-        <Field
-          label={t("You paid")}
-          error={fields.totalMinor}
-          hint={
-            differs ? (
-              <>
-                {t("Products add up to {amount}.", { amount: formatMoney(sum, o.currency, locale) })}{" "}
-                <button type="button" className="underline underline-offset-2" onClick={() => setOwnTotal(false)}>
-                  {t("Use that")}
-                </button>
-              </>
-            ) : undefined
-          }
-        >
-          {(p) => (
-            <MoneyInput
-              {...p}
-              key={o.currency}
-              value={total}
-              currency={o.currency}
-              locale={locale}
-              onValue={(v) => {
-                set("total", v);
-                setOwnTotal(true);
-              }}
-            />
-          )}
-        </Field>
-        <Field label={t("Currency")}>
-          {(p) => (
-            <Select {...p} value={o.currency} onChange={(e) => set("currency", e.target.value)}>
-              {CURRENCIES.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </Select>
-          )}
-        </Field>
-      </fieldset>
-
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 text-lg font-semibold">{t("More")}</legend>
-        {!o.id && o.status !== "cancelled" && (
-          <>
-            <Field label={t("Tracking number")} optional error={fields["tracking.number"]}>
-              {(p) => (
-                <Input
-                  {...p}
-                  value={tracking.number}
-                  maxLength={60}
-                  autoComplete="off"
-                  onChange={(e) => {
-                    const number = e.target.value;
-                    setTracking((prev) => ({ number, carrier: suggestCarrier(number) ?? prev.carrier }));
-                  }}
-                />
-              )}
-            </Field>
-            <Field label={t("Carrier")}>
-              {(p) => (
-                <Select
-                  {...p}
-                  value={tracking.carrier}
-                  onChange={(e) => setTracking((prev) => ({ ...prev, carrier: e.target.value as CarrierId }))}
-                >
-                  {Object.entries(CARRIERS).map(([id, c]) => (
-                    <option key={id} value={id}>
-                      {t.known(c.name)}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
-          </>
+          </div>
         )}
-        <Field label={t("Notes")} optional error={fields.notes} className="sm:col-span-2">
-          {(p) => <Textarea {...p} value={o.notes} onChange={(e) => set("notes", e.target.value)} maxLength={4000} />}
-        </Field>
-      </fieldset>
+        {order && waiting && (
+          <Field label={t("Status")} className="animate-rise sm:max-w-60">
+            {(p) => (
+              <Select
+                {...p}
+                value={form.status}
+                onChange={(e) => set({ status: e.target.value as FormState["status"] })}
+              >
+                {(["ordered", "shipped", "cancelled"] as const).map((s) => (
+                  <option key={s} value={s}>
+                    {t(ORDER_LABELS[s])}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        )}
+      </div>
+      <ItemLines
+        items={form.items}
+        categories={categories}
+        fields={fields}
+        hint={note("items") && <div className="text-xs">{note("items")}</div>}
+        onChange={(items) => set({ items })}
+      />
+      <Field
+        label={t("You paid")}
+        error={fields.totalMinor}
+        className="sm:max-w-60"
+        hint={
+          differs ? (
+            <>
+              {t("Products add up to {amount}.", { amount: formatMoney(sum!, form.currency, account.locale) })}{" "}
+              <button type="button" className="underline underline-offset-2" onClick={() => set({ total: null })}>
+                {t("Use that")}
+              </button>
+            </>
+          ) : (
+            (note("total") ?? t("The whole amount, with shipping."))
+          )
+        }
+      >
+        {(p) => (
+          <MoneyInput
+            {...p}
+            key={form.currency}
+            className="h-11"
+            value={total}
+            currency={form.currency}
+            locale={account.locale}
+            onValue={(value) => set({ total: value })}
+          />
+        )}
+      </Field>
 
-      <div className="grid gap-4 border-t pt-5">
-        <FormError>{error}</FormError>
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" pending={pending}>
-            {o.id ? t("Save changes") : t("Add order")}
+      <div aria-live="polite" className="empty:hidden">
+        {preview && (
+          <div
+            className={cn(
+              "border-l-4 py-0.5 pl-3.5",
+              { accent: "border-accent", warning: "border-warning", muted: "border-control" }[preview.tone],
+            )}
+          >
+            <p className="font-medium">{preview.text}</p>
+            {preview.reason && <p className="text-sm text-muted">{preview.reason}</p>}
+          </div>
+        )}
+      </div>
+
+      <MoreFields
+        form={form}
+        set={set}
+        fields={fields}
+        categories={categories}
+        locale={account.locale}
+        today={account.today}
+        open={more || isInside(fields)}
+        onToggle={setMore}
+        askOrderDate={!orderDateAbove}
+        withParcel={!order && form.status !== "cancelled"}
+        note={note}
+      />
+
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 grid gap-3 border-t bg-canvas px-4 py-3 sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:border-0 lg:px-0 lg:py-0">
+        <FormError>{unreadable ? t("An amount can't be read. Nothing was saved yet.") : error}</FormError>
+        <div className="flex gap-2">
+          <Button type="submit" pending={pending} className="h-12 flex-1 lg:h-10 lg:flex-none">
+            {order ? t("Save changes") : t("Add order")}
           </Button>
-          <Button asChild variant="quiet">
-            <Link href={o.id ? `/orders/${o.id}` : "/orders"}>{t("Cancel")}</Link>
+          <Button asChild variant="quiet" className="h-12 lg:h-10">
+            <Link href={order ? `/orders/${order.id}` : "/orders"}>{t("Cancel")}</Link>
           </Button>
         </div>
       </div>
