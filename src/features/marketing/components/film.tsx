@@ -101,7 +101,8 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
     // A slow graphics card gets fewer points while the camera moves. As soon as it stands still, it is all there again.
     let share = 1;
     let slow = 0;
-    let last = 0;
+    let last = { time: 0, frame: 0, at: 0 };
+    let due = false;
 
     function fit(points: number) {
       // The pictures are not sharper than this, more points would only cost time.
@@ -113,11 +114,12 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
     }
 
     function draw() {
-      const now = performance.now();
-      const took = now - last;
+      const now = { time: performance.now(), frame: gsap.ticker.frame, at: camera.at };
+      const took = now.time - last.time;
+      // Only pictures that follow each other while the camera moves say something about the speed.
+      const counts = now.frame === last.frame + 1 && now.at !== last.at;
       last = now;
-      // Longer than this was a pause, not a slow picture.
-      if (camera.calm < 0.5 && took < 900) {
+      if (counts) {
         // Without a graphics card a picture takes far longer. Then there is no point in waiting for proof.
         slow = took > 80 ? slow + 3 : took > 30 ? slow + 1 : Math.max(0, slow - 1);
         if (slow > 5 && share > 0.35) {
@@ -141,9 +143,17 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
       const drawn = painter?.draw(clamp(at / FILM_ENDS), cover, camera.calm);
       if (drawn) canvas.dataset.ready = "";
     }
+    // Several movements ask for a new picture in the same moment. It is drawn once.
+    const ask = () => (due = true);
+    const tick = () => {
+      if (!due) return;
+      due = false;
+      draw();
+    };
+    gsap.ticker.add(tick);
 
     // One time line for the whole section, its length is 1. The scroll position moves it back and forth.
-    const rest = gsap.quickTo(camera, "calm", { duration: 0.4, ease: "power2.out", onUpdate: draw });
+    const rest = gsap.quickTo(camera, "calm", { duration: 0.4, ease: "power2.out", onUpdate: ask });
     const story = gsap.context(() => {
       const line = gsap.timeline({
         defaults: { ease: "power1.inOut" },
@@ -157,7 +167,7 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
         },
       });
       line
-        .to(camera, { at: 1, duration: 1, ease: "none", onUpdate: draw }, 0)
+        .to(camera, { at: 1, duration: 1, ease: "none", onUpdate: ask }, 0)
         .to(part("title"), { autoAlpha: 0, y: -70, duration: 0.12 }, 0.05)
         .fromTo(part("pause"), { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.07 }, 0.19)
         .to(part("pause"), { autoAlpha: 0, y: -50, duration: 0.07 }, 0.34)
@@ -189,7 +199,7 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
       const cut = tall.matches ? CUTS.tall : CUTS.wide;
       ratio = tall.matches ? 9 / 16 : 16 / 9;
       painter?.stop();
-      painter = createPainter(canvas, FOLDER, cut, draw);
+      painter = createPainter(canvas, FOLDER, cut, ask);
       if (painter) void painter.load();
       // Without a graphics card the first picture stands there, like with reduced motion.
       else root.dataset.still = "true";
@@ -219,6 +229,7 @@ export function Film({ values, example }: { values: Record<Card, string>; exampl
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", start);
     return () => {
+      gsap.ticker.remove(tick);
       painter?.stop();
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", start);
