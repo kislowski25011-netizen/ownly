@@ -53,6 +53,8 @@ jobs:
                 "CRON_SECRET=only-for-this-test-run",
                 "SMTP_URL=smtp://127.0.0.1:54325",
                 "MAIL_FROM=OWNLY AI <reminders@example.com>",
+                "MAIL_IN_ADDRESS=orders+{code}@mail.example",
+                "MAIL_IN_SECRET=only-for-this-test-run-not-a-secret",
               ].join("\n"));
             })' > .env.local
       - run: npx supabase db advisors --fail-on warn
