@@ -122,12 +122,24 @@ export const orders = {
   "Done||nothing left to do": "Erledigt",
   "Photos of the sample orders: {link}, {licence}, cut to fit.":
     "Fotos der Beispielbestellungen: {link}, {licence}, zugeschnitten.",
-  "Copy the picture on the shop's page (right-click, Copy image) and paste it here with Ctrl+V.":
-    "Kopiere das Bild auf der Seite des Shops (Rechtsklick, Bild kopieren) und füge es hier mit Strg+V ein.",
+  "Link to the product": "Link zum Produkt",
+  "We open the shop's page once to load its photo. The link is not stored.":
+    "Wir öffnen die Seite des Shops einmal, um das Foto zu laden. Der Link wird nicht gespeichert.",
+  "Load photo": "Foto laden",
+  "Loading photo": "Foto wird geladen",
+  "Or copy the picture in the shop and paste it here, or take one from your device.":
+    "Oder kopiere das Bild im Shop und füge es hier ein, oder nimm eins von deinem Gerät.",
+  "This is not a link to a shop's page. It starts with https://.":
+    "Das ist kein Link zu einer Shopseite. Er beginnt mit https://.",
+  "You have loaded a lot of photos in the last hour. Try again later.":
+    "Du hast in der letzten Stunde viele Fotos geladen. Versuch es später noch einmal.",
+  "This shop does not let us load the photo. Copy the picture there and paste it here.":
+    "Bei diesem Shop können wir das Foto nicht laden. Kopiere das Bild dort und füge es hier ein.",
+  "There is no product photo on this page that we can load. Copy the picture there and paste it here.":
+    "Auf dieser Seite gibt es kein Produktfoto, das wir laden können. Kopiere das Bild dort und füge es hier ein.",
   "Paste picture": "Bild einfügen",
   "Choose file": "Datei wählen",
-  "There is no picture in the clipboard. Copy the picture first, not the address of the page.":
-    "In der Zwischenablage ist kein Bild. Kopiere zuerst das Bild, nicht die Adresse der Seite.",
+  "There is no picture and no link in the clipboard.": "In der Zwischenablage ist weder ein Bild noch ein Link.",
   "You can add photos beside each product below.": "Fotos fügst du unten neben jedem Artikel hinzu.",
   "Your photo of {product}": "Dein Foto von {product}",
   "Your photo": "Dein Foto",

@@ -96,6 +96,7 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 90 | On a phone the order form keeps one bar at the bottom, its own | Both bars above each other | Together they hid the field that was being filled in. "Cancel" leads back | High | |
 | 91 | Replaces 88. Real photos only, no models. Sample orders show licensed catalogue photos, real orders the picture the person pastes or uploads; without one the frame says "No photo yet" | Keeping the models; searching a photo by product name | The owner rejected the models. A search by name often finds another product, which would show a guess as a fact | High | |
 | 92 | Orders are grouped by what is left to do | Months; one grid without headings | What still has a deadline or open money must not hide between finished orders | High | |
+| 93 | The server loads a product's photo from the page a person links to, with its own guarded loader | A scraping service; loading in the browser; no loading | The owner released it. A browser may not read foreign pages, a service costs money and would learn what people buy. The loader has about 150 lines and no dependency | High | |
 
 ## Open
 

@@ -7,6 +7,7 @@
 | Reading was tested with invoices we made ourselves | How well real ones work is unknown | Real invoices with personal data blacked out |
 | Emails need a mail provider | Until then, deadlines only show inside the app and in the calendar file, and messages to shops open in the person's email program | Choose a provider |
 | 19 of 39 shops have an email address. Others only offer a form or hide the address | The person types it once, then it is remembered for their next message | Read again with the return periods |
+| Some shops do not let us load a product photo, some build their page only in the browser | No photo through the link | Paste the picture |
 | Photos cannot be sent from the app | Messages with photos go through the person's email program | Attach documents that are already saved |
 | A shop may ignore mail that does not come from the customer's own address | Name, order number and answer address are in the text, but some shops insist on their form | See how real shops react |
 | The German texts were written by one author, no reader has checked them | Some phrases may sound odd | Two or three readers |

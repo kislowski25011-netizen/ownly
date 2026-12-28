@@ -50,6 +50,15 @@ A person gets an address such as `k7f2…@in.<domain>`. They forward a mail or s
 
 No German shop we looked at offers private buyers an interface for their own orders. We read no shop's developer documentation in depth. Reading shop pages with the user's password is out of the question.
 
+### The photo of a product
+
+The only pages of shops that the server opens. The person gives the link to one product, the server loads that page once and takes the picture the shop marks as the product's (`Product` data, otherwise the picture for shared links). The browser makes it smaller and saves it like any other photo.
+
+- Released by the owner on 28 December 2026. Only on request, one page per click, 30 an hour per person. No search, no crawling, no price.
+- We say who asks. When a shop refuses, that counts: no tricks, no other identity. The person then pastes the picture.
+- The link is not stored or logged. The photo is only for its owner and is never shown to others.
+- The rules for the address are in the [security model](../security/security-model.md).
+
 ## Price intelligence
 
 Not built. What we would need to know first:

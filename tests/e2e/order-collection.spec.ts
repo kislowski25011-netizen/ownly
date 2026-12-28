@@ -160,9 +160,9 @@ test("a picture copied from a shop is pasted and framed like the others", async 
   await page.getByRole("button", { name: "Add photo" }).click();
   const dialog = page.getByRole("dialog");
 
-  await page.evaluate(() => navigator.clipboard.writeText("https://example.com/vase"));
+  await page.evaluate(() => navigator.clipboard.writeText("Tall vase"));
   await page.keyboard.press("ControlOrMeta+V");
-  await expect(dialog.getByText("There is no picture in the clipboard.")).toBeVisible();
+  await expect(dialog.getByText("There is no picture and no link in the clipboard.")).toBeVisible();
 
   await page.evaluate(async () => {
     const c = Object.assign(document.createElement("canvas"), { width: 600, height: 900 });
@@ -191,4 +191,39 @@ test("a picture copied from a shop is pasted and framed like the others", async 
   expect(seen.above).toBeGreaterThan(236);
   expect(seen.top).toBeLessThan(190);
   expect(seen.foot).toBeLessThan(190);
+});
+
+test("a link to a shop's page is taken, and one into a private network is refused", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await newAccount(page);
+  await page.goto("/orders/new");
+  await page.getByLabel("Shop").fill("Laden");
+  await page.getByText("Today", { exact: true }).click();
+  await page.getByRole("textbox", { name: "Product" }).fill("Tall vase");
+  await page.getByLabel("You paid").fill("12");
+  await page.getByRole("main").getByRole("button", { name: "Add order" }).click();
+  await page.waitForURL(/orders\/[0-9a-f-]{36}$/);
+  await page.getByRole("button", { name: "Add photo" }).click();
+  const dialog = page.getByRole("dialog");
+  const refused = dialog.getByText("This is not a link to a shop's page.");
+
+  // Loading from a real shop is not tried here: the tests must not depend on foreign pages.
+  for (const inside of ["https://127.0.0.1/", "https://localhost/", "https://169.254.169.254/latest/meta-data/"]) {
+    await dialog.getByLabel("Link to the product").fill(inside);
+    await dialog.getByRole("button", { name: "Load photo" }).click();
+    await expect(refused).toBeVisible();
+    await dialog.getByLabel("Link to the product").fill("https://x.y");
+    await dialog.getByRole("button", { name: "Paste picture" }).focus();
+  }
+  // A copied link works without the field as well.
+  await page.evaluate(() => navigator.clipboard.writeText("https://10.0.0.1/vase"));
+  await page.keyboard.press("ControlOrMeta+V");
+  await expect(refused).toBeVisible();
+  await page.evaluate(() => navigator.clipboard.writeText("just words"));
+  await page.keyboard.press("ControlOrMeta+V");
+  await expect(dialog.getByText("There is no picture and no link in the clipboard.")).toBeVisible();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true);
+  }
 });

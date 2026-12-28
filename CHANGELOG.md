@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 
 **Added**
 - Real photos instead of the white models. A picture copied from a shop is pasted into the order and framed like all others. The sample orders have licensed catalogue photos
+- The photo of a product comes from the shop's page when the person gives the link. Where a shop does not allow that, the app says so and the picture is pasted
 - Orders are grouped: return or refund open, still to come, done
 - Own photos of products, only for the owner, also in the export
 - Pictures or list, and a visible choice for sorting, also from the lowest price

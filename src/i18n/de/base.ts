@@ -745,6 +745,9 @@ export const base = {
     "Die Datei wird endgültig entfernt. Die zugehörige Bestellung bleibt.",
   "The invoice": "Die Rechnung",
   "The invoice date could not be read reliably.": "Das Rechnungsdatum war nicht sicher lesbar.",
+  "Pages of shops:": "Seiten von Shops:",
+  "only when you give the link to a product. Then our server opens that page once and loads the photo. The shop sees our server's address, not who you are. A link that contains personal data passes it on, so use the public page of the product.":
+    "nur wenn du den Link zu einem Produkt angibst. Dann öffnet unser Server diese Seite einmal und lädt das Foto. Der Shop sieht die Adresse unseres Servers, nicht wer du bist. Ein Link mit persönlichen Daten gibt diese weiter, nimm deshalb die öffentliche Produktseite.",
   "the invoices, documents and product photos you upload.":
     "die Rechnungen, Dokumente und Produktfotos, die du hochlädst.",
   "The last attempt could not read this file.": "Beim letzten Versuch war diese Datei nicht lesbar.",

@@ -6,19 +6,20 @@ import { Camera, ClipboardPaste } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { FormError } from "@/components/ui/field";
+import { Field, FormError, Input } from "@/components/ui/field";
 import { useAction } from "@/components/ui/use-action";
 import { useT } from "@/i18n/client";
 import type { PlainMessage } from "@/i18n/translate";
-import { fail } from "@/lib/action-result";
+import { fail, type ActionResult } from "@/lib/action-result";
 import { cn } from "@/lib/utils";
-import { removePhoto, savePhoto } from "../photo-actions";
+import { pictureFromShop, removePhoto, savePhoto } from "../photo-actions";
 import { FRAME_RATIO, PHOTO_GROUND, placeInFrame, productBox } from "../photo-frame";
 
 const SIDE = 1400;
 const MAX_BYTES = 900_000;
 const FRAME = { width: 1200, height: 1200 / FRAME_RATIO };
-const NO_PICTURE = "There is no picture in the clipboard. Copy the picture first, not the address of the page.";
+const NO_PICTURE = "There is no picture and no link in the clipboard.";
+const isLink = (text: string) => /^https?:\/\/\S+$/i.test(text.trim());
 const isPicture = (type: string) => type.startsWith("image/");
 
 /**
@@ -76,6 +77,8 @@ async function shrink(file: Blob): Promise<Blob | null> {
   return null;
 }
 
+type Found = Blob | string | null;
+type Read = () => Promise<Found> | Found;
 type Props = { item: { id: string; name: string; photo: string | null; samplePhoto: boolean }; label?: PlainMessage };
 
 function PhotoForm({ item, close }: Props & { close: () => void }) {
@@ -85,16 +88,23 @@ function PhotoForm({ item, close }: Props & { close: () => void }) {
   const busy = useRef(false);
   const own = item.photo && !item.samplePhoto ? item.photo : null;
   /** One action from the clipboard to the saved photo, so a paste right after a failed one is never lost. */
-  const save = (read: () => Promise<Blob | null> | Blob | null) => {
+  const save = (read: Read) => {
     if (busy.current) return;
     busy.current = true;
     run(() => store(read).finally(() => (busy.current = false)), { success: "Photo saved", onSuccess: close });
   };
-  const store = async (read: () => Promise<Blob | null> | Blob | null) => {
-    const file = await read();
+  /** A picture is saved as it is, a link leads to the picture on the shop's page. */
+  const store = async (read: Read): Promise<ActionResult> => {
+    let found = await read();
+    if (typeof found === "string") {
+      if (!isLink(found)) return fail(NO_PICTURE);
+      const loaded = await pictureFromShop(found);
+      if (!loaded.ok) return loaded;
+      found = new Blob([loaded.data]);
+    }
     // Something else was pasted: say why nothing happens.
-    if (!file) return fail(NO_PICTURE);
-    const small = await shrink(file);
+    if (!found) return fail(NO_PICTURE);
+    const small = await shrink(found);
     if (!small) return fail("This picture can't be opened. Use JPG, PNG or WebP.");
     const form = new FormData();
     form.set("item", item.id);
@@ -103,9 +113,13 @@ function PhotoForm({ item, close }: Props & { close: () => void }) {
   };
   const send = (file: Blob | undefined) => file && save(() => file);
   const pasted = useEffectEvent((e: ClipboardEvent) => {
+    const inField = e.target instanceof HTMLInputElement;
     const file = [...(e.clipboardData?.files ?? [])].find((f) => isPicture(f.type)) ?? null;
-    if (file) e.preventDefault();
-    save(() => file);
+    // Text pasted into the field for the link stays there until the button is pressed.
+    if (!file && inField) return;
+    e.preventDefault();
+    const text = e.clipboardData?.getData("text/plain") ?? "";
+    save(() => file ?? text);
   });
   useEffect(() => {
     const listen = (e: ClipboardEvent) => pasted(e);
@@ -118,6 +132,7 @@ function PhotoForm({ item, close }: Props & { close: () => void }) {
       for (const entry of await navigator.clipboard.read().catch(() => [])) {
         const type = entry.types.find(isPicture);
         if (type) return entry.getType(type);
+        if (entry.types.includes("text/plain")) return (await entry.getType("text/plain")).text();
       }
       return null;
     });
@@ -142,14 +157,43 @@ function PhotoForm({ item, close }: Props & { close: () => void }) {
           className="aspect-4/3 w-full rounded-md object-cover"
         />
       )}
-      <p className="text-sm max-sm:hidden">
-        {t("Copy the picture on the shop's page (right-click, Copy image) and paste it here with Ctrl+V.")}
-      </p>
+      <form
+        className="flex items-start gap-2 max-sm:flex-col"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const link = String(new FormData(e.currentTarget).get("link"));
+          save(() => link);
+        }}
+      >
+        <Field
+          label={t("Link to the product")}
+          hint={t("We open the shop's page once to load its photo. The link is not stored.")}
+          className="w-full flex-1"
+        >
+          {(props) => (
+            <Input
+              {...props}
+              name="link"
+              type="url"
+              inputMode="url"
+              required
+              autoComplete="off"
+              placeholder="https://"
+            />
+          )}
+        </Field>
+        <Button type="submit" pending={pending} className="sm:mt-7">
+          {pending ? t("Loading photo") : t("Load photo")}
+        </Button>
+      </form>
       <FormError>{error}</FormError>
+      <p className="border-t pt-4 text-sm text-muted">
+        {t("Or copy the picture in the shop and paste it here, or take one from your device.")}
+      </p>
       <div className="flex flex-wrap gap-2">
-        <Button pending={pending} onClick={paste}>
+        <Button variant="secondary" disabled={pending} onClick={paste}>
           <ClipboardPaste aria-hidden />
-          {pending ? t("Saving") : t("Paste picture")}
+          {t("Paste picture")}
         </Button>
         <Button asChild variant="secondary" disabled={pending}>
           <label className="has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">

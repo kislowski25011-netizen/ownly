@@ -70,6 +70,10 @@ const OTHERS: Item[] = [
     "Shops:",
     "only when you press “Send email”. Then the shop receives the message you see, your name and your email address, so it can answer you. The email provider carries it.",
   ],
+  [
+    "Pages of shops:",
+    "only when you give the link to a product. Then our server opens that page once and loads the photo. The shop sees our server's address, not who you are. A link that contains personal data passes it on, so use the public page of the product.",
+  ],
   ["DHL:", "only if automatic tracking is set up. Then DHL receives the tracking number."],
   ["Anthropic:", "only if you allow AI, see above."],
 ];
