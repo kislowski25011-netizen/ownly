@@ -15,6 +15,12 @@ describe("category suggestion", () => {
     ["Roman: Der Prozess", "media"],
     ["Elektrische Zahnbürste", "beauty"],
     ["Portable speaker", "electronics"],
+    ["Langer Pullover, M, Blau/Cremefarben gestreift", "fashion"],
+    ["Pailletten-Blazer, Goldfarben/Schwarz", "fashion"],
+    ["Verzierter Maxirock, S", "fashion"],
+    ["Lace top, S, black", "fashion"],
+    ["Wandfarbe weiß 10 l", "hobby"],
+    ["Handcreme", "beauty"],
   ])("%s is %s", (name, slug) => expect(suggestCategory(name)).toBe(slug));
   it.each(["", "12345", "Vegetable bowl", "Gutschein", "XR-2000"])("does not guess for %j", (name) =>
     expect(suggestCategory(name)).toBeNull(),

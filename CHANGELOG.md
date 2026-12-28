@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 - An invoice or credit note attached as a PDF is read on the server and moves to the documents of the order when the entry is accepted
 - All emails about one order are one entry, and one press accepts all complete entries
 - Reading improved with the owner's real emails and PDFs of one shop: reduced prices, article numbers, sizes and colours, credit notes, the fee for a return
+- Colours such as "cremefarben" no longer count as a cream when the category is guessed, and more clothes are known
 - Needs a receiving service, until then Settings says that it is not connected yet
 
 ### Stage 3, the orders, 27 and 28 December 2026

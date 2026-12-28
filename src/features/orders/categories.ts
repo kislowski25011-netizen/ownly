@@ -49,13 +49,14 @@ const STEMS: [CategorySlug, string][] = [
   ],
   [
     "fashion",
-    "shirt hemd bluse blouse hose trousers pants jeans hosen kleid dress rock skirt pullover sweater hoodie jacke jacket mantel coat schuh shoes sneaker stiefel boots socke socks unterwäsche underwear bra bikini mütze beanie schal scarf gürtel belt tasche bag handschuh gloves sonnenbrille sunglasses anzug suit",
+    "shirt hemd bluse blouse hose trousers pants jeans hosen kleid dress rock skirt pullover sweater hoodie jacke jacket mantel coat schuh shoes sneaker stiefel boots socke socks unterwäsche underwear bra bikini mütze beanie schal scarf gürtel belt tasche bag handschuh gloves sonnenbrille sunglasses anzug suit blazer maxirock midirock minirock top tops tanktop shorts shorty leggings cardigan",
   ],
 ];
 
 /** A first guess from the product name. The user sees it in the form and can change it. */
 export function suggestCategory(name: string): CategorySlug | null {
-  const words = name.toLowerCase().match(/[\p{L}-]+/gu) ?? [];
+  // "Cremefarben" is a colour, no cream, and "Goldfarben" no paint.
+  const words = (name.toLowerCase().match(/[\p{L}-]+/gu) ?? []).filter((w) => !/\p{L}farben(e[mnrs]?)?$/u.test(w));
   if (words.length === 0) return null;
   for (const [slug, stems] of STEMS)
     for (const stem of stems.split(" "))
