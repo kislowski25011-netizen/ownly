@@ -476,6 +476,7 @@ export const base = {
   "Open||not finished": "Offen",
   Order: "Bestellung",
   "Order added": "Bestellung hinzugefügt",
+  "Credit note": "Gutschrift",
   "Order confirmation": "Bestellbestätigung",
   "Order date": "Bestelldatum",
   "Order deleted": "Bestellung gelöscht",
@@ -746,8 +747,8 @@ export const base = {
   "The invoice": "Die Rechnung",
   "The invoice date could not be read reliably.": "Das Rechnungsdatum war nicht sicher lesbar.",
   "Pages of shops:": "Seiten von Shops:",
-  "only when you give the link to a product. Then our server opens that page once and loads the photo. The shop sees our server's address, not who you are. A link that contains personal data passes it on, so use the public page of the product.":
-    "nur wenn du den Link zu einem Produkt angibst. Dann öffnet unser Server diese Seite einmal und lädt das Foto. Der Shop sieht die Adresse unseres Servers, nicht wer du bist. Ein Link mit persönlichen Daten gibt diese weiter, nimm deshalb die öffentliche Produktseite.",
+  "only when you give the link to a product, or accept an order email that names the shop's own pictures of your products. Then our server opens that address once and loads the photo. The shop sees our server's address, not your name. A link can contain a mark that tells the shop which email or person it belongs to, so for your own links use the public page of the product.":
+    "nur wenn du den Link zu einem Produkt angibst oder eine Bestellmail übernimmst, in der die Bilder deiner Artikel verlinkt sind. Dann öffnet unser Server diese Adresse einmal und lädt das Foto. Der Shop sieht die Adresse unseres Servers, nicht deinen Namen. Ein Link kann ein Kennzeichen enthalten, an dem der Shop die E-Mail oder die Person erkennt. Nimm für eigene Links deshalb die öffentliche Produktseite.",
   "the invoices, documents and product photos you upload.":
     "die Rechnungen, Dokumente und Produktfotos, die du hochlädst.",
   "The last attempt could not read this file.": "Beim letzten Versuch war diese Datei nicht lesbar.",

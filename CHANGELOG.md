@@ -14,6 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 - All emails about one order are one entry, and one press accepts all complete entries
 - Reading improved with the owner's real emails and PDFs of one shop: reduced prices, article numbers, sizes and colours, credit notes, the fee for a return
 - Colours such as "cremefarben" no longer count as a cream when the category is guessed, and more clothes are known
+- The shop's own pictures of the products, which its email names, become the photos of the right products after accepting
+- Every product of an order shows its delivery, invoice, return, refund and credit note. A credit note is a kind of document of its own
 - Needs a receiving service, until then Settings says that it is not connected yet
 
 ### Stage 3, the orders, 27 and 28 December 2026

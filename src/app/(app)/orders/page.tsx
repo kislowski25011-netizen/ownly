@@ -11,6 +11,7 @@ import { MailFinds } from "@/features/mail/components/mail-finds";
 import { getMailAddress, listWaitingMails } from "@/features/mail/queries";
 import { OrderFilterBar } from "@/features/orders/components/filters";
 import { OrderTable, OrderTile } from "@/features/orders/components/order-tile";
+import { ShopPhotos } from "@/features/orders/components/shop-photos";
 import { groupOrders } from "@/features/orders/groups";
 import { listCategories, listRetailers, searchOrders } from "@/features/orders/queries";
 import { isOrderStatus } from "@/features/orders/status";
@@ -146,6 +147,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
               )}
             </div>
           </OrderFilterBar>
+          <ShopPhotos items={orders.flatMap((o) => o.items.filter((i) => i.photoWaiting).map((i) => i.id))} />
           {orders.length === 0 ? (
             <Empty title={t("No order matches")}>{t("Try a shorter word, or clear the filters.")}</Empty>
           ) : (

@@ -8,6 +8,18 @@ const day = z.string().refine(isIsoDate);
 const items = z
   .array(z.object({ name: text(200), quantity: z.number().int().min(1).max(999), unitMinor: minor }))
   .max(40);
+/** The shop's own pictures of the products, under the names the mail gives them. */
+const pictures = z
+  .array(
+    z.object({
+      name: text(200),
+      link: z
+        .string()
+        .max(600)
+        .refine((url) => URL.canParse(url) && new URL(url).protocol === "https:" && url.startsWith("https://")),
+    }),
+  )
+  .max(40);
 /** The only pages where Google lets someone confirm a forwarding address. */
 const GOOGLE = ["mail.google.com", "mail-settings.google.com"];
 export const isGoogleConfirmation = (url: string) =>
@@ -37,6 +49,7 @@ export const mailDetails = z.object({
   items: items.catch([]),
   /** Shipping mails list products without a total. They count once another mail about the order proves them. */
   itemsUnproven: z.boolean().catch(false),
+  pictures: pictures.catch([]),
   /** What a credit note lists as sent back. */
   returned: items.catch([]),
   /** The day the parcel with the return was handed over. */

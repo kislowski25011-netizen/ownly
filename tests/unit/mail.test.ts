@@ -2,9 +2,10 @@ import { readPurchase } from "@/features/capture/parse";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mailSetup } from "@/features/mail/address";
 import { bundleMails, changesFor, moneyBack, returnedPieces, stepOf, type MailOrder } from "@/features/mail/bundle";
-import { htmlToText } from "@/features/mail/content";
+import { htmlToText, picturesInMail } from "@/features/mail/content";
 import { isComplete, isGoogleConfirmation, mailDetails } from "@/features/mail/find";
 import { formFromMail } from "@/features/mail/form";
+import { matchPictures } from "@/features/mail/pictures";
 import { readPosted } from "@/features/mail/posted";
 import { readMail, type IncomingMail, type MailFind } from "@/features/mail/read";
 import { toInput } from "@/features/orders/form-state";
@@ -462,5 +463,54 @@ describe("receiving", () => {
     });
     expect(readPosted({ plain: "x" })).toBeNull();
     expect(readPosted(null)).toBeNull();
+  });
+});
+
+describe("pictures in a mail", () => {
+  const img = (name: string, file: string) => `<img alt="${name}" src="https://pics.example.com/${file}">`;
+  const row = (name: string, price: string) => `<table><tr><td>${name}</td><td>${price}</td></tr></table>`;
+  it("are kept for the products only, one for each and as they are written", () => {
+    const find = read({
+      subject: "Deine Bestellung ist unterwegs",
+      html: `${img("Zalando", "logo.png")}<img src="https://track.example.com/open.gif" alt="">
+        <p>Bestellnummer: 10203040506070</p>
+        ${img("Wollm&uuml;tze", "1?view=front&amp;auth=A1")}${img("Wollm&uuml;tze", "1?view=back&amp;auth=B2")}
+        <img alt="Wollschal" src="http://pics.example.com/2">
+        ${row("1 x Wollm&uuml;tze", "24,95 &euro;")}${row("1 x Wollschal", "19,95 &euro;")}`,
+    })!;
+    expect(find.details.items.map((i) => i.name)).toEqual(["Wollmütze", "Wollschal"]);
+    expect(find.details.pictures).toEqual([
+      { name: "Wollmütze", link: "https://pics.example.com/1?view=front&auth=A1" },
+    ]);
+  });
+  it("are read again with the same care, because anyone can write to an address", () => {
+    const ok = { name: "Hut", link: "https://pics.example.com/1" };
+    expect(mailDetails.parse({ pictures: [ok] }).pictures).toEqual([ok]);
+    for (const link of [
+      "http://a.example/1",
+      "javascript:alert(1)",
+      "file:///etc/passwd",
+      `https://a.de/${"x".repeat(600)}`,
+    ])
+      expect(mailDetails.parse({ pictures: [{ name: "Hut", link }] }).pictures, link).toEqual([]);
+    expect(picturesInMail(`<img ${"a ".repeat(200_000)}`)).toEqual([]);
+  });
+  it("go to the product they name, and to none when that is not clear", () => {
+    const items = [
+      { id: "a", name: "Pullover, M, blau" },
+      { id: "b", name: "Hose, 30, schwarz" },
+      { id: "c", name: "Pullover, M, grün" },
+      { id: "d", name: "Hosenträger, schwarz" },
+    ];
+    const p = (name: string, n: number) => ({ name, link: `https://pics.example.com/${n}` });
+    expect(Object.fromEntries(matchPictures(items, [p("Pullover", 1), p("Hose", 2), p("Pullover", 3)]))).toEqual({
+      a: "https://pics.example.com/1",
+      b: "https://pics.example.com/2",
+      c: "https://pics.example.com/3",
+    });
+    // Three pictures for two pullovers.
+    expect(matchPictures(items, [p("Pullover", 1), p("Pullover", 2), p("Pullover", 3)]).size).toBe(0);
+    // The same product in two sizes.
+    expect(matchPictures(items, [p("PULLOVER", 1)]).size).toBe(2);
   });
 });

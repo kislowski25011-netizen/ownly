@@ -3,16 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { detectFileType } from "@/features/documents/kinds";
 import { databaseError, done, fail, type ActionResult } from "@/lib/action-result";
-import { loadPublic, publicUrl } from "@/lib/public-fetch";
+import { publicUrl } from "@/lib/public-fetch";
 import { requireUser } from "@/lib/supabase/server";
 import { uuid } from "@/lib/validation";
 import { MAX_PHOTO_BYTES, PHOTO_TYPES, photoStore, removeLostPhotos } from "./photos";
-import { picturesIn } from "./shop-picture";
-
-const MAX_PAGE_BYTES = 2_000_000;
-/** An answer of the server may not be much larger than this. */
-const MAX_PICTURE_BYTES = 4_000_000;
-const PICTURES = "image/webp,image/jpeg,image/png";
+import { loadShopPhoto } from "./shop-photo";
 
 /**
  * Loads the picture of a product from the page the person names. It only hands the picture back: the browser makes it
@@ -25,30 +20,14 @@ export async function pictureFromShop(link: string): Promise<ActionResult<Uint8A
   const { data: allowed } = await db.rpc("consume_rate_limit", { p_bucket: "picture" });
   if (!allowed) return fail("You have loaded a lot of photos in the last hour. Try again later.");
 
-  const signal = AbortSignal.timeout(12_000);
-  const page = await loadPublic(address.href, {
-    accept: `text/html,${PICTURES}`,
-    maxBytes: MAX_PICTURE_BYTES,
-    cut: true,
-    signal,
-  });
-  if (!page.ok)
-    return fail(
-      page.reason === "address"
-        ? "This is not a link to a shop's page. It starts with https://."
-        : "This shop does not let us load the photo. Copy the picture there and paste it here.",
-    );
-  const isPicture = (bytes: Uint8Array) => ![null, "application/pdf"].includes(detectFileType(bytes));
-  if (isPicture(page.data.bytes) && page.data.bytes.length < MAX_PICTURE_BYTES)
-    return done(new Uint8Array(page.data.bytes));
-  const html = new TextDecoder().decode(page.data.bytes.subarray(0, MAX_PAGE_BYTES));
-  for (const found of picturesIn(html)) {
-    const picture = publicUrl(found, page.data.url);
-    if (!picture) continue;
-    const loaded = await loadPublic(picture.href, { accept: PICTURES, maxBytes: MAX_PICTURE_BYTES, signal });
-    if (loaded.ok && isPicture(loaded.data.bytes)) return done(new Uint8Array(loaded.data.bytes));
-  }
-  return fail("There is no product photo on this page that we can load. Copy the picture there and paste it here.");
+  const photo = await loadShopPhoto(address);
+  if (photo.ok) return done(photo.bytes);
+  if (photo.reason === "address") return fail("This is not a link to a shop's page. It starts with https://.");
+  return fail(
+    photo.reason === "none"
+      ? "There is no product photo on this page that we can load. Copy the picture there and paste it here."
+      : "This shop does not let us load the photo. Copy the picture there and paste it here.",
+  );
 }
 
 /** The person's own photo of a product. The type is read from the bytes, whatever the browser says. */
@@ -75,7 +54,11 @@ export async function savePhoto(form: FormData): Promise<ActionResult> {
         ? "Your storage is full. Delete documents you no longer need."
         : "The photo could not be saved. Try again.",
     );
-  const { data, error } = await db.from("order_items").update({ photo_path: path }).eq("id", id.data).select("id");
+  const { data, error } = await db
+    .from("order_items")
+    .update({ photo_path: path, photo_link: null })
+    .eq("id", id.data)
+    .select("id");
   if (error || data.length === 0) {
     await photoStore(db).remove([path]);
     return error

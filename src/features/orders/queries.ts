@@ -21,7 +21,7 @@ const SUMMARY = `
   return_deadline, notes, source, is_sample, created_at, updated_at,
   retailer:retailers (id, user_id, name, website, return_window_days, return_window_basis, return_policy_url, policy_source, policy_checked_on, policy_note, sellers,
     special:retailer_special_periods (counted_on, from_on, to_on, until_on, days)),
-  items:order_items (id, position, name, quantity, unit_price_minor, price_known, photo_path, category_id, category:spending_categories (slug)),
+  items:order_items (id, position, name, quantity, unit_price_minor, price_known, photo_path, photo_link, category_id, category:spending_categories (slug)),
   shipments (id, carrier, tracking_number, status, status_source, estimated_delivery_on, last_synced_at, updated_at, events:shipment_events (id, status, description, location, occurred_at, source)),
   returns (id, status, created_at, declared_on, shipped_on, asked_on, updated_at, items:return_items!return_items_return_id_user_id_fkey (order_item_id, quantity)),
   refunds (id, return_id, status, expected_minor, received_minor, received_on, note, updated_at),
@@ -62,6 +62,8 @@ export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country
       /** The person's own photo. Products of the sample orders have one from a catalogue instead. */
       photo: photoUrl(i.id, i.photo_path) ?? (row.is_sample ? samplePhoto(i.name) : null),
       samplePhoto: row.is_sample && !i.photo_path,
+      /** A mail named the shop's picture, and it still has to be loaded. */
+      photoWaiting: !i.photo_path && i.photo_link !== null,
       /** Pieces that are not in a return. */
       openQuantity: Math.max(0, i.quantity - (goingBack[i.id] ?? 0)),
       refundedQuantity: refunded[i.id] ?? 0,

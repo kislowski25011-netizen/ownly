@@ -76,7 +76,7 @@ const OTHERS: Item[] = [
   ],
   [
     "Pages of shops:",
-    "only when you give the link to a product. Then our server opens that page once and loads the photo. The shop sees our server's address, not who you are. A link that contains personal data passes it on, so use the public page of the product.",
+    "only when you give the link to a product, or accept an order email that names the shop's own pictures of your products. Then our server opens that address once and loads the photo. The shop sees our server's address, not your name. A link can contain a mark that tells the shop which email or person it belongs to, so for your own links use the public page of the product.",
   ],
   [
     "Receiving service for order emails:",

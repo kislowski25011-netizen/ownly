@@ -34,7 +34,7 @@ One button sends the letter over the same mail provider as the reminders. `start
 A person creates an address of their own in Settings. A rule in their mailbox passes on mails whose subject has words such as "Bestellung" or "versandt". We receive only what they send, and never have access to the mailbox.
 
 1. The receiving service turns the mail into JSON and posts it to `/api/mail/incoming`. The format is that of [CloudMailin](https://www.cloudmailin.com). The route wants the password in `MAIL_IN_SECRET`.
-2. `src/features/mail` reads the mail in memory with fixed rules, without AI. It opens no link and loads no picture.
+2. `src/features/mail` reads the mail in memory with fixed rules, without AI. It opens no link and loads no picture. The addresses of pictures that carry the name of a product in the mail are kept as facts and loaded only after the person has accepted the mail, see below.
 3. `receive_mail` finds the person by the 24 characters in the address and saves the facts only: shop, sender, order number, day, amounts, products, carrier, tracking number, and the link and code when Gmail asks for confirmation. Subject and text are never saved. A PDF with an invoice or credit note is read on the server (`pdf.ts`) and waits with the entry, other attachments are dropped. Anything that is not about an order is dropped, only the time of the last mail stays.
 4. The facts wait on the Orders page, all mails of one order as one entry (`bundle.ts`). One press accepts the order with parcel, delivery, return and refund, or all complete entries at once. Anything incomplete opens the filled-in form. On accepting, the PDFs move to the private documents of the person. The rows are deleted when the entry is accepted or removed.
 
@@ -60,7 +60,7 @@ The only pages of shops that the server opens. The person gives the link to one 
 
 - Released by the owner on 28 December 2026. Only on request, one page per click, 30 an hour per person. No search, no crawling, no price.
 - We say who asks. When a shop refuses, that counts: no tricks, no other identity. The person then pastes the picture.
-- The link is not stored or logged. The photo is only for its owner and is never shown to others.
+- A link the person types is not stored. The address of a picture from an accepted mail is kept with the product until the photo is saved or the shop refuses, then it is removed (`src/app/api/photos/[id]/shop`). Neither is logged. Such an address can carry a mark of the shop for that mail. The photo is only for its owner and is never shown to others.
 - The rules for the address are in the [security model](../security/security-model.md).
 
 ## Price intelligence

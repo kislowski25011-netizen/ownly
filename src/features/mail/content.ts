@@ -37,6 +37,32 @@ const decode = (text: string) =>
     return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : " ";
   });
 
+export type MailPicture = { name: string; link: string };
+
+/**
+ * The pictures of an HTML mail that say what they show, in their order. Shops put a product's name there. The same
+ * product seen from another side counts once. Only the addresses are read here, nothing is loaded.
+ */
+export function picturesInMail(source: string): MailPicture[] {
+  const html = source.slice(0, MAX_LENGTH);
+  const found: (MailPicture & { file: string })[] = [];
+  for (const [tag] of html.matchAll(/<img\s[^<>]{1,2000}>/gi)) {
+    const value = (key: string) => {
+      const match = new RegExp(`\\s${key}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i").exec(tag);
+      return decode(match?.[1] ?? match?.[2] ?? "")
+        .replace(/\s+/g, " ")
+        .trim();
+    };
+    const [name, link] = [value("alt"), value("src")];
+    if (!name || !URL.canParse(link)) continue;
+    const { protocol, origin, pathname } = new URL(link);
+    const file = origin + pathname;
+    const last = found.at(-1);
+    if (protocol === "https:" && !(last?.name === name && last.file === file)) found.push({ name, link, file });
+  }
+  return found.map(({ name, link }) => ({ name, link }));
+}
+
 /**
  * The text of an HTML mail, one line per row and a tab between cells, the way `readPurchase` expects it. One pass from
  * front to back: a mail can be made to be slow. Nothing in it is loaded or run.

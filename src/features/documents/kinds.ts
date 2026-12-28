@@ -1,9 +1,18 @@
 import type { PlainMessage } from "@/i18n/translate";
 
-export const DOCUMENT_KINDS = ["invoice", "confirmation", "warranty", "manual", "return_label", "other"] as const;
+export const DOCUMENT_KINDS = [
+  "invoice",
+  "credit_note",
+  "confirmation",
+  "warranty",
+  "manual",
+  "return_label",
+  "other",
+] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
 export const DOCUMENT_LABELS: Record<DocumentKind, PlainMessage> = {
   invoice: "Invoice or receipt",
+  credit_note: "Credit note",
   confirmation: "Order confirmation",
   warranty: "Warranty",
   manual: "Manual",

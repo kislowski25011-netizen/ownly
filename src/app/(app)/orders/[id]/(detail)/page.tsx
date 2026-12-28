@@ -12,6 +12,7 @@ import { AtAGlance } from "@/features/orders/components/at-a-glance";
 import { CopyNumber } from "@/features/orders/components/copy-number";
 import { PhotoButton } from "@/features/orders/components/photo-button";
 import { Receipt } from "@/features/orders/components/receipt";
+import { ShopPhotos } from "@/features/orders/components/shop-photos";
 import { ObjectMorph, Stage } from "@/features/orders/components/stage";
 import { orderGlance } from "@/features/orders/glance";
 import { OrderAnswer } from "@/features/orders/components/answer";
@@ -65,6 +66,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
 
   return (
     <>
+      <ShopPhotos items={order.items.filter((i) => i.photoWaiting).map((i) => i.id)} />
       <div className="mb-10 grid gap-x-12 gap-y-6 lg:mb-14 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:items-start">
         <div className="min-w-0">
           <ObjectMorph orderId={order.id} size="large">
@@ -133,7 +135,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
       </div>
 
       <div className="grid gap-10 lg:grid-cols-[23rem_minmax(0,1fr)] lg:gap-16">
-        <Receipt order={order} names={names} account={account} />
+        <Receipt order={order} names={names} stages={stages} account={account} />
         <div className="grid min-w-0 content-start gap-10">
           <Section
             id="delivery"
@@ -143,7 +145,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
             {order.shipments.length ? (
               <ul className="divide-y">
                 {order.shipments.map((s) => (
-                  <li key={s.id} className="py-4 first:pt-0">
+                  <li key={s.id} className="@container py-4 first:pt-0">
                     <Parcel parcel={toParcelView(s, order, account)} />
                   </li>
                 ))}

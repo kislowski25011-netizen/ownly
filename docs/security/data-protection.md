@@ -53,7 +53,7 @@ Backups at Supabase keep deleted data until they expire (seven days on Pro when 
 | Company | For | Place | Needed |
 |---|---|---|---|
 | Supabase | Database, login, files | Choose Frankfurt. US company | Processing agreement, transfer check |
-| Shops, when a person gives the link to a product | One request for that page, to load the photo. The shop sees our server's address, the link is not stored | Depends on the shop | Named in the draft of the privacy notice |
+| Shops, when a person gives the link to a product or accepts a mail that names pictures of the products | One request for that page or picture, to load the photo. The shop sees our server's address, a typed link is not stored, one from a mail only until the photo is there | Depends on the shop | Named in the draft of the privacy notice |
 | Hosting (Vercel suggested) | Running the app | `fra1`. US company | same |
 | Anthropic | AI, optional | United States | same, and the consent text |
 | DHL | Live status, optional | Germany | Check the roles. The tracking number is sent |

@@ -79,3 +79,18 @@ it("sorts from the lowest amount", async () => {
   const totals = new Map(data!.map((o) => [o.id, o.total_minor]));
   expect(found.map((o) => totals.get(o.id))).toEqual([500, 12000, 30000]);
 });
+
+it("the address of a shop's picture is https and belongs to the owner alone", async () => {
+  const [item] = await itemsOf(anna.db, await addOrder(anna.db));
+  const set = (photo_link: string) => anna.db.from("order_items").update({ photo_link }).eq("id", item!.id);
+  for (const wrong of [
+    "http://pics.example.com/1",
+    "file:///etc/passwd",
+    `https://pics.example.com/${"x".repeat(600)}`,
+  ])
+    expect((await set(wrong)).error?.code, wrong).toBe("23514");
+  expect((await set("https://pics.example.com/1")).error).toBeNull();
+  expect((await ben.db.from("order_items").select("photo_link").eq("id", item!.id)).data).toEqual([]);
+  const change = await ben.db.from("order_items").update({ photo_link: null }).eq("id", item!.id).select("id");
+  expect(change.data ?? []).toEqual([]);
+});

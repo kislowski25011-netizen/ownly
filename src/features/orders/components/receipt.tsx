@@ -1,9 +1,12 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Tag } from "@/components/ui/feedback";
 import type { Account } from "@/features/account/context";
 import { formatDate, formatDay } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { itemFacts, type ItemFact } from "../item-facts";
+import type { Stage as LifelineStage } from "../lifeline";
 import type { Order } from "../queries";
 import { AddCredit, RemoveCredit } from "./order-actions";
 import { PhotoButton } from "./photo-button";
@@ -16,11 +19,54 @@ const Row = ({ label, children, strong }: { label: ReactNode; children: ReactNod
   </div>
 );
 
+const link = "underline decoration-line underline-offset-4 hover:decoration-current";
+
+/** What is saved about one product, line by line, with its files. */
+const Facts = ({ facts, name, t }: { facts: ItemFact[]; name: string; t: Account["t"] }) => (
+  <dl className="mt-2.5 grid gap-0.5 text-sm">
+    {facts.map(({ key, label, value, href, file }) => (
+      <div key={key} className="flex items-baseline justify-between gap-4">
+        <dt className="shrink-0 text-muted">{t(label)}</dt>
+        <dd className="flex min-w-0 flex-wrap justify-end gap-x-3 text-right">
+          {href ? (
+            <Link href={href} className={link}>
+              {value}
+            </Link>
+          ) : (
+            value && <span>{value}</span>
+          )}
+          {file && (
+            <a
+              href={file.href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${t(file.label)}: ${name}`}
+              className={link}
+            >
+              {t(file.label)}
+            </a>
+          )}
+        </dd>
+      </div>
+    ))}
+  </dl>
+);
+
 /**
  * What was bought and what it cost, as the slip of paper people know. It shows what the person saved and is not the
  * shop's receipt, so it carries no logo, no tax lines and no bar code.
  */
-export function Receipt({ order, names, account }: { order: Order; names: Map<string, string>; account: Account }) {
+export function Receipt({
+  order,
+  names,
+  stages,
+  account,
+}: {
+  order: Order;
+  names: Map<string, string>;
+  stages: LifelineStage[];
+  account: Account;
+}) {
   const { t, locale, today } = account;
   const money = (minor: number) => formatMoney(minor, order.currency, locale);
   const back = order.refunds.reduce((sum, r) => sum + r.receivedMinor, 0);
@@ -37,48 +83,51 @@ export function Receipt({ order, names, account }: { order: Order; names: Map<st
                 : t("Order date not given")}
             </p>
           </header>
-          <ul className="grid gap-4 py-4">
+          <ul className="grid gap-7 py-4">
             {order.items.map((i) => (
-              <li key={i.id} className="flex items-start gap-3">
-                <div className="relative shrink-0">
-                  <Stage things={[i]} size="thumb" className="w-16" />
+              <li key={i.id}>
+                <div className="flex items-start gap-3">
+                  <div className="relative shrink-0">
+                    <Stage things={[i]} size="thumb" className="w-16" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium break-words">{i.name}</p>
+                    <p className="text-sm text-muted">
+                      {[
+                        i.quantity > 1
+                          ? i.unitPriceMinor === null
+                            ? t("{n} pieces", { n: i.quantity })
+                            : t("{n} pieces, {price} each", { n: i.quantity, price: money(i.unitPriceMinor) })
+                          : null,
+                        names.get(i.categoryId ?? ""),
+                      ]
+                        .filter(Boolean)
+                        .join(", ")}
+                    </p>
+                    {i.openQuantity < i.quantity && (
+                      <Tag className="mt-1">
+                        {i.refundedQuantity >= i.quantity
+                          ? t("Refunded")
+                          : i.openQuantity === 0
+                            ? t("In a return")
+                            : t("{n} of {total} in a return", { n: i.quantity - i.openQuantity, total: i.quantity })}
+                      </Tag>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end">
+                    {i.unitPriceMinor === null ? (
+                      <span className="text-sm text-muted">{t("Price not given")}</span>
+                    ) : (
+                      <span className="font-medium">{money(i.quantity * i.unitPriceMinor)}</span>
+                    )}
+                    {order.items.length > 1 && (
+                      <span className="-mr-2.5">
+                        <PhotoButton item={i} />
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium break-words">{i.name}</p>
-                  <p className="text-sm text-muted">
-                    {[
-                      i.quantity > 1
-                        ? i.unitPriceMinor === null
-                          ? t("{n} pieces", { n: i.quantity })
-                          : t("{n} pieces, {price} each", { n: i.quantity, price: money(i.unitPriceMinor) })
-                        : null,
-                      names.get(i.categoryId ?? ""),
-                    ]
-                      .filter(Boolean)
-                      .join(", ")}
-                  </p>
-                  {i.openQuantity < i.quantity && (
-                    <Tag className="mt-1">
-                      {i.refundedQuantity >= i.quantity
-                        ? t("Refunded")
-                        : i.openQuantity === 0
-                          ? t("In a return")
-                          : t("{n} of {total} in a return", { n: i.quantity - i.openQuantity, total: i.quantity })}
-                    </Tag>
-                  )}
-                </div>
-                <div className="flex shrink-0 flex-col items-end">
-                  {i.unitPriceMinor === null ? (
-                    <span className="text-sm text-muted">{t("Price not given")}</span>
-                  ) : (
-                    <span className="font-medium">{money(i.quantity * i.unitPriceMinor)}</span>
-                  )}
-                  {order.items.length > 1 && (
-                    <span className="-mr-2.5">
-                      <PhotoButton item={i} />
-                    </span>
-                  )}
-                </div>
+                <Facts facts={itemFacts(i, order, stages, account)} name={i.name} t={t} />
               </li>
             ))}
           </ul>

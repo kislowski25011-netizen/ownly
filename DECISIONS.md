@@ -105,6 +105,8 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 99 | The server reads these PDFs with the library the browser already uses | Reading in the browser on accepting; AI | The entry must be complete before it is shown, and nothing goes to another company. No new dependency | High | The host cannot run it |
 | 100 | All mails about one order are one entry, by shop and order number | One entry for each mail | Real orders send four to six mails. One press for each would be more work than typing | High | Numbers of one shop repeat |
 | 101 | Accepting a refund mail records the refund as received on the day of the mail, and the entry says so | Only noting that it was announced | The person sees the amount and is asked to compare it with the account | Medium | Refunds often do not arrive |
+| 102 | Widens 93. After a mail was accepted, the app loads the pictures it names for the products bought: only where the picture carries the name of the product, never logos or anything else, one request each. The address is kept with the product until the photo is saved or the shop refuses | Loading while the mail arrives; showing the shop's address in the page; searching a picture by name | The owner asked for the right pictures without work. Nothing is loaded for mails nobody accepted. When it is unclear which of two products a picture shows, there is none | High | Shops see it as unwanted, or the pictures are too small |
+| 103 | Each product lists its own delivery, invoice, return and refund. A refund for several products together names no share for each | Only the order as a whole | The owner wants everything with each article, and the products of an order can end differently. A share would be a guess | High | |
 
 ## Open
 

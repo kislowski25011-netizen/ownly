@@ -116,7 +116,7 @@ export default async function TrackingPage() {
               {o.shipments.length > 0 && (
                 <ul className="mt-4 grid gap-4">
                   {o.shipments.map((s) => (
-                    <li key={s.id}>
+                    <li key={s.id} className="@container">
                       <Parcel parcel={toParcelView(s, o, account)} />
                     </li>
                   ))}

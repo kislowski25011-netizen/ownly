@@ -254,3 +254,48 @@ test("Gmail's question leads to Google and shows no foreign link", async ({ page
   );
   await expect(page.getByRole("button", { name: "Copy code 123456789" })).toBeVisible();
 });
+
+test("the shop's pictures from a mail become the photos of the right products", async ({ page, request }) => {
+  const errors = watchErrors(page);
+  await newAccount(page);
+  const address = await createAddress(page);
+  const product = (name: string, file: number, price: string) =>
+    `<img alt="${name}" src="https://pics.example.com/${file}"><table><tr><td>1 x ${name}</td><td>${price}</td></tr></table>`;
+  await post(request, address, {
+    subject: "Deine Bestellung ist eingegangen",
+    html: `<p>Bestellnummer: 30405060708090</p>${product("Wollschal", 1, "19,95 &euro;")}
+      ${product("Filzhut", 2, "30,00 &euro;")}<p>Gesamtsumme 49,95 &euro;</p>`,
+  });
+  // The shop is played here: it answers for the first product only.
+  const asked: string[] = [];
+  await page.route("**/api/photos/*/shop", async (route) => {
+    asked.push(route.request().url());
+    if (asked.length > 1) return route.fulfill({ status: 404 });
+    return route.fulfill({
+      contentType: "application/octet-stream",
+      body: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+        "base64",
+      ),
+    });
+  });
+  await page.goto("/orders");
+  await page.getByRole("button", { name: /^Accept: Wollschal/ }).click();
+  await expect(page.getByRole("img", { name: "Your photo of Wollschal" }).first()).toBeVisible();
+  await expect.poll(() => asked.length).toBe(2);
+  expect(new Set(asked).size).toBe(2);
+  await page
+    .getByRole("link", { name: /Wollschal/ })
+    .first()
+    .click();
+  await page.waitForURL(/\/orders\/[0-9a-f-]{36}/);
+  const products = page.getByRole("region", { name: "Products" });
+  const hat = products.getByRole("listitem").filter({ hasText: "Filzhut" });
+  await expect(hat.getByRole("img", { name: "No photo yet" })).toBeVisible();
+  await expect(hat).toContainText("Not sent back");
+  await expectAccessible(page);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expectNoOverflow(page);
+  // The answer for the second product is an expected "not found".
+  expect(errors.filter((e) => !e.includes("404"))).toEqual([]);
+});

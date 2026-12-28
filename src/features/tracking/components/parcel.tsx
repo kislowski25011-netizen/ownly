@@ -45,7 +45,7 @@ export function Parcel({ parcel }: { parcel: ParcelView }) {
   const url = parcel.isSample ? null : trackingUrl(parcel.carrier, parcel.trackingNumber);
   const carrier = t.known(carrierName(parcel.carrier));
   return (
-    <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+    <div className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_auto] @xl:items-center">
       <div className="min-w-0">
         <p className="font-medium">
           {carrier} <span className="font-normal break-all text-muted">{parcel.trackingNumber}</span>
@@ -118,7 +118,7 @@ export function Parcel({ parcel }: { parcel: ParcelView }) {
         />
       </div>
       {parcel.events.length > 0 && (
-        <details className="text-sm sm:col-span-2">
+        <details className="text-sm @xl:col-span-2">
           <summary className="w-fit text-muted hover:text-ink">
             {t("History")} ({parcel.events.length})
           </summary>

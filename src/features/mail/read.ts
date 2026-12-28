@@ -5,9 +5,10 @@ import type { KnownShop } from "@/features/capture/shop";
 import { readAmounts, readDates } from "@/features/capture/values";
 import { CARRIERS, normalizeTrackingNumber, suggestCarrier, type CarrierId } from "@/features/tracking/carriers";
 import { addDays, type IsoDate } from "@/lib/dates";
-import { htmlToText } from "./content";
+import { htmlToText, picturesInMail } from "./content";
 import { isGoogleConfirmation, NO_DETAILS, type MailDetails } from "./find";
 import { kindOf, type MailKind } from "./kinds";
+import { productPictures } from "./pictures";
 
 export type IncomingMail = {
   from: string;
@@ -186,6 +187,7 @@ export function readMail(mail: IncomingMail, context: Context): MailFind | null 
     const best = paper && score(paper.capture) > score(capture) ? paper.capture : capture;
     if (!foundAnything(best) || (!orderNumber && !best.total)) return null;
     // An invoice can come weeks later, a confirmation comes at once.
+    const items = best.items.slice(0, 40).map((i) => i.value);
     const mailDay = kind === "order" && !best.orderedOn ? recent : null;
     return {
       kind,
@@ -199,7 +201,8 @@ export function readMail(mail: IncomingMail, context: Context): MailFind | null 
         total: best.total?.value ?? null,
         shipping: best.shipping?.value ?? null,
         discount: best.discount?.value ?? null,
-        items: best.items.slice(0, 40).map((i) => i.value),
+        items,
+        pictures: productPictures(picturesInMail(mail.html), items),
         day: recent,
       },
     };
@@ -207,6 +210,7 @@ export function readMail(mail: IncomingMail, context: Context): MailFind | null 
   if (kind === "shipping" || kind === "delivered") {
     const trackingNumber = trackingIn(lines);
     if (!orderNumber && !trackingNumber) return null;
+    const items = versions.map((v) => listItems(v.lines, currency)).reduce((a, b) => (b.length > a.length ? b : a));
     return {
       kind,
       sender,
@@ -216,7 +220,8 @@ export function readMail(mail: IncomingMail, context: Context): MailFind | null 
         trackingNumber,
         carrier: carrierIn(lines, trackingNumber),
         orderedOn: capture.orderedOn?.value ?? null,
-        items: versions.map((v) => listItems(v.lines, currency)).reduce((a, b) => (b.length > a.length ? b : a)),
+        items,
+        pictures: productPictures(picturesInMail(mail.html), items),
         itemsUnproven: true,
         day: recent,
       },

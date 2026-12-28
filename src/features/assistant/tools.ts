@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import type { Message } from "@/i18n/translate";
+import { DOCUMENT_KINDS } from "@/features/documents/kinds";
 import { CATEGORY_SLUGS } from "@/features/orders/categories";
 import type { AiTool } from "@/lib/ai/types";
 import type { Lookups } from "./lookups";
@@ -76,7 +77,7 @@ export function createAssistantTools(lookups: Lookups) {
       description: "Search saved files by name, shop or order number. Returns names only, not file contents.",
       schema: z.object({
         query: z.string().max(100).optional(),
-        kind: z.enum(["invoice", "confirmation", "warranty", "manual", "return_label", "other"]).optional(),
+        kind: z.enum(DOCUMENT_KINDS).optional(),
       }),
       lookup: (i) => lookups.documents(i),
     }),
