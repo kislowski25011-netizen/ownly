@@ -40,7 +40,7 @@ A person creates an address of their own in Settings. A rule in their mailbox pa
 
 Limits: 60 mails an hour and 100 waiting for each person. The address can be replaced or switched off at any time. A PDF may have 400 KB, waiting ones 5 MB together. The route takes 2 MB for each mail, the free plan of CloudMailin 512 KB. A confirmation with long terms attached can be larger and then does not arrive, the shipping and invoice mails of the same order still do.
 
-CloudMailin was chosen because its free plan has 10,000 mails a month and works without a domain of our own ([plans](https://www.cloudmailin.com/plans), read on 28 December 2026). It keeps details about each mail for 60 days. Whether it keeps the text is not stated, so ask before real users come. Its addresses must accept a `+` part, which its documentation does not confirm: the first test mail shows it.
+CloudMailin was chosen because its free plan has 10,000 mails a month and works without a domain of our own ([plans](https://www.cloudmailin.com/plans), read on 28 December 2026). It keeps details about each mail for 60 days. Whether it keeps the text is not stated, so ask before real users come. Its addresses accept a `+` part: the first real mail arrived that way on 28 December 2026.
 
 ### Stage 4: mailbox access
 

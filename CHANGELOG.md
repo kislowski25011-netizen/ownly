@@ -17,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 - The shop's own pictures of the products, which its email names, become the photos of the right products after accepting
 - Every product of an order shows its delivery, invoice, return, refund and credit note. A credit note is a kind of document of its own
 - The receiving service can send its password as `Authorization: Bearer`, because CloudMailin no longer takes one in the address
+- A mail passed on by hand is also noticed without “Fwd” in its subject, so the person's own address is not noted as the sender
 - Needs a receiving service, until then Settings says that it is not connected yet
 
 ### Stage 3, the orders, 27 and 28 December 2026

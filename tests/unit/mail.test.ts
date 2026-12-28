@@ -86,6 +86,13 @@ ${ORDER}`;
     expect(bare.sender).toBeNull();
     expect(bare.details.orderedOn).toBeNull();
     expect(JSON.stringify([find, bare])).not.toContain("lena@");
+
+    // Some programs leave the subject as it was. Then the line above the old mail or the mailbox gives it away.
+    const same = read({ from: "lena@example.org", subject: "Deine Bestellung", plain })!;
+    expect(same).toMatchObject({ sender: "info@service-mail.zalando.de", details: { orderedOn: "2026-12-20" } });
+    const own = read({ from: "Lena <lena.b@gmail.com>", subject: "Deine Bestellung", plain: ORDER })!;
+    expect(own.sender).toBeNull();
+    expect(own.details.orderedOn).toBeNull();
   });
   it("keep nothing of the text but the facts", () => {
     const find = read({ subject: "Bestellbestätigung", plain: `${ORDER}\nLieferadresse: Lena Beispiel, Testweg 1` });

@@ -28,13 +28,21 @@ const FORWARDED = /^\s*(?:(?:fwd?|wg|aw|re|tr)\s*:\s*)+/i;
 const ADDRESS = /[a-z0-9._%+-]{1,64}@([a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63}){1,5})/i;
 const addressIn = (text: string) => ADDRESS.exec(text.slice(0, 500))?.[0].toLowerCase() ?? null;
 const FROM_LINE = /^(?:von|from|absender)\s*:/i;
+/** The line that mail programs put above a mail that is passed on. */
+const FORWARD_LINE =
+  /^[\s>*_-]*(?:forwarded message|begin forwarded message|original message|(?:anfang der )?weitergeleitete[n]? (?:nachricht|e-?mail)|ursprüngliche nachricht)\b/iu;
+/** Mailboxes of people. A shop does not write from there, so such a mail was passed on by hand. */
+const PERSONAL =
+  /@(?:gmail|googlemail|gmx|web|outlook|hotmail|live|msn|icloud|me|mac|yahoo|aol|t-online|freenet|posteo|mailbox|proton|protonmail)\.(?:[a-z]{2,3}|co\.uk)$/;
 const DATE_LINE = /^(?:datum|date|gesendet|sent)\s*:/i;
 
 /** A mail passed on by hand comes from the person. Who wrote it first stands in the lines above the old text. */
 function origin(mail: IncomingMail, lines: string[], today: IsoDate) {
   const head = lines.slice(0, 40);
-  const byHand = FORWARDED.test(mail.subject);
-  if (!byHand) return { sender: addressIn(mail.from), sentOn: mail.sentOn };
+  const writer = addressIn(mail.from);
+  const byHand =
+    FORWARDED.test(mail.subject) || PERSONAL.test(writer ?? "") || head.some((line) => FORWARD_LINE.test(line));
+  if (!byHand) return { sender: writer, sentOn: mail.sentOn };
   const from = head.find((l) => FROM_LINE.test(l));
   const date = head.find((l) => DATE_LINE.test(l));
   const on = date ? (readDates(date)[0]?.date ?? null) : null;
