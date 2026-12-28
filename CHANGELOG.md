@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 - Colours such as "cremefarben" no longer count as a cream when the category is guessed, and more clothes are known
 - The shop's own pictures of the products, which its email names, become the photos of the right products after accepting
 - Every product of an order shows its delivery, invoice, return, refund and credit note. A credit note is a kind of document of its own
+- The receiving service can send its password as `Authorization: Bearer`, because CloudMailin no longer takes one in the address
 - Needs a receiving service, until then Settings says that it is not connected yet
 
 ### Stage 3, the orders, 27 and 28 December 2026

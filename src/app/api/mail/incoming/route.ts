@@ -8,10 +8,12 @@ const MAX_BYTES = 2_000_000;
 
 const answer = (status: number, text: string) => new Response(text, { status });
 
-/** The password of basic authentication. The user name is free, because services want one. */
+/** The password as `Bearer <password>`, which can be typed in by hand, or as basic authentication with any user name. */
 function passwordOf(request: Request) {
-  const [scheme, value] = (request.headers.get("authorization") ?? "").split(" ");
-  if (scheme?.toLowerCase() !== "basic" || !value) return "";
+  const [scheme, value] = (request.headers.get("authorization") ?? "").trim().split(/\s+/);
+  if (!value) return "";
+  if (scheme?.toLowerCase() === "bearer") return value;
+  if (scheme?.toLowerCase() !== "basic") return "";
   const pair = Buffer.from(value, "base64").toString("utf8");
   return pair.slice(pair.indexOf(":") + 1);
 }
