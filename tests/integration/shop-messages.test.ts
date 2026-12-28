@@ -9,7 +9,10 @@ beforeAll(async () => {
   [pg, alice, bob] = await Promise.all([postgres(), newUser(), newUser()]);
 });
 afterAll(async () => {
-  await pg.query("delete from private.rate_limits where subject = any($1)", [[alice.id, bob.id, "service"]]);
+  // Only its own counter of the service: the one for AI calls is in use by another file at the same time.
+  await pg.query("delete from private.rate_limits where bucket = 'mail_day' and subject = any($1)", [
+    [alice.id, bob.id, "service"],
+  ]);
   await pg.query("delete from auth.users where id = any($1)", [[alice.id, bob.id]]);
   await pg.end();
 });
