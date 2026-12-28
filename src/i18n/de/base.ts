@@ -160,7 +160,6 @@ export const base = {
   Continue: "Weiter",
   "Conversation deleted": "Unterhaltung gelöscht",
   "Conversations:": "Unterhaltungen:",
-  Cookbook: "Kochbuch",
   Copied: "Kopiert",
   "Copy message": "Nachricht kopieren",
   "Copying is blocked. Select the text and copy it yourself.":
@@ -366,7 +365,8 @@ export const base = {
     "Leer lassen, dann schätzt OWNLY AI. Genauer ist das Datum vom Shop.",
   "We'll email you once, when it opens.": "Wir schreiben dir einmal, wenn es losgeht.",
   Light: "Hell",
-  "Linen shirt, white": "Leinenhemd, weiß",
+  "T-shirt, black": "T-Shirt, schwarz",
+  "Notebook, black": "Notizbuch, schwarz",
   "Linking the records": "Die Einträge werden verlinkt",
   "There is no live status yet. Check the carrier's page, then set the status here.":
     "Einen Live-Status gibt es noch nicht. Schau beim Paketdienst nach und setz den Status hier.",

@@ -13,7 +13,6 @@ import { CopyNumber } from "@/features/orders/components/copy-number";
 import { PhotoButton } from "@/features/orders/components/photo-button";
 import { Receipt } from "@/features/orders/components/receipt";
 import { ObjectMorph, Stage } from "@/features/orders/components/stage";
-import { shownOf } from "@/features/orders/components/order-tile";
 import { orderGlance } from "@/features/orders/glance";
 import { OrderAnswer } from "@/features/orders/components/answer";
 import { AddWarranty, OrderMenu, RemoveWarranty } from "@/features/orders/components/order-actions";
@@ -66,14 +65,14 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
 
   return (
     <>
-      <div className="mb-10 grid gap-x-12 gap-y-6 lg:mb-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)] lg:items-start">
+      <div className="mb-10 grid gap-x-12 gap-y-6 lg:mb-14 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:items-start">
         <div className="min-w-0">
           <ObjectMorph orderId={order.id} size="large">
-            <Stage {...shownOf(order)} orderId={order.id} large />
+            <Stage things={order.items} size="large" />
           </ObjectMorph>
           {order.items.length === 1 ? (
             <div className="mt-3 flex min-h-9 items-center justify-between gap-4 text-sm text-muted">
-              <span>{order.items[0]!.photo ? t("Your photo") : t("White model, not a photo of your product")}</span>
+              <span>{order.items[0]!.samplePhoto ? t("Sample photo") : order.items[0]!.photo && t("Your photo")}</span>
               <PhotoButton item={order.items[0]!} label={order.items[0]!.photo ? "Change photo" : "Add photo"} />
             </div>
           ) : (

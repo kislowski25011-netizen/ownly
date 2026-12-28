@@ -55,7 +55,7 @@ test("a row and every figure lead to what they are about", async ({ page }) => {
     ["Spent", "/spending"],
   ] as const)
     await expect(page.getByRole("main").getByRole("link", { name, exact: true })).toHaveAttribute("href", path);
-  const row = page.getByRole("region", { name: /^What ends when/ }).getByRole("link", { name: /Linen shirt/ });
+  const row = page.getByRole("region", { name: /^What ends when/ }).getByRole("link", { name: /T-shirt, black/ });
   await expect(row).toContainText("estimated");
   await row.focus();
   await page.keyboard.press("Enter");

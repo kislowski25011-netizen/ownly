@@ -17,6 +17,8 @@
   --canvas: light-dark(#ffffff, #141a23);
   --surface: light-dark(#ffffff, #1b222d);
   --sunken: light-dark(#f3f5f8, #1f2733);
+  /* The ground of product photos. It is part of the pictures, so it stays light in the dark theme. */
+  --photo: #f3f5f8;
   --ink: light-dark(#0f1a30, #eaeef5);
   --ink-lit: light-dark(#26334d, #ffffff);
   --muted: light-dark(#566278, #9ea9bc);
@@ -91,6 +93,7 @@
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-sunken: var(--sunken);
+  --color-photo: var(--photo);
   --color-ink: var(--ink);
   --color-ink-lit: var(--ink-lit);
   --color-muted: var(--muted);
@@ -346,7 +349,7 @@
 }
 
 /*
- * The object of a purchase travels from the list to its page. Both stages have the same shape, so the picture only
+ * The object of a purchase travels from the list to its page. Both frames have the same shape, so the picture only
  * grows. Its place is empty on the page that is left, and nothing else moves.
  */
 ::view-transition-group(.object-to-large),
@@ -365,65 +368,20 @@
   height: 100%;
 }
 
-/*
- * A white model that turns into place. The sixteen frames lie below each other in one picture, the last one is the
- * same view as the sharp picture that then takes over. The frames slow down by themselves.
- */
-.turn {
-  position: absolute;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  overflow: clip;
+/* Product photos settle one after the other when a list opens. */
+.tile-photo {
+  animation: settle 620ms var(--ease) var(--wait) both;
+  transition: scale 420ms var(--ease);
 }
-.turn img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  max-width: none;
-  transition: translate 420ms var(--ease);
-}
-/* A size before it has loaded. Without one it lies as a line above the edge of the stage, where a browser never fetches it. */
-.turn .still {
-  height: 100%;
-}
-.turn .strip {
-  height: 1600%;
-  opacity: 0;
-}
-@media (scripting: enabled) {
-  /* Comes by itself if the script is late. */
-  .turn[data-state="wait"] .still {
-    animation: fade 200ms ease-out 2.6s both;
-  }
-  .stage[data-ready] .turn[data-state="wait"] .still {
-    animation: none;
+@keyframes settle {
+  from {
     opacity: 0;
-  }
-}
-.turn[data-state="play"] .strip {
-  opacity: 1;
-  animation: turn 1050ms steps(15, end) var(--wait) both;
-}
-.turn[data-state="play"] .still {
-  animation: fade 1ms linear calc(var(--wait) + 1050ms) both;
-}
-@keyframes turn {
-  0% {
-    transform: translateY(0);
-    opacity: 1;
-  }
-  99.9% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-93.75%);
-    opacity: 0;
+    transform: scale(1.07);
   }
 }
 @media (hover: hover) {
-  .group:hover .tile-stage .still {
-    translate: 0 -2.5%;
+  .group:hover .tile-photo {
+    scale: 1.035;
   }
 }
 

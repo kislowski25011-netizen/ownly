@@ -184,20 +184,14 @@ Follows the device. Settings can fix light or dark. The choice is applied before
 
 ## The collection of orders
 
-Every purchase stands on a stage: the pale `--sunken` surface, 4:3, square on a large order page. On it is the person's own photo or up to three white models. The colour of the page comes only from the status and from photos.
+Every purchase shows its real photo in a 4:3 frame. All frames have the same pale ground (`--photo`, light in both themes) and the same margin around the product, so photos from different shops look like one series.
 
-- Models are plaster white with exactly one dark part, light from the upper left. They stand for a kind of product and never carry a brand or a colour. The text for screen readers starts with "No photo yet".
-- A model turns once when it comes into view (1.05 s, 16 pictures) and then is a still. Without scripts, with reduced motion or on a slow line it simply stands there.
-- `src/features/orders/kind.ts` decides which model stands for a product. The category counts before the name.
+- A picture copied from a shop stands on white. `photo-frame.ts` finds the product, places it in the frame and tints the white. A photo someone took is only made smaller.
+- Without a photo the frame shows a plain sign for the kind of product and says "No photo yet". No model, no picture of another product.
+- More products of one order lie as small photos in the corner of the first.
+- `groups.ts` orders the page: return or refund open, still to come, done. With another order or more than one page the headings are months.
+- Every tile has the same three lines. Order number and invoice are in the list view and on the page of the order.
 - The receipt is the one printed thing in the app. It comes out of its slot once when the page opens.
 
-Making the models again needs Python with `bpy` and `pillow`, no Blender window:
+The sample orders use nine catalogue photos from Amazon Berkeley Objects (Amazon.com, CC BY 4.0). `scripts/samples/photos.py` makes them, `SampleCredit` names the source. They never stand for something a person bought. Browsers keep them for a year: when they change, use a new folder number in `src/features/samples/photos.ts`.
 
-```
-cd scripts/objects
-python scene.py all 1000 64 /tmp/still
-python scene.py all 320 20 /tmp/turn turn
-python pack.py /tmp/still /tmp/turn ../../public/objects/1
-```
-
-Browsers keep the pictures for a year. When they change, use a new folder number and change `FOLDER` in `stage.tsx`.

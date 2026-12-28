@@ -12,6 +12,7 @@ import { piecesGoingBack } from "@/features/returns/pieces";
 import { statutoryEstimate } from "@/features/returns/rights";
 import type { ShipmentStatus } from "@/features/tracking/carriers";
 import { productKind } from "./kind";
+import { samplePhoto } from "@/features/samples/photos";
 import { photoUrl } from "./photos";
 import type { OrderStatus } from "./status";
 
@@ -58,8 +59,9 @@ export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country
       categoryId: i.category_id,
       categorySlug: i.category?.slug ?? null,
       kind: productKind(i.name, i.category?.slug ?? null),
-      /** The person's own photo, or null. */
-      photo: photoUrl(i.id, i.photo_path),
+      /** The person's own photo. Products of the sample orders have one from a catalogue instead. */
+      photo: photoUrl(i.id, i.photo_path) ?? (row.is_sample ? samplePhoto(i.name) : null),
+      samplePhoto: row.is_sample && !i.photo_path,
       /** Pieces that are not in a return. */
       openQuantity: Math.max(0, i.quantity - (goingBack[i.id] ?? 0)),
       refundedQuantity: refunded[i.id] ?? 0,

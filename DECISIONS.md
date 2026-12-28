@@ -94,6 +94,8 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 88 | Without a photo a white model of the kind of product stands there: thirteen own models, one dark part each | Photos from shops or picture libraries, coloured icons, an empty frame | A strange photo would claim something about the purchase. A white model is plainly no photo, and the page says so. Own work, no licence, no brand | High | |
 | 89 | People add their own photos. The browser makes them smaller and leaves out the place, the file lies in the private bucket of the documents | A public bucket, an image service, fetching pictures from shops | The rules, the limit and the removal with the account already hold for that bucket. Shops' pictures belong to the shops | High | |
 | 90 | On a phone the order form keeps one bar at the bottom, its own | Both bars above each other | Together they hid the field that was being filled in. "Cancel" leads back | High | |
+| 91 | Replaces 88. Real photos only, no models. Sample orders show licensed catalogue photos, real orders the picture the person pastes or uploads; without one the frame says "No photo yet" | Keeping the models; searching a photo by product name | The owner rejected the models. A search by name often finds another product, which would show a guess as a fact | High | |
+| 92 | Orders are grouped by what is left to do | Months; one grid without headings | What still has a deadline or open money must not hide between finished orders | High | |
 
 ## Open
 

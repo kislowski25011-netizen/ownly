@@ -28,7 +28,7 @@ const SAMPLES = {
     delivered: 27,
     status: "delivered",
     items: [
-      ["Linen shirt, white", 1, 4995, "fashion"],
+      ["T-shirt, black", 1, 4995, "fashion"],
       ["Running socks, 3 pairs", 1, 1495, "fashion"],
     ],
   },
@@ -64,7 +64,7 @@ const SAMPLES = {
     number: "SAMPLE-1005",
     ordered: 1,
     status: "ordered",
-    items: [["Cookbook", 1, 2800, "media"]],
+    items: [["Notebook, black", 1, 2800, "media"]],
   },
   shoes: {
     shop: "Nike",

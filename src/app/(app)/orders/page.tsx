@@ -8,9 +8,11 @@ import { PageHeader } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
 import { OrderFilterBar } from "@/features/orders/components/filters";
 import { OrderTable, OrderTile } from "@/features/orders/components/order-tile";
+import { groupOrders } from "@/features/orders/groups";
 import { listCategories, listRetailers, searchOrders } from "@/features/orders/queries";
 import { isOrderStatus } from "@/features/orders/status";
 import { LoadSamples } from "@/features/samples/buttons";
+import { SampleCredit } from "@/features/samples/credit";
 import { isIsoDate, monthOf } from "@/lib/dates";
 import { formatMonth } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -59,9 +61,18 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
 
   // An old bookmark can point behind the end of the list. Page 1 is better than "0 orders".
   if (orders.length === 0 && filters.page > 1) redirect(pageHref(1));
-  // The pictures are one collection, their date stands below them. Sorted by price, a month would head a single order.
-  const byMonth = asList && filters.sort !== "highest" && filters.sort !== "lowest";
-  const months = byMonth ? [...new Set(orders.map((o) => monthOf(o.orderedOn)))] : [null];
+  // What needs attention comes first. That only works while all orders are here and nobody asked for another order.
+  const sort = filters.sort ?? "newest";
+  const groups =
+    sort === "newest" && pageCount === 1 && !filters.status
+      ? groupOrders(orders).map((g) => ({ ...g, name: t(g.title) }))
+      : sort === "newest" || sort === "oldest"
+        ? [...new Set(orders.map((o) => monthOf(o.orderedOn)))].map((month) => ({
+            key: month,
+            name: formatMonth(month, "long", account.locale),
+            orders: orders.filter((o) => monthOf(o.orderedOn) === month),
+          }))
+        : [{ key: "all", name: null, orders }];
 
   return (
     <>
@@ -82,67 +93,63 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
         </Empty>
       ) : (
         <>
-          <OrderFilterBar retailers={retailers} categories={categories} />
-          <div className="flex min-h-9 items-center justify-between gap-4">
-            <p role="status" className="text-sm text-muted">
-              {t.count(total, "1 order", "{n} orders")}
-            </p>
-            {orders.length > 0 && (
-              <nav aria-label={t("View||how a list looks")} className="flex gap-0.5 rounded-md bg-sunken p-0.5">
-                {(
-                  [
-                    ["Pictures", null, LayoutGrid],
-                    ["List", "list", List],
-                  ] as const
-                ).map(([name, view, Icon]) => {
-                  const current = asList === (view !== null);
-                  return (
-                    <Link
-                      key={name}
-                      href={href({ view })}
-                      replace
-                      scroll={false}
-                      aria-current={current ? "true" : undefined}
-                      className={cn(
-                        "inline-flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-sm",
-                        current ? "bg-surface font-medium shadow-lift" : "text-muted hover:text-ink",
-                      )}
-                    >
-                      <Icon aria-hidden className="size-4" />
-                      {t(name)}
-                    </Link>
-                  );
-                })}
-              </nav>
-            )}
-          </div>
+          <OrderFilterBar retailers={retailers} categories={categories}>
+            <div className="flex min-h-9 items-center justify-between gap-4 max-md:w-full md:pb-1.5">
+              <p role="status" className="text-sm text-muted">
+                {t.count(total, "1 order", "{n} orders")}
+              </p>
+              {orders.length > 0 && (
+                <nav aria-label={t("View||how a list looks")} className="flex gap-0.5 rounded-md bg-sunken p-0.5">
+                  {(
+                    [
+                      ["Pictures", null, LayoutGrid],
+                      ["List", "list", List],
+                    ] as const
+                  ).map(([name, view, Icon]) => {
+                    const current = asList === (view !== null);
+                    return (
+                      <Link
+                        key={name}
+                        href={href({ view })}
+                        replace
+                        scroll={false}
+                        aria-current={current ? "true" : undefined}
+                        className={cn(
+                          "inline-flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-sm",
+                          current ? "bg-surface font-medium shadow-lift" : "text-muted hover:text-ink",
+                        )}
+                      >
+                        <Icon aria-hidden className="size-4" />
+                        {t(name)}
+                      </Link>
+                    );
+                  })}
+                </nav>
+              )}
+            </div>
+          </OrderFilterBar>
           {orders.length === 0 ? (
             <Empty title={t("No order matches")}>{t("Try a shorter word, or clear the filters.")}</Empty>
           ) : (
-            months.map((month) => {
-              const group = orders.filter((o) => month === null || monthOf(o.orderedOn) === month);
-              const name = month ? formatMonth(month, "long", account.locale) : t("Orders");
-              return (
-                <section key={month} className="mt-10 first-of-type:mt-4">
-                  <h2 className={month ? "mb-4 text-lg" : "sr-only"}>{name}</h2>
-                  {asList ? (
-                    <OrderTable orders={group} account={account} caption={name} />
-                  ) : (
-                    <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] sm:gap-x-6 sm:gap-y-10">
-                      {group.map((o, i) => (
-                        <OrderTile key={o.id} order={o} account={account} place={i} />
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              );
-            })
+            groups.map(({ key, name, orders: group }) => (
+              <section key={key} className="mt-12 first-of-type:mt-7">
+                <h2 className={cn("mb-4 flex items-baseline gap-2.5 text-lg", !name && "sr-only")}>
+                  {name ?? t("Orders")}
+                  {name && <span className="text-sm font-normal text-muted">{group.length}</span>}
+                </h2>
+                {asList ? (
+                  <OrderTable orders={group} account={account} caption={name ?? t("Orders")} />
+                ) : (
+                  <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] sm:gap-x-6 sm:gap-y-9">
+                    {group.map((o) => (
+                      <OrderTile key={o.id} order={o} account={account} place={orders.indexOf(o)} />
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))
           )}
-          {!asList && orders.some((o) => o.items.every((i) => !i.photo)) && (
-            <p className="mt-10 text-sm text-muted">
-              {t("White models stand for products without a photo. You can add your own on the page of the order.")}
-            </p>
-          )}
+          {orders.some((o) => o.items.some((i) => i.photo && i.samplePhoto)) && <SampleCredit className="mt-12" />}
           {pageCount > 1 && (
             <nav aria-label={t("Pages")} className="mt-4 flex items-center justify-between gap-3 text-sm">
               {page > 1 ? (

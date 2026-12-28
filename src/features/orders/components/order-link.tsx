@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { rememberOpened, type Shown } from "./stage";
+import { rememberOpened, type Thing } from "./stage";
 
 /**
  * Loads the whole order when the pointer, finger or focus arrives, so what stands in the list can travel straight into
@@ -10,12 +10,12 @@ import { rememberOpened, type Shown } from "./stage";
  */
 export function OrderLink({
   id,
-  shown,
+  things,
   className,
   children,
 }: {
   id: string;
-  shown?: Shown;
+  things?: Thing[];
   className?: string;
   children: ReactNode;
 }) {
@@ -28,7 +28,7 @@ export function OrderLink({
       onPointerEnter={load}
       onTouchStart={load}
       onFocus={load}
-      onClick={() => shown && rememberOpened(id, shown)}
+      onClick={() => things && rememberOpened(id, things)}
       className={className}
     >
       {children}

@@ -41,7 +41,7 @@ export function Receipt({ order, names, account }: { order: Order; names: Map<st
             {order.items.map((i) => (
               <li key={i.id} className="flex items-start gap-3">
                 <div className="relative shrink-0">
-                  <Stage things={[i]} title={i.name} turn={false} className="w-16 rounded-md" />
+                  <Stage things={[i]} size="thumb" className="w-16" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium break-words">{i.name}</p>

@@ -40,7 +40,7 @@ Behaviour that is hard to get right for keyboards and screen readers (dialogs, m
 | settings | First steps, profile, theme, AI consent, deletion |
 | marketing | Movable example, waiting list |
 
-Orders: `stage.tsx` (photo or white models, and the way of the object between two pages), `order-tile.tsx` (tile and table), `at-a-glance.tsx`, `receipt.tsx`, `copy-number.tsx`, `photo-button.tsx`.
+Orders: `stage.tsx` (photos or the sign for a missing one, and the way of the object between two pages), `order-tile.tsx` (tile and table), `at-a-glance.tsx`, `receipt.tsx`, `copy-number.tsx`, `photo-button.tsx`.
 
 ## Rules
 

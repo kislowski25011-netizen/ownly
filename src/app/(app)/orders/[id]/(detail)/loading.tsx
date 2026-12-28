@@ -10,16 +10,12 @@ import { ObjectMorph, openedOrder, Stage } from "@/features/orders/components/st
 export default function Loading() {
   const t = useT();
   const { id } = useParams<{ id: string }>();
-  const shown = openedOrder(id);
+  const things = openedOrder(id);
   return (
     <div role="status" aria-label={t("Loading")}>
-      <div className="mb-10 grid gap-x-12 gap-y-6 lg:mb-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)]">
+      <div className="mb-10 grid gap-x-12 gap-y-6 lg:mb-14 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
         <ObjectMorph orderId={id} size="large">
-          {shown ? (
-            <Stage {...shown} orderId={id} large turn={false} />
-          ) : (
-            <span className="block aspect-4/3 rounded-xl bg-sunken" />
-          )}
+          {things ? <Stage things={things} size="large" /> : <span className="block aspect-4/3 rounded-xl bg-sunken" />}
         </ObjectMorph>
         <div className="animate-wait">
           <Skeleton className="my-2.5 h-5 w-28" />

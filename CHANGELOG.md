@@ -7,7 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 ### Stage 3, the orders, 27 and 28 December 2026
 
 **Added**
-- A picture for every order: your own photo, or a white model of the kind of product that turns into place once
+- Real photos instead of the white models. A picture copied from a shop is pasted into the order and framed like all others. The sample orders have licensed catalogue photos
+- Orders are grouped: return or refund open, still to come, done
 - Own photos of products, only for the owner, also in the export
 - Pictures or list, and a visible choice for sorting, also from the lowest price
 - Order number in the list, copied with one click, and the invoice one click away

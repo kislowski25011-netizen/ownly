@@ -4,7 +4,7 @@ import { useT } from "@/i18n/client";
 import { Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
@@ -41,9 +41,12 @@ function DateFilter({ value, onValue, ...props }: { value: string; onValue: (dat
 export function OrderFilterBar({
   retailers,
   categories,
+  children,
 }: {
   retailers: { id: string; name: string }[];
   categories: { id: string; name: string }[];
+  /** Stands at the end of the line with the status. */
+  children?: ReactNode;
 }) {
   const t = useT();
   const router = useRouter();
@@ -134,25 +137,28 @@ export function OrderFilterBar({
           </Link>
         </Button>
       </div>
-      <div
-        role="group"
-        aria-label={t("Status")}
-        className="flex [scrollbar-width:none] gap-5 overflow-x-auto border-b max-sm:-mx-4 max-sm:px-4"
-      >
-        {["", ...ORDER_STATUSES].map((s) => (
-          <button
-            key={s}
-            type="button"
-            aria-pressed={status === s}
-            onClick={() => update({ status: s })}
-            className={cn(
-              "h-10 min-w-6 shrink-0 border-b-2 text-sm transition-colors focus-visible:-outline-offset-2",
-              status === s ? "border-ink font-medium" : "border-transparent text-muted hover:text-ink",
-            )}
-          >
-            {s ? t(ORDER_LABELS[s as keyof typeof ORDER_LABELS]) : t("All")}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 md:border-b">
+        <div
+          role="group"
+          aria-label={t("Status")}
+          className="flex [scrollbar-width:none] gap-5 overflow-x-auto max-md:w-full max-md:border-b max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:px-4"
+        >
+          {["", ...ORDER_STATUSES].map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={status === s}
+              onClick={() => update({ status: s })}
+              className={cn(
+                "h-10 min-w-6 shrink-0 border-b-2 text-sm transition-colors focus-visible:-outline-offset-2",
+                status === s ? "border-ink font-medium" : "border-transparent text-muted hover:text-ink",
+              )}
+            >
+              {s ? t(ORDER_LABELS[s as keyof typeof ORDER_LABELS]) : t("All")}
+            </button>
+          ))}
+        </div>
+        {children}
       </div>
       {open && (
         <div id="order-filters" className="grid animate-rise items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">

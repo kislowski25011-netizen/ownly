@@ -11,33 +11,38 @@ const open = async (page: Page, name: string) => {
 test.describe("the collection of orders", () => {
   test.use({ storageState: SAMPLE_STATE });
 
-  test("shows what was bought first, and says that a model is no photo", async ({ page }) => {
+  test("shows real photos, marked as samples, and what is open first", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("/orders");
-    const shirt = tile(page, "Linen shirt, white and 1 more");
-    await expect(shirt.getByRole("img", { name: /No photo yet\. A white model of a shirt/ })).toBeVisible();
-    await expect(shirt).toContainText("2 products");
+    const shirt = tile(page, "T-shirt, black and 1 more");
+    const photo = shirt.getByRole("img", { name: "Sample photo of T-shirt, black" });
+    await expect(photo).toBeVisible();
+    expect(await photo.evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBe(1200);
+    await expect(shirt.getByRole("img", { name: "Sample photo of Running socks, 3 pairs" })).toBeVisible();
     await expect(shirt).toContainText("Zalando");
-    await expect(shirt).toContainText("SAMPLE-1001");
-    await expect(page.getByText("White models stand for products without a photo.")).toBeVisible();
-    // The turn ends in the still, and nothing of it stays behind.
-    await expect(shirt.locator(".strip")).toHaveCount(0, { timeout: 8000 });
+    await expect(page.getByRole("img", { name: "No photo yet" })).toHaveCount(0);
+    await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveText([
+      /^Return or refund open/,
+      /^Still to come/,
+      /^Done/,
+    ]);
+    await expect(page.getByRole("link", { name: "CC BY 4.0" })).toBeVisible();
+    await page.goto("/orders?status=delivered");
+    await expect(page.getByRole("heading", { name: /^Still to come/ })).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
   test("copies the order number without opening the order", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto("/orders");
-    await tile(page, "Cookbook")
-      .getByRole("button", { name: /SAMPLE-1005/ })
-      .click();
+    await page.goto("/orders?view=list");
+    await page.getByRole("button", { name: /SAMPLE-1005/ }).click();
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("SAMPLE-1005");
-    await expect(page).toHaveURL(/\/orders$/);
+    await expect(page).toHaveURL(/\/orders\?view=list$/);
   });
 
   test("opens the invoice right from the list", async ({ page }) => {
-    await page.goto("/orders");
-    const link = tile(page, "Wireless headphones").getByRole("link", { name: "Invoice" });
+    await page.goto("/orders?view=list");
+    const link = page.getByRole("row", { name: /Wireless headphones/ }).getByRole("link", { name: "Open" });
     const file = await page.request.get((await link.getAttribute("href"))!);
     expect(file.headers()["content-type"]).toContain("pdf");
   });
@@ -49,14 +54,14 @@ test.describe("the collection of orders", () => {
     await page.goto("/orders?view=list");
     await page.getByLabel("Sort").selectOption({ label: "Lowest price first" });
     await expect(page).toHaveURL(/(?=.*sort=lowest)(?=.*view=list)/);
-    await expect(page.getByRole("row").nth(1)).toContainText("Cookbook");
+    await expect(page.getByRole("row").nth(1)).toContainText("Notebook, black");
     await expect(page.getByRole("row").last()).toContainText("Wireless headphones");
     await expectAccessible(page);
   });
 
   test("an order shows everything at a glance and leads on", async ({ page }) => {
-    await open(page, "Linen shirt, white and 1 more");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Linen shirt, white and 1 more");
+    await open(page, "T-shirt, black and 1 more");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("T-shirt, black and 1 more");
     const main = page.getByRole("main");
     for (const text of [
       "SAMPLE-1001",
@@ -75,36 +80,13 @@ test.describe("the collection of orders", () => {
 
   test("the order opens with the keyboard and the list comes back", async ({ page }) => {
     await page.goto("/orders");
-    const link = page.getByRole("main").getByRole("link", { name: "Cookbook" });
+    const link = page.getByRole("main").getByRole("link", { name: "Notebook, black" });
     await link.focus();
     await page.keyboard.press("Enter");
     await page.waitForURL(/orders\/[0-9a-f-]{36}$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cookbook");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Notebook, black");
     await page.goBack();
     await expect(link).toBeVisible();
-  });
-
-  test("a model further down turns even when someone scrolls there late", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 600 });
-    await page.goto("/orders");
-    const model = tile(page, "Hand blender").locator(".turn");
-    await page.waitForTimeout(3000);
-    await expect(model.locator(".still")).toHaveCSS("opacity", "0");
-    await model.scrollIntoViewIfNeeded();
-    await expect(model).toHaveAttribute("data-state", "play");
-    await expect(model).toHaveAttribute("data-state", "done", { timeout: 5000 });
-    await expect(model.locator(".still")).toHaveCSS("opacity", "1");
-  });
-
-  test("stands still when less motion is wanted", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    const turns: string[] = [];
-    page.on("request", (r) => r.url().includes("-turn.webp") && turns.push(r.url()));
-    await page.goto("/orders");
-    const shirt = tile(page, "Linen shirt, white and 1 more");
-    await expect(shirt.getByRole("img")).toBeVisible();
-    await expect(shirt.locator(".strip")).toHaveCount(0);
-    expect(turns).toEqual([]);
   });
 
   test("fits narrow phones", async ({ page }) => {
@@ -114,12 +96,12 @@ test.describe("the collection of orders", () => {
       await expect(page.getByText("7 orders")).toBeVisible();
       await expectNoOverflow(page);
     }
-    await open(page, "Linen shirt, white and 1 more");
+    await open(page, "T-shirt, black and 1 more");
     await expectNoOverflow(page);
   });
 });
 
-test("an own photo takes the place of the model, and only its owner sees it", async ({ page, browser }) => {
+test("an own photo takes its place, and only its owner sees it", async ({ page, browser }) => {
   await newAccount(page);
   await page.goto("/orders/new");
   await page.getByLabel("Shop").fill("Laden");
@@ -163,4 +145,50 @@ test("an own photo takes the place of the model, and only its owner sees it", as
       .first(),
   ).toBeVisible();
   expect((await page.request.get(src, { headers: { "Cache-Control": "no-cache" } })).status()).toBe(404);
+});
+
+test("a picture copied from a shop is pasted and framed like the others", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await newAccount(page);
+  await page.goto("/orders/new");
+  await page.getByLabel("Shop").fill("Laden");
+  await page.getByText("Today", { exact: true }).click();
+  await page.getByRole("textbox", { name: "Product" }).fill("Tall vase");
+  await page.getByLabel("You paid").fill("12");
+  await page.getByRole("main").getByRole("button", { name: "Add order" }).click();
+  await page.waitForURL(/orders\/[0-9a-f-]{36}$/);
+  await page.getByRole("button", { name: "Add photo" }).click();
+  const dialog = page.getByRole("dialog");
+
+  await page.evaluate(() => navigator.clipboard.writeText("https://example.com/vase"));
+  await page.keyboard.press("ControlOrMeta+V");
+  await expect(dialog.getByText("There is no picture in the clipboard.")).toBeVisible();
+
+  await page.evaluate(async () => {
+    const c = Object.assign(document.createElement("canvas"), { width: 600, height: 900 });
+    const pen = c.getContext("2d")!;
+    pen.fillStyle = "white";
+    pen.fillRect(0, 0, 600, 900);
+    pen.fillStyle = "#a02020";
+    pen.fillRect(250, 20, 100, 860);
+    const blob = await new Promise<Blob>((ok) => c.toBlob((b) => ok(b!), "image/png"));
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+  });
+  await page.keyboard.press("ControlOrMeta+V");
+  const photo = page.getByRole("main").getByRole("img", { name: "Your photo of Tall vase" }).first();
+  await expect(photo).toBeVisible();
+  // The whole vase is in the frame, on the pale ground.
+  const seen = await photo.evaluate(async (i: HTMLImageElement) => {
+    await i.decode();
+    const c = Object.assign(document.createElement("canvas"), { width: i.naturalWidth, height: i.naturalHeight });
+    const pen = c.getContext("2d")!;
+    pen.drawImage(i, 0, 0);
+    const at = (x: number, y: number) => pen.getImageData(x, y, 1, 1).data[0]!;
+    return { size: [c.width, c.height], corner: at(5, 5), above: at(600, 40), top: at(600, 100), foot: at(600, 800) };
+  });
+  expect(seen.size).toEqual([1200, 900]);
+  expect(seen.corner).toBeGreaterThan(236);
+  expect(seen.above).toBeGreaterThan(236);
+  expect(seen.top).toBeLessThan(190);
+  expect(seen.foot).toBeLessThan(190);
 });

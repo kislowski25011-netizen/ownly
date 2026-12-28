@@ -1,4 +1,3 @@
-import { FileText } from "lucide-react";
 import { Status } from "@/components/ui/feedback";
 import type { Account } from "@/features/account/context";
 import { formatDay } from "@/lib/format";
@@ -8,75 +7,41 @@ import { orderHeadline } from "../lifeline";
 import type { Order } from "../queries";
 import { CopyNumber } from "./copy-number";
 import { OrderLink } from "./order-link";
-import { ObjectMorph, Stage, type Shown } from "./stage";
+import { ObjectMorph, Stage } from "./stage";
 
 type Props = { order: Order; account: Pick<Account, "today" | "locale" | "t"> };
 
-export const shownOf = (order: Pick<Order, "items" | "title">): Shown => ({
-  things: order.items.map(({ kind, photo }) => ({ kind, photo })),
-  title: order.title,
-});
 const shopAndDay = (order: Order, { t, locale, today }: Props["account"]) =>
   [
     order.retailer.name,
     order.orderedOnKnown ? formatDay(order.orderedOn, locale, today) : t("order date not given"),
   ].join(", ");
 
-/** One purchase as an object that stands for itself. The whole tile opens it, the number and the invoice stay buttons. */
+/** One purchase: its photo, name, price, shop and what is next. Every tile has the same lines, so rows stay level. */
 export function OrderTile({ order, account, place }: Props & { place: number }) {
-  const { locale, t } = account;
   const headline = orderHeadline(order, account);
-  const invoice = invoiceOf(order);
-  const shown = shownOf(order);
   return (
     <li className="group @container relative isolate min-w-0">
-      <div className="relative">
-        <ObjectMorph orderId={order.id} size="small">
-          <Stage {...shown} orderId={order.id} delay={(place % 4) * 110} className="tile-stage" />
-        </ObjectMorph>
-        {order.items.length > 1 && (
-          <span className="absolute right-2.5 bottom-2.5 rounded-full bg-surface px-2.5 py-0.5 text-xs font-medium shadow-lift">
-            {t("{n} products", { n: order.items.length })}
-          </span>
-        )}
-      </div>
-      <div className="mt-3 flex items-start justify-between gap-x-4 @max-3xs:block">
-        <h3 className="line-clamp-2 min-w-0 text-base leading-snug font-semibold break-words">
-          <OrderLink
-            id={order.id}
-            shown={shown}
-            className="after:absolute after:inset-0 after:z-10 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
-          >
-            {order.title}
-          </OrderLink>
-        </h3>
-        <p className="shrink-0 text-base leading-snug font-semibold">
-          {formatMoney(order.totalMinor, order.currency, locale)}
-        </p>
-      </div>
+      <ObjectMorph orderId={order.id} size="small">
+        <Stage things={order.items} place={place} />
+      </ObjectMorph>
+      <h3 className="mt-3 truncate text-base leading-snug font-semibold" title={order.title}>
+        <OrderLink
+          id={order.id}
+          things={order.items}
+          className="after:absolute after:inset-0 after:z-10 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
+        >
+          {order.title}
+        </OrderLink>
+      </h3>
       <p className="truncate text-sm text-muted">{shopAndDay(order, account)}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
+      <div className="mt-2.5 flex items-center justify-between gap-3 @max-3xs:block">
+        <p className="shrink-0 font-semibold">{formatMoney(order.totalMinor, order.currency, account.locale)}</p>
         {/* Two tiles beside each other on a phone leave little room, so the words may take a second line. */}
-        <Status tone={headline.tone} className="h-auto min-h-6 rounded-[12px] py-0.5 leading-tight">
+        <Status tone={headline.tone} className="h-auto min-h-6 rounded-[12px] py-0.5 leading-tight @max-3xs:mt-1.5">
           {headline.text}
         </Status>
       </div>
-      {(order.orderNumber || invoice) && (
-        <div className="mt-1.5 flex min-w-0 items-center justify-between gap-3 text-sm text-muted @max-3xs:hidden">
-          {order.orderNumber ? <CopyNumber number={order.orderNumber} className="relative z-20" /> : <span />}
-          {invoice && (
-            <a
-              href={fileHref(invoice.id)}
-              target="_blank"
-              rel="noreferrer"
-              className="relative z-20 inline-flex min-h-7 shrink-0 items-center gap-1.5 underline-offset-4 hover:text-ink hover:underline"
-            >
-              <FileText aria-hidden className="size-3.5" />
-              {t("Invoice")}
-            </a>
-          )}
-        </div>
-      )}
     </li>
   );
 }
@@ -117,7 +82,6 @@ export function OrderTable({
           {orders.map((order) => {
             const headline = orderHeadline(order, account);
             const invoice = invoiceOf(order);
-            const shown = shownOf(order);
             return (
               <tr
                 key={order.id}
@@ -126,12 +90,12 @@ export function OrderTable({
                 <td className={`${CELL} @max-3xl:row-span-2 @max-3xl:pr-3`}>
                   <span className="flex items-center gap-3.5">
                     <ObjectMorph orderId={order.id} size="small">
-                      <Stage {...shown} orderId={order.id} turn={false} className="w-[4.25rem] shrink-0 rounded-md" />
+                      <Stage things={order.items} size="thumb" className="w-[4.25rem] shrink-0" />
                     </ObjectMorph>
                     <span className="min-w-0">
                       <OrderLink
                         id={order.id}
-                        shown={shown}
+                        things={order.items}
                         className="line-clamp-2 font-medium break-words after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
                       >
                         {order.title}

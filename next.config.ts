@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
       },
       // These folders have a number that changes with the pictures.
       { source: "/film/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
-      { source: "/objects/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/samples/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       ...WITHOUT_PROXY.map((source) => ({
         source,
         headers: [

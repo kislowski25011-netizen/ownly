@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { photoName } from "@/features/export/archive";
 import { orderGlance } from "@/features/orders/glance";
+import { groupOf, groupOrders } from "@/features/orders/groups";
 import { productKind } from "@/features/orders/kind";
+import { placeInFrame, productBox } from "@/features/orders/photo-frame";
+import { samplePhoto } from "@/features/samples/photos";
 import { translator } from "@/i18n/translate";
 
-describe("the model for a product without a photo", () => {
+describe("the sign for a product without a photo", () => {
   it.each([
     ["Trail running shoes", "sports", "shoes"],
     ["Sneaker weiß", null, "shoes"],
@@ -80,3 +83,89 @@ describe("invoice, delivery, return and refund at a glance", () => {
 
 it("names a photo in the export like the record of its product, without the account", () =>
   expect(photoName("11111111-1111-4111-8111-111111111111/photos/a.jpg")).toBe("photos/a.jpg"));
+
+describe("the frame around a photo", () => {
+  const picture = (width: number, height: number, dark: (x: number, y: number) => boolean) =>
+    Array.from({ length: width * height }, (_, i) => {
+      const v = dark(i % width, Math.floor(i / width)) ? 40 : 254;
+      return [v, v, v, 255];
+    }).flat();
+
+  it("finds a product on white", () =>
+    expect(
+      productBox(
+        picture(20, 30, (x, y) => x >= 5 && x < 9 && y >= 3 && y < 28),
+        20,
+        30,
+      ),
+    ).toEqual({
+      x: 5,
+      y: 3,
+      width: 4,
+      height: 25,
+    }));
+  it("leaves photos without a white ground alone", () => {
+    expect(
+      productBox(
+        picture(20, 20, () => true),
+        20,
+        20,
+      ),
+    ).toBeNull();
+    expect(
+      productBox(
+        picture(20, 20, (_, y) => y > 9),
+        20,
+        20,
+      ),
+    ).toBeNull();
+    expect(
+      productBox(
+        picture(20, 20, () => false),
+        20,
+        20,
+      ),
+    ).toBeNull();
+  });
+  it("fits the whole product, wide or tall", () => {
+    const frame = { width: 1200, height: 900 };
+    const tall = placeInFrame({ width: 100, height: 800 }, frame);
+    expect([Math.round(tall.y), Math.round(tall.height)]).toEqual([81, 738]);
+    const wide = placeInFrame({ width: 900, height: 50 }, frame);
+    expect([Math.round(wide.x), Math.round(wide.width)]).toEqual([108, 984]);
+  });
+});
+
+describe("photos of the samples", () => {
+  it("are found by the German and the English name, and only by them", () => {
+    expect(samplePhoto("Notizbuch, schwarz")).toBe(samplePhoto("Notebook, black"));
+    expect(samplePhoto("Notizbuch")).toBeNull();
+  });
+});
+
+describe("orders in groups", () => {
+  const order = (change: object = {}) =>
+    ({
+      status: "delivered",
+      keptOn: null,
+      returns: [],
+      returnWindow: { state: "open", deadline: "2026-12-30" },
+      ...change,
+    }) as Parameters<typeof groupOf>[0];
+
+  it("puts what can still be returned or refunded first", () => {
+    expect(groupOf(order())).toBe("open");
+    expect(groupOf(order({ keptOn: "2026-12-20" }))).toBe("done");
+    expect(groupOf(order({ returnWindow: { state: "passed", deadline: "2026-12-01" } }))).toBe("done");
+    expect(groupOf(order({ returnWindow: { state: "passed", deadline: null }, returns: [{ status: "sent" }] }))).toBe(
+      "open",
+    );
+    expect(groupOf(order({ status: "shipped" }))).toBe("coming");
+    expect(groupOf(order({ status: "cancelled" }))).toBe("done");
+  });
+  it("shows the nearest deadline first and no empty group", () => {
+    const late = order();
+    const soon = order({ returnWindow: { state: "due_soon", deadline: "2026-12-29" } });
+    expect(groupOrders([late, soon])).toEqual([{ key: "open", title: "Return or refund open", orders: [soon, late] }]);
+  });
+});
