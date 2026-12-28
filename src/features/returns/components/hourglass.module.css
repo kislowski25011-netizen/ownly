@@ -1,0 +1,223 @@
+/*
+ * The glass is a photo without its sand. The sand of the same photo lies in it again, as high as it has to be, and is
+ * cut off where the glass ends. All places are pixels of the photo divided by 15, so 100 is its width.
+ */
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  container-type: size;
+  background: linear-gradient(var(--canvas) 30%, var(--sunken));
+}
+.glass {
+  /* The height of the stations below, on whose line the glass stands. */
+  --foot: calc(11.25rem + env(safe-area-inset-bottom));
+  --h: 22rem;
+  --center: 33cqw;
+  position: absolute;
+  bottom: calc(var(--foot) - var(--h) * 0.069);
+  left: calc(var(--center) - var(--h) * 0.342);
+  width: calc(var(--h) * 0.66934);
+  height: var(--h);
+  container-type: inline-size;
+}
+@media (width >= 48rem) {
+  /* As high as the window, as long as the numbers beside it still have room. */
+  .glass {
+    --h: min((100cqh - var(--foot)) / 0.9, (36cqw - 10rem) / 0.134);
+    --center: 64cqw;
+  }
+}
+@media (width >= 64rem) {
+  .glass {
+    --foot: 6.75rem;
+  }
+}
+@media (width >= 80rem) {
+  .glass {
+    --center: 67cqw;
+  }
+}
+.photo {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(#000 94%, transparent);
+}
+.photo img {
+  position: absolute;
+  height: auto;
+  max-width: none;
+}
+.photo [data-part="glass"] {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.upper,
+.lower {
+  position: absolute;
+  inset: 0;
+}
+.upper {
+  clip-path: polygon(
+    30.9% 8.4%,
+    69.6% 8.4%,
+    69.7% 35.7%,
+    69.1% 37.5%,
+    66.9% 39.6%,
+    57.1% 45.1%,
+    56.4% 46.2%,
+    54.1% 47.7%,
+    51.5% 49.1%,
+    50.7% 49.1%,
+    47.7% 47.7%,
+    46% 46.2%,
+    44.8% 45.1%,
+    35.1% 39.6%,
+    31.9% 37.5%,
+    30.9% 35.7%
+  );
+}
+.lower {
+  clip-path: polygon(
+    48% 49.5%,
+    54% 49.5%,
+    54% 62%,
+    69.3% 62.5%,
+    69.8% 63.4%,
+    69.8% 90.6%,
+    69.2% 92.1%,
+    67.3% 92.95%,
+    51.1% 93.2%,
+    34% 92.95%,
+    32.3% 92.1%,
+    31.1% 90.6%,
+    31.1% 63.4%,
+    32% 62.5%,
+    48% 62%
+  );
+}
+.photo [data-part="high"] {
+  top: 0;
+  left: 30.33%;
+  width: 40%;
+  transform: translateY(calc(var(--top) * 1cqw));
+}
+.photo [data-part="low"] {
+  top: 98.667cqw;
+  left: 29.33%;
+  width: 42.667%;
+  transform: translateY(calc(var(--sunk) * 1cqw));
+}
+.fall {
+  position: absolute;
+  top: 36.6cqw;
+  left: 48.87%;
+  width: 4.667%;
+  height: 105cqw;
+  background-size: 100% 18.667cqw;
+  opacity: 0;
+}
+.glass[data-runs] .fall {
+  opacity: 1;
+}
+
+/* A hairline from the edge of the sand to the number. */
+.mark {
+  position: absolute;
+  left: 71%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: max-content;
+  max-width: 13rem;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  font-weight: 600;
+  transform: translateY(-50%);
+}
+.mark::before {
+  content: "";
+  flex: none;
+  width: 1.5rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+.quiet {
+  color: var(--muted);
+  font-weight: 400;
+}
+@media (width >= 80rem) {
+  .mark {
+    max-width: 16rem;
+    font-size: 1.25rem;
+  }
+  .mark::before {
+    width: 3.5rem;
+  }
+}
+
+/* In the dark the glass is drawn by its light, and the sand is pale. */
+:global(:root[data-theme="dark"]) .photo {
+  filter: invert(1);
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root[data-theme="system"]) .photo {
+    filter: invert(1);
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .glass[data-state="wait"] .photo {
+    opacity: 0;
+  }
+  .glass:not([data-state="wait"]) {
+    .photo {
+      animation: appear 700ms ease-out both;
+    }
+    [data-part="high"],
+    [data-part="low"] {
+      animation: run-out 3s cubic-bezier(0.35, 0, 0.15, 1) 350ms both;
+    }
+    [data-part="low"] {
+      animation-name: pile-up;
+    }
+    .fall {
+      animation:
+        fall 900ms linear infinite,
+        stop 400ms 3s both;
+    }
+    &[data-runs] .fall {
+      animation: fall 900ms linear infinite;
+    }
+  }
+  .glass[data-state="pause"][data-runs] .fall {
+    animation-play-state: paused;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes run-out {
+  from {
+    transform: translateY(29.933cqw);
+  }
+}
+@keyframes pile-up {
+  from {
+    transform: translateY(39.333cqw);
+  }
+}
+@keyframes fall {
+  to {
+    transform: translateY(18.667cqw);
+  }
+}
+@keyframes stop {
+  from {
+    opacity: 1;
+  }
+}

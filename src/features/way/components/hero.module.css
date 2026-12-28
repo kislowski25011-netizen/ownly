@@ -29,9 +29,25 @@
 }
 /* Above a road there is sky, so the sentence may run wide. */
 @media (width >= 64rem) {
-  .hero[data-road] .title {
+  .hero[data-kind="road"] .title {
     max-width: 13em;
     font-size: clamp(3.5rem, 1.2rem + 3.9vw, 5.75rem);
+  }
+}
+/* The hourglass takes the right side, on a phone the room below the words. */
+.hero[data-kind="glass"] {
+  .title {
+    max-width: 10.5em;
+    font-size: clamp(2.25rem, 1.35rem + 3vw, 4.5rem);
+  }
+  .words {
+    padding-bottom: 20.25rem;
+  }
+}
+@media (width >= 48rem) {
+  .hero[data-kind="glass"] .words {
+    width: 55%;
+    padding-bottom: 2rem;
   }
 }
 .foot {
@@ -40,7 +56,7 @@
   --floor: var(--surface);
   background: linear-gradient(transparent, color-mix(in srgb, var(--floor) 84%, transparent) 45%, var(--floor) 72%);
 }
-.hero[data-road] .foot {
+.hero[data-kind="road"] .foot {
   --floor: #0b1310;
   color: #fff;
 }
@@ -48,9 +64,18 @@
   .foot {
     padding-bottom: 2rem;
   }
-  .hero[data-road] .foot {
+  .hero[data-kind="road"] .foot {
     background: linear-gradient(transparent, rgb(8 14 26 / 0.66) 62%);
   }
+}
+/* On a phone the stations take the same room with one line or two, so the glass always stands on the line. */
+.hero[data-kind="glass"] .way {
+  align-content: start;
+  min-height: 4.75rem;
+}
+.hero[data-kind="glass"] .foot {
+  padding-top: 0;
+  background: linear-gradient(transparent 1px, color-mix(in srgb, var(--floor) 70%, transparent) 1px, var(--floor));
 }
 .way {
   display: grid;

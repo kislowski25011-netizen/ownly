@@ -233,6 +233,9 @@ export async function getOrder(account: Account, id: string) {
   return row ? toOrder(row, account) : null;
 }
 
+export const getOrders = async (account: Account, ids: string[]) =>
+  ids.length ? (await selectOrders(account, ids)).map((row) => toOrder(row, account)) : [];
+
 /** Orders that can still matter today: not finished, or delivered recently enough to have an open return window. */
 export async function currentOrders(account: Account) {
   const { data, error } = await account.db

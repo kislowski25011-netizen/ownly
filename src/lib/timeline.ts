@@ -1,7 +1,7 @@
 import { addDays, daysBetween, type IsoDate } from "./dates";
 
 /**
- * Where things stand on a drawn line. One grammar for the horizon, the lists and the lifeline: ink is time that has
+ * Where things stand on a drawn line. One grammar for the overview and the lifeline: ink is time that has
  * passed, colour is time that is left. Only dates move the line, so without a date there is nothing to fill.
  */
 export type Term = { start: IsoDate | null; end: IsoDate | null };
@@ -53,11 +53,8 @@ export function drawWhole({ start, end }: { start: IsoDate; end: IsoDate }, toda
   return drawTerm({ start, end }, today, start, daysBetween(start, last));
 }
 
-/** The horizon shows five weeks: the last seven days and the next 28. Today stands at a fifth of the width. */
-export const PAST_DAYS = 7;
-export const AHEAD_DAYS = 28;
-export const drawHorizon = (term: Term, today: IsoDate): Drawing =>
-  drawTerm(term, today, addDays(today, -PAST_DAYS), PAST_DAYS + AHEAD_DAYS);
+/** Nothing further away than this is drawn. */
+const AHEAD_DAYS = 28;
 
 /** Days before and after today that a few lines share, so that all their dates fit and today stands in one place. */
 export type Reach = { past: number; ahead: number };
@@ -69,19 +66,3 @@ export function reachOf(terms: Pick<Term, "end">[], today: IsoDate): Reach {
 }
 export const drawBetween = (term: Term, today: IsoDate, { past, ahead }: Reach): Drawing =>
   drawTerm(term, today, addDays(today, -past), past + ahead);
-
-/** The Mondays on the horizon. A label too close to "today" or to the edge would touch it. */
-export function horizonWeeks(today: IsoDate) {
-  const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
-  const weeks: { date: IsoDate; at: number; labelled: boolean }[] = [];
-  for (let day = ((8 - weekday) % 7) - 7; day <= AHEAD_DAYS; day += 7) {
-    // A week line right beside today would only blur it.
-    if (day <= -PAST_DAYS || Math.abs(day) < 3) continue;
-    weeks.push({
-      date: addDays(today, day),
-      at: ((day + PAST_DAYS) / (PAST_DAYS + AHEAD_DAYS)) * 100,
-      labelled: day > 5 && day <= AHEAD_DAYS - 3,
-    });
-  }
-  return weeks;
-}

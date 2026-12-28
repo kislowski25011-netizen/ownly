@@ -42,7 +42,7 @@ async function select(account: Account, id?: string) {
         isSample: r.order.is_sample,
         retailer: r.order.retailer.name,
       },
-      items: r.items.map((i) => ({ name: i.item.name, quantity: i.quantity })),
+      items: r.items.map((i) => ({ id: i.item.id, name: i.item.name, quantity: i.quantity })),
       refund: refund
         ? {
             status: refund.status,

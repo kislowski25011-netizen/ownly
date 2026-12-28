@@ -2,7 +2,8 @@
 
 import { useT } from "@/i18n/client";
 import type { PlainMessage } from "@/i18n/translate";
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, FormError, Input, MoneyInput, Select, Textarea } from "@/components/ui/field";
@@ -10,7 +11,8 @@ import { useAction } from "@/components/ui/use-action";
 import { MoreMenu } from "@/features/orders/components/more-menu";
 import { formatMoney, type Minor } from "@/lib/money";
 import { advanceReturn, deleteReturn, recordRefund, rememberMessage, updateReturnNotes } from "../actions";
-import { RETURN_TRANSITIONS, TRANSITION_ACTIONS, type ReturnStatus } from "../lifecycle";
+import { LETTER_PLACE, RETURN_TRANSITIONS, TRANSITION_ACTIONS, type ReturnStatus } from "../lifecycle";
+import type { ReturnSituation } from "../reading";
 import { Letter, type LetterProps } from "./letter";
 
 /** Money has its own form, because it can arrive in parts. */
@@ -280,8 +282,20 @@ function DeclaredForm({ id, today, close }: { id: string; today: string; close: 
   );
 }
 
-export type ReturnSituation =
-  "declare" | "send" | "waiting" | "asked" | "late" | "short" | "refunded" | "rejected" | "closed";
+/** Opens the letter in its place further down on the page, and brings it into view. */
+function Below({ children }: { children: ReactNode }) {
+  const place = useSyncExternalStore(
+    () => () => {},
+    () => document.getElementById(LETTER_PLACE),
+    () => null,
+  );
+  useEffect(() => {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frame = requestAnimationFrame(() => place?.scrollIntoView({ behavior: calm ? "auto" : "smooth" }));
+    return () => cancelAnimationFrame(frame);
+  }, [place]);
+  return place && createPortal(children, place);
+}
 
 /** One main button per situation, a second one where it makes sense, everything else behind a quiet one. */
 export function ReturnActions({
@@ -310,7 +324,7 @@ export function ReturnActions({
     <Button
       variant={writesFirst ? "primary" : "secondary"}
       aria-expanded={writing}
-      aria-controls="letter"
+      aria-controls={LETTER_PLACE}
       onClick={() => setWriting(!writing)}
     >
       {t("Write to the shop")}
@@ -325,7 +339,7 @@ export function ReturnActions({
       : RETURN_TRANSITIONS[status].filter((s): s is Target => s !== "initiated" && s !== "refunded" && s !== main);
 
   return (
-    <div className="grid gap-6">
+    <>
       <div className="flex flex-wrap gap-2 max-sm:[&>*]:grow">
         {writesFirst && write}
         {situation === "declare" && (
@@ -368,12 +382,12 @@ export function ReturnActions({
           />
         )}
       </div>
-      {letter && (
-        <div id="letter" hidden={!writing}>
-          {writing && <Letter key={letter.kind} {...letter} />}
-        </div>
+      {letter && writing && (
+        <Below>
+          <Letter key={letter.kind} {...letter} />
+        </Below>
       )}
-    </div>
+    </>
   );
 }
 

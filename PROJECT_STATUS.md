@@ -6,7 +6,7 @@ As of 28 December 2026.
 
 The app is online at https://ownly-ai.vercel.app for the owner only (Vercel, free plan, functions in Frankfurt). Everyone else is sent to the Vercel login. The database is in Frankfurt as well (Supabase, free plan). A push to `main` is meant to update the app.
 
-The owner releases further work stage by stage. Stages 0 (inventory), 1 (design basis and frame), 2 (overview) and 3 (orders) are done. The owner accepted stage 3 and then released taking in orders by email, which is built. Stage 4 waits for an okay: [docs/product/stages.md](docs/product/stages.md).
+The owner releases further work stage by stage. Stages 0 (inventory) to 5 (returns and refunds) are done, so is taking in orders by email. Stage 5 waits for the owner to look at it, stage 6 (documents) for an okay: [docs/product/stages.md](docs/product/stages.md).
 
 ## Works, with saved data
 
@@ -21,7 +21,7 @@ The owner releases further work stage by stage. Stages 0 (inventory), 1 (design 
 | Overview | One calm screen: a sentence that says what is due with the way to do it, in front of our own picture of a front door. Below it what ends when, deliveries on the way, money to come back, spending for 1, 3, 6 or 12 months, the last change and missing invoices |
 | Orders | Pictures or list, grouped by what is left to do, own photo for every product (from the order email by itself, loaded through the link to the product, pasted, dropped or chosen), order number copied and invoice opened from the list, sorting by date and amount, everything at a glance on the order page, "What can I do now?" on every order, search by words, filters, unknown prices and dates stay marked as unknown |
 | Something is wrong | Send back, broken, never arrived, wrong amount. Each with the next step and a message to the shop |
-| Returns | Date with reason, periods of 29 shops with link and exceptions, announced Christmas extensions, partial refunds, corrections, money without a return, six messages in German and English, calendar file |
+| Returns | A photo of an hourglass over the whole window: the sand is the share of days left, the sentence says until when. Each date names its kind and source. Date with reason, periods of 29 shops with link and exceptions, announced Christmas extensions, partial refunds, corrections, money without a return, six messages in German and English, calendar file |
 | Rights | Estimated rights when something breaks, with the source and the word "estimated" |
 | Deliveries | A real photo of the saved status over the whole window, moving by itself, with the date as a big sentence. For each delivery: whether its day is confirmed, estimated or not available, delay, old status marked, facts, history with sources, status by hand, link to the carrier. No live status: no carrier is connected |
 | Documents | Upload up to 10 MB, preview, search, connection to order |

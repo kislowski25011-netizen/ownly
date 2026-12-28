@@ -1,7 +1,7 @@
 import { getT, titled } from "@/i18n/server";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import type { HorizonRow } from "@/components/ui/horizon";
+import type { HorizonRow } from "@/features/overview/horizon";
 import { getAccount, type Account } from "@/features/account/context";
 import { OverviewAnswerView } from "@/features/overview/components/answer";
 import { Ends, Facts, Front } from "@/features/overview/components/facts";

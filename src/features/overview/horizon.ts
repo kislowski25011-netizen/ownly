@@ -1,21 +1,30 @@
 import type { Translate } from "@/i18n/translate";
-import {
-  nextEvent,
-  openRefundOf,
-  returnEvent,
-  valueOfRest,
-  type EventOrder,
-  type NextEvent,
-} from "@/features/orders/next-event";
+import { nextEvent, openRefundOf, valueOfRest, type EventOrder, type NextEvent } from "@/features/orders/next-event";
 import type { Order } from "@/features/orders/queries";
-import { RETURN_LABELS } from "@/features/returns/lifecycle";
-import { openAmount } from "@/features/returns/refund";
-import type { HorizonRow } from "@/components/ui/horizon";
+import type { Tone } from "@/features/orders/lifeline";
 import type { OverviewAnswer } from "@/features/insights/answer";
 import type { Notice } from "@/features/insights/insights";
 import type { IsoDate } from "@/lib/dates";
 import { formatNear, formatWeekday } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
+
+export type HorizonRow = {
+  id: string;
+  /** Null for an example that leads nowhere. */
+  href: string | null;
+  /** Set when the row is a whole purchase. */
+  orderId?: string;
+  name: string;
+  shop: string;
+  amount: string | null;
+  start: IsoDate | null;
+  end: IsoDate | null;
+  estimated: boolean;
+  tone: Tone;
+  label: string;
+  /** The label with the full date, for screen readers. */
+  spoken: string;
+};
 
 export type HorizonContext = { today: IsoDate; locale: string; t: Translate };
 type HorizonOrder = EventOrder &
@@ -101,56 +110,6 @@ export function orderRows(orders: HorizonOrder[], context: HorizonContext): Hori
             shop: o.retailer.name,
             minor,
             currency: o.currency,
-          },
-          context,
-        ),
-      ];
-    })
-    .sort(byEnd);
-}
-
-type ReturnRow = Parameters<typeof returnEvent>[0] & {
-  items: { name: string; quantity: number }[];
-  refund: { status: string; expectedMinor: number; receivedMinor: number } | null;
-  order: { id: string; currency: string; retailer: string };
-};
-/** Open returns, each on its own line: a purchase can have more than one. */
-export function returnRows(returns: ReturnRow[], orders: HorizonOrder[], context: HorizonContext): HorizonRow[] {
-  return returns
-    .flatMap((r) => {
-      const order = orders.find((o) => o.id === r.order.id);
-      const refund = r.refund && { ...r.refund, returnId: r.id };
-      const event = returnEvent(
-        r,
-        refund as Order["refunds"][number] | null,
-        order ?? {
-          deliveredOn: null,
-          withdrawalUntil: null,
-          returnWindow: {
-            state: "unknown",
-            deadline: null,
-            daysLeft: null,
-            basis: "unknown",
-            estimated: true,
-            explanation: "",
-          },
-        },
-        context.today,
-      );
-      if (!event) return [];
-      return [
-        toRow(
-          event,
-          {
-            id: r.id,
-            href: `/returns/${r.id}`,
-            name: r.items.map((i) => i.name).join(", "),
-            shop:
-              r.status === "received" || r.status === "refund_pending"
-                ? `${r.order.retailer}, ${context.t(RETURN_LABELS[r.status])}`
-                : r.order.retailer,
-            minor: openAmount(r.refund),
-            currency: r.order.currency,
           },
           context,
         ),

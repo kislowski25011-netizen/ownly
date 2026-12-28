@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { DrawOnce } from "@/components/ui/draw-once";
-import type { HorizonRow } from "@/components/ui/horizon";
+import type { HorizonRow } from "@/features/overview/horizon";
 import { LifelineMorph } from "@/components/ui/lifeline";
 import { Line } from "@/components/ui/line";
 import type { Account } from "@/features/account/context";

@@ -4,6 +4,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 
 ## Unreleased
 
+### Stage 5, returns and refunds, 28 December 2026
+
+**Added**
+- The returns page opens with one sentence about what is most urgent, in front of a photo of an hourglass that fills the window. The sand runs to the share of days that is left, by itself, and can be stopped
+- For each return: where its date comes from and which of four kinds it is, whether the shop's terms were checked recently, product, shop, order, day of purchase, status, sending, amount, state of the refund, last change and the next step
+- Each order that can still go back has its own address (`/returns?order=…`)
+
+**Changed**
+- The page of a single return has the same opening. The message to the shop opens below it
+- Lists show product photos and sums. A return request and a received refund have separate words
+
+**Removed**
+- The weeks chart and the row of steps on the returns pages
+
 ### Stage 4, the deliveries, second version, 28 December 2026
 
 **Changed**

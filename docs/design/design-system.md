@@ -34,7 +34,7 @@ Rules that keep it honest:
 - For screen readers the drawing is hidden and a sentence says the same: what, until when, estimated or not.
 - Late is drawn backwards: the ring stands on the day that passed, red runs from there to today.
 
-**Two scales.** The *horizon* (returns) shows five weeks for everybody: 7 days back, 28 ahead, today always at 20 %. So lines can be compared with each other. What ends later runs off the edge and has no point. The *lifeline* (order and return page) shows one purchase from the first to the last station. Each station has its own scale, because a warranty of two years would shrink a return window of 14 days to nothing.
+**Own scale.** The *lifeline* (order page) shows one purchase from the first to the last station. Each station has its own scale, because a warranty of two years would shrink a return window of 14 days to nothing.
 
 ## Colour
 
@@ -164,6 +164,13 @@ Nothing else moves, and nothing loops except loading. One curve for everything: 
 - The photo stands for a saved status, never for a position. The page says so, and the photo is hidden from screen readers because everything it means is written beside it.
 - Words stand on the calm part of the photo. A light photo fades into the colour of the page at the bottom, a road into the dark. In the dark theme the photo is dimmed.
 - With "reduce motion" everything stands at its place at once.
+
+### The hourglass
+
+- The returns pages use `features/way` too, with an hourglass (`features/returns/components/hourglass.tsx`). Upper sand: the share of days left, the last day still counts. Lower sand: the days that are over. The numbers stand beside it and are there from the first moment.
+- After sending back, all sand is below. Without a known date the glass is empty.
+- The sand runs once to its place, then a thin stream goes on. It can be stopped. With "reduce motion" it stands still.
+- One photo without sand, its shine and one photo of sand lie above each other. In the dark theme they are inverted, so the glass stays the only bright thing.
 
 ## Empty places
 

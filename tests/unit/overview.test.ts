@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildAnswer, type OverviewOrder } from "@/features/insights/answer";
 import { buildNotices } from "@/features/insights/insights";
-import { waitingElsewhere, orderRows, returnRows } from "@/features/overview/horizon";
+import { waitingElsewhere, orderRows } from "@/features/overview/horizon";
 import { buildLifeline, orderHeadline } from "@/features/orders/lifeline";
 import { nextEvent, valueOfRest } from "@/features/orders/next-event";
 import { getReturnWindow, withdrawalEnd } from "@/features/returns/lifecycle";
@@ -9,7 +9,7 @@ import { translator } from "@/i18n/translate";
 import { addDays } from "@/lib/dates";
 import { formatNear } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
-import { drawHorizon, drawWhole, horizonWeeks } from "@/lib/timeline";
+import { drawBetween, drawWhole, type Term } from "@/lib/timeline";
 
 /** A Sunday. Thursday is New Year's Eve, so next week already has another year. */
 const today = "2026-12-27";
@@ -191,6 +191,8 @@ describe("the sentence on the overview", () => {
 });
 
 describe("the horizon", () => {
+  /** Five weeks: the last seven days and the next 28. */
+  const drawHorizon = (term: Term, on: string) => drawBetween(term, on, { past: 7, ahead: 28 });
   const point = (n: number) => drawHorizon({ start: day(-30), end: day(n) }, today);
   it("puts today at a fifth and every day where it belongs", () => {
     expect(point(-7).point).toBe(0);
@@ -210,12 +212,6 @@ describe("the horizon", () => {
       point: null,
       late: false,
     }));
-  it("labels Mondays that are not too close to today", () =>
-    expect(
-      horizonWeeks(today)
-        .filter((w) => w.labelled)
-        .map((w) => w.date),
-    ).toEqual(["2027-01-04", "2027-01-11", "2027-01-18"]));
   it("shows the next dated thing of each purchase, in the order of the dates", () => {
     const context = { today, locale: "de-DE", t: translator("de") };
     const rows = orderRows(
@@ -240,22 +236,6 @@ describe("the horizon", () => {
     expect(rows.map((r) => r.end)).toContain(null);
     // They stand in the list and in the scene, so they are not said a second time.
     expect(waitingElsewhere({ rest: [] }, rows)).toEqual([]);
-  });
-  it("shows a return without its order", () => {
-    const record = {
-      id: "r",
-      status: "initiated" as const,
-      declaredOn: null,
-      shippedOn: null,
-      askedOn: null,
-      items: [{ name: "Hemd", quantity: 1 }],
-      refund: { status: "pending", expectedMinor: 100, receivedMinor: 0 },
-      order: { id: "gone", currency: "EUR", retailer: "Shop" },
-    };
-    expect(returnRows([record], [], { today, locale: "de-DE", t: translator("de") })[0]).toMatchObject({
-      end: null,
-      label: "Noch nicht verschickt",
-    });
   });
 });
 

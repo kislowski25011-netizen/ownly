@@ -6,8 +6,9 @@ import { getAccount, type Account } from "@/features/account/context";
 import { currentOrders, type Order } from "@/features/orders/queries";
 import { Stage as Photo } from "@/features/orders/components/stage";
 import { DeliveryPanel, headline } from "@/features/tracking/components/delivery-panel";
-import { Hero, type WayStop } from "@/features/tracking/components/hero";
 import { readDelivery, SCENES, type DeliveryFacts } from "@/features/tracking/delivery";
+import { Hero, type WayStop } from "@/features/way/components/hero";
+import { Scene } from "@/features/way/components/scene";
 import { getT, titled } from "@/i18n/server";
 import { formatDay, formatNear } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -57,6 +58,7 @@ export default async function TrackingPage({ searchParams }: PageProps<"/trackin
 
   // The one that was asked for, otherwise the one that comes next, otherwise the last one that came.
   const now = shown.find((d) => d.id === parcel) ?? shown[0]!;
+  const scene = SCENES[now.facts.stage];
   const lists = [
     { name: t("Also on the way"), rows: open.filter((d) => d !== now) },
     { name: t("Already here"), rows: done.slice(0, DONE).filter((d) => d !== now) },
@@ -67,7 +69,9 @@ export default async function TrackingPage({ searchParams }: PageProps<"/trackin
       <div className="-mx-4 -mt-4 sm:-mx-6 lg:m-0">
         <Hero
           key={now.id}
-          scene={SCENES[now.facts.stage]}
+          picture={<Scene of={scene} className="max-lg:bottom-24 lg:rounded-xl" />}
+          kind={scene === "lorry" || scene === "van" ? "road" : "photo"}
+          situation={now.facts.stage}
           title={headline(now.facts, account)}
           stops={wayOf(now.facts, account)}
           label={t("Way of the parcel")}

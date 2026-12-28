@@ -35,6 +35,9 @@ export const RETURN_LABELS: Record<ReturnStatus, PlainMessage> = {
   closed: "Closed",
 };
 
+/** The place on the page of a return where the message to the shop opens. */
+export const LETTER_PLACE = "letter";
+
 export const OPEN_RETURN_STATUSES: readonly ReturnStatus[] = ["initiated", "shipped", "received", "refund_pending"];
 
 /** What the button for a transition says. */
