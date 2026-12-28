@@ -9,7 +9,7 @@ const MIN_SECRET = 24;
  */
 export function mailSetup() {
   const pattern = process.env.MAIL_IN_ADDRESS?.trim().toLowerCase();
-  const secret = process.env.MAIL_IN_SECRET;
+  const secret = process.env.MAIL_IN_SECRET?.trim();
   if (!pattern || !secret || secret.length < MIN_SECRET || !/^[a-z0-9._+-]*\{code\}@[a-z0-9.-]+$/.test(pattern))
     return null;
   const [before, after] = pattern.split("{code}") as [string, string];

@@ -32,6 +32,11 @@ describe("password of the receiving service", () => {
     expect(await send(`Basic ${base64(`mail:${PASSWORD}`)}`)).toBe(400);
   });
 
+  it("is found when a space or a line break was pasted along with it", async () => {
+    vi.stubEnv("MAIL_IN_SECRET", ` ${PASSWORD}\n`);
+    expect(await send(`Bearer ${PASSWORD}`)).toBe(400);
+  });
+
   it("is refused when it is missing, wrong or without its kind", async () => {
     for (const value of [undefined, "Bearer", "Bearer wrong", PASSWORD, `Basic ${PASSWORD}`, `Digest ${PASSWORD}`])
       expect(await send(value), String(value)).toBe(401);
