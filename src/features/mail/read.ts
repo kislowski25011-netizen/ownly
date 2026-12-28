@@ -43,8 +43,10 @@ function origin(mail: IncomingMail, lines: string[], today: IsoDate) {
   const byHand =
     FORWARDED.test(mail.subject) || PERSONAL.test(writer ?? "") || head.some((line) => FORWARD_LINE.test(line));
   if (!byHand) return { sender: writer, sentOn: mail.sentOn };
-  const from = head.find((l) => FROM_LINE.test(l));
-  const date = head.find((l) => DATE_LINE.test(l));
+  // Passed on twice, the first of these lines is the person again. The shop stands further down, with its own date.
+  const at = head.findIndex((l) => FROM_LINE.test(l) && !PERSONAL.test(addressIn(l) ?? ""));
+  const from = head[at];
+  const date = (from ? head.slice(at) : head).find((l) => DATE_LINE.test(l));
   const on = date ? (readDates(date)[0]?.date ?? null) : null;
   // Without that line the sender would be the person, and their address is not ours to note.
   return { sender: from ? addressIn(from) : null, sentOn: on && on <= today ? on : null };

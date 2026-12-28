@@ -90,6 +90,12 @@ ${ORDER}`;
     // Some programs leave the subject as it was. Then the line above the old mail or the mailbox gives it away.
     const same = read({ from: "lena@example.org", subject: "Deine Bestellung", plain })!;
     expect(same).toMatchObject({ sender: "info@service-mail.zalando.de", details: { orderedOn: "2026-12-20" } });
+    const twice = read({
+      from: "Lena <lena.b@gmail.com>",
+      subject: "Fwd: Deine Bestellung",
+      plain: `---------- Forwarded message ---------\nVon: Lena <lena.b@gmail.com>\nDatum: 22.12.2026\n\n${plain}`,
+    })!;
+    expect(twice).toMatchObject({ sender: "info@service-mail.zalando.de", details: { orderedOn: "2026-12-20" } });
     const own = read({ from: "Lena <lena.b@gmail.com>", subject: "Deine Bestellung", plain: ORDER })!;
     expect(own.sender).toBeNull();
     expect(own.details.orderedOn).toBeNull();
