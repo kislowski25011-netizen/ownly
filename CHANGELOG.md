@@ -4,6 +4,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 
 ## Unreleased
 
+### Orders from emails, 28 December 2026
+
+**Added**
+- A personal address in Settings. A rule in Gmail, Outlook or another mailbox passes on order emails, with the steps for each
+- "From your emails" on the Orders page: orders, shipping, deliveries, cancellations, invoices, returns and refunds, with the sender. One press accepts, incomplete ones open the filled-in form
+- The email itself is never saved, only the facts of the order. What is not about an order is dropped
+- Needs a receiving service, until then Settings says that it is not connected yet
+
 ### Stage 3, the orders, 27 and 28 December 2026
 
 **Added**

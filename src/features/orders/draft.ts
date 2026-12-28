@@ -16,8 +16,14 @@ const KEY = "ownly-order-draft";
 const KEEP = 7 * 24 * 60 * 60 * 1000;
 
 /** Which form a draft belongs to: a new order, an uploaded document, or one version of a saved order. */
-export const draftPlace = (o: { id?: string; updatedAt?: string; documentId?: string }) =>
-  o.id ? `edit ${o.id} ${o.updatedAt}` : o.documentId ? `document ${o.documentId}` : "new";
+export const draftPlace = (o: { id?: string; updatedAt?: string; documentId?: string; mailId?: string }) =>
+  o.id
+    ? `edit ${o.id} ${o.updatedAt}`
+    : o.documentId
+      ? `document ${o.documentId}`
+      : o.mailId
+        ? `mail ${o.mailId}`
+        : "new";
 
 function load(storage: Storage, user: string, now: number): Stored {
   const empty: Stored = { version: 1, user, drafts: {} };

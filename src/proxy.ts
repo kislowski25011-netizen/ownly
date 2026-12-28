@@ -24,6 +24,8 @@ const PUBLIC_PATHS = [
   // These two check their own secret or signature.
   "/api/jobs/reminders",
   "/api/reminders/unsubscribe",
+  // Checks the password of the receiving service.
+  "/api/mail/incoming",
   // Checks the origin and stores no personal data.
   "/api/errors",
   // Counts from the shared shop list and the two days in its address.

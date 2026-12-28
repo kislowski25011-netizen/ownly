@@ -17,7 +17,7 @@ No dates, because the pace depends on the interviews and the accounts. Each step
 
 ## Next: less typing, open to all
 
-- Forward an order email to a personal address
+- Orders from forwarded emails: built, needs a receiving service and real mails to try it with
 - DHL live
 - Legal texts reviewed, public start in Germany
 

@@ -29,6 +29,14 @@ The Vercel project `ownly-ai` is linked to this repository: region `fra1`, Node.
 
 **Messages to shops:** need only `SMTP_URL` and `MAIL_FROM`, and a new deployment afterwards. `vercel.app` cannot be a sender, a domain of our own is needed. Look at a mail to an address of your own before the first real shop.
 
+**Orders from emails:**
+
+1. Create a free account at CloudMailin. It gives an address such as `<id>@cloudmailin.net`.
+2. In Vercel set `MAIL_IN_ADDRESS` to `<id>+{code}@cloudmailin.net`, with the braces, and `MAIL_IN_SECRET` to at least 24 random characters. Deploy again.
+3. As long as the Vercel protection is on, create a [bypass for automation](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation). Whoever has that value gets past the Vercel login, the login of the app stays.
+4. In CloudMailin choose the JSON format and the target `https://mail:<MAIL_IN_SECRET>@ownly-ai.vercel.app/api/mail/incoming?x-vercel-protection-bypass=<value>`.
+5. Create an address in Settings and forward one order mail to it.
+
 Use a second Supabase project for previews. Never the live data.
 
 ## 3. After every release

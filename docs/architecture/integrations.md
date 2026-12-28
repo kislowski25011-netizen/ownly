@@ -25,18 +25,22 @@ One button sends the letter over the same mail provider as the reminders. `start
 |---|---|---|
 | 1 | Type it in | Built |
 | 2 | Upload an invoice and let it be read | Built, needs a key |
-| 3 | Forward a confirmation to a personal address | Next. Design below |
+| 3 | Forward a confirmation to a personal address | Built, waits for a receiving service |
 | 4 | Connect a mailbox, only with narrow permission | Not before stage 3 has shown demand |
 | 5 | Automatic updates | Follows from 4 |
 
 ### Stage 3: forwarding
 
-A person gets an address such as `k7f2…@in.<domain>`. They forward a mail or set a rule in their mailbox. We receive only what they send.
+A person creates an address of their own in Settings. A rule in their mailbox passes on mails whose subject has words such as "Bestellung" or "versandt". We receive only what they send, and never have access to the mailbox.
 
-- A receiving service (Postmark, Resend, Mailgun or Cloudflare Email Routing) passes the mail to one protected route.
-- The mail is stored as an import with a deletion date, read like a document and shown as a proposal. The user confirms.
-- Protection: long random address that can be replaced, size and hourly limits, no loading of remote images, sender shown, content is data.
-- `orders.source` already knows `email`.
+1. The receiving service turns the mail into JSON and posts it to `/api/mail/incoming`. The format is that of [CloudMailin](https://www.cloudmailin.com). The route wants the password in `MAIL_IN_SECRET`.
+2. `src/features/mail` reads the mail in memory with fixed rules, without AI. It opens no link and loads no picture.
+3. `receive_mail` finds the person by the 24 characters in the address and saves the facts only: shop, sender, order number, day, amounts, products, carrier, tracking number, and the link and code when Gmail asks for confirmation. Subject, text and attachments are never saved. Anything that is not about an order is dropped, only the time of the last mail stays.
+4. The facts wait on the Orders page. One press accepts a complete order, a shipping notice, a delivery or a cancellation. Anything incomplete opens the filled-in form. The row is deleted when it is accepted or removed.
+
+Limits: 60 mails an hour and 100 waiting for each person. The address can be replaced or switched off at any time. Invoices attached to a mail are not kept.
+
+CloudMailin was chosen because its free plan has 10,000 mails a month and works without a domain of our own ([plans](https://www.cloudmailin.com/plans), read on 28 December 2026). It keeps details about each mail for 60 days. Whether it keeps the text is not stated, so ask before real users come. Its addresses must accept a `+` part, which its documentation does not confirm: the first test mail shows it.
 
 ### Stage 4: mailbox access
 

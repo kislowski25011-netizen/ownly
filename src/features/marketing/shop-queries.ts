@@ -28,5 +28,12 @@ export const getPublicShops = cache(async (): Promise<PublicShop[]> => {
   return data.map(toPublicShop).sort((a, b) => a.name.localeCompare(b.name, "de"));
 });
 
+/** Names and web addresses only, to recognise a shop by them. */
+export async function getShopAddresses() {
+  const { data, error } = await visitor.from("retailers").select("name, website").is("user_id", null).limit(500);
+  if (error) throw new Error(`Could not load the shop list (${error.code}).`);
+  return data;
+}
+
 /** For pages that are useful without the list. The reason of a failure is in the error reports of the other pages. */
 export const getShopsOrNone = () => getPublicShops().catch((): PublicShop[] => []);

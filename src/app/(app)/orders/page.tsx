@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
+import { mailSetup } from "@/features/mail/address";
+import { MailFinds } from "@/features/mail/components/mail-finds";
+import { getMailAddress, listWaitingMails } from "@/features/mail/queries";
 import { OrderFilterBar } from "@/features/orders/components/filters";
 import { OrderTable, OrderTile } from "@/features/orders/components/order-tile";
 import { groupOrders } from "@/features/orders/groups";
@@ -43,10 +46,12 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
     page: Math.max(1, Math.trunc(Number(read("page"))) || 1),
   };
   const account = await getAccount();
-  const [{ orders, total, page, pageCount }, retailers, categories] = await Promise.all([
+  const [{ orders, total, page, pageCount }, retailers, categories, mails, mailAddress] = await Promise.all([
     searchOrders(account, filters),
     listRetailers(account),
     listCategories(account),
+    listWaitingMails(account),
+    getMailAddress(account),
   ]);
   const filtered = Object.entries(filters).some(([key, value]) => key !== "page" && key !== "sort" && value);
   const asList = read("view") === "list";
@@ -77,6 +82,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
   return (
     <>
       <PageHeader title={t("Orders")} />
+      <MailFinds mails={mails} account={{ locale: account.locale, currency: account.currency, today: account.today }} />
       {total === 0 && !filtered && page === 1 ? (
         <Empty
           title={t("No orders yet")}
@@ -90,6 +96,18 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
           }
         >
           {t("Every order you add gets its own timeline from delivery to warranty.")}
+          {mailSetup() && !mailAddress && (
+            <>
+              {" "}
+              {t.rich("They can also come from your emails by themselves. {link}", {
+                link: (
+                  <Link href="/settings#mail" className="underline underline-offset-4">
+                    {t("Set it up")}
+                  </Link>
+                ),
+              })}
+            </>
+          )}
         </Empty>
       ) : (
         <>

@@ -27,6 +27,8 @@ const PRIVATE = [
   "user_preferences",
   "sent_reminders",
   "shop_messages",
+  "mail_addresses",
+  "mail_finds",
 ] as const;
 const file = () => new Blob(["%PDF-1.4 test"], { type: "application/pdf" });
 
@@ -86,6 +88,18 @@ async function fill(db: Db, id: string) {
       p_recipient: "shop@example.com",
     }),
   );
+  const code = await must(db.rpc("set_mail_address", { p_on: true }));
+  expect(
+    await must(
+      anonymous().rpc("receive_mail", {
+        p_code: code,
+        p_kind: "shipping",
+        p_sender: "shop@example.com",
+        p_details: {},
+        p_fingerprint: "a".repeat(64),
+      }),
+    ),
+  ).toBe("stored");
   const gone = await addOrder(db);
   await db.from("orders").delete().eq("id", gone); // leaves an audit entry
   return orderId;

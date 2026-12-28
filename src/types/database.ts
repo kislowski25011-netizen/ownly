@@ -139,6 +139,34 @@ isOneToOne: false
       referencedColumns: ["id","order_id"]
     }
                   ]
+                },"mail_addresses": {
+                  Row: {
+                    "code": string,"created_at": string,"last_mail_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"last_mail_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"last_mail_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"mail_finds": {
+                  Row: {
+                    "created_at": string,"details": NonNullable<Json>,"fingerprint": string,"id": string,"kind": string,"sender": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"details": NonNullable<Json>,"fingerprint": string,"id"?: string,"kind": string,"sender"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"details"?: NonNullable<Json>,"fingerprint"?: string,"id"?: string,"kind"?: string,"sender"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"order_items": {
                   Row: {
                     "category_id": string | null,"id": string,"name": string,"order_id": string,"photo_path": string | null,"position": number,"price_known": boolean,"quantity": number,"unit_price_minor": number,"user_id": string
@@ -509,6 +537,9 @@ isOneToOne: false
 "my_file_paths":
 { Args: { "p_limit"?: number }; Returns: string[]
                            },
+"receive_mail":
+{ Args: { "p_code": string,"p_details": Json,"p_fingerprint": string,"p_kind": string,"p_sender": string }; Returns: string
+                           },
 "record_refund":
 { Args: { "p_on": string,"p_received_minor": number,"p_rest_open": boolean,"p_return_id": string }; Returns: undefined
                            },
@@ -533,6 +564,9 @@ isOneToOne: false
 { Args: { "p_category"?: string,"p_from"?: string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_retailer"?: string,"p_sort"?: string,"p_status"?: string,"p_to"?: string }; Returns: {
               "id": string,"total_count": number
             }[]
+                           },
+"set_mail_address":
+{ Args: { "p_on": boolean }; Returns: string
                            },
 "set_month_budgets":
 { Args: { "p_currency": string,"p_months": Json }; Returns: undefined

@@ -39,6 +39,8 @@ export const orderInput = z
       .min(1, "Add at least one product.")
       .max(100),
     documentId: uuid.optional(),
+    /** The waiting email this order was made from. It is removed after saving. */
+    mailId: uuid.optional(),
     /** The details were read from a file that is uploaded after saving. */
     fromFile: z.boolean().optional(),
     tracking: z.object({ carrier: z.string().min(2).max(40), number: z.string().trim().max(60) }).optional(),

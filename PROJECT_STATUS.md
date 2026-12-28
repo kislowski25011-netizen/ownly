@@ -6,7 +6,7 @@ As of 28 December 2026.
 
 The app is online at https://ownly-ai.vercel.app for the owner only (Vercel, free plan, functions in Frankfurt). Everyone else is sent to the Vercel login. The database is in Frankfurt as well (Supabase, free plan). A push to `main` is meant to update the app.
 
-The owner releases further work stage by stage. Stages 0 (inventory), 1 (design basis and frame), 2 (overview) and 3 (orders) are done, stage 4 waits for an okay: [docs/product/stages.md](docs/product/stages.md).
+The owner releases further work stage by stage. Stages 0 (inventory), 1 (design basis and frame), 2 (overview) and 3 (orders) are done. The owner accepted stage 3 and then released taking in orders by email, which is built. Stage 4 waits for an okay: [docs/product/stages.md](docs/product/stages.md).
 
 ## Works, with saved data
 
@@ -36,15 +36,16 @@ The owner releases further work stage by stage. Stages 0 (inventory), 1 (design 
 | Free questions to the AI, reading photos of invoices | `ANTHROPIC_API_KEY` |
 | Live DHL status | `DHL_API_KEY` |
 | Sending messages to shops from the app | A mail provider: `SMTP_URL` and `MAIL_FROM`. Tested completely with a local mailbox. Until then the finished message opens in the person's own email program, with the address of 19 shops filled in |
+| Orders from emails: a personal address, a rule in the mailbox passes on order mails, one press accepts them | A receiving service, `MAIL_IN_ADDRESS`, `MAIL_IN_SECRET` and a way through the Vercel protection, see [deployment](docs/operations/deployment.md#2-hosting). Tested completely on a local copy, only with mails we wrote ourselves |
 | Email reminders | A mail provider and three more variables. Tested completely with a local mailbox |
 
 ## Not built
 
-Forwarding emails, mailbox connection, households, price watching, payments, page statistics, tracking a repair, a message after a rejected return. Reasons and order: [ROADMAP.md](ROADMAP.md).
+Mailbox connection, households, price watching, payments, page statistics, tracking a repair, a message after a rejected return. Reasons and order: [ROADMAP.md](ROADMAP.md).
 
 ## Checks
 
-393 unit tests, 134 database tests, 101 browser tests (one of them, the assistant page, failed once on a page title read too early and passed four times after that), types, lint, the search for unused code and the production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
+491 unit tests, 146 database tests, 106 browser tests, types, lint, the search for unused code and the production build pass. Details and what was not tested: [docs/operations/testing.md](docs/operations/testing.md).
 
 Six independent reviews (product, design, texts, rules and law, code and security, data) led to this version, and a seventh checked the result. All its eleven findings are fixed.
 
@@ -55,11 +56,12 @@ The answers of the assistant without AI have two known mistakes, see [stages](do
 ## Waiting for the owner
 
 1. Settings in Supabase that only the owner can change, see [deployment](docs/operations/deployment.md#1-supabase)
-2. Mail provider, otherwise nobody outside the Supabase team gets a confirmation email
-3. Anthropic key with a monthly limit, if AI should be tried
-4. Operator's details and a legal review before real people use it
-5. Check of the name OWNLY as trademark and domain
-6. The interviews. Nobody outside has confirmed the problem yet
+2. Receiving service for order emails and the approval of the way through the Vercel protection
+3. Mail provider, otherwise nobody outside the Supabase team gets a confirmation email
+4. Anthropic key with a monthly limit, if AI should be tried
+5. Operator's details and a legal review before real people use it
+6. Check of the name OWNLY as trademark and domain
+7. The interviews. Nobody outside has confirmed the problem yet
 
 ## Next steps
 

@@ -39,6 +39,7 @@ export function OrderForm({
   order,
   document: attached,
   filledFrom,
+  mail,
   shops,
   recent = [],
   categories,
@@ -50,6 +51,8 @@ export function OrderForm({
   /** An uploaded document the new order belongs to. Its text is read when nothing was read before. */
   document?: { id: string; title: string; readable: boolean };
   filledFrom?: string;
+  /** The waiting email the form was filled in from. */
+  mail?: { id: string; from: string | null };
   shops: (Shop & { website: string | null })[];
   recent?: string[];
   categories: Category[];
@@ -59,12 +62,12 @@ export function OrderForm({
   const router = useRouter();
   const { run, pending, error, fields } = useAction();
   const element = useRef<HTMLFormElement>(null);
-  const place = draftPlace({ id: order?.id, updatedAt: order?.updatedAt, documentId: attached?.id });
+  const place = draftPlace({ id: order?.id, updatedAt: order?.updatedAt, documentId: attached?.id, mailId: mail?.id });
 
   const [{ form, sources }, setState] = useState<{ form: FormState; sources: Sources }>({ form: start, sources: {} });
   const [requestId, setRequestId] = useState<string>();
   const [restored, setRestored] = useState<{ fileName?: string } | null>(null);
-  const [more, setMore] = useState(Boolean(order || filledFrom));
+  const [more, setMore] = useState(Boolean(order || filledFrom || mail));
   const [unreadable, setUnreadable] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string>();
@@ -214,6 +217,7 @@ export function OrderForm({
       askBusiness,
       hasFile: Boolean(file && Object.keys(sources).length),
       documentId: attached?.id,
+      mailId: mail?.id,
       requestId: order ? undefined : requestId,
       seenUpdatedAt: order?.updatedAt,
     });
@@ -270,7 +274,14 @@ export function OrderForm({
           {t("Filled in from {document}. Compare it with the document before you save.", { document: filledFrom })}
         </p>
       )}
-      {!order && (
+      {mail && (
+        <p className="rounded-md bg-accent-soft px-3.5 py-2.5 text-sm">
+          {mail.from
+            ? t("Filled in from an email by {sender}. Add what is missing.", { sender: mail.from })
+            : t("Filled in from an email you passed on. Add what is missing.")}
+        </p>
+      )}
+      {!order && !mail && (
         <CaptureBox
           file={file}
           attached={attached}

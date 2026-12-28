@@ -3,6 +3,8 @@ import { PageHeader } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
 import type { Extracted } from "@/features/documents/extraction";
 import { getDocument } from "@/features/documents/queries";
+import { formFromMail } from "@/features/mail/form";
+import { getWaitingMail } from "@/features/mail/queries";
 import { OrderForm } from "@/features/orders/components/order-form";
 import { listShops, recentShops } from "@/features/orders/form-queries";
 import { emptyItem, type FormState } from "@/features/orders/form-state";
@@ -13,17 +15,18 @@ export const generateMetadata = titled("Add order");
 
 export default async function NewOrderPage({ searchParams }: PageProps<"/orders/new">) {
   const t = await getT();
-  const { document: documentId } = await searchParams;
+  const { document: documentId, mail: mailId } = await searchParams;
   const account = await getAccount();
-  const [shops, recent, categories, found] = await Promise.all([
+  const [shops, recent, categories, found, mail] = await Promise.all([
     listShops(account),
     recentShops(account),
     listCategories(account),
     uuid.safeParse(documentId).success ? getDocument(account, documentId as string) : null,
+    getWaitingMail(account, mailId),
   ]);
   const document = found && !found.order ? found : null;
   const read = document?.extractionStatus === "extracted" ? (document.extracted as Extracted | null) : null;
-  const start: FormState = {
+  const empty: FormState = {
     retailerName: read?.retailer ?? "",
     arrival: null,
     status: "ordered",
@@ -49,11 +52,12 @@ export default async function NewOrderPage({ searchParams }: PageProps<"/orders/
     notes: "",
     tracking: { carrier: "", number: "" },
   };
+  const start = mail ? formFromMail(mail, { categories, currency: account.currency, today: account.today }) : empty;
   return (
     <>
       <PageHeader title={t("What did you buy?")} />
       <OrderForm
-        key={document?.id ?? "new"}
+        key={document?.id ?? mail?.id ?? "new"}
         start={start}
         shops={shops}
         recent={recent}
@@ -63,6 +67,7 @@ export default async function NewOrderPage({ searchParams }: PageProps<"/orders/
             ? { id: document.id, title: document.title, readable: !read && document.mimeType === "application/pdf" }
             : undefined
         }
+        mail={mail ? { id: mail.id, from: mail.sender } : undefined}
         filledFrom={read ? document?.title : undefined}
         account={{
           id: account.userId,

@@ -5,6 +5,9 @@ import { reminderSetup } from "@/features/reminders/setup";
 import { PageHeader } from "@/components/ui/page";
 import { getAccount } from "@/features/account/context";
 import { InstallApp } from "@/features/install/install";
+import { mailSetup } from "@/features/mail/address";
+import { MailSetup } from "@/features/mail/components/mail-setup";
+import { getMailAddress } from "@/features/mail/queries";
 import { RemoveSamples } from "@/features/samples/buttons";
 import {
   AiConsent,
@@ -17,6 +20,7 @@ import {
   ThemePicker,
 } from "@/features/settings/components/settings-forms";
 import { getAiProvider } from "@/lib/ai";
+import { formatDateTime } from "@/lib/format";
 import type { CURRENCIES } from "@/lib/money";
 
 export const generateMetadata = titled("Settings");
@@ -48,6 +52,8 @@ export default async function SettingsPage() {
     .from("orders")
     .select("id", { count: "exact", head: true })
     .eq("is_sample", true);
+  const receiving = mailSetup();
+  const mail = await getMailAddress(account);
   return (
     <div className="max-w-4xl">
       <PageHeader title={t("Settings")} description={account.email} />
@@ -64,6 +70,27 @@ export default async function SettingsPage() {
       </Block>
       <Block title={t("Language")} text={t("Also used for the emails you get.")}>
         <LanguagePicker />
+      </Block>
+      <Block
+        id="mail"
+        title={t("Orders from your emails")}
+        text={t("Your mailbox passes on order emails. OWNLY AI has no access to it.")}
+      >
+        <div className="grid gap-4">
+          <MailSetup
+            address={mail && receiving ? receiving.addressFor(mail.code) : null}
+            available={receiving !== null}
+            lastMail={mail?.last_mail_at ? formatDateTime(mail.last_mail_at, account.timezone, account.locale) : null}
+          />
+          <p className="max-w-prose text-sm text-muted">
+            {t(
+              "An email is read while it arrives. Only the shop, sender, order number, day, amounts, products and tracking number are kept. The email itself is never stored.",
+            )}{" "}
+            <Link href="/privacy#mail" className="underline underline-offset-4">
+              {t("What exactly happens")}
+            </Link>
+          </p>
+        </div>
       </Block>
       <Block
         id="reminders"

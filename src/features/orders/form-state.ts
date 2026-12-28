@@ -82,7 +82,10 @@ export function knownPrices(form: Pick<FormState, "items" | "shipping" | "discou
 
 export function toInput(
   form: FormState,
-  extra: Pick<OrderInput, "requestId" | "documentId" | "seenUpdatedAt"> & { hasFile?: boolean; askBusiness: boolean },
+  extra: Pick<OrderInput, "requestId" | "documentId" | "mailId" | "seenUpdatedAt"> & {
+    hasFile?: boolean;
+    askBusiness: boolean;
+  },
 ): OrderInput {
   const items = filledItems(form.items);
   const prices = knownPrices(form);
@@ -112,6 +115,7 @@ export function toInput(
     tracking: form.tracking.number.trim() ? form.tracking : undefined,
     requestId: extra.requestId,
     documentId: extra.documentId,
+    mailId: extra.mailId,
     seenUpdatedAt: extra.seenUpdatedAt,
     fromFile: extra.hasFile,
   };

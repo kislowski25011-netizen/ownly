@@ -97,6 +97,10 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 91 | Replaces 88. Real photos only, no models. Sample orders show licensed catalogue photos, real orders the picture the person pastes or uploads; without one the frame says "No photo yet" | Keeping the models; searching a photo by product name | The owner rejected the models. A search by name often finds another product, which would show a guess as a fact | High | |
 | 92 | Orders are grouped by what is left to do | Months; one grid without headings | What still has a deadline or open money must not hide between finished orders | High | |
 | 93 | The server loads a product's photo from the page a person links to, with its own guarded loader | A scraping service; loading in the browser; no loading | The owner released it. A browser may not read foreign pages, a service costs money and would learn what people buy. The loader has about 150 lines and no dependency | High | |
+| 94 | Orders come in by forwarding: a rule in the person's mailbox sends order mails to a personal address | Access to the mailbox through Google or Microsoft | The owner wants it automatic, only for certain mails, and without being able to read them. Mailbox rights always cover all mails and need a yearly security assessment at Google | High | People do not manage the setup |
+| 95 | Mails are read in memory with fixed rules and only facts are saved | Saving the mail until it is checked; reading with AI | What is not saved cannot be seen by anyone. No text goes to another company for reading. The price: a mail that was read badly cannot be read again | High | The rules fail on many real mails |
+| 96 | Nothing from a mail becomes an order without a press | Saving complete orders at once | A sender can be forged and rules can be wrong | High | Real mails are read reliably for months |
+| 97 | CloudMailin as the planned receiving service, its JSON format is what the route reads | Resend, Postmark, Mailgun, Cloudflare | Free for 10,000 mails a month and usable without a domain. Resend keeps mails for 30 days | Medium | It keeps texts, or a domain exists |
 
 ## Open
 

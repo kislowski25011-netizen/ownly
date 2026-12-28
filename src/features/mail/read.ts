@@ -1,0 +1,178 @@
+import { cells, toLines } from "@/features/capture/lines";
+import { foundAnything, readPurchase, type Capture } from "@/features/capture/parse";
+import type { KnownShop } from "@/features/capture/shop";
+import { readAmounts, readDates } from "@/features/capture/values";
+import { CARRIERS, normalizeTrackingNumber, suggestCarrier, type CarrierId } from "@/features/tracking/carriers";
+import { addDays, type IsoDate } from "@/lib/dates";
+import { htmlToText } from "./content";
+import { isGoogleConfirmation, NO_DETAILS, type MailDetails } from "./find";
+import { kindOf, type MailKind } from "./kinds";
+
+export type IncomingMail = {
+  from: string;
+  subject: string;
+  plain: string;
+  html: string;
+  /** The day the mail was sent, if its header can be believed. */
+  sentOn: IsoDate | null;
+};
+export type MailFind = { kind: MailKind; sender: string | null; details: MailDetails };
+type Context = { shops: KnownShop[]; today: IsoDate; currency: string };
+
+const FORWARDED = /^\s*(?:(?:fwd?|wg|aw|re|tr)\s*:\s*)+/i;
+const ADDRESS = /[a-z0-9._%+-]{1,64}@([a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63}){1,5})/i;
+const addressIn = (text: string) => ADDRESS.exec(text.slice(0, 500))?.[0].toLowerCase() ?? null;
+const FROM_LINE = /^(?:von|from|absender)\s*:/i;
+const DATE_LINE = /^(?:datum|date|gesendet|sent)\s*:/i;
+
+/** A mail passed on by hand comes from the person. Who wrote it first stands in the lines above the old text. */
+function origin(mail: IncomingMail, lines: string[], today: IsoDate) {
+  const head = lines.slice(0, 40);
+  const byHand = FORWARDED.test(mail.subject);
+  if (!byHand) return { sender: addressIn(mail.from), sentOn: mail.sentOn };
+  const from = head.find((l) => FROM_LINE.test(l));
+  const date = head.find((l) => DATE_LINE.test(l));
+  const on = date ? (readDates(date)[0]?.date ?? null) : null;
+  // Without that line the sender would be the person, and their address is not ours to note.
+  return { sender: from ? addressIn(from) : null, sentOn: on && on <= today ? on : null };
+}
+
+const stemOf = (host: string) => host.split(".").at(-2) ?? host;
+/** The shop whose address the sender has. Mails often come from a part of it, such as "info.shop.de". */
+function shopOf(sender: string | null, shops: KnownShop[]): string | null {
+  const host = sender?.split("@")[1];
+  if (!host) return null;
+  return (
+    shops.find(({ website }) => {
+      const own = website?.split("/")[0]?.replace(/^www\./, "");
+      return (
+        own && (host === own || host.endsWith(`.${own}`) || (stemOf(own).length > 3 && stemOf(host) === stemOf(own)))
+      );
+    })?.name ?? null
+  );
+}
+
+const TRACKING =
+  /(?:sendungs(?:verfolgungs)?|tracking|paket|shipment)[- ]?(?:nummer|nr\.?|number|no\.?|id|code)(?!\p{L})[\s:#.]*/iu;
+/** The number behind its label. Two different ones are two parcels, and then the person decides. */
+function trackingIn(lines: string[]): string | null {
+  const numbers = new Set<string>();
+  lines.forEach((line, i) => {
+    const match = TRACKING.exec(line);
+    if (!match) return;
+    const own = cells(line.slice(match.index + match[0].length))[0];
+    const value = /^[A-Z0-9][A-Z0-9 -]{6,38}[A-Z0-9]/i.exec(own ?? lines[i + 1] ?? "")?.[0];
+    // A number ends where the next word begins.
+    const number = normalizeTrackingNumber(
+      /^(?:[A-Z]{0,4}[ -]?)?\d[A-Z0-9 -]*\d[A-Z]{0,2}(?![A-Z])/i.exec(value ?? "")?.[0] ?? "",
+    );
+    if ((number.match(/\d/g)?.length ?? 0) >= 8 && number.length <= 40) numbers.add(number);
+  });
+  return numbers.size === 1 ? [...numbers][0]! : null;
+}
+
+function carrierIn(lines: string[], number: string | null): CarrierId | null {
+  const sure = number ? suggestCarrier(number) : null;
+  if (sure) return sure;
+  const text = lines.join("\n");
+  const named = (["dhl", "hermes", "dpd", "gls", "ups", "fedex"] as const).filter((id) =>
+    new RegExp(`(?<![\\p{L}\\d])${CARRIERS[id].name}(?![\\p{L}\\d])`, id === "hermes" ? "u" : "iu").test(text),
+  );
+  return named.length === 1 ? named[0]! : null;
+}
+
+/** The one amount in lines that speak of money going back. */
+function refundIn(lines: string[], currency: string) {
+  const all = lines
+    .filter((l) => /erstatt|gutschrift|refund/iu.test(l))
+    .map((l) => readAmounts(l, currency))
+    .filter((a) => a.length === 1 && !a[0]!.unsure)
+    .map((a) => a[0]!);
+  return new Set(all.map((a) => a.minor)).size === 1 ? all[0]! : null;
+}
+
+/** An order number in the subject needs no label, because nothing else of that length stands there. */
+const numberInSubject = (subject: string) =>
+  /(?:bestellung|bestellnummer|auftrag|order|purchase)\s*(?:nr\.?|no\.?|nummer|number)?\s*[:#(]*\s*([A-Z0-9][A-Z0-9-]{4,38})/iu
+    .exec(subject)?.[1]
+    ?.replace(/-+$/, "");
+const digits = (text: string) => text.match(/\d/g)?.length ?? 0;
+
+function confirmation(mail: IncomingMail): MailFind | null {
+  if (addressIn(mail.from) !== "forwarding-noreply@google.com") return null;
+  const text = `${mail.subject}\n${mail.plain || htmlToText(mail.html)}`.slice(0, 20_000);
+  const confirmUrl = (text.match(/https:\/\/mail(?:-settings)?\.google\.com\/[^\s<>"')\]]{1,900}/g) ?? [])
+    // Every such mail has a second link, which takes the request back.
+    .find((url) => isGoogleConfirmation(url) && !/\/mail\/uf-/.test(url));
+  const confirmCode = /\(#(\d{6,12})\)|(?:code|bestätigungscode)\s*:?\s*(\d{6,12})/i.exec(text)?.slice(1).find(Boolean);
+  if (!confirmUrl && !confirmCode) return null;
+  return {
+    kind: "confirmation",
+    sender: "forwarding-noreply@google.com",
+    details: { ...NO_DETAILS, confirmUrl: confirmUrl ?? null, confirmCode: confirmCode ?? null },
+  };
+}
+
+const score = (c: Capture) =>
+  [c.shop, c.orderNumber, c.orderedOn, c.total, c.shipping, c.discount].filter(Boolean).length +
+  (c.items.length ? 2 : 0);
+
+/**
+ * Reads one mail with fixed rules, without AI. Null means it is none of our business: then nothing of it is stored.
+ * The rule for the values is the one for invoices: one clear answer, or none.
+ */
+export function readMail(mail: IncomingMail, { shops, today, currency }: Context): MailFind | null {
+  const google = confirmation(mail);
+  if (google) return google;
+
+  const subject = mail.subject.replace(FORWARDED, "").replace(/\s+/g, " ").slice(0, 300);
+  const texts = [mail.plain, htmlToText(mail.html)].map((t) => t.slice(0, 400_000)).filter((t) => t.trim());
+  const versions = texts.map((t) => ({ lines: toLines(t), capture: readPurchase(t, { shops, today, currency }) }));
+  if (versions.length === 0) return null;
+  const { lines, capture } = versions.reduce((a, b) => (score(b.capture) > score(a.capture) ? b : a));
+  const kind = kindOf(subject, lines);
+  if (!kind) return null;
+
+  const { sender, sentOn } = origin(mail, lines, today);
+  const recent = sentOn && sentOn <= addDays(today, 1) && sentOn >= addDays(today, -730) ? sentOn : null;
+  const inSubject = numberInSubject(subject);
+  const orderNumber = capture.orderNumber?.value ?? (inSubject && digits(inSubject) >= 5 ? inSubject : null);
+  const base = { ...NO_DETAILS, shop: shopOf(sender, shops) ?? capture.shop?.value.slice(0, 80) ?? null, orderNumber };
+
+  if (kind === "order" || kind === "invoice") {
+    if (!foundAnything(capture) || (!orderNumber && !capture.total)) return null;
+    // An invoice can come weeks later, a confirmation comes at once.
+    const mailDay = kind === "order" && !capture.orderedOn ? recent : null;
+    return {
+      kind,
+      sender,
+      details: {
+        ...base,
+        orderedOn: capture.orderedOn?.value ?? mailDay,
+        orderedOnMailDay: mailDay !== null,
+        currency: capture.currency?.value ?? null,
+        total: capture.total?.value ?? null,
+        shipping: capture.shipping?.value ?? null,
+        discount: capture.discount?.value ?? null,
+        items: capture.items.slice(0, 40).map((i) => i.value),
+        day: recent,
+      },
+    };
+  }
+  if (kind === "shipping" || kind === "delivered") {
+    const trackingNumber = trackingIn(lines);
+    if (!orderNumber && !trackingNumber) return null;
+    return {
+      kind,
+      sender,
+      details: { ...base, trackingNumber, carrier: carrierIn(lines, trackingNumber), day: recent },
+    };
+  }
+  if (!orderNumber) return null;
+  const back = kind === "refund" ? refundIn(lines, currency) : null;
+  return {
+    kind,
+    sender,
+    details: { ...base, refund: back?.minor ?? null, currency: back?.currency ?? null, day: recent },
+  };
+}

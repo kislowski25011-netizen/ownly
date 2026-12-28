@@ -33,6 +33,10 @@ const STORED: Item[] = [
     "Messages to shops:",
     "when you sent which kind of message to which address, and whether it worked. The text is not stored, it is in the copy in your mailbox.",
   ],
+  [
+    "Order emails:",
+    "only if you create an address for them: shop, sender, order number, day, amounts, products and tracking number, until you accept or remove the entry. Also when the last email arrived. Never the email itself.",
+  ],
   ["Files:", "the invoices, documents and product photos you upload."],
   ["Conversations:", "your questions to the assistant and its answers, until you delete them."],
   [
@@ -73,6 +77,10 @@ const OTHERS: Item[] = [
   [
     "Pages of shops:",
     "only when you give the link to a product. Then our server opens that page once and loads the photo. The shop sees our server's address, not who you are. A link that contains personal data passes it on, so use the public page of the product.",
+  ],
+  [
+    "Receiving service for order emails:",
+    "only if you create an address for them. It takes the emails your mailbox passes on and hands them to us. For that it processes the whole email and can keep details such as sender, subject and time for a while. Which service that is will be named here before OWNLY AI opens.",
   ],
   ["DHL:", "only if automatic tracking is set up. Then DHL receives the tracking number."],
   ["Anthropic:", "only if you allow AI, see above."],
@@ -159,6 +167,23 @@ export default async function PrivacyPage() {
             <p>
               {t(
                 "When you choose a PDF or paste an order email, your browser reads it on your device, without AI. The pasted text is not sent anywhere. Only what you save is stored: the order, and the file if you add it.",
+              )}
+            </p>
+          </Part>
+          <Part id="mail" title={t("Emails you have passed on")}>
+            <p>
+              {t(
+                "OWNLY AI has no access to your mailbox. You decide with a rule there which emails are passed on, and you can end it at any time.",
+              )}
+            </p>
+            <p>
+              {t(
+                "Our server reads each email with fixed rules while it arrives, without AI, and then forgets it. Text, subject and attachments are not stored or logged, so nobody can look them up later, the operator included. If an email is not about an order, nothing of it is kept but the time.",
+              )}
+            </p>
+            <p>
+              {t(
+                "The few details that are kept lie in the database like your other purchases. Other people cannot see them. The operator has technical access to the database.",
               )}
             </p>
           </Part>

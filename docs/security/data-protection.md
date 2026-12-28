@@ -10,6 +10,8 @@
 | First name, country, currency, time zone | Correct rules, dates and amounts | Contract | same |
 | Orders, prices, parcels, returns, refunds, warranties, notes | The product itself | Contract | same, or until the entry is deleted |
 | Messages to shops: kind, address, time, whether sent. Not the text | Showing what was sent, no double messages | Contract | same, or until the order is deleted |
+| Facts from forwarded order emails: shop, sender, order number, day, amounts, products, tracking number. Not the subject, text or attachments | Proposing orders | Contract | Until accepted or removed. **A period for forgotten ones should be set** |
+| Personal address for order emails, time of the last email | Receiving them | Contract | Until replaced, switched off or the account is deleted |
 | Uploaded documents. Can contain address, customer number, payment details | Keeping invoices | Contract | same |
 | Questions and answers | Conversation history | Contract, and consent for the AI part | Until the conversation or the account is deleted |
 | Question, records or file sent to Anthropic | Free answers, reading documents | Consent, Art. 6(1)(a) | Up to 30 days at the provider with the default model |
@@ -26,7 +28,8 @@
 
 ## Collecting little, in practice
 
-- No mailbox, no bank account, no location, no address field, no phone number, no contacts.
+- No access to a mailbox. Only mails that the person passes on arrive, they are read in memory and not saved.
+- No bank account, no location, no address field, no phone number, no contacts.
 - The first name is optional.
 - PDF invoices and pasted text are read on the device. The text goes nowhere.
 - The AI does not get name, email address or account id.
@@ -54,6 +57,7 @@ Backups at Supabase keep deleted data until they expire (seven days on Pro when 
 | Hosting (Vercel suggested) | Running the app | `fra1`. US company | same |
 | Anthropic | AI, optional | United States | same, and the consent text |
 | DHL | Live status, optional | Germany | Check the roles. The tracking number is sent |
+| Service that receives order emails (CloudMailin planned) | Passing on forwarded mails. It sees the whole mail | Not set up. Ask for the region | Processing agreement, and the answer whether texts are kept |
 | Mail sender | Confirmation, reminders. A reminder contains product name, shop and date. A message to a shop contains name, email address, order number, products and dates | Not chosen | Prefer the EU |
 
 **Transfers to the United States** (lawyer): check for each company whether it is certified under the EU-US Data Privacy Framework, or whether standard contractual clauses are needed. We have not checked this.

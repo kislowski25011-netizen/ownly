@@ -54,7 +54,7 @@ export async function saveOrder(
       return_deadline: o.returnDeadline,
       notes: o.notes,
       bought_from_business: o.fromBusiness ?? null,
-      source: o.documentId || o.fromFile ? "document" : "manual",
+      source: o.mailId ? "email" : o.documentId || o.fromFile ? "document" : "manual",
       request_id: o.requestId ?? null,
       updated_at: id ? (o.seenUpdatedAt ?? null) : (earlier?.updated_at ?? null),
     },
@@ -99,6 +99,8 @@ export async function saveOrder(
       .eq("id", o.documentId);
     if (documentError) warnings.push("The document could not be linked.");
   }
+  // What was kept of the email has served its purpose. If this fails, the row stays and offers to look at the order.
+  if (o.mailId) await db.from("mail_finds").delete().eq("id", o.mailId);
   revalidatePath("/", "layout");
   return done({ id: orderId, warnings });
 }

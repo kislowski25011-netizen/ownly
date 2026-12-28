@@ -2,7 +2,10 @@
 
 | Limitation | Effect | Way out |
 |---|---|---|
-| Purchases are typed in, pasted or uploaded | Work for the user. The largest risk of the product | Forwarding emails |
+| Orders from emails need a receiving service | Until then purchases are typed in, pasted or uploaded | Set it up, see [deployment](deployment.md#2-hosting) |
+| Reading emails was tested only with mails we wrote ourselves | Real ones may be recognised badly or not at all | Forward real order mails and improve the rules |
+| The setup for forwarding takes a few minutes, in Gmail only on a computer | Some people will not do it | Forwarding a single mail also works |
+| Attachments of forwarded mails are not kept | The invoice stays in the mailbox | Upload it by hand |
 | Only PDFs with text are read on the device. Photos and scans need AI or typing | Paper receipts are more work | Key for AI, or text recognition on the device |
 | Reading was tested with invoices we made ourselves | How well real ones work is unknown | Real invoices with personal data blacked out |
 | Emails need a mail provider | Until then, deadlines only show inside the app and in the calendar file, and messages to shops open in the person's email program | Choose a provider |

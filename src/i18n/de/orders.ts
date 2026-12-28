@@ -181,6 +181,6 @@ export const orders = {
   "Lowest price first": "Günstigste zuerst",
   "Order number copied": "Bestellnummer kopiert",
   "Copy order number {number}": "Bestellnummer {number} kopieren",
-  "Your browser does not allow copying. Select the number and copy it yourself.":
-    "Dein Browser erlaubt das Kopieren nicht. Markiere die Nummer und kopiere sie selbst.",
+  "Your browser does not allow copying. Select it and copy it yourself.":
+    "Dein Browser erlaubt das Kopieren nicht. Markiere den Text und kopiere ihn selbst.",
 } as const;
