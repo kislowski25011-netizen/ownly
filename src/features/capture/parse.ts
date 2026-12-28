@@ -186,5 +186,25 @@ export function readPurchase(text: string, context: { shops: KnownShop[]; today:
   return result;
 }
 
+export type Credit = { orderNumber: string | null; currency: string; amount: Minor; items: FoundItem[] };
+
+/** A credit note: what goes back to the person and for which products. Null when it is none or the amount is unclear. */
+export function readCredit(text: string, { currency }: { currency: string }): Credit | null {
+  const lines = toLines(text);
+  if (!lines.some((l) => LABELS.creditNote.test(l))) return null;
+  const amount = findAmount(lines, LABELS.total, LABELS.notTotal, currency).found;
+  if (!amount) return null;
+  const used = amount.value.currency ?? currency;
+  const positive = lines.map((l) => l.replace(/[-–−](?=\s?\d+[.,]\d{2})/g, ""));
+  const fee = findAmount(positive, LABELS.returnFee, LABELS.notTotal, used).found?.value.minor ?? 0;
+  const { found } = findItems(lines, { currency: used, target: amount.value.minor + fee });
+  return {
+    orderNumber: findOrderNumber(lines).found?.value ?? null,
+    currency: used,
+    amount: amount.value.minor,
+    items: found.map((i) => i.value),
+  };
+}
+
 export const foundAnything = (c: Capture) =>
   Boolean(c.shop || c.orderNumber || c.orderedOn || c.total || c.items.length > 0);

@@ -10,7 +10,7 @@
 | First name, country, currency, time zone | Correct rules, dates and amounts | Contract | same |
 | Orders, prices, parcels, returns, refunds, warranties, notes | The product itself | Contract | same, or until the entry is deleted |
 | Messages to shops: kind, address, time, whether sent. Not the text | Showing what was sent, no double messages | Contract | same, or until the order is deleted |
-| Facts from forwarded order emails: shop, sender, order number, day, amounts, products, tracking number. Not the subject, text or attachments | Proposing orders | Contract | Until accepted or removed. **A period for forgotten ones should be set** |
+| Facts from forwarded order emails: shop, sender, order number, day, amounts, products, tracking number, and an attached invoice or credit note as PDF. Not the subject, text or other attachments | Proposing orders | Contract | Until accepted or removed. **A period for forgotten ones should be set** |
 | Personal address for order emails, time of the last email | Receiving them | Contract | Until replaced, switched off or the account is deleted |
 | Uploaded documents. Can contain address, customer number, payment details | Keeping invoices | Contract | same |
 | Questions and answers | Conversation history | Contract, and consent for the AI part | Until the conversation or the account is deleted |

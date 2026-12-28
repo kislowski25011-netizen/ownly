@@ -5,6 +5,9 @@ import { isCarrierId } from "@/features/tracking/carriers";
 const minor = z.number().int().min(0).max(100_000_000_000);
 const text = (max: number) => z.string().trim().min(1).max(max);
 const day = z.string().refine(isIsoDate);
+const items = z
+  .array(z.object({ name: text(200), quantity: z.number().int().min(1).max(999), unitMinor: minor }))
+  .max(40);
 /** The only pages where Google lets someone confirm a forwarding address. */
 const GOOGLE = ["mail.google.com", "mail-settings.google.com"];
 export const isGoogleConfirmation = (url: string) =>
@@ -31,10 +34,13 @@ export const mailDetails = z.object({
   total: minor.nullable().catch(null),
   shipping: minor.nullable().catch(null),
   discount: minor.nullable().catch(null),
-  items: z
-    .array(z.object({ name: text(200), quantity: z.number().int().min(1).max(999), unitMinor: minor }))
-    .max(40)
-    .catch([]),
+  items: items.catch([]),
+  /** Shipping mails list products without a total. They count once another mail about the order proves them. */
+  itemsUnproven: z.boolean().catch(false),
+  /** What a credit note lists as sent back. */
+  returned: items.catch([]),
+  /** The day the parcel with the return was handed over. */
+  sentBackOn: day.nullable().catch(null),
   /** Paid back, as the mail says it. */
   refund: minor.nullable().catch(null),
   carrier: z.string().refine(isCarrierId).nullable().catch(null),

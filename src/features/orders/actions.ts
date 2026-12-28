@@ -7,6 +7,7 @@ import { databaseError, done, fail, invalid, type ActionResult } from "@/lib/act
 import { requireUser } from "@/lib/supabase/server";
 import { uuid } from "@/lib/validation";
 import { normalizeTrackingNumber } from "@/features/tracking/carriers";
+import { settleMail } from "@/features/mail/files";
 import { photosOf, removeLostPhotos } from "./photos";
 import { orderInput, type OrderInput } from "./schema";
 
@@ -100,7 +101,8 @@ export async function saveOrder(
     if (documentError) warnings.push("The document could not be linked.");
   }
   // What was kept of the email has served its purpose. If this fails, the row stays and offers to look at the order.
-  if (o.mailId) await db.from("mail_finds").delete().eq("id", o.mailId);
+  if (o.mailId && !(await settleMail(db, user.id, o.mailId, orderId)))
+    warnings.push("A PDF could not be saved. It is still waiting under your emails.");
   revalidatePath("/", "layout");
   return done({ id: orderId, warnings });
 }

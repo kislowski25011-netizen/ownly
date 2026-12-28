@@ -13,7 +13,7 @@ import {
 import { orderInput } from "@/features/orders/schema";
 import { translator } from "@/i18n/translate";
 import { addDays, todayIn } from "@/lib/dates";
-import { piecesToLines } from "@/features/capture/pdf-text";
+import { piecesToLines } from "@/features/capture/pdf-pages";
 
 const today = todayIn("UTC");
 const day = (n: number) => addDays(today, n);

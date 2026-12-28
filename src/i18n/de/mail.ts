@@ -13,8 +13,22 @@ export const mail = {
   "Only confirm if you have just entered your OWNLY AI address in Gmail. The page of Google opens.":
     "Bestätige nur, wenn du deine Adresse von OWNLY AI gerade selbst bei Gmail eingetragen hast. Es öffnet sich eine Seite von Google.",
   "Something is missing. Have a look and add it.": "Es fehlt noch etwas. Sieh es dir an und ergänze es.",
-  "The invoice is in your mailbox. Upload it to the order if you want to have it here too.":
-    "Die Rechnung liegt in deinem Postfach. Lade sie bei der Bestellung hoch, wenn du sie auch hier haben willst.",
+  "{amount} back on {date}": "{amount} zurück am {date}",
+  "{amount} back": "{amount} zurück",
+  "With invoice as PDF": "Mit Rechnung als PDF",
+  "With credit note as PDF": "Mit Gutschrift als PDF",
+  "With invoice and credit note as PDF": "Mit Rechnung und Gutschrift als PDF",
+  "Accepting records the refund as received. Check your account if the money is there.":
+    "Mit dem Übernehmen gilt die Erstattung als erhalten. Sieh auf deinem Konto nach, ob das Geld da ist.",
+  "Accept all {n}": "Alle {n} übernehmen",
+  "1 entry accepted": "1 Eintrag übernommen",
+  "{n} entries accepted": "{n} Einträge übernommen",
+  "1 entry needs a look": "1 Eintrag musst du dir ansehen",
+  "{n} entries need a look": "{n} Einträge musst du dir ansehen",
+  "Invoice {number}": "Rechnung {number}",
+  "Credit note {number}": "Gutschrift {number}",
+  "A PDF could not be saved. It is still waiting under your emails.":
+    "Ein PDF konnte nicht gespeichert werden. Es wartet weiter bei deinen E-Mails.",
   "Compare it with your return. Nothing is changed by itself.":
     "Vergleiche es mit deiner Rücksendung. Von allein ändert sich nichts.",
   "Saved. {link}": "Gespeichert. {link}",
@@ -41,8 +55,8 @@ export const mail = {
   "Orders from your emails": "Bestellungen aus deinen E-Mails",
   "Your mailbox passes on order emails. OWNLY AI has no access to it.":
     "Dein Postfach leitet Bestellmails weiter. OWNLY AI hat keinen Zugriff darauf.",
-  "An email is read while it arrives. Only the shop, sender, order number, day, amounts, products and tracking number are kept. The email itself is never stored.":
-    "Eine E-Mail wird beim Eintreffen gelesen. Behalten werden nur Shop, Absender, Bestellnummer, Tag, Beträge, Artikel und Sendungsnummer. Die E-Mail selbst wird bei uns nie gespeichert.",
+  "An email is read while it arrives. Only the shop, sender, order number, day, amounts, products, tracking number and an attached invoice are kept. The email itself is never stored.":
+    "Eine E-Mail wird beim Eintreffen gelesen. Behalten werden nur Shop, Absender, Bestellnummer, Tag, Beträge, Artikel, Sendungsnummer und eine angehängte Rechnung. Die E-Mail selbst wird bei uns nie gespeichert.",
   "What exactly happens": "Was genau passiert",
   "Receiving emails is not set up yet.": "Der Empfang von E-Mails ist noch nicht eingerichtet.",
   "Receiving emails isn't connected yet, so no address can be created for now.":
@@ -92,16 +106,16 @@ export const mail = {
   "Switch off": "Ausschalten",
   "Emails are switched off": "E-Mails sind ausgeschaltet",
   "Order emails:": "Bestellmails:",
-  "only if you create an address for them: shop, sender, order number, day, amounts, products and tracking number, until you accept or remove the entry. Also when the last email arrived. Never the email itself.":
-    "nur wenn du eine Adresse dafür anlegst: Shop, Absender, Bestellnummer, Tag, Beträge, Artikel und Sendungsnummer, bis du den Eintrag übernimmst oder entfernst. Außerdem, wann die letzte E-Mail ankam. Nie die E-Mail selbst.",
+  "only if you create an address for them: shop, sender, order number, day, amounts, products, tracking number and an attached invoice or credit note, until you accept or remove the entry. Also when the last email arrived. Never the email itself.":
+    "nur wenn du eine Adresse dafür anlegst: Shop, Absender, Bestellnummer, Tag, Beträge, Artikel, Sendungsnummer und eine angehängte Rechnung oder Gutschrift, bis du den Eintrag übernimmst oder entfernst. Außerdem, wann die letzte E-Mail ankam. Nie die E-Mail selbst.",
   "Receiving service for order emails:": "Empfangsdienst für Bestellmails:",
   "only if you create an address for them. It takes the emails your mailbox passes on and hands them to us. For that it processes the whole email and can keep details such as sender, subject and time for a while. Which service that is will be named here before OWNLY AI opens.":
     "nur wenn du eine Adresse dafür anlegst. Er nimmt die E-Mails an, die dein Postfach weiterleitet, und gibt sie uns weiter. Dafür verarbeitet er die ganze E-Mail und kann Angaben wie Absender, Betreff und Zeit eine Weile behalten. Welcher Dienst das ist, steht hier, bevor OWNLY AI öffnet.",
   "Emails you have passed on": "E-Mails, die du weiterleiten lässt",
   "OWNLY AI has no access to your mailbox. You decide with a rule there which emails are passed on, and you can end it at any time.":
     "OWNLY AI hat keinen Zugriff auf dein Postfach. Du bestimmst dort mit einer Regel, welche E-Mails weitergeleitet werden, und kannst das jederzeit beenden.",
-  "Our server reads each email with fixed rules while it arrives, without AI, and then forgets it. Text, subject and attachments are not stored or logged, so nobody can look them up later, the operator included. If an email is not about an order, nothing of it is kept but the time.":
-    "Unser Server liest jede E-Mail beim Eintreffen nach festen Regeln, ohne KI, und vergisst sie danach. Text, Betreff und Anhänge werden nicht gespeichert und nicht protokolliert. Deshalb kann sie bei uns später niemand nachlesen, auch der Betreiber nicht. Geht es in einer E-Mail nicht um eine Bestellung, bleibt davon nur die Uhrzeit.",
+  "Our server reads each email with fixed rules while it arrives, without AI, and then forgets it. Text and subject are not stored or logged, so nobody can look them up later, the operator included. Of the attachments only an invoice or credit note as PDF is kept. It waits with the entry, moves to your documents when you accept it, and is deleted when you remove it. If an email is not about an order, nothing of it is kept but the time.":
+    "Unser Server liest jede E-Mail beim Eintreffen nach festen Regeln, ohne KI, und vergisst sie danach. Text und Betreff werden nicht gespeichert und nicht protokolliert. Deshalb kann sie bei uns später niemand nachlesen, auch der Betreiber nicht. Von den Anhängen bleibt nur eine Rechnung oder Gutschrift als PDF. Sie wartet beim Eintrag, kommt zu deinen Dokumenten, wenn du ihn übernimmst, und wird gelöscht, wenn du ihn entfernst. Geht es in einer E-Mail nicht um eine Bestellung, bleibt davon nur die Uhrzeit.",
   "The few details that are kept lie in the database like your other purchases. Other people cannot see them. The operator has technical access to the database.":
     "Die wenigen Angaben, die bleiben, liegen wie deine anderen Einkäufe in der Datenbank. Andere Nutzer können sie nicht sehen. Der Betreiber hat technisch Zugriff auf die Datenbank.",
 } as const;

@@ -155,14 +155,14 @@ isOneToOne: false
                   ]
                 },"mail_finds": {
                   Row: {
-                    "created_at": string,"details": NonNullable<Json>,"fingerprint": string,"id": string,"kind": string,"sender": string | null,"user_id": string
+                    "created_at": string,"details": NonNullable<Json>,"file": string | null,"file_bytes": number | null,"fingerprint": string,"id": string,"kind": string,"sender": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"details": NonNullable<Json>,"fingerprint": string,"id"?: string,"kind": string,"sender"?: string | null,"user_id": string
+                    "created_at"?: string,"details": NonNullable<Json>,"file"?: string | null,"file_bytes"?: never,"fingerprint": string,"id"?: string,"kind": string,"sender"?: string | null,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"details"?: NonNullable<Json>,"fingerprint"?: string,"id"?: string,"kind"?: string,"sender"?: string | null,"user_id"?: string
+                    "created_at"?: string,"details"?: NonNullable<Json>,"file"?: string | null,"file_bytes"?: never,"fingerprint"?: string,"id"?: string,"kind"?: string,"sender"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -538,7 +538,7 @@ isOneToOne: false
 { Args: { "p_limit"?: number }; Returns: string[]
                            },
 "receive_mail":
-{ Args: { "p_code": string,"p_details": Json,"p_fingerprint": string,"p_kind": string,"p_sender": string }; Returns: string
+{ Args: { "p_code": string,"p_details": Json,"p_file"?: string,"p_fingerprint": string,"p_kind": string,"p_sender": string }; Returns: string
                            },
 "record_refund":
 { Args: { "p_on": string,"p_received_minor": number,"p_rest_open": boolean,"p_return_id": string }; Returns: undefined

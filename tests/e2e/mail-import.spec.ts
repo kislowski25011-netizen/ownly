@@ -24,6 +24,7 @@ const post = (
       envelope: { to, from: "x@example.org", recipients: [to] },
       plain: mail.plain ?? "",
       html: mail.html ?? "",
+      attachments: mail.attachments ?? [],
     },
   });
 const ORDER = {
@@ -34,6 +35,35 @@ Bestellnummer: 10203040506070
 24,95 €
 Gesamtsumme 24,95 €`,
 };
+
+/** A PDF with one line of text per row, a wide gap between its cells. */
+function pdf(rows: string[][]) {
+  const text = rows
+    .flatMap((row, y) => row.map((cell, x) => `BT /F1 8 Tf ${20 + x * 130} ${780 - y * 16} Td (${cell}) Tj ET`))
+    .join("\n");
+  const parts = [
+    "<</Type/Catalog/Pages 2 0 R>>",
+    "<</Type/Pages/Kids[3 0 R]/Count 1>>",
+    "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>",
+    `<</Length ${text.length}>>stream\n${text}\nendstream`,
+    "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>",
+  ];
+  let file = "%PDF-1.4\n";
+  const places = parts.map((part, i) => {
+    const at = file.length;
+    file += `${i + 1} 0 obj${part}endobj\n`;
+    return `${String(at).padStart(10, "0")} 00000 n \n`;
+  });
+  const start = file.length;
+  file += `xref\n0 6\n0000000000 65535 f \n${places.join("")}trailer<</Size 6/Root 1 0 R>>\nstartxref\n${start}\n%%EOF`;
+  return [
+    {
+      content_type: "application/pdf",
+      file_name: "paper.pdf",
+      content: Buffer.from(file, "latin1").toString("base64"),
+    },
+  ];
+}
 
 async function createAddress(page: Page) {
   await page.goto("/settings#mail");
@@ -61,15 +91,13 @@ test("an order arrives by email, is accepted, shipped and delivered", async ({ p
   });
   await page.goto("/orders");
   const list = page.getByRole("region", { name: /From your emails/ });
-  // The parcel waits until its order is there.
+  // Both mails are about one order, so they are one entry.
   await expect(list.getByRole("listitem").filter({ has: page.getByRole("heading") })).toHaveCount(1);
   await expect(list).toContainText("Wollmütze grau");
   await expect(list).toContainText("info@service-mail.zalando.de");
-  await expectAccessible(page);
-
-  await list.getByRole("button", { name: "Accept: Wollmütze grau" }).click();
   await expect(list).toContainText("00340434123456789012");
   await expect(list).toContainText("DHL");
+  await expectAccessible(page);
   await list.getByRole("button", { name: "Accept: Wollmütze grau" }).click();
   await expect(list).toHaveCount(0);
 
@@ -87,6 +115,68 @@ test("an order arrives by email, is accepted, shipped and delivered", async ({ p
   await page.waitForURL(/\/orders\/[0-9a-f-]{36}/);
   await expect(page.getByText("00340434123456789012").first()).toBeVisible();
   await expect(page.getByText(/24[.,]95/).first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("invoice, parcel and refund become finished orders with their PDFs in one press", async ({ page, request }) => {
+  const errors = watchErrors(page);
+  await newAccount(page);
+  const address = await createAddress(page);
+  const day = (n: number) => new Date(Date.now() - n * 86_400_000);
+  const german = (d: Date) => d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+  for (const [number, name] of [
+    ["55667788990", "Strickjacke"],
+    ["55667788991", "Regenmantel"],
+  ] as const) {
+    const about = `Bestellnummer: ${number}`;
+    await post(request, address, {
+      subject: "Bestellstatus: Rechnung im Anhang",
+      plain: about,
+      attachments: pdf([
+        ["BELEG"],
+        ["Bestellnummer", number],
+        ["Bestelldatum", german(day(12))],
+        [`1000000001001 ${name}`, "1", "40,00 EUR"],
+        ["Versand:", "1,50 EUR"],
+        ["Gesamtsumme:", "41,50 EUR"],
+      ]),
+    });
+    await post(request, address, { subject: "Bestellstatus: Paket ist unterwegs", plain: about });
+    await post(request, address, { subject: "Bestellstatus: Zugestellt", plain: about });
+  }
+  await post(request, address, {
+    subject: "Wir haben deine Rücksendung bearbeitet",
+    plain: "Bestellnummer: 55667788990",
+    attachments: pdf([
+      ["RETOURENBELEG"],
+      ["Bestellnummer", "55667788990"],
+      ["1000000001001 Strickjacke", "1", "40,00 EUR"],
+      ["Rücksendekosten:".replace("ü", "\xfc"), "-2,99 EUR"],
+      ["Gesamtsumme:", "37,01 EUR"],
+    ]),
+  });
+  await page.goto("/orders");
+  const list = page.getByRole("region", { name: /From your emails/ });
+  await expect(list.getByRole("heading", { level: 3 })).toHaveCount(2);
+  await expect(list).toContainText("With invoice and credit note as PDF");
+  await expect(list).toContainText("Accepting records the refund as received");
+  await expectAccessible(page);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expectNoOverflow(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await list.getByRole("button", { name: "Accept all 2" }).click();
+  await expect(page.getByText("2 entries accepted")).toBeVisible();
+  await expect(list).toHaveCount(0);
+
+  await page
+    .getByRole("link", { name: /Strickjacke/ })
+    .first()
+    .click();
+  await page.waitForURL(/\/orders\/[0-9a-f-]{36}/);
+  await expect(page.getByText(/37[.,]01/).first()).toBeVisible();
+  await page.goto("/documents");
+  for (const title of ["Invoice 55667788990", "Credit note 55667788990", "Invoice 55667788991"])
+    await expect(page.getByText(title).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 

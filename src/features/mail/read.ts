@@ -1,5 +1,6 @@
 import { cells, toLines } from "@/features/capture/lines";
-import { foundAnything, readPurchase, type Capture } from "@/features/capture/parse";
+import { listItems } from "@/features/capture/items";
+import { foundAnything, readCredit, readPurchase, type Capture } from "@/features/capture/parse";
 import type { KnownShop } from "@/features/capture/shop";
 import { readAmounts, readDates } from "@/features/capture/values";
 import { CARRIERS, normalizeTrackingNumber, suggestCarrier, type CarrierId } from "@/features/tracking/carriers";
@@ -15,8 +16,11 @@ export type IncomingMail = {
   html: string;
   /** The day the mail was sent, if its header can be believed. */
   sentOn: IsoDate | null;
+  /** The text of each PDF that came with it. */
+  files?: string[];
 };
-export type MailFind = { kind: MailKind; sender: string | null; details: MailDetails };
+/** `file` is the place of the PDF that belongs to it, the invoice or the credit note. */
+export type MailFind = { kind: MailKind; sender: string | null; details: MailDetails; file: number | null };
 type Context = { shops: KnownShop[]; today: IsoDate; currency: string };
 
 const FORWARDED = /^\s*(?:(?:fwd?|wg|aw|re|tr)\s*:\s*)+/i;
@@ -109,6 +113,7 @@ function confirmation(mail: IncomingMail): MailFind | null {
   return {
     kind: "confirmation",
     sender: "forwarding-noreply@google.com",
+    file: null,
     details: { ...NO_DETAILS, confirmUrl: confirmUrl ?? null, confirmCode: confirmCode ?? null },
   };
 }
@@ -117,11 +122,28 @@ const score = (c: Capture) =>
   [c.shop, c.orderNumber, c.orderedOn, c.total, c.shipping, c.discount].filter(Boolean).length +
   (c.items.length ? 2 : 0);
 
+/** The invoice or credit note among the PDFs. Terms name neither an order number nor an amount. */
+function paperIn(files: string[], orderNumber: string | null, context: Context) {
+  for (const [file, text] of files.entries()) {
+    const credit = readCredit(text, context);
+    const capture = readPurchase(text, context);
+    const number = capture.orderNumber?.value ?? null;
+    // A paper about another order would put its amounts on this one.
+    if (!number || (orderNumber && number !== orderNumber)) continue;
+    if (credit || capture.total) return { file, credit, capture, number };
+  }
+  return null;
+}
+
+/** On its way back, as opposed to announced or arrived there. */
+const SENT_BACK = /abgeholt|abgegeben|auf dem weg|unterwegs|picked up|dropped off|on (?:its|the) way/iu;
+
 /**
  * Reads one mail with fixed rules, without AI. Null means it is none of our business: then nothing of it is stored.
  * The rule for the values is the one for invoices: one clear answer, or none.
  */
-export function readMail(mail: IncomingMail, { shops, today, currency }: Context): MailFind | null {
+export function readMail(mail: IncomingMail, context: Context): MailFind | null {
+  const { shops, today, currency } = context;
   const google = confirmation(mail);
   if (google) return google;
 
@@ -130,31 +152,54 @@ export function readMail(mail: IncomingMail, { shops, today, currency }: Context
   const versions = texts.map((t) => ({ lines: toLines(t), capture: readPurchase(t, { shops, today, currency }) }));
   if (versions.length === 0) return null;
   const { lines, capture } = versions.reduce((a, b) => (score(b.capture) > score(a.capture) ? b : a));
-  const kind = kindOf(subject, lines);
-  if (!kind) return null;
+  const named = kindOf(subject, lines);
+  if (!named) return null;
 
   const { sender, sentOn } = origin(mail, lines, today);
   const recent = sentOn && sentOn <= addDays(today, 1) && sentOn >= addDays(today, -730) ? sentOn : null;
   const inSubject = numberInSubject(subject);
-  const orderNumber = capture.orderNumber?.value ?? (inSubject && digits(inSubject) >= 5 ? inSubject : null);
-  const base = { ...NO_DETAILS, shop: shopOf(sender, shops) ?? capture.shop?.value.slice(0, 80) ?? null, orderNumber };
+  const inMail = capture.orderNumber?.value ?? (inSubject && digits(inSubject) >= 5 ? inSubject : null);
+  const paper = paperIn(mail.files ?? [], inMail, context);
+  const orderNumber = inMail ?? paper?.number ?? null;
+  const file = paper?.file ?? null;
+  const shop = shopOf(sender, shops) ?? capture.shop?.value.slice(0, 80) ?? null;
+  const base = { ...NO_DETAILS, shop, orderNumber };
+
+  // A shop that sends a credit note has decided about the return, whatever its subject says.
+  if (paper?.credit)
+    return {
+      kind: "refund",
+      sender,
+      file,
+      details: {
+        ...base,
+        refund: paper.credit.amount,
+        currency: paper.credit.currency,
+        returned: paper.credit.items.slice(0, 40),
+        day: recent,
+      },
+    };
+  const kind = named;
 
   if (kind === "order" || kind === "invoice") {
-    if (!foundAnything(capture) || (!orderNumber && !capture.total)) return null;
+    // Either the mail or its PDF says everything. Mixing the two could add up things that do not belong together.
+    const best = paper && score(paper.capture) > score(capture) ? paper.capture : capture;
+    if (!foundAnything(best) || (!orderNumber && !best.total)) return null;
     // An invoice can come weeks later, a confirmation comes at once.
-    const mailDay = kind === "order" && !capture.orderedOn ? recent : null;
+    const mailDay = kind === "order" && !best.orderedOn ? recent : null;
     return {
       kind,
       sender,
+      file,
       details: {
         ...base,
-        orderedOn: capture.orderedOn?.value ?? mailDay,
+        orderedOn: best.orderedOn?.value ?? mailDay,
         orderedOnMailDay: mailDay !== null,
-        currency: capture.currency?.value ?? null,
-        total: capture.total?.value ?? null,
-        shipping: capture.shipping?.value ?? null,
-        discount: capture.discount?.value ?? null,
-        items: capture.items.slice(0, 40).map((i) => i.value),
+        currency: best.currency?.value ?? null,
+        total: best.total?.value ?? null,
+        shipping: best.shipping?.value ?? null,
+        discount: best.discount?.value ?? null,
+        items: best.items.slice(0, 40).map((i) => i.value),
         day: recent,
       },
     };
@@ -165,7 +210,16 @@ export function readMail(mail: IncomingMail, { shops, today, currency }: Context
     return {
       kind,
       sender,
-      details: { ...base, trackingNumber, carrier: carrierIn(lines, trackingNumber), day: recent },
+      file,
+      details: {
+        ...base,
+        trackingNumber,
+        carrier: carrierIn(lines, trackingNumber),
+        orderedOn: capture.orderedOn?.value ?? null,
+        items: versions.map((v) => listItems(v.lines, currency)).reduce((a, b) => (b.length > a.length ? b : a)),
+        itemsUnproven: true,
+        day: recent,
+      },
     };
   }
   if (!orderNumber) return null;
@@ -173,6 +227,13 @@ export function readMail(mail: IncomingMail, { shops, today, currency }: Context
   return {
     kind,
     sender,
-    details: { ...base, refund: back?.minor ?? null, currency: back?.currency ?? null, day: recent },
+    file,
+    details: {
+      ...base,
+      refund: back?.minor ?? null,
+      currency: back?.currency ?? null,
+      sentBackOn: kind === "return" && SENT_BACK.test(subject) ? recent : null,
+      day: recent,
+    },
   };
 }

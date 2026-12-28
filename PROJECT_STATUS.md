@@ -36,7 +36,7 @@ The owner releases further work stage by stage. Stages 0 (inventory), 1 (design 
 | Free questions to the AI, reading photos of invoices | `ANTHROPIC_API_KEY` |
 | Live DHL status | `DHL_API_KEY` |
 | Sending messages to shops from the app | A mail provider: `SMTP_URL` and `MAIL_FROM`. Tested completely with a local mailbox. Until then the finished message opens in the person's own email program, with the address of 19 shops filled in |
-| Orders from emails: a personal address, a rule in the mailbox passes on order mails, one press accepts them | A receiving service, `MAIL_IN_ADDRESS`, `MAIL_IN_SECRET` and a way through the Vercel protection, see [deployment](docs/operations/deployment.md#2-hosting). Tested completely on a local copy, only with mails we wrote ourselves |
+| Orders from emails: a personal address, a rule in the mailbox passes on order mails, one press accepts them | A receiving service, `MAIL_IN_ADDRESS`, `MAIL_IN_SECRET` and a way through the Vercel protection, see [deployment](docs/operations/deployment.md#2-hosting). Tested completely on a local copy. The reading was also tried with ten real orders of the owner at H&M (16 PDFs, the text of the mails), not yet with a mail that really came through the service |
 | Email reminders | A mail provider and three more variables. Tested completely with a local mailbox |
 
 ## Not built

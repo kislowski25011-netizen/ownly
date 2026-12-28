@@ -1,19 +1,20 @@
 import { suggestCategory } from "@/features/orders/categories";
 import { arrivalOf, emptyItem, type FormState } from "@/features/orders/form-state";
 import type { IsoDate } from "@/lib/dates";
-import type { MailDetails } from "./find";
-import type { MailKind } from "./kinds";
+import type { Bundle } from "./bundle";
 
 /** The facts of a mail in the order form. What the mail did not say stays empty. */
 export function formFromMail(
-  { kind, details: d }: { kind: MailKind; details: MailDetails },
+  { mails, details: d, deliveredOn: day }: Pick<Bundle, "mails" | "details" | "deliveredOn">,
   context: { categories: { id: string; slug: string }[]; currency: string; today: IsoDate },
 ): FormState {
-  const deliveredOn = kind === "delivered" ? (d.day ?? "") : "";
+  const deliveredOn = day ?? "";
+  // The parcel was mentioned, or the order is so new that nothing else came yet.
+  const onItsWay = mails.some((m) => m.kind === "order" || m.kind === "shipping");
   return {
     retailerName: d.shop ?? "",
     // An order mail says that something was bought. Whether it has arrived since, only the person knows.
-    arrival: deliveredOn ? arrivalOf(deliveredOn, context.today) : kind === "invoice" ? null : "not_yet",
+    arrival: deliveredOn ? arrivalOf(deliveredOn, context.today) : onItsWay ? "not_yet" : null,
     status: "ordered",
     deliveredOn,
     orderedOn: d.orderedOn ?? "",

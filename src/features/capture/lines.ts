@@ -48,15 +48,16 @@ export const LABELS = {
   shipping: word(
     "versand(?:kosten)?(?!\\p{L})|versand ?& ?verpackung|lieferkosten|porto|shipping|delivery (?:fee|cost|charge)s?|postage",
   ),
+  returnFee: word("(?:rücksende|retouren|rückgabe)(?:gebühr|kosten)|return (?:fee|cost)s?"),
   notShipping:
     /versand(?:art|datum|adresse|dienst| am| an| mit| per| nach)|shipping (?:address|date|method|to)|ohne versand|excl/iu,
   free: /kostenlos|kostenfrei|gratis|free/iu,
   discount: word("rabatt|gutschein|nachlass|aktionsvorteil|discount|voucher|coupon|promo(?:tion)?(?: code)?"),
   notDiscount: /zwischensumme|sub-?total|nächste|next (?:order|purchase)|ab einem|over|mindestbestellwert/iu,
   creditNote:
-    /^(?:gutschrift|stornorechnung|rechnungskorrektur|credit note|refund (?:confirmation|invoice))(?!\p{L})/iu,
+    /^(?:gutschrift|stornorechnung|rechnungskorrektur|rücksendequittung|retourenbeleg|credit note|refund (?:confirmation|invoice))(?!\p{L})/iu,
 };
 
 /** Lines that name an amount and are no product. */
 export const NOT_A_PRODUCT =
-  /(?:^|[^\p{L}])(?:summe|gesamt\p{L}*|zwischensumme|(?:sub-?)?total|mwst|ust|umsatzsteuer|mehrwertsteuer|vat|tax|netto|brutto|versand\p{L}*|liefer(?:kosten|ung)|porto|shipping|delivery|postage|rabatt|gutschein\p{L}*|nachlass|discount|voucher|coupon|promo\p{L}*|rechnungsbetrag|endbetrag|zahlbetrag|bezahlt|paid|payment|zahlung\p{L}*|paypal|klarna|visa|mastercard|kreditkarte|credit card|lastschrift|iban|warenwert|saldo|balance|restbetrag|gebühr|fee|refund\p{L}*|erstattung)(?!\p{L})/iu;
+  /(?:^|[^\p{L}])(?:summe|gesamt\p{L}*|zwischensumme|seiten(?:total|summe)|übertrag|zu erstattend\p{L}*|(?:sub-?)?total|mwst|ust|umsatzsteuer|mehrwertsteuer|vat|tax|netto|brutto|versand\p{L}*|liefer(?:kosten|ung)|porto|shipping|delivery|postage|rabatt|gutschein\p{L}*|nachlass|discount|voucher|coupon|promo\p{L}*|rechnungsbetrag|endbetrag|zahlbetrag|bezahlt|paid|payment|zahlung\p{L}*|paypal|klarna|visa|mastercard|kreditkarte|credit card|lastschrift|iban|warenwert|saldo|balance|restbetrag|gebühr|fee|refund\p{L}*|erstattung)(?!\p{L})/iu;

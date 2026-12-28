@@ -1,10 +1,12 @@
+import { readPurchase } from "@/features/capture/parse";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mailSetup } from "@/features/mail/address";
+import { bundleMails, changesFor, moneyBack, returnedPieces, stepOf, type MailOrder } from "@/features/mail/bundle";
 import { htmlToText } from "@/features/mail/content";
 import { isComplete, isGoogleConfirmation, mailDetails } from "@/features/mail/find";
 import { formFromMail } from "@/features/mail/form";
 import { readPosted } from "@/features/mail/posted";
-import { readMail, type IncomingMail } from "@/features/mail/read";
+import { readMail, type IncomingMail, type MailFind } from "@/features/mail/read";
 import { toInput } from "@/features/orders/form-state";
 import { orderInput } from "@/features/orders/schema";
 
@@ -21,6 +23,11 @@ const read = (mail: Partial<IncomingMail>) =>
     { from: "Zalando <info@service-mail.zalando.de>", subject: "", plain: "", html: "", sentOn: TODAY, ...mail },
     { shops: SHOPS, today: TODAY, currency: "EUR" },
   );
+
+let ids = 0;
+const waiting = (find: MailFind) => ({ ...find, id: `m${++ids}`, createdAt: "", file: find.file !== null });
+const bundled = (...finds: (MailFind | null)[]) => bundleMails(finds.map((f) => waiting(f!)));
+const entry = (...finds: (MailFind | null)[]) => bundled(...finds)[0]!;
 
 const ORDER = `Hallo Lena,
 vielen Dank für deine Bestellung!
@@ -45,7 +52,7 @@ describe("order mails", () => {
       items: [{ name: "Wollmütze grau", quantity: 1, unitMinor: 2495 }],
     });
     expect(isComplete(find.details)).toBe(true);
-    const form = formFromMail(find, { categories: [], currency: "EUR", today: TODAY });
+    const form = formFromMail(entry(find), { categories: [], currency: "EUR", today: TODAY });
     const input = orderInput.safeParse(toInput(form, { askBusiness: false }));
     expect(input.success && input.data).toMatchObject({
       status: "ordered",
@@ -122,6 +129,202 @@ describe("the life of an order", () => {
       read({ subject: "Deine Erstattung", plain: `Bestellnummer: 5566778899\n${plain}` });
     expect(refund("Wir erstatten dir 24,95 €.")!.details.refund).toBe(2495);
     expect(refund("Wir erstatten dir 24,95 €.\nErstattung Versand 4,90 €")!.details.refund).toBeNull();
+  });
+});
+
+/** Invented, in the shape of a large fashion shop: a cut name, a reduction per line and the tax between the prices. */
+const INVOICE = `BELEG
+BESTELLNUMMER\t55667788990
+BESTELLDATUM\t13 Dezember 2026
+ZAHLUNGSMETHODE\tKarte 60,48 €
+ART.-NR.\tBESCHR.\tGRÖẞE\tFARBE\tMENGE\tSTÜCKPREIS\tRABATT\tMWST.\tMWST.-BETRAG\tGESAMTPREIS
+1000000001001\tLange Strickjacke\tM\tBlau\t1\t39,99 €\t-20,00 €\t19%\t3,19 €\t19,99 €
+mit Knöpfen
+1000000002001\tHose\tL\tGrau\t2\t19,50 €\t19%\t6,23 €\t39,00 €
+SEITENTOTAL\t58,99 €
+WARENWERT:\t78,99 €
+RABATTE:\t-20,00 €
+VERSAND:\t1,49 €
+MWST. 19%:\t9,66 €
+GESAMTSUMME:\t60,48 €`;
+const CREDIT = `RÜCKSENDEQUITTUNG
+BESTELLNUMMER\t55667788990
+ZU ERSTATTENDER BETRAG\tKarte 16,51 €
+1000000002001\tHose\tL\tGrau\t1\t19,50 €\t19%\t3,11 €\t19,50 €
+WARENWERT:\t19,50 €
+RÜCKSENDEGEBÜHR:\t-2,99 €
+GESAMTSUMME:\t16,51 €`;
+const SHIPPED = `Bestellnummer 55667788990
+Lange Strickjacke mit Knöpfen
+19,99 €
+M
+Blau
+1000000001001
+Hose
+19,50 €
+L
+Grau
+1000000002001
+Hose
+19,50 €
+L
+Grau
+1000000002001
+Sendungsnummer
+00340434123456789012`;
+const TERMS = "Allgemeine Geschäftsbedingungen. Rücksendungen kosten 2,99 €. Es gilt deutsches Recht.";
+const invoice = () =>
+  read({
+    subject: "Bestellstatus: Rechnung im Anhang",
+    plain: "Bestellnummer 55667788990\nDie Details stehen auf der Rechnung im Anhang.",
+    files: [TERMS, INVOICE],
+  });
+const shipped = () => read({ subject: "Bestellstatus: Paket ist unterwegs", plain: SHIPPED, sentOn: "2026-12-15" });
+const delivered = () =>
+  read({ subject: "Bestellstatus: Zugestellt", plain: "Bestellnummer 55667788990", sentOn: "2026-12-17" });
+const collected = () =>
+  read({ subject: "Deine Rücksendung wurde abgeholt", plain: "Bestellnummer 55667788990", sentOn: "2026-12-20" });
+const credited = () =>
+  read({
+    subject: "Wir haben deine Rücksendung bearbeitet",
+    plain: "Bestellnummer 55667788990",
+    files: [CREDIT],
+    sentOn: "2026-12-23",
+  });
+
+describe("PDFs that come with a mail", () => {
+  it("give an invoice mail its facts, and the terms beside it do not count", () => {
+    const find = invoice()!;
+    expect(find.file).toBe(1);
+    expect(find.details).toMatchObject({
+      orderNumber: "55667788990",
+      orderedOn: "2026-12-13",
+      total: 6048,
+      shipping: 149,
+      discount: 2000,
+      items: [
+        { name: "Lange Strickjacke M Blau", quantity: 1, unitMinor: 3999 },
+        { name: "Hose L Grau", quantity: 2, unitMinor: 1950 },
+      ],
+    });
+  });
+  it("turn a return into a refund when it is a credit note", () => {
+    const find = credited()!;
+    expect(find).toMatchObject({ kind: "refund", file: 0 });
+    expect(find.details).toMatchObject({ refund: 1651, returned: [{ quantity: 1, unitMinor: 1950 }], total: null });
+  });
+  it("are left out when they are about another order", () => {
+    const find = read({ subject: "Deine Rechnung", plain: "Bestellnummer: 111222333", files: [INVOICE] });
+    expect(find?.file).toBeNull();
+    expect(find?.details.total).toBeNull();
+  });
+});
+
+describe("several mails about one order", () => {
+  it("are one entry with whole names and the price that was paid", () => {
+    const all = bundled(shipped(), invoice(), delivered(), read({ subject: "Bestellung", plain: ORDER }));
+    expect(all).toHaveLength(2);
+    expect(all[0]).toMatchObject({ kind: "delivered", deliveredOn: "2026-12-17" });
+    expect(all[0]!.details).toMatchObject({
+      total: 6048,
+      discount: null,
+      trackingNumber: "00340434123456789012",
+      carrier: "dhl",
+      orderedOn: "2026-12-13",
+    });
+    expect(all[0]!.details.items.map((i) => i.name)).toEqual([
+      "Lange Strickjacke mit Knöpfen, M, Blau",
+      "Hose, L, Grau",
+      "Hose, L, Grau",
+    ]);
+    expect(stepOf(all[0]!, null)).toBe("save");
+    const form = formFromMail(all[0]!, { categories: [], currency: "EUR", today: TODAY });
+    const input = orderInput.safeParse(toInput(form, { askBusiness: false }));
+    expect(input.success && input.data).toMatchObject({ status: "delivered", totalMinor: 6048, discountMinor: 0 });
+  });
+  it("leave the quantity column out of the name", () => {
+    const items = (row: string) =>
+      readPurchase(`Bestellnummer 55667788990\n${row}\nGesamtsumme:\t40,00 EUR`, {
+        shops: [],
+        today: "2026-12-28",
+        currency: "EUR",
+      }).items.map((i) => i.value.name);
+    expect(items("1000000001001 Strickjacke\t1\t40,00 EUR")).toEqual(["Strickjacke"]);
+    expect(items("Laufschuh\t42\t40,00 EUR")).toEqual(["Laufschuh 42"]);
+  });
+  it("read the paid price in front of a crossed-out one", () => {
+    const find = read({
+      subject: "Paket ist unterwegs",
+      plain: "Bestellnummer 55667788990\nWeite Hose\n31,20 € 39,99 €\n29/32\nBlau\n1000000003001",
+    });
+    expect(find!.details.items).toEqual([{ name: "Weite Hose, 29/32, Blau", quantity: 1, unitMinor: 3120 }]);
+  });
+  it("never take products that do not explain the total", () => {
+    const partly = shipped()!;
+    partly.details.items = partly.details.items.slice(0, 1);
+    expect(entry(partly, invoice()).details).toMatchObject({ discount: 2000, items: [{ unitMinor: 3999 }, {}] });
+    const paper = invoice()!;
+    paper.details.items = [];
+    expect(entry(partly, paper).details.items).toEqual([]);
+    expect(stepOf(entry(partly, paper), null)).toBe("form");
+  });
+  it("stay apart for two shops with the same number", () => {
+    const other = shipped()!;
+    other.details.shop = "Lampenladen";
+    expect(bundled(invoice(), other)).toHaveLength(2);
+  });
+  it("ask when only an invoice says that something was bought", () => {
+    const only = entry(invoice());
+    expect(stepOf(only, null)).toBe("form");
+    expect(formFromMail(only, { categories: [], currency: "EUR", today: TODAY }).arrival).toBeNull();
+  });
+});
+
+describe("money that comes back", () => {
+  const line = (id: string, name: string, quantity: number, unitPriceMinor: number | null) => ({
+    id,
+    name,
+    quantity,
+    unitPriceMinor,
+  });
+  const order = (change: Partial<MailOrder> = {}): MailOrder => ({
+    id: "o",
+    status: "delivered",
+    item: "x",
+    totalMinor: 6048,
+    shippingMinor: 149,
+    discountMinor: 0,
+    lines: [line("a", "Lange Strickjacke mit Knöpfen, M, Blau", 1, 1999), line("b", "Hose, L, Grau", 2, 1950)],
+    returns: [],
+    ...change,
+  });
+  it("is matched to the products of the credit note", () => {
+    const back = entry(collected(), credited());
+    expect(back.details.sentBackOn).toBe("2026-12-20");
+    expect(moneyBack(back, order())).toEqual({ returnId: null, pieces: { b: 1 }, expected: 1950 });
+    expect(stepOf(back, order())).toBe("update");
+    expect(stepOf(back, null)).toBe("look");
+  });
+  it("continues a return that is there, and leaves a finished one alone", () => {
+    const back = entry(credited());
+    expect(moneyBack(back, order({ returns: [{ id: "r", status: "shipped" }] }))?.returnId).toBe("r");
+    expect(moneyBack(back, order({ returns: [{ id: "r", status: "refunded" }] }))).toBeNull();
+    expect(moneyBack(back, order({ status: "cancelled" }))).toBeNull();
+  });
+  it("is not recorded when the products are not clear", () => {
+    const item = (name: string, unitMinor = 1000) => ({ name, quantity: 1, unitMinor });
+    const twins = [line("a", "Hose, M", 1, 1000), line("b", "Hose, M", 1, 1000), line("c", "Schal", 1, 500)];
+    expect(returnedPieces(twins, [item("Hose M")])).toBeNull();
+    expect(returnedPieces(twins, [item("Mütze")])).toBeNull();
+    expect(returnedPieces(twins, [])).toBeNull();
+    expect(returnedPieces(twins, [item("x"), item("y"), item("z")])).toEqual({ a: 1, b: 1, c: 1 });
+    expect(returnedPieces([line("a", "Schal", 1, 500)], [])).toEqual({ a: 1 });
+  });
+  it("counts a parcel only while there is something to add", () => {
+    const parcel = entry(shipped());
+    parcel.details.trackingNumber = null;
+    expect(changesFor(parcel, order()).parcel).toBe(false);
+    expect(changesFor(parcel, order({ status: "ordered" })).parcel).toBe(true);
   });
 });
 
@@ -245,11 +448,16 @@ describe("receiving", () => {
       envelope: { to: "x@y.example", recipients: ["x@y.example"] },
       plain: "text",
       html: null,
-      attachments: [{ content: "…" }],
+      attachments: [
+        { content: "JVBERi0=", content_type: "application/pdf", file_name: "a.pdf" },
+        { content: "AAAA", content_type: "image/png", file_name: "logo.png" },
+        "odd",
+      ],
     });
     expect(posted).toEqual({
       recipients: ["x@y.example", "x@y.example"],
       id: "<1@b>",
+      files: [Buffer.from("%PDF-")],
       mail: { from: "a@b.example", subject: "Hi", plain: "text", html: "", sentOn: "2026-12-29" },
     });
     expect(readPosted({ plain: "x" })).toBeNull();

@@ -35,7 +35,7 @@ const STORED: Item[] = [
   ],
   [
     "Order emails:",
-    "only if you create an address for them: shop, sender, order number, day, amounts, products and tracking number, until you accept or remove the entry. Also when the last email arrived. Never the email itself.",
+    "only if you create an address for them: shop, sender, order number, day, amounts, products, tracking number and an attached invoice or credit note, until you accept or remove the entry. Also when the last email arrived. Never the email itself.",
   ],
   ["Files:", "the invoices, documents and product photos you upload."],
   ["Conversations:", "your questions to the assistant and its answers, until you delete them."],
@@ -178,7 +178,7 @@ export default async function PrivacyPage() {
             </p>
             <p>
               {t(
-                "Our server reads each email with fixed rules while it arrives, without AI, and then forgets it. Text, subject and attachments are not stored or logged, so nobody can look them up later, the operator included. If an email is not about an order, nothing of it is kept but the time.",
+                "Our server reads each email with fixed rules while it arrives, without AI, and then forgets it. Text and subject are not stored or logged, so nobody can look them up later, the operator included. Of the attachments only an invoice or credit note as PDF is kept. It waits with the entry, moves to your documents when you accept it, and is deleted when you remove it. If an email is not about an order, nothing of it is kept but the time.",
               )}
             </p>
             <p>

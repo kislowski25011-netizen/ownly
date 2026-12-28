@@ -84,7 +84,7 @@ export default async function SettingsPage() {
           />
           <p className="max-w-prose text-sm text-muted">
             {t(
-              "An email is read while it arrives. Only the shop, sender, order number, day, amounts, products and tracking number are kept. The email itself is never stored.",
+              "An email is read while it arrives. Only the shop, sender, order number, day, amounts, products, tracking number and an attached invoice are kept. The email itself is never stored.",
             )}{" "}
             <Link href="/privacy#mail" className="underline underline-offset-4">
               {t("What exactly happens")}

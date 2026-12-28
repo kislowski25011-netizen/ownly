@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
+  // Reads the PDFs that come with order mails. It loads parts of itself while running, which bundling breaks.
+  serverExternalPackages: ["pdfjs-dist"],
   // Files go straight to storage. Forms never come close to this.
   experimental: { serverActions: { bodySizeLimit: "1mb" } },
   async headers() {

@@ -82,6 +82,35 @@ describe("orders from emails", () => {
     expect((await anonymous().rpc("set_mail_address", { p_on: true })).error?.code).toBe("42501");
     await must(alice.db.from("mail_finds").delete().eq("id", row!.id).select());
   });
+  it("bring a PDF along, but only a PDF and only a small one", async () => {
+    const code = await address(alice.db);
+    const file = async (bytes: Buffer | string) => {
+      await must(
+        send(code, { p_kind: "invoice", p_file: typeof bytes === "string" ? bytes : bytes.toString("base64") }),
+      );
+      const { rows } = await pg.query(
+        "select file_bytes from public.mail_finds where user_id = $1 order by created_at desc limit 1",
+        [alice.id],
+      );
+      return rows[0].file_bytes;
+    };
+    const pdf = (size: number) => Buffer.concat([Buffer.from("%PDF-"), Buffer.alloc(size - 5)]);
+    expect(await file(pdf(1000))).toBe(1000);
+    expect(await file(Buffer.from("<html>hello"))).toBeNull();
+    expect(await file(pdf(400_001))).toBeNull();
+    expect(await file("not base64 at all!")).toBeNull();
+    expect((await bob.db.from("mail_finds").select("file").not("file", "is", null)).data).toEqual([]);
+    expect((await must(alice.db.from("mail_finds").select("file").not("file", "is", null)))[0]!.file).toMatch(
+      /^\\x255044462d/,
+    );
+  });
+  it("are kept with a file although the order is there", async () => {
+    const code = await address(alice.db);
+    await addOrder(alice.db, { order_number: "WITH-FILE-1" });
+    const p_details = { orderNumber: "WITH-FILE-1" };
+    expect(await must(send(code, { p_details }))).toBe("known");
+    expect(await must(send(code, { p_details, p_file: "JVBERi0=" }))).toBe("stored");
+  });
   it("refuse what does not look like a find", async () => {
     const code = await address(alice.db);
     for (const change of [

@@ -3,11 +3,12 @@
 | Limitation | Effect | Way out |
 |---|---|---|
 | Orders from emails need a receiving service | Until then purchases are typed in, pasted or uploaded | Set it up, see [deployment](deployment.md#2-hosting) |
-| Reading emails was tested only with mails we wrote ourselves | Real ones may be recognised badly or not at all | Forward real order mails and improve the rules |
+| Reading emails was tried with real mails of one shop only (H&M), and not with mails that came through the service | Those of other shops may be recognised badly or not at all | Forward real order mails and improve the rules |
 | The setup for forwarding takes a few minutes, in Gmail only on a computer | Some people will not do it | Forwarding a single mail also works |
-| Attachments of forwarded mails are not kept | The invoice stays in the mailbox | Upload it by hand |
+| Of the attachments, only PDFs up to 400 KB with an invoice or credit note are kept, and mails over 512 KB do not arrive on the free plan of the service | Some invoices stay in the mailbox | Upload them by hand |
+| A refund mail only announces the money | Accepting records it as received | Compare it with the account, the entry says so |
 | Only PDFs with text are read on the device. Photos and scans need AI or typing | Paper receipts are more work | Key for AI, or text recognition on the device |
-| Reading was tested with invoices we made ourselves | How well real ones work is unknown | Real invoices with personal data blacked out |
+| Reading invoices was tried with real ones of one shop only (H&M) | How well others work is unknown | Real invoices with personal data blacked out |
 | Emails need a mail provider | Until then, deadlines only show inside the app and in the calendar file, and messages to shops open in the person's email program | Choose a provider |
 | 19 of 39 shops have an email address. Others only offer a form or hide the address | The person types it once, then it is remembered for their next message | Read again with the return periods |
 | Some shops do not let us load a product photo, some build their page only in the browser | No photo through the link | Paste the picture |

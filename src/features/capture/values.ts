@@ -99,7 +99,7 @@ export function readAmounts(line: string, fallbackCurrency: string): ReadAmount[
       minor,
       negative: Boolean(minus),
       currency,
-      unsure: !before && digits!.replace(/\D/g, "").length === 3 && /(?:^|\s)\d{1,3}\s$/.test(line.slice(0, start)),
+      unsure: !before && digits!.replace(/\D/g, "").length === 3 && /(?:^|\s)\d{1,3} $/.test(line.slice(0, start)),
     });
   }
   return found;
