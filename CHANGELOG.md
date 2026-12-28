@@ -4,6 +4,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 
 ## Unreleased
 
+### Stage 4, the deliveries, second version, 28 December 2026
+
+**Changed**
+- The deliveries page opens with one real photo that fills the window: a lorry, a van, lockers or the parcel at the door, depending on the saved status. The big sentence says when the parcel comes or came. The picture moves by itself, there is nothing to drag
+- Other parcels are clean lists with product photos. Each has its own address (`/tracking?parcel=…`)
+- The landing page shows one purchase in four photos that fill the window
+
+**Removed**
+- The toy street with the van that could be pulled, on both pages, with its pictures and scripts
+
 ### Stage 4, the deliveries, 28 December 2026
 
 **Added**

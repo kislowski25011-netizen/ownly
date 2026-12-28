@@ -16,6 +16,16 @@ import type { DeliveryFacts, Stage, Step } from "../delivery";
 import { toParcelView } from "../view";
 import { AddParcel, ParcelControls } from "./parcel";
 
+/** The one sentence about a delivery: when it comes, or when it came. */
+export function headline({ stage, date, lateDays }: DeliveryFacts, { t, locale, today }: Account) {
+  const day = date.day && formatWeekday(date.day, locale, today);
+  if (date.kind === "confirmed") return t("Arrived on {date}", { date: day! });
+  if (stage === "delivered") return t("Arrived, the day is not known");
+  if (stage === "ready_for_pickup") return t("Ready for you to pick up");
+  if (date.kind === "none") return t("No delivery date yet");
+  return lateDays ? t("Was expected on {date}", { date: day! }) : t("Expected on {date}", { date: day! });
+}
+
 /** What a status means, in words that need no parcel knowledge. */
 const MEANING: Record<Stage, PlainMessage> = {
   ordered: "The shop has your order. Nothing says yet that it was sent.",
@@ -49,7 +59,6 @@ export function DeliveryPanel({
   const { t, locale, today, timezone } = account;
   const { stage, date } = facts;
   const carrier = shipment && t.known(carrierName(shipment.carrier));
-  const day = date.day && formatWeekday(date.day, locale, today);
   const waiting = order.status === "ordered" || order.status === "shipped";
   const all = order.shipments;
   // Every parcel is there, only the order does not know it yet.
@@ -89,20 +98,7 @@ export function DeliveryPanel({
           </Status>
           {tagged && order.isSample && <SampleTag />}
         </div>
-        <h2 className="mt-3 text-2xl">
-          {date.kind === "confirmed"
-            ? t("Arrived on {date}", { date: day! })
-            : stage === "delivered"
-              ? t("Arrived, the day is not known")
-              : stage === "ready_for_pickup"
-                ? t("Ready for you to pick up")
-                : date.kind === "estimated"
-                  ? facts.lateDays
-                    ? t("Was expected on {date}", { date: day! })
-                    : t("Expected on {date}", { date: day! })
-                  : t("No delivery date yet")}
-        </h2>
-        <p className="mt-2 max-w-prose text-muted">{t(MEANING[stage])}</p>
+        <p className="mt-3 max-w-prose text-lg">{t(MEANING[stage])}</p>
 
         {(facts.lateDays > 0 || facts.stale) && (
           <div className="mt-4 grid max-w-prose gap-2">
@@ -167,7 +163,7 @@ export function DeliveryPanel({
           ))}
         </dl>
         <section>
-          <h3 className="text-lg">{t("What has happened")}</h3>
+          <h2 className="text-lg">{t("What has happened")}</h2>
           {facts.steps.length === 0 ? (
             <p className="mt-2 text-muted">
               {t("Nothing has been recorded yet. The first status you set, or a mail from the shop, starts the list.")}

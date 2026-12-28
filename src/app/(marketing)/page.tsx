@@ -22,7 +22,6 @@ import type { PlainMessage } from "@/i18n/translate";
 import { getAiProvider } from "@/lib/ai";
 import { addDays, todayIn } from "@/lib/dates";
 import { formatDay } from "@/lib/format";
-import { formatMoney } from "@/lib/money";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -146,75 +145,43 @@ export default async function LandingPage() {
       </section>
 
       <Journey
-        title={t("One purchase, from the warehouse to the repair")}
+        title={t("One purchase, from the order to the refund")}
         example={t("Example: {product}, {price}", { product: EXAMPLE.name, price: example.price })}
-        label={t("Stations of a purchase")}
-        hint={t("Pull the van back and let go.")}
         stops={[
           {
-            at: "warehouse",
+            scene: "table",
             word: t("Ordered"),
             text: t("Enter the purchase once or upload the invoice. Everything that follows stays with it."),
             facts: [
-              { label: t("Item"), value: EXAMPLE.name },
-              { label: t("Price"), value: example.price },
               { label: t("Order date"), value: day(-3) },
               { label: t("Invoice"), value: example.invoice },
             ],
           },
           {
-            at: "road",
+            scene: "lorry",
             word: t("On the way"),
             text: t("You see the last known status and whether the delivery date is certain or only estimated."),
             facts: [
               { label: t("Handed to the carrier"), value: day(-2) },
               { label: t("Delivery date"), value: t("{date}, estimated", { date: day(0) }) },
-              { label: t("Tracking number"), value: t("one tap to copy") },
-              { label: t("If it is late"), value: t("message is ready") },
             ],
           },
           {
-            at: "home",
+            scene: "door",
             word: t("Arrived"),
             text: t("Now the return window runs. OWNLY AI counts the days, you unpack."),
             facts: [
               { label: t("Delivered"), value: t("{date}, confirmed", { date: day(0) }) },
               { label: t("Send back"), value: example.deadline },
-              { label: t("Shop's own rules"), value: t("with source") },
-              { label: t("Something missing?"), value: t("message is ready") },
             ],
           },
           {
-            at: "shop",
+            scene: "open",
             word: t("Sent back"),
-            text: t("The withdrawal is already written for you, and the proof of postage stays with the order."),
-            facts: [
-              { label: t("Withdrawal"), value: t("sent in time") },
-              { label: t("Handed in"), value: day(5) },
-              { label: t("Proof of postage"), value: t("photo saved") },
-              { label: t("Money expected by"), value: day(5 + REFUND_CHECK_DAYS) },
-            ],
-          },
-          {
-            at: "bank",
-            word: t("Money back"),
             text: t("Nothing there after two weeks? Then it is on your overview, with the message already written."),
             facts: [
-              { label: t("Expected"), value: example.price },
-              { label: t("Received"), value: t("{amount} so far", { amount: formatMoney(0, "EUR", t.language) }) },
-              { label: t("Open since"), value: day(5) },
-              { label: t("Next step"), value: t("ask the shop") },
-            ],
-          },
-          {
-            at: "workshop",
-            word: t("Broken?"),
-            text: t("If you keep it, you still see years later which rights you have and where the invoice is."),
-            facts: [
-              { label: t("Rights against the shop"), value: example.rights },
-              { label: t("Rule"), value: t("usual rule in Germany") },
-              { label: t("Manufacturer's warranty"), value: t("with its own date") },
-              { label: t("Invoice"), value: example.invoice },
+              { label: t("Handed in"), value: day(5) },
+              { label: t("Money expected by"), value: day(5 + REFUND_CHECK_DAYS) },
             ],
           },
         ]}

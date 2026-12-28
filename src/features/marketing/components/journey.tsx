@@ -2,154 +2,107 @@
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useLenis } from "lenis/react";
-import { useEffect, useRef, useState } from "react";
-import { Route, shareOf } from "@/features/street/components/route";
-import { Street, type StreetHandle } from "@/features/street/components/street";
-import { STOPS } from "@/features/street/motion";
-import { PLACES } from "@/features/street/places";
+import { useEffect, useRef } from "react";
+import { Scene, type SceneName } from "@/features/way/components/scene";
 import { cn } from "@/lib/utils";
 import styles from "./journey.module.css";
 import { wrap } from "./parts";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export type Stop = {
-  at: keyof typeof STOPS;
-  word: string;
-  text: string;
-  facts: { label: string; value: string }[];
-};
-
-/** The same condition as in journey.module.css. A phone needs more height, because words and facts stand above each other. */
-const ENOUGH_ROOM =
-  "(prefers-reduced-motion: no-preference) and ((min-height: 40.5rem) or ((min-height: 34rem) and (width >= 48rem)))";
-
-/** Share of the way between two stations in which the van waits, so there is time to read. */
-const REST = 0.4;
-
-/** From the scroll position to a place on the street. */
-function placeAt(way: number, stops: Stop[]) {
-  const from = Math.min(Math.floor(way), stops.length - 2);
-  const part = gsap.utils.clamp(0, 1, (way - from - REST / 2) / (1 - REST));
-  return gsap.utils.interpolate(STOPS[stops[from]!.at], STOPS[stops[from + 1]!.at], part);
-}
+export type Stop = { scene: SceneName; word: string; text: string; facts: { label: string; value: string }[] };
 
 /**
- * One purchase from the warehouse to the repair, along our small street. The page holds still while a van drives from
- * station to station, and each one shows what is kept there. Without scripts or with reduced motion it is a list.
+ * One purchase in four photos that fill the window. The page holds still while a parcel lands, a lorry drives through
+ * and the door comes closer. Without scripts or with reduced motion the photos stand below each other.
  */
-export function Journey({
-  stops,
-  title,
-  example,
-  label,
-  hint,
-}: {
-  stops: Stop[];
-  title: string;
-  example: string;
-  label: string;
-  hint: string;
-}) {
+export function Journey({ stops, title, example }: { stops: Stop[]; title: string; example: string }) {
   const track = useRef<HTMLElement>(null);
-  const line = useRef<HTMLSpanElement>(null);
-  const street = useRef<StreetHandle>(null);
-  const trigger = useRef<ScrollTrigger>(null);
-  const [now, setNow] = useState(0);
-  const lenis = useLenis();
-  const at = stops[now]!.at;
 
   useEffect(() => {
-    const media = gsap.matchMedia();
-    media.add(ENOUGH_ROOM, () => {
-      const follow = (progress: number) => {
-        const way = progress * (stops.length - 1);
-        street.current?.aim(placeAt(way, stops));
-        setNow(Math.round(way));
-      };
-      const pinned = ScrollTrigger.create({
-        trigger: track.current,
-        start: "top top",
-        end: "bottom bottom",
-        onUpdate: (self) => follow(self.progress),
+    const media = gsap.matchMedia(track);
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const slides = gsap.utils.toArray<HTMLElement>("[data-slide]");
+      const part = (slide: HTMLElement, name: string) => slide.querySelector(`[data-part="${name}"]`);
+      // Each photo holds for one length, the change to the next one lies between them.
+      const line = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: track.current, start: "top top", end: "bottom bottom", scrub: 0.4 },
       });
-      // The van drives in while the section comes into view.
-      ScrollTrigger.create({
-        trigger: track.current,
-        start: "top 70%",
-        end: "top top",
-        onUpdate: ({ progress }) => {
-          if (!pinned.progress) street.current?.aim(gsap.utils.interpolate(-5, STOPS[stops[0]!.at], progress));
-        },
+      slides.forEach((slide, i) => {
+        const at = i * 1.3;
+        const words = slide.querySelectorAll("[data-word]");
+        if (i > 0) {
+          line
+            .fromTo(
+              slide,
+              { clipPath: "inset(100% 0 0 0)" },
+              { clipPath: "inset(0% 0 0 0)", duration: 0.5, ease: "power2.inOut" },
+              at - 0.5,
+            ) // prettier-ignore
+            .fromTo(
+              words,
+              { yPercent: 60, autoAlpha: 0 },
+              { yPercent: 0, autoAlpha: 1, duration: 0.28, stagger: 0.05, ease: "power2.out" },
+              at - 0.22,
+            ) // prettier-ignore
+            .to(
+              slides[i - 1]!.querySelectorAll("[data-word]"),
+              { yPercent: -50, autoAlpha: 0, duration: 0.26 },
+              at - 0.5,
+            );
+        }
+        const way = part(slide, "way");
+        if (way) {
+          // In from the left, slowly through the middle, and away.
+          line
+            .fromTo(way, { x: () => innerWidth * -1.1 }, { x: () => innerWidth * -0.06, duration: 0.6, ease: "power2.out" }, at - 0.4) // prettier-ignore
+            .to(way, { x: () => innerWidth * 0.06, duration: 0.5 })
+            .to(way, { x: () => innerWidth * 1.1, duration: 0.5, ease: "power2.in" });
+          line.fromTo(part(slide, "verge"), { xPercent: 0 }, { xPercent: -66.6, duration: 1.8 }, at - 0.4);
+        } else
+          line.fromTo(part(slide, "set"), { scale: i ? 1.16 : 1 }, { scale: i ? 1 : 1.08, duration: 1.5 }, Math.max(0, at - 0.5)); // prettier-ignore
       });
-      trigger.current = pinned;
-      follow(pinned.progress);
-      return () => (trigger.current = null);
+
+      // The first parcel lands when the photo has come into view.
+      const first = slides[0]!;
+      gsap
+        .timeline({ scrollTrigger: { trigger: track.current, start: "top 35%", toggleActions: "play none none reset" } })
+        .fromTo(part(first, "parcel"), { y: () => -innerHeight, rotation: -5 }, { y: 0, rotation: 0, duration: 1.1, ease: "bounce.out" }, 0) // prettier-ignore
+        .fromTo(part(first, "shadow"), { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.42, ease: "power2.in" }, 0); // prettier-ignore
     });
     return () => media.revert();
-  }, [stops]);
-
-  const drive = (x: number) => {
-    const places = stops.map((stop) => ({ x: STOPS[stop.at] }));
-    if (line.current) line.current.style.transform = `scaleX(${shareOf(x, places)})`;
-  };
-  const goTo = (index: number) => {
-    const way = trigger.current;
-    if (way) lenis?.scrollTo(way.start + ((way.end - way.start) * index) / (stops.length - 1), { duration: 1.6 });
-  };
+  }, []);
 
   return (
-    <section ref={track} className={styles.track}>
+    <section ref={track} aria-label={title} className={styles.track}>
       <div className={styles.pin}>
-        <div className={cn(wrap, styles.head)}>
-          <h2 className="text-[1.625rem] leading-[1.1] font-semibold tracking-[-0.03em] text-balance sm:text-[2.25rem]">
-            {title}
-          </h2>
-          <p className="mt-2 text-sm text-muted sm:text-base">{example}</p>
-        </div>
-
-        <ol className={cn(wrap, styles.sheets)}>
-          {stops.map(({ word, text, facts }, i) => (
-            <li key={word} data-step={i === now ? "now" : i < now ? "before" : "after"} className={styles.sheet}>
-              <div>
-                <h3 className={styles.word}>{word}</h3>
-                <p className="mt-2 max-w-[27rem] text-pretty text-muted sm:mt-3 sm:text-lg">{text}</p>
+        {stops.map(({ scene, word, text, facts }) => (
+          <article key={word} data-slide data-road={scene === "lorry" || undefined} className={styles.slide}>
+            <Scene of={scene} by="scroll" />
+            <div className={cn(wrap, styles.words)}>
+              <h2 data-word className={styles.word}>
+                {word}
+              </h2>
+              <p data-word className="mt-4 max-w-[26rem] text-lg text-pretty sm:mt-6 sm:text-xl">
+                {text}
+              </p>
+            </div>
+            <div className={styles.facts}>
+              <div className={wrap}>
+                <dl className="contents">
+                  {facts.map(({ label, value }) => (
+                    <div key={label} data-word>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className={styles.example}>{example}</p>
               </div>
-              <dl className={styles.facts}>
-                {facts.map(({ label: name, value }) => (
-                  <div key={name}>
-                    <dt className="text-muted">{name}</dt>
-                    <dd className="text-right font-medium">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </li>
-          ))}
-        </ol>
-
-        <Street
-          ref={street}
-          chase
-          toy
-          stop={STOPS[at]}
-          trip={at}
-          parcel={at === "home" ? PLACES.doorstep : at === "shop" ? PLACES.counter : null}
-          warn={at === "workshop"}
-          onDrive={drive}
-          className={styles.street}
-        />
-
-        <div className={cn(wrap, styles.tools)}>
-          <Route
-            stops={stops.map(({ at: place, word }, i) => ({ x: STOPS[place], name: word, reached: i <= now }))}
-            at={now}
-            line={line}
-            label={label}
-            onChoose={goTo}
-          />
-          <p className={cn(styles.hint, "text-sm text-muted")}>{hint}</p>
-        </div>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );

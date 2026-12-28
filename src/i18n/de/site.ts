@@ -263,9 +263,7 @@ export const site = {
   "What OWNLY AI keeps for you": "Was OWNLY AI für dich aufbewahrt",
 
   // One purchase along the street
-  "One purchase, from the warehouse to the repair": "Ein Kauf, vom Lager bis zur Reparatur",
-  "Stations of a purchase": "Stationen eines Kaufs",
-  "Pull the van back and let go.": "Zieh den Wagen zurück und lass los.",
+  "One purchase, from the order to the refund": "Ein Kauf, von der Bestellung bis zur Erstattung",
   "Enter the purchase once or upload the invoice. Everything that follows stays with it.":
     "Trag den Kauf einmal ein oder lade die Rechnung hoch. Alles, was danach kommt, bleibt dabei.",
   Item: "Artikel",
@@ -274,37 +272,17 @@ export const site = {
     "Du siehst den letzten bekannten Stand und ob der Liefertermin sicher ist oder nur geschätzt.",
   "Handed to the carrier": "Verschickt am",
   "Delivery date": "Lieferdatum",
-  "one tap to copy": "mit einem Tipp kopiert",
-  "If it is late": "Kommt es zu spät",
-  "message is ready": "Nachricht liegt bereit",
   "Now the return window runs. OWNLY AI counts the days, you unpack.":
     "Ab jetzt läuft die Rückgabefrist. Du packst aus, OWNLY\u00a0AI zählt die Tage.",
   "{date}, confirmed": "{date}, bestätigt",
-  "Shop's own rules": "Regeln des Shops",
-  "with source": "mit Quelle",
-  "Something missing?": "Fehlt etwas?",
-  "The withdrawal is already written for you, and the proof of postage stays with the order.":
-    "Der Widerruf ist schon für dich geschrieben, und der Versandbeleg bleibt bei der Bestellung.",
   Withdrawal: "Widerruf",
-  "sent in time": "rechtzeitig verschickt",
   "Handed in": "Abgegeben",
-  "Proof of postage": "Versandbeleg",
-  "photo saved": "Foto gespeichert",
   "Money expected by": "Geld erwartet bis",
   "Nothing there after two weeks? Then it is on your overview, with the message already written.":
     "Nach zwei Wochen noch nichts da? Dann steht es in deiner Übersicht, samt fertiger Nachricht.",
   Expected: "Erwartet",
-  "{amount} so far": "bisher {amount}",
-  "Open since": "Offen seit",
-  "Next step": "Nächster Schritt",
   "ask the shop": "beim Shop nachfragen",
-  "Broken?": "Kaputt?",
-  "If you keep it, you still see years later which rights you have and where the invoice is.":
-    "Behältst du es, siehst du auch später noch, welche Rechte du hast und wo die Rechnung liegt.",
-  "Rights against the shop": "Rechte beim Shop",
   Rule: "Regel",
-  "usual rule in Germany": "übliche Regel in Deutschland",
-  "Manufacturer's warranty": "Garantie des Herstellers",
   "with its own date": "mit eigenem Datum",
 
   // Privacy on the landing page

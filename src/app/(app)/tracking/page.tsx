@@ -1,24 +1,24 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/feedback";
-import { PageHeader } from "@/components/ui/page";
+import { PageHeader, rowStyle } from "@/components/ui/page";
 import { getAccount, type Account } from "@/features/account/context";
 import { currentOrders, type Order } from "@/features/orders/queries";
-import { STOPS } from "@/features/street/motion";
-import { Deliveries, type DeliveryCard } from "@/features/tracking/components/deliveries";
-import { DeliveryPanel } from "@/features/tracking/components/delivery-panel";
-import { readDelivery, type DeliveryFacts } from "@/features/tracking/delivery";
+import { Stage as Photo } from "@/features/orders/components/stage";
+import { DeliveryPanel, headline } from "@/features/tracking/components/delivery-panel";
+import { Hero, type WayStop } from "@/features/tracking/components/hero";
+import { readDelivery, SCENES, type DeliveryFacts } from "@/features/tracking/delivery";
 import { getT, titled } from "@/i18n/server";
 import { formatDay, formatNear } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export const generateMetadata = titled("Deliveries");
 
 /** So many finished ones stay on the page. All others are with the orders. */
 const DONE = 12;
 
-export default async function TrackingPage() {
-  const t = await getT();
-  const account = await getAccount();
+export default async function TrackingPage({ searchParams }: PageProps<"/tracking">) {
+  const [{ parcel }, t, account] = await Promise.all([searchParams, getT(), getAccount()]);
   const orders = await currentOrders(account);
   const all = orders.flatMap((order) =>
     (order.shipments.length ? order.shipments : [null]).map((shipment) => ({
@@ -36,8 +36,6 @@ export default async function TrackingPage() {
     .filter((d) => d.order.status === "delivered" && d.facts.date.day)
     .sort((a, b) => b.facts.date.day!.localeCompare(a.facts.date.day!));
   const shown = [...open, ...done.slice(0, DONE)];
-  const waiting = new Set(open.map((d) => d.order.id)).size;
-
   const mixed = shown.some((d) => !d.order.isSample);
 
   if (shown.length === 0)
@@ -57,34 +55,68 @@ export default async function TrackingPage() {
       </>
     );
 
+  // The one that was asked for, otherwise the one that comes next, otherwise the last one that came.
+  const now = shown.find((d) => d.id === parcel) ?? shown[0]!;
+  const lists = [
+    { name: t("Also on the way"), rows: open.filter((d) => d !== now) },
+    { name: t("Already here"), rows: done.slice(0, DONE).filter((d) => d !== now) },
+  ].filter((list) => list.rows.length > 0);
+
   return (
-    <>
-      <PageHeader
-        title={
-          waiting
-            ? t.count(waiting, "1 order has not arrived yet.", "{n} orders have not arrived yet.")
-            : t("Everything has arrived.")
-        }
-      />
-      <Deliveries
-        cards={shown.map(({ id, order, shipment, facts }) => ({
-          id,
-          title: order.title,
-          when: whenText(facts, account),
-          stage: facts.stage,
-          things: order.items,
-          stations: stationsOf(facts, account),
-          panel: <DeliveryPanel order={order} shipment={shipment} facts={facts} account={account} tagged={mixed} />,
-        }))}
-      />
-      {done.length > DONE && (
-        <p className="mt-10">
-          <Link href="/orders" className="underline underline-offset-4">
-            {t("All orders")}
-          </Link>
-        </p>
-      )}
-    </>
+    <div data-desk="" className="min-w-0">
+      <div className="-mx-4 -mt-4 sm:-mx-6 lg:m-0">
+        <Hero
+          key={now.id}
+          scene={SCENES[now.facts.stage]}
+          title={headline(now.facts, account)}
+          stops={wayOf(now.facts, account)}
+          label={t("Way of the parcel")}
+          noted={shown.some((d) => d.order.isSample)}
+        >
+          <p className="mt-4 max-w-[34rem] text-lg text-pretty sm:text-xl">
+            <span className="line-clamp-2 font-medium">{now.order.title}</span>
+            <span className="text-muted">{now.order.retailer.name}</span>
+          </p>
+        </Hero>
+      </div>
+
+      <div className="mx-auto max-w-[70rem] pt-12 lg:px-10 lg:pt-20 lg:pb-20 2xl:max-w-[76rem]">
+        <DeliveryPanel
+          key={now.id}
+          order={now.order}
+          shipment={now.shipment}
+          facts={now.facts}
+          account={account}
+          tagged={mixed}
+        />
+        {lists.map(({ name, rows }) => (
+          <section key={name} className="mt-16 lg:mt-24">
+            <h2 className="text-2xl">{name}</h2>
+            <ul className="mt-5 grid gap-x-10 gap-y-2 sm:grid-cols-2">
+              {rows.map(({ id, order, facts }) => (
+                <li key={id} className="min-w-0">
+                  <Link href={`/tracking?parcel=${id}`} className={cn(rowStyle, "flex items-center gap-4 py-2.5")}>
+                    <Photo things={order.items} size="thumb" className="w-24 shrink-0" />
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">{order.title}</span>
+                      <span className="block truncate text-muted">{whenText(facts, account)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        {done.length > DONE && (
+          <p className="mt-10">
+            <Link href="/orders" className="underline underline-offset-4">
+              {t("All orders")}
+            </Link>
+          </p>
+        )}
+        <p className="mt-12 text-sm text-muted">{t("The photo shows the saved status, not a live position.")}</p>
+      </div>
+    </div>
   );
 }
 
@@ -97,21 +129,20 @@ function whenText({ stage, date }: DeliveryFacts, { t, locale, today }: Account)
     : t("{date}, estimated", { date: formatNear(date.day, locale, today) });
 }
 
-/** The stations of the street with the days that are really known. */
-function stationsOf({ stage, date, reached }: DeliveryFacts, { t, locale, today }: Account): DeliveryCard["stations"] {
+/** The stations with the days that are really known. */
+function wayOf({ stage, date, reached }: DeliveryFacts, { t, locale, today }: Account): WayStop[] {
   const order = ["ordered", "announced", "in_transit", "out_for_delivery", "delivered", "ready_for_pickup"];
   const at = order.indexOf(stage === "problem" ? "in_transit" : stage);
   const day = (known: string | null) => known && formatDay(known, locale, today);
   const pickup = stage === "ready_for_pickup";
   return [
-    { x: STOPS.warehouse, name: t("Ordered"), note: day(reached.ordered), reached: true },
-    { x: STOPS.road, name: t("On the way"), note: day(reached.in_transit), reached: at >= 2 },
-    { x: STOPS.town, name: t("Out for delivery"), note: day(reached.out_for_delivery), reached: at >= 3 },
+    { name: t("Ordered"), note: day(reached.ordered), reached: true },
+    { name: t("On the way"), note: day(reached.in_transit), reached: at >= 2 },
+    { name: t("Out for delivery"), note: day(reached.out_for_delivery), reached: at >= 3 },
     ...(pickup
-      ? [{ x: STOPS.shop, name: t("Ready for pickup"), note: day(reached.ready_for_pickup), reached: true }]
+      ? [{ name: t("Ready for pickup"), note: day(reached.ready_for_pickup), reached: true }]
       : [
           {
-            x: STOPS.home,
             name: stage === "delivered" ? t("Arrived") : t("At your door"),
             note:
               date.day &&

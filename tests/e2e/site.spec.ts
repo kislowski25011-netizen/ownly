@@ -101,7 +101,7 @@ test.describe("a visitor from Germany", () => {
     await expect(place).toHaveCSS("opacity", "1");
     // The section ends where the next one begins.
     await page
-      .getByRole("heading", { name: "Ein Kauf, vom Lager bis zur Reparatur" })
+      .getByRole("region", { name: "Ein Kauf, von der Bestellung bis zur Erstattung" })
       .evaluate((el) =>
         scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight - 160, behavior: "instant" }),
       );
@@ -126,29 +126,27 @@ test.describe("a visitor from Germany", () => {
     await expect.poll(moved).toBeLessThan(2);
   });
 
-  test("the van drives to every station of a purchase, by button and by hand", async ({ page }) => {
+  test("one purchase passes in four photos while the page scrolls", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("/");
-    const stations = page.getByRole("navigation", { name: "Stationen eines Kaufs" });
-    const section = page.locator("section", { has: stations });
-    const van = section.locator("[data-part=van]");
-    const place = () => van.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
-    const last = page.getByRole("heading", { name: "Kaputt?" });
-    await expect(last).toBeHidden();
-    const start = await place();
-    await stations.getByRole("button", { name: "Kaputt?" }).press("Enter");
-    await expect(stations.getByRole("button", { name: "Kaputt?" })).toHaveAttribute("aria-current", "step");
-    await expect(last).toBeVisible();
-    await expect(section.getByText("Garantie des Herstellers")).toBeVisible();
-    await expect(section.locator("[data-van]")).toHaveAttribute("data-van", "there");
-    expect(await place()).toBeGreaterThan(start + 1000);
+    const section = page.getByRole("region", { name: "Ein Kauf, von der Bestellung bis zur Erstattung" });
+    const names = ["Bestellt", "Unterwegs", "Angekommen", "Zurückgeschickt"];
+    for (const [i, name] of names.entries()) {
+      await section.evaluate((el, at) => {
+        const { top, height } = el.getBoundingClientRect();
+        scrollTo({ top: scrollY + top + (height - innerHeight) * at, behavior: "instant" });
+      }, i / 3);
+      const photo = section.locator("article", { has: page.getByRole("heading", { name, exact: true }) });
+      await expect(photo.getByRole("heading")).toBeInViewport();
+      await expect
+        .poll(() => photo.evaluate((el) => el.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2))))
+        .toBe(true);
+    }
     expect(errors).toEqual([]);
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload();
-    await expect(stations).toBeHidden();
-    for (const name of ["Bestellt", "Angekommen", "Geld zurück", "Kaputt?"])
-      await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+    for (const name of names) await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();
   });
 
   test("checks a deadline and saves it as a calendar file", async ({ page }) => {

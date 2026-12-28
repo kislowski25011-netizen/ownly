@@ -1,12 +1,12 @@
 /** German texts of one area, see ./index.ts. Form of address: du. */
 export const deliveries = {
-  "Everything has arrived.": "Alles ist angekommen.",
-  "Choose a delivery": "Lieferung auswählen",
-  "The van shows the saved status, not a live position.":
-    "Der Wagen zeigt den gespeicherten Status, keinen Live-Standort.",
-  "Pull it back and let go.": "Zieh ihn zurück und lass los.",
+  "Also on the way": "Auch unterwegs",
+  "Already here": "Schon da",
+  "The photo shows the saved status, not a live position.":
+    "Das Foto zeigt den gespeicherten Status, keinen Live-Standort.",
+  "Stop the picture": "Bild anhalten",
+  "Let the picture move": "Bild weiterlaufen lassen",
   "Way of the parcel": "Weg des Pakets",
-  "Watch the whole way": "Ganze Fahrt ansehen",
   "Arrived {date}": "Angekommen {date}",
   "{date}, estimated": "{date}, geschätzt",
   Arrived: "Angekommen",

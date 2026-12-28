@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { drive, isStill, lookFrom, pulled, release, standing, STREET, TOWN } from "@/features/street/motion";
 import { eventText } from "@/features/tracking/carriers";
 import { readDelivery } from "@/features/tracking/delivery";
 import { translator } from "@/i18n/translate";
@@ -91,36 +90,5 @@ describe("what is known about a delivery", () => {
       "Unknown status: customs_hold",
     );
     expect(eventText(translator("de"), { status: "in_transit", description: null })).toBe("Unterwegs");
-  });
-});
-
-describe("the van", () => {
-  const run = (from: number, to: number, step = drive) => {
-    let m = standing(from);
-    let furthest = from;
-    let seconds = 0;
-    while (!isStill(m, to) && seconds < 20) {
-      m = step(m, to, 0.008, TOWN);
-      furthest = Math.max(furthest, m.x);
-      seconds += 0.008;
-    }
-    return { m, furthest, seconds };
-  };
-  it("stops where it belongs, without driving past", () => {
-    const { m, furthest, seconds } = run(10, 54);
-    expect(m.x).toBeCloseTo(54, 1);
-    expect(furthest).toBeLessThan(54.05);
-    expect(seconds).toBeLessThan(8);
-  });
-  it("shoots past its place once when it was pulled back", () => {
-    const { m, furthest, seconds } = run(20, 27, release);
-    expect(furthest).toBeGreaterThan(27.5);
-    expect(m.x).toBeCloseTo(27, 1);
-    expect(seconds).toBeLessThan(6);
-  });
-  it("gets harder to pull, and the camera stays on the street", () => {
-    expect(pulled(-100)).toBeGreaterThan(-9.01);
-    expect(Math.abs(pulled(-2))).toBeGreaterThan(1.7);
-    expect([lookFrom(2, 30), lookFrom(107, 30), lookFrom(50, 30)]).toEqual([0, STREET.long - 30, 35]);
   });
 });

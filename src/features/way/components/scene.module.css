@@ -1,0 +1,242 @@
+/*
+ * Photos that fill their place. A set is as large as it has to be to cover the frame, and everything in it is placed
+ * in percent of the photo, so a cut-out van stands exactly where it was photographed.
+ */
+.frame {
+  --zoom: 1;
+  --fx: 0.5;
+  --fy: 0.5;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  container-type: size;
+}
+.set {
+  --w: calc(var(--zoom) * max(100cqw, 100cqh * var(--ar)));
+  position: absolute;
+  left: calc((100cqw - var(--w)) * var(--fx));
+  top: calc((100cqh - var(--w) / var(--ar)) * var(--fy));
+  width: var(--w);
+  height: calc(var(--w) / var(--ar));
+  max-width: none;
+}
+.ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.part {
+  position: absolute;
+  height: auto;
+  max-width: none;
+}
+.way {
+  position: absolute;
+  inset: 0;
+}
+
+/* Which part of the photo stays in view. */
+.frame[data-scene="lorry"] {
+  --fx: 0.47;
+  --fy: 0.9;
+}
+.frame[data-scene="van"] {
+  --zoom: 1.3;
+  --fx: 0.62;
+  --fy: 0.9;
+}
+.frame[data-scene="door"] {
+  --fx: 0.68;
+  --fy: 0.72;
+}
+.frame[data-scene="hall"] {
+  --fx: 0.62;
+}
+.frame[data-scene="lockers"] {
+  --fy: 0.2;
+}
+
+@media (width >= 48rem) {
+  /* The parcel makes room for the words on the left. */
+  .frame:is([data-scene="table"], [data-scene="open"]) {
+    --zoom: 1.1;
+    --fx: 0;
+    --fy: 0.1;
+  }
+}
+
+/* A veil in the colour of the page, where the words stand. */
+.frame::after {
+  --veil: color-mix(in srgb, var(--canvas) 88%, transparent);
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--veil),
+    color-mix(in srgb, var(--canvas) 45%, transparent) 34%,
+    transparent 58%
+  );
+}
+.frame[data-scene="lorry"]::after {
+  opacity: 0.35;
+}
+.frame[data-scene="door"]::after {
+  background: linear-gradient(to bottom, var(--veil) 24%, transparent 62%);
+}
+@media (width >= 48rem) {
+  .frame:is([data-scene="door"], [data-scene="hall"], [data-scene="lockers"])::after {
+    background: linear-gradient(
+      to right,
+      var(--veil),
+      color-mix(in srgb, var(--canvas) 62%, transparent) 34%,
+      transparent 64%
+    );
+  }
+}
+
+/* The verge rushes past. Its picture repeats without a seam. */
+.verge {
+  position: absolute;
+  inset: 78% 0 0;
+  overflow: clip;
+  transform: skewY(var(--slope));
+  transform-origin: 50% 0;
+  mask-image: linear-gradient(transparent, #000 18%);
+}
+.frame[data-scene="lorry"] {
+  --slope: -2.2deg;
+}
+.frame[data-scene="van"] {
+  --slope: 1.1deg;
+}
+.streaks {
+  position: absolute;
+  inset: -4% auto -4% 0;
+  width: 300%;
+  background-size: 33.3334% 100%;
+}
+
+:global(:root[data-theme="dark"]) .set {
+  filter: brightness(0.5) saturate(0.85);
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root[data-theme="system"]) .set {
+    filter: brightness(0.5) saturate(0.85);
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .frame[data-by="itself"][data-state="wait"] {
+    opacity: 0;
+  }
+  .frame[data-by="itself"]:not([data-state="wait"]) {
+    animation: appear 500ms ease-out both;
+
+    .set {
+      transform-origin: 50% 80%;
+      animation: settle 5s var(--ease) both;
+    }
+    &:is([data-scene="door"], [data-scene="lockers"], [data-scene="open"]) .set {
+      transform-origin: 64% 76%;
+      animation: closer 9s cubic-bezier(0.3, 0, 0.2, 1) both;
+    }
+    .streaks {
+      animation: rush 2.6s linear infinite;
+    }
+    .way {
+      animation: drive-in 2.8s cubic-bezier(0.16, 0.84, 0.3, 1) 150ms both;
+    }
+    .vehicle {
+      animation: cruise 6s ease-in-out 2.4s infinite alternate;
+    }
+    .parcel {
+      transform-origin: 50% 100%;
+      animation: land 1.15s 250ms both;
+    }
+    .shadow {
+      transform-origin: 40% 80%;
+      animation: under 1.15s 250ms both;
+    }
+  }
+  .frame[data-by="itself"][data-state="pause"]:not([data-state="wait"]) :is(.streaks, .vehicle) {
+    animation-play-state: paused;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.09);
+  }
+}
+@keyframes closer {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.09);
+  }
+}
+@keyframes rush {
+  from {
+    transform: translateX(-33.3333%);
+  }
+  to {
+    transform: translateX(-66.6667%);
+  }
+}
+@keyframes drive-in {
+  from {
+    transform: translateX(-115cqw);
+  }
+}
+@keyframes cruise {
+  to {
+    transform: translate(5%, 0.4%);
+  }
+}
+/* Falls, bounces once, lies still. */
+@keyframes land {
+  0% {
+    transform: translateY(-115cqh) rotate(-5deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  52% {
+    transform: translateY(0) rotate(0) scaleY(0.965);
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
+  }
+  70% {
+    transform: translateY(-4.5%) rotate(0.5deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  88%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes under {
+  0% {
+    opacity: 0;
+    transform: scale(1.35);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  52% {
+    opacity: 1;
+    transform: none;
+  }
+  70% {
+    opacity: 0.75;
+    transform: scale(1.04);
+  }
+  88%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}

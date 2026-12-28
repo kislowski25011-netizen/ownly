@@ -1,148 +1,78 @@
-/*
- * A plain list by default. With scripts, motion and enough height the stations share one screen that stays put while
- * the page scrolls and the van drives.
- */
-.track {
-  padding-block: 5rem;
+/* Photos below each other by default. With scripts and motion they lie on top of each other while the page scrolls. */
+.slide {
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: clip;
 }
-.sheets {
-  display: grid;
-  gap: 2.5rem;
-  margin-top: 2.5rem;
-}
-.sheet {
-  display: grid;
-  gap: 1.25rem 4rem;
+.words {
+  position: relative;
+  padding-top: clamp(5.5rem, 14svh, 9rem);
 }
 .word {
-  font-size: clamp(2rem, 5.4vw, 4.5rem);
-  line-height: 1;
+  font-size: clamp(3rem, 9.4vw, 9.5rem);
+  line-height: 0.92;
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.055em;
 }
 .facts {
-  display: grid;
-  align-content: start;
+  position: relative;
+  padding-block: 7rem 2rem;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--surface) 84%, transparent) 45%, var(--surface) 80%);
+}
+.slide[data-road] .facts {
+  color: #fff;
+  background: linear-gradient(transparent, rgb(8 14 26 / 0.66) 65%);
 }
 .facts > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: 0.5rem;
-  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 2rem;
 }
-.street {
-  --picture: 18rem;
-  height: var(--picture);
-  margin-top: 2rem;
+.facts dt {
+  font-size: 0.9375rem;
+  opacity: 0.85;
 }
-.tools {
-  display: none;
+.facts dd {
+  font-size: clamp(1.0625rem, 0.9rem + 0.7vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.example {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+  opacity: 0.85;
 }
 @media (width >= 48rem) {
-  .sheet {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  .facts > div {
+    grid-template-columns: auto auto 1fr;
+    align-items: end;
+    gap: 4rem;
+  }
+  .example {
+    grid-column: auto;
+    text-align: right;
   }
 }
 
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and ((min-height: 40.5rem) or ((min-height: 34rem) and (width >= 48rem))) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .track {
-    height: 720vh;
-    padding: 0;
+    height: 620vh;
   }
   .pin {
     position: sticky;
     top: 0;
     height: 100svh;
     overflow: clip;
-    display: flex;
-    flex-direction: column;
-    padding-top: clamp(5.25rem, 12.5svh, 8rem);
   }
-  .sheets {
-    position: relative;
-    z-index: 1;
-    flex: 1;
+  .slide {
+    position: absolute;
+    inset: 0;
     min-height: 0;
-    gap: 0;
-    margin-top: clamp(0.75rem, 3svh, 2.5rem);
-    pointer-events: none;
   }
-  .sheet {
-    grid-area: 1 / 1;
-    align-content: start;
-    gap: 0.75rem 4rem;
-  }
-  .word {
-    font-size: clamp(2.25rem, min(5.2vw, 9svh), 5rem);
-  }
-  .word,
-  .sheet p,
-  .facts > div {
-    transition:
-      opacity 260ms,
-      transform 620ms cubic-bezier(0.2, 0.9, 0.2, 1);
-  }
-  .sheet[data-step] {
-    transition: visibility 260ms;
-  }
-  .sheet:not([data-step="now"]) {
-    visibility: hidden;
-  }
-  .sheet:not([data-step="now"]) :is(.word, p, .facts > div) {
-    opacity: 0;
-  }
-  /* The words come from where the van is heading and leave where it came from. */
-  [data-step="after"] :is(.word, p) {
-    transform: translateX(3rem);
-  }
-  [data-step="before"] :is(.word, p) {
-    transform: translateX(-3rem);
-  }
-  [data-step="after"] .facts > div,
-  [data-step="before"] .facts > div {
-    transform: translateY(0.75rem);
-  }
-  [data-step="now"] :is(.word, p) {
-    transition-delay: 140ms;
-  }
-  [data-step="now"] .facts > div:nth-child(1) {
-    transition-delay: 200ms;
-  }
-  [data-step="now"] .facts > div:nth-child(2) {
-    transition-delay: 260ms;
-  }
-  [data-step="now"] .facts > div:nth-child(3) {
-    transition-delay: 320ms;
-  }
-  [data-step="now"] .facts > div:nth-child(4) {
-    transition-delay: 380ms;
-  }
-  .street {
-    /* What the words above and the stations below leave free. */
-    --picture: clamp(11rem, 100svh - 27.5rem, 34rem);
-    flex: none;
-    margin-top: 0;
-  }
-  .tools {
-    display: grid;
-    flex: none;
-    gap: 0.25rem;
-    padding-bottom: clamp(0.75rem, 2.5svh, 1.75rem);
-  }
-  .hint {
-    text-align: center;
-  }
-}
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 40.5rem) and (width < 48rem) {
-  .street {
-    --picture: clamp(9rem, 100svh - 34.5rem, 24rem);
-  }
-  .facts > div {
-    padding-block: 0.375rem;
-    font-size: 0.9375rem;
-  }
-  .hint {
-    display: none;
+  .slide:not(:first-child) {
+    clip-path: inset(100% 0 0 0);
   }
 }

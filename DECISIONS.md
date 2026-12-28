@@ -113,6 +113,8 @@ Newest questions can reopen any of these. "Sure" says how much we know. All made
 | 107 | A status of a carrier we do not know is shown with its own code | Calling it "on the way" as before | That was a guess shown as a fact | High | |
 | 108 | The van is moved by about 60 lines of our own rules for gas, brakes and springs, tested without a browser | GSAP in the app, a physics library | The app stays without an animation library (19, 71). A drive can be interrupted at any moment, by hand or by another choice | High | |
 | 109 | The same street replaces the book on the landing page, with six stations and four facts at each. Replaces 78 | Another book; text and pictures side by side | The owner found the book ugly and the section empty. The street tells the same purchase from the warehouse to the repair, loads no second set of pictures and needs no WebGL | High | People skip it |
+| 110 | Free Unsplash photos show the status of a delivery. The rendered street is gone. Replaces 104, 108 and 109 | Keeping the street; own renders of rooms; paid stock photos | The owner wants real pictures, a full screen, a clean look and nothing to move. The licence allows commercial use | High | |
+| 111 | Vehicles and the parcel are cut out and moved in CSS over their own photo. No video | Stock video | A video is many times heavier, cannot be dimmed or stopped as easily and needs a player. All pictures together are about 0.9 MB, one status loads 0.1 to 0.2 MB | High | |
 
 ## Open
 

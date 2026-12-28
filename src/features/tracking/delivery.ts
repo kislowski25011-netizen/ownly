@@ -1,5 +1,4 @@
-import { STOPS } from "@/features/street/motion";
-import { PLACES, type Place } from "@/features/street/places";
+import type { SceneName } from "@/features/way/components/scene";
 import { daysBetween, todayIn, type IsoDate } from "@/lib/dates";
 import { arrivalDay } from "./arrival";
 import type { ShipmentStatus } from "./carriers";
@@ -37,7 +36,7 @@ export type Step =
 /** A status that nobody touched for longer than this is marked as old. */
 export const STALE_DAYS = 3;
 
-/** What is known about one delivery. Everything the page shows about it, and the place of the van, follows from here. */
+/** What is known about one delivery. Everything the page shows about it, and the photo, follows from here. */
 export function readDelivery(
   { status, orderedOn, orderedOnKnown, deliveredOn, shipment }: Facts,
   { today, timezone }: { today: IsoDate; timezone: string },
@@ -91,13 +90,13 @@ const rank = (s: Step) => (s.kind === "ordered" ? 0 : s.kind === "event" ? 1 : 2
 const firstDay = (steps: Step[], status: ShipmentStatus) =>
   steps.find((s) => s.kind === "event" && s.event.status === status)?.day ?? null;
 
-/** Where the van stands for a status. It is a picture of the status, never of a real position. */
-export const SCENES: Record<Stage, { stop: number; open?: boolean; parcel?: Place; warn?: boolean }> = {
-  ordered: { stop: STOPS.warehouse },
-  announced: { stop: STOPS.warehouse, open: true },
-  in_transit: { stop: STOPS.road },
-  problem: { stop: STOPS.road, warn: true },
-  out_for_delivery: { stop: STOPS.town },
-  delivered: { stop: STOPS.home, parcel: PLACES.doorstep },
-  ready_for_pickup: { stop: STOPS.shop, parcel: PLACES.counter },
-};
+/** The photo for a status. It is a picture of the status, never of a real position. */
+export const SCENES = {
+  ordered: "hall",
+  announced: "table",
+  in_transit: "lorry",
+  problem: "table",
+  out_for_delivery: "van",
+  delivered: "door",
+  ready_for_pickup: "lockers",
+} as const satisfies Record<Stage, SceneName>;
