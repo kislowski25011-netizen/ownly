@@ -46,7 +46,6 @@ export const base = {
   "after {amount} in refunds": "abzüglich {amount} Erstattungen",
   AI: "KI",
   "AI is off": "KI ist aus",
-  "AI is off until you allow it.": "Die KI ist aus, bis du sie erlaubst.",
   "AI is on": "KI ist an",
   All: "Alle",
   "All orders": "Alle Bestellungen",
@@ -202,7 +201,6 @@ export const base = {
   "Delete {name}?": "{name} löschen?",
   Delivered: "Geliefert",
   "Delivered on": "Geliefert am",
-  "Delivered recently": "Zuletzt geliefert",
   "Delivered {date}": "Geliefert am {date}",
   Deliveries: "Lieferungen",
   Delivery: "Lieferung",
@@ -221,7 +219,6 @@ export const base = {
   "Does not fit": "Passt nicht",
   "Does OWNLY AI get my money back for me?": "Holt OWNLY AI mein Geld zurück?",
   Download: "Herunterladen",
-  "Download or delete everything, whenever you like.": "Alles herunterladen oder löschen, wann du willst.",
   "Download my data": "Meine Daten herunterladen",
   "Download your records and files in Settings.": "Deine Einträge und Dateien in den Einstellungen herunterladen.",
   Earlier: "Früher",
@@ -368,8 +365,6 @@ export const base = {
   "T-shirt, black": "T-Shirt, schwarz",
   "Notebook, black": "Notizbuch, schwarz",
   "Linking the records": "Die Einträge werden verlinkt",
-  "There is no live status yet. Check the carrier's page, then set the status here.":
-    "Einen Live-Status gibt es noch nicht. Schau beim Paketdienst nach und setz den Status hier.",
   "Live tracking is not set up for this carrier.": "Live-Verfolgung ist für diesen Paketdienst nicht eingerichtet.",
   "Load sample data": "Beispieldaten laden",
   Loading: "Wird geladen",
@@ -419,8 +414,6 @@ export const base = {
   "No inbox access needed. You decide what goes in.":
     "Kein Zugriff auf dein Postfach nötig. Du entscheidest, was hineinkommt.",
   "Free. No access to your inbox.": "Kostenlos. Kein Zugriff auf dein Postfach.",
-  "No inbox access. OWNLY AI only knows what you add.":
-    "Kein Zugriff aufs Postfach. OWNLY AI kennt nur, was du einträgst.",
   "No order": "Keine Bestellung",
   "No order has an open return window that OWNLY AI knows of.":
     "OWNLY AI kennt keine Bestellung mit offener Rückgabefrist.",
@@ -487,7 +480,6 @@ export const base = {
   "Ordered from": "Bestellt ab",
   "Ordered on": "Bestellt am",
   "Ordered until": "Bestellt bis",
-  "ordered {date}": "bestellt am {date}",
   Orders: "Bestellungen",
   "Orders that are placed or shipped show up here until you mark them as delivered.":
     "Aufgegebene und verschickte Bestellungen stehen hier, bis du sie als geliefert markierst.",
@@ -963,7 +955,6 @@ export const base = {
     "Deine gesetzlichen Rechte gegenüber dem Verkäufer. In der EU bei Neuware meist mindestens 2 Jahre.",
   "Your orders are not affected.": "Deine Bestellungen bleiben.",
   "Your own entry": "Eigener Eintrag",
-  "No ads, no selling your data.": "Keine Werbung, kein Verkauf deiner Daten.",
   "Your purchases say a lot about you": "Deine Einkäufe sagen viel über dich",
   "Your question": "Deine Frage",
   "your questions to the assistant and its answers, until you delete them.":

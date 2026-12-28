@@ -13,7 +13,7 @@ The owner releases further work stage by stage. Stages 0 (inventory), 1 (design 
 | Area | What |
 |---|---|
 | Languages | German and English everywhere, also in emails, sample data and error messages |
-| Public website | Landing page with a film that follows the scrolling, a book that opens and can be leafed through and turned, notes to throw, a movable delivery day, return date check without an account, one page for each of 29 shops with its source, legal pages that name what is still missing |
+| Public website | Landing page with a film that follows the scrolling, a small street on which a van drives to six stations of a purchase, notes to throw, a movable delivery day, return date check without an account, one page for each of 29 shops with its source, legal pages that name what is still missing |
 | Account | Sign up, log in, log out, forgotten password, profile, theme, export of everything, deletion with all files. When a session ends, the login opens on top of the page and typed text stays |
 | First steps | Country and currency, then order, invoice or labelled sample data |
 | Adding an order | Four questions: shop, arrived, what, paid. Everything else is optional. Drafts stay on the device for seven days |
@@ -23,7 +23,7 @@ The owner releases further work stage by stage. Stages 0 (inventory), 1 (design 
 | Something is wrong | Send back, broken, never arrived, wrong amount. Each with the next step and a message to the shop |
 | Returns | Date with reason, periods of 29 shops with link and exceptions, announced Christmas extensions, partial refunds, corrections, money without a return, six messages in German and English, calendar file |
 | Rights | Estimated rights when something breaks, with the source and the word "estimated" |
-| Deliveries | Several parcels, status by hand, link to the carrier |
+| Deliveries | A small street with a van at the place of the saved status, to play with. For each delivery: whether its day is confirmed, estimated or not available, delay, old status marked, facts, history with sources, status by hand, link to the carrier. No live status: no carrier is connected |
 | Documents | Upload up to 10 MB, preview, search, connection to order |
 | Spending | Months, categories, refunds subtracted, currencies apart, budgets per month or period |
 | Ask OWNLY | Eight kinds of question in German and English without AI |

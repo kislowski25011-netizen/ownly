@@ -32,7 +32,8 @@ export type ParcelView = {
   events: { id: string; text: string; at: string; source: "user" | "carrier" }[];
 };
 
-export function Parcel({ parcel }: { parcel: ParcelView }) {
+/** Set the status, ask the carrier, open its page, or remove the parcel. */
+export function ParcelControls({ parcel }: { parcel: ParcelView }) {
   const t = useT();
   const { run, pending } = useAction();
   // Nothing is saved while someone moves through the list with the arrow keys.
@@ -43,6 +44,65 @@ export function Parcel({ parcel }: { parcel: ParcelView }) {
     setStatus(parcel.status);
   }
   const url = parcel.isSample ? null : trackingUrl(parcel.carrier, parcel.trackingNumber);
+  const carrier = t.known(carrierName(parcel.carrier));
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Select
+        aria-label={t("Status of the {carrier} parcel", { carrier })}
+        className="w-44"
+        value={status}
+        onChange={(e) => setStatus(e.target.value as ShipmentStatus)}
+      >
+        {SHIPMENT_STATUSES.map((s) => (
+          <option key={s} value={s}>
+            {t(SHIPMENT_LABELS[s])}
+          </option>
+        ))}
+      </Select>
+      {status !== parcel.status && (
+        <Button
+          pending={pending}
+          onClick={() => run(() => setShipmentStatus(parcel.id, status), { success: "Status saved", toastError: true })}
+        >
+          {t("Save")}
+        </Button>
+      )}
+      {parcel.live && !parcel.isSample && (
+        <Button
+          variant="secondary"
+          pending={pending}
+          onClick={() => run(() => refreshShipment(parcel.id), { success: "Status updated", toastError: true })}
+        >
+          {!pending && <RefreshCw aria-hidden />}
+          {t("Refresh")}
+        </Button>
+      )}
+      {url && (
+        <Button asChild variant="secondary">
+          <a href={url} target="_blank" rel="noreferrer noopener">
+            {t("Track at {carrier}", { carrier })}
+            <ExternalLink aria-hidden />
+          </a>
+        </Button>
+      )}
+      <ConfirmButton
+        trigger={
+          <Button variant="quiet" size="icon" aria-label={t("Remove the {carrier} parcel", { carrier })}>
+            <Trash2 aria-hidden />
+          </Button>
+        }
+        title={t("Remove this parcel?")}
+        description={t("The order stays. Only the tracking entry is removed.")}
+        confirm={t("Remove parcel")}
+        success="Parcel removed"
+        action={() => deleteShipment(parcel.id)}
+      />
+    </div>
+  );
+}
+
+export function Parcel({ parcel }: { parcel: ParcelView }) {
+  const t = useT();
   const carrier = t.known(carrierName(parcel.carrier));
   return (
     <div className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_auto] @xl:items-center">
@@ -63,60 +123,7 @@ export function Parcel({ parcel }: { parcel: ParcelView }) {
             .join(". ")}
         </p>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Select
-          aria-label={t("Status of the {carrier} parcel", { carrier })}
-          className="w-44"
-          value={status}
-          onChange={(e) => setStatus(e.target.value as ShipmentStatus)}
-        >
-          {SHIPMENT_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(SHIPMENT_LABELS[s])}
-            </option>
-          ))}
-        </Select>
-        {status !== parcel.status && (
-          <Button
-            pending={pending}
-            onClick={() =>
-              run(() => setShipmentStatus(parcel.id, status), { success: "Status saved", toastError: true })
-            }
-          >
-            {t("Save")}
-          </Button>
-        )}
-        {parcel.live && !parcel.isSample && (
-          <Button
-            variant="secondary"
-            pending={pending}
-            onClick={() => run(() => refreshShipment(parcel.id), { success: "Status updated", toastError: true })}
-          >
-            {!pending && <RefreshCw aria-hidden />}
-            {t("Refresh")}
-          </Button>
-        )}
-        {url && (
-          <Button asChild variant="secondary">
-            <a href={url} target="_blank" rel="noreferrer noopener">
-              {t("Track at {carrier}", { carrier })}
-              <ExternalLink aria-hidden />
-            </a>
-          </Button>
-        )}
-        <ConfirmButton
-          trigger={
-            <Button variant="quiet" size="icon" aria-label={t("Remove the {carrier} parcel", { carrier })}>
-              <Trash2 aria-hidden />
-            </Button>
-          }
-          title={t("Remove this parcel?")}
-          description={t("The order stays. Only the tracking entry is removed.")}
-          confirm={t("Remove parcel")}
-          success="Parcel removed"
-          action={() => deleteShipment(parcel.id)}
-        />
-      </div>
+      <ParcelControls parcel={parcel} />
       {parcel.events.length > 0 && (
         <details className="text-sm @xl:col-span-2">
           <summary className="w-fit text-muted hover:text-ink">

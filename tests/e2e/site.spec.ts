@@ -46,7 +46,7 @@ test.describe("a visitor from Germany", () => {
     await expect(page.locator("canvas[data-ready]")).toHaveCSS("opacity", "1");
     await page.getByRole("button", { name: "Paket öffnen" }).press("Enter");
     await expect(card).toBeVisible();
-    await expect(page.getByText("Beispiel: Rucksack, 89,90")).toBeVisible();
+    await expect(film.getByText("Beispiel: Rucksack, 89,90")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toBeHidden();
     await page.keyboard.press("Home");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -101,7 +101,7 @@ test.describe("a visitor from Germany", () => {
     await expect(place).toHaveCSS("opacity", "1");
     // The section ends where the next one begins.
     await page
-      .getByRole("heading", { name: "Was du immer mitkaufst" })
+      .getByRole("heading", { name: "Ein Kauf, vom Lager bis zur Reparatur" })
       .evaluate((el) =>
         scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight - 160, behavior: "instant" }),
       );
@@ -126,24 +126,29 @@ test.describe("a visitor from Germany", () => {
     await expect.poll(moved).toBeLessThan(2);
   });
 
-  test("the book opens at four words, by button and by hand", async ({ page }) => {
+  test("the van drives to every station of a purchase, by button and by hand", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("/");
-    const choice = page.getByRole("navigation", { name: "Was zu einem Kauf gehört" });
-    const last = page.getByText("Du siehst, wie lange du noch Rechte gegenüber dem Shop hast.");
+    const stations = page.getByRole("navigation", { name: "Stationen eines Kaufs" });
+    const section = page.locator("section", { has: stations });
+    const van = section.locator("[data-part=van]");
+    const place = () => van.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+    const last = page.getByRole("heading", { name: "Kaputt?" });
     await expect(last).toBeHidden();
-    await expect(page.locator("canvas[data-ready]")).toHaveCSS("opacity", "1");
-    await choice.getByRole("button", { name: "Kaputt?" }).press("Enter");
-    await expect(choice.getByRole("button", { name: "Kaputt?" })).toHaveAttribute("aria-current", "step");
+    const start = await place();
+    await stations.getByRole("button", { name: "Kaputt?" }).press("Enter");
+    await expect(stations.getByRole("button", { name: "Kaputt?" })).toHaveAttribute("aria-current", "step");
     await expect(last).toBeVisible();
-    await expect(page.locator("section[data-model] canvas")).toHaveCSS("opacity", "1");
+    await expect(section.getByText("Garantie des Herstellers")).toBeVisible();
+    await expect(section.locator("[data-van]")).toHaveAttribute("data-van", "there");
+    expect(await place()).toBeGreaterThan(start + 1000);
     expect(errors).toEqual([]);
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload();
-    await expect(choice).toBeHidden();
-    await expect(last).toBeVisible();
-    await expect(page.getByText("Nach zwei Wochen nichts da?")).toBeVisible();
+    await expect(stations).toBeHidden();
+    for (const name of ["Bestellt", "Angekommen", "Geld zurück", "Kaputt?"])
+      await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   });
 
   test("checks a deadline and saves it as a calendar file", async ({ page }) => {

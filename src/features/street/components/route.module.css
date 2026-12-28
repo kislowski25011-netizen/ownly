@@ -1,0 +1,91 @@
+.route {
+  position: relative;
+}
+.rest,
+.driven {
+  position: absolute;
+  top: 0.875rem;
+  /* From the middle of the first station to the middle of the last one. */
+  left: var(--inset);
+  right: var(--inset);
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+}
+.driven {
+  background: var(--ink);
+  transform-origin: left;
+}
+.stops {
+  display: flex;
+}
+.stops > li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.stops > li::before {
+  content: "";
+  position: absolute;
+  top: 0.4375rem;
+  left: 50%;
+  width: 1.125rem;
+  height: 1.125rem;
+  translate: -50% 0;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--control);
+  transition: background-color 200ms;
+}
+.stops > [data-reached]::before {
+  background: var(--ink);
+}
+.stop {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 1.875rem 0.125rem 0;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--muted);
+}
+.name,
+.note {
+  display: block;
+}
+.stops > [data-now] .name {
+  font-weight: 600;
+  color: var(--ink);
+}
+.choice .stop {
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  transition: color 160ms;
+}
+.choice .stop:hover {
+  color: var(--ink);
+}
+/* Many names do not fit beside each other on a phone, so only the current one is written out. */
+@media (width < 48rem) {
+  .choice .name {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+    opacity: 0;
+  }
+  .choice [data-now] .name {
+    opacity: 1;
+  }
+  .choice li:first-child .name {
+    left: 0;
+    translate: 0 0;
+  }
+  .choice li:last-child .name {
+    right: 0;
+    left: auto;
+    translate: 0 0;
+  }
+}

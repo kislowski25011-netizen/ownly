@@ -135,11 +135,13 @@ export function toOrder(row: OrderRow, account: Pick<Account, "today" | "country
       statusSource: s.status_source as "user" | "carrier",
       estimatedOn: s.estimated_delivery_on,
       syncedAt: s.last_synced_at,
+      updatedAt: s.updated_at,
       events: [...s.events]
         .sort((a, b) => b.occurred_at.localeCompare(a.occurred_at))
         .map((e) => ({
           id: e.id,
-          status: e.status as ShipmentStatus,
+          /** Usually a ShipmentStatus. A carrier can also send one the app does not know. */
+          status: e.status,
           description: e.description,
           location: e.location,
           at: e.occurred_at,

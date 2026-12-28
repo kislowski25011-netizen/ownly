@@ -1,59 +1,49 @@
-import { getT, titled } from "@/i18n/server";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/feedback";
-import { PageHeader, rowStyle, Section } from "@/components/ui/page";
-import { getAccount } from "@/features/account/context";
-import { ConfirmArrival, MarkDelivered } from "@/features/orders/components/order-actions";
-import { currentOrders } from "@/features/orders/queries";
-import { allArrived, arrivalDay } from "@/features/tracking/arrival";
-import { AddParcel, Parcel } from "@/features/tracking/components/parcel";
-import { toParcelView } from "@/features/tracking/view";
-import { getTrackingProvider } from "@/features/tracking/provider";
-import { formatDay } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/ui/page";
+import { getAccount, type Account } from "@/features/account/context";
+import { currentOrders, type Order } from "@/features/orders/queries";
+import { STOPS } from "@/features/street/motion";
+import { Deliveries, type DeliveryCard } from "@/features/tracking/components/deliveries";
+import { DeliveryPanel } from "@/features/tracking/components/delivery-panel";
+import { readDelivery, type DeliveryFacts } from "@/features/tracking/delivery";
+import { getT, titled } from "@/i18n/server";
+import { formatDay, formatNear } from "@/lib/format";
 
 export const generateMetadata = titled("Deliveries");
+
+/** So many finished ones stay on the page. All others are with the orders. */
+const DONE = 12;
 
 export default async function TrackingPage() {
   const t = await getT();
   const account = await getAccount();
   const orders = await currentOrders(account);
-  const open = orders.filter((o) => o.status === "ordered" || o.status === "shipped");
-  const arrivedOn = (o: (typeof orders)[number]) => {
-    const reported = arrivalDay(
-      o.shipments.flatMap((s) => s.events),
-      account.timezone,
-    );
-    return reported && reported <= account.today && reported >= o.orderedOn ? reported : account.today;
-  };
-  const expected = (o: (typeof orders)[number]) =>
-    o.shipments
-      .map((s) => s.estimatedOn)
-      .filter(Boolean)
-      .sort()[0] ?? "9999";
-  open.sort((a, b) => expected(a).localeCompare(expected(b)));
-  const arrived = orders
-    .filter((o) => o.status === "delivered" && o.deliveredOn)
-    .sort((a, b) => b.deliveredOn!.localeCompare(a.deliveredOn!))
-    .slice(0, 6);
+  const all = orders.flatMap((order) =>
+    (order.shipments.length ? order.shipments : [null]).map((shipment) => ({
+      id: shipment?.id ?? order.id,
+      order,
+      shipment,
+      facts: readDelivery({ ...order, shipment }, account),
+    })),
+  );
+  const isOpen = ({ order }: { order: Order }) => order.status === "ordered" || order.status === "shipped";
+  const open = all
+    .filter(isOpen)
+    .sort((a, b) => (a.facts.date.day ?? "9999").localeCompare(b.facts.date.day ?? "9999"));
+  const done = all
+    .filter((d) => d.order.status === "delivered" && d.facts.date.day)
+    .sort((a, b) => b.facts.date.day!.localeCompare(a.facts.date.day!));
+  const shown = [...open, ...done.slice(0, DONE)];
+  const waiting = new Set(open.map((d) => d.order.id)).size;
 
-  return (
-    <>
-      <PageHeader
-        title={t("Deliveries")}
-        description={
-          open.length
-            ? t.count(open.length, "1 order has not arrived yet.", "{n} orders have not arrived yet.")
-            : undefined
-        }
-      />
-      {!getTrackingProvider("dhl") && open.length > 0 && (
-        <p className="-mt-4 mb-6 max-w-prose text-sm text-muted sm:-mt-6 sm:mb-8">
-          {t("There is no live status yet. Check the carrier's page, then set the status here.")}
-        </p>
-      )}
-      {open.length === 0 ? (
+  const mixed = shown.some((d) => !d.order.isSample);
+
+  if (shown.length === 0)
+    return (
+      <>
+        <PageHeader title={t("Deliveries")} />
         <Empty
           title={t("Nothing is on its way")}
           action={
@@ -64,90 +54,72 @@ export default async function TrackingPage() {
         >
           {t("Orders that are placed or shipped show up here until you mark them as delivered.")}
         </Empty>
-      ) : (
-        <ul className="divide-y border-y">
-          {open.map((o) => (
-            <li key={o.id} className="py-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 className="flex items-center gap-2 text-base">
-                    <Link href={`/orders/${o.id}`} className="truncate underline-offset-4 hover:underline">
-                      {o.title}
-                    </Link>
-                  </h2>
-                  <p className="text-sm text-muted">
-                    {o.retailer.name},{" "}
-                    {o.orderedOnKnown
-                      ? t("ordered {date}", { date: formatDay(o.orderedOn, account.locale, account.today) })
-                      : t("order date not given")}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2 max-sm:w-full sm:flex-row-reverse max-sm:[&>*]:grow">
-                  {!allArrived(o) && (
-                    <MarkDelivered
-                      id={o.id}
-                      orderedOn={o.orderedOn}
-                      today={account.today}
-                      parcels={o.shipments.length}
-                      variant="secondary"
-                    />
-                  )}
-                  <AddParcel orderId={o.id} quiet />
-                </div>
-              </div>
-              {allArrived(o) && (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pt-4">
-                  <div className="min-w-0 flex-1 basis-56">
-                    <p className="font-medium">{t("Has everything arrived?")}</p>
-                    <p className="text-sm text-muted">{t("The return window starts with the last item.")}</p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <ConfirmArrival
-                      id={o.id}
-                      orderedOn={o.orderedOn}
-                      today={account.today}
-                      parcels={o.shipments.length}
-                      day={arrivedOn(o)}
-                      dayText={formatDay(arrivedOn(o), account.locale, account.today)}
-                    />
-                  </div>
-                </div>
-              )}
-              {o.shipments.length > 0 && (
-                <ul className="mt-4 grid gap-4">
-                  {o.shipments.map((s) => (
-                    <li key={s.id} className="@container">
-                      <Parcel parcel={toParcelView(s, o, account)} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      {arrived.length > 0 && (
-        <Section title={t("Delivered recently")} className="mt-10">
-          <ul className="divide-y">
-            {arrived.map((o) => (
-              <li key={o.id}>
-                <Link
-                  href={`/orders/${o.id}`}
-                  className={cn(rowStyle, "flex items-baseline justify-between gap-4 py-3")}
-                >
-                  <span className="min-w-0 truncate">
-                    {o.title}
-                    <span className="text-muted">, {o.retailer.name}</span>
-                  </span>
-                  <span className="shrink-0 text-sm text-muted">
-                    {formatDay(o.deliveredOn!, account.locale, account.today)}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Section>
+      </>
+    );
+
+  return (
+    <>
+      <PageHeader
+        title={
+          waiting
+            ? t.count(waiting, "1 order has not arrived yet.", "{n} orders have not arrived yet.")
+            : t("Everything has arrived.")
+        }
+      />
+      <Deliveries
+        cards={shown.map(({ id, order, shipment, facts }) => ({
+          id,
+          title: order.title,
+          when: whenText(facts, account),
+          stage: facts.stage,
+          things: order.items,
+          stations: stationsOf(facts, account),
+          panel: <DeliveryPanel order={order} shipment={shipment} facts={facts} account={account} tagged={mixed} />,
+        }))}
+      />
+      {done.length > DONE && (
+        <p className="mt-10">
+          <Link href="/orders" className="underline underline-offset-4">
+            {t("All orders")}
+          </Link>
+        </p>
       )}
     </>
   );
+}
+
+function whenText({ stage, date }: DeliveryFacts, { t, locale, today }: Account) {
+  if (stage === "ready_for_pickup") return t("Ready for pickup");
+  if (stage === "problem") return t("Problem");
+  if (!date.day) return stage === "delivered" ? t("Arrived") : t("No date yet");
+  return date.kind === "confirmed"
+    ? t("Arrived {date}", { date: formatDay(date.day, locale, today) })
+    : t("{date}, estimated", { date: formatNear(date.day, locale, today) });
+}
+
+/** The stations of the street with the days that are really known. */
+function stationsOf({ stage, date, reached }: DeliveryFacts, { t, locale, today }: Account): DeliveryCard["stations"] {
+  const order = ["ordered", "announced", "in_transit", "out_for_delivery", "delivered", "ready_for_pickup"];
+  const at = order.indexOf(stage === "problem" ? "in_transit" : stage);
+  const day = (known: string | null) => known && formatDay(known, locale, today);
+  const pickup = stage === "ready_for_pickup";
+  return [
+    { x: STOPS.warehouse, name: t("Ordered"), note: day(reached.ordered), reached: true },
+    { x: STOPS.road, name: t("On the way"), note: day(reached.in_transit), reached: at >= 2 },
+    { x: STOPS.town, name: t("Out for delivery"), note: day(reached.out_for_delivery), reached: at >= 3 },
+    ...(pickup
+      ? [{ x: STOPS.shop, name: t("Ready for pickup"), note: day(reached.ready_for_pickup), reached: true }]
+      : [
+          {
+            x: STOPS.home,
+            name: stage === "delivered" ? t("Arrived") : t("At your door"),
+            note:
+              date.day &&
+              (date.kind === "confirmed"
+                ? day(date.day)
+                : t("{date}, estimated", { date: formatNear(date.day, locale, today) })),
+            reached: stage === "delivered",
+          },
+        ]),
+  ];
 }

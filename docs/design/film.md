@@ -58,3 +58,19 @@ done
 `FN` is the number of the last picture. Finished pictures are skipped, so an interrupted run goes on where it stopped. On four processor cores without a graphics card the whole set takes about two and a half hours. The files with the ways take one minute and must be made again when the camera, the flaps or the list of pictures change.
 
 The short flaps start only when both long ones stand upright (`pose` in `scene.py`). Earlier they would cut through them.
+
+## The street
+
+`scripts/film/street.py` builds the street, the houses and the van from simple shapes and renders them with Blender. No bought models, no brands. `scripts/film/street_pack.py` turns the pictures into `public/street/1`.
+
+```
+python scripts/film/street.py street out/day/s0.png 100 48 0,27     # one of four pieces of the street
+python scripts/film/street.py body out/day/body.png 160 96          # also door, shadow, parcel, wheel, far
+EVENING=1 python scripts/film/street.py street out/evening/s0.png 100 48 0,27
+python scripts/film/street_pack.py out public/street/1
+```
+
+- The pieces are 0,27, 27,54, 54,81 and 81,108 metres. Each takes about two minutes on four processor cores.
+- Wheels are rendered with 320 pixels per metre, the parcel with 360, the hills in the distance with 40 and the range -4,80.
+- The numbers in `street.module.css` and `places.ts` are metres of this scene. Whoever moves a house there moves them too.
+- The folder is cached for ever. New pictures need a new number.

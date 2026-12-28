@@ -19,7 +19,7 @@ Since 27 December 2026 the owner releases the work stage by stage. This file say
 | 1 Design basis and frame | **Done, 27 December 2026**, second round for the landing page after the owner's reference video, waits for the owner to look at it |
 | 2 Overview | **Done, 27 December 2026**, waits for the owner to look at it |
 | 3 Orders | **Done, 28 December 2026**, accepted by the owner the same day. Then released and built: orders from emails, waits for a receiving service |
-| 4 Deliveries | Not started |
+| 4 Deliveries | Finished 28 December 2026, waiting for the owner. No live status: no carrier is connected |
 | 5 Returns and refunds | Not started |
 | 6 Documents | Not started |
 | 7 Spending | Not started |

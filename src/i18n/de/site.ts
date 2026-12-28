@@ -245,23 +245,8 @@ export const site = {
     "Kaufen dauert eine Minute. Danach passt du auf die Frist auf, suchst die Rechnung und wartest auf dein Geld. Das Merken übernimmt OWNLY AI.",
   "The box is gone. The deadline is still running.": "Der Karton ist weg. Die Frist läuft weiter.",
   "The closed parcel from close up, with its label": "Das geschlossene Paket mit seinem Aufkleber aus der Nähe",
-  "What you buy along with everything": "Was du immer mitkaufst",
-  "Click to turn the page, drag to turn the book": "Klicken zum Blättern, ziehen zum Drehen",
-  "What comes with a purchase": "Was zu einem Kauf gehört",
   "Send back": "Zurückgeben",
   "Money back": "Geld zurück",
-  "Invoice||big word": "Rechnung",
-  "Example, estimated": "Beispiel, geschätzt",
-  "You see how many days are left, and whether the date is certain or estimated.":
-    "Du siehst, wie viele Tage bleiben und ob das Datum sicher oder geschätzt ist.",
-  "Nothing after two weeks? Then it is on your overview.":
-    "Nach zwei Wochen nichts da? Dann steht es in deiner Übersicht.",
-  "It is stored with the purchase and not somewhere in your downloads.":
-    "Sie liegt beim Kauf und nicht irgendwo in deinen Downloads.",
-  "If it breaks||big word": "Kaputt?",
-  "Example, usual rule in Germany": "Beispiel, übliche Regel in Deutschland",
-  "You see how long you still have rights against the shop.":
-    "Du siehst, wie lange du noch Rechte gegenüber dem Shop hast.",
   "If the money hasn't come after two weeks, you see it, with a ready-made message to the shop.":
     "Ist das Geld nach zwei Wochen nicht da, siehst du es, mit fertiger Nachricht an den Shop.",
   "If it breaks, you see how long you still have rights against the shop.":
@@ -276,4 +261,58 @@ export const site = {
   Example: "Beispiel",
   Remove: "Entfernen",
   "What OWNLY AI keeps for you": "Was OWNLY AI für dich aufbewahrt",
+
+  // One purchase along the street
+  "One purchase, from the warehouse to the repair": "Ein Kauf, vom Lager bis zur Reparatur",
+  "Stations of a purchase": "Stationen eines Kaufs",
+  "Pull the van back and let go.": "Zieh den Wagen zurück und lass los.",
+  "Enter the purchase once or upload the invoice. Everything that follows stays with it.":
+    "Trag den Kauf einmal ein oder lade die Rechnung hoch. Alles, was danach kommt, bleibt dabei.",
+  Item: "Artikel",
+  Price: "Preis",
+  "You see the last known status and whether the delivery date is certain or only estimated.":
+    "Du siehst den letzten bekannten Stand und ob der Liefertermin sicher ist oder nur geschätzt.",
+  "Handed to the carrier": "Verschickt am",
+  "Delivery date": "Lieferdatum",
+  "one tap to copy": "mit einem Tipp kopiert",
+  "If it is late": "Kommt es zu spät",
+  "message is ready": "Nachricht liegt bereit",
+  "Now the return window runs. OWNLY AI counts the days, you unpack.":
+    "Ab jetzt läuft die Rückgabefrist. Du packst aus, OWNLY\u00a0AI zählt die Tage.",
+  "{date}, confirmed": "{date}, bestätigt",
+  "Shop's own rules": "Regeln des Shops",
+  "with source": "mit Quelle",
+  "Something missing?": "Fehlt etwas?",
+  "The withdrawal is already written for you, and the proof of postage stays with the order.":
+    "Der Widerruf ist schon für dich geschrieben, und der Versandbeleg bleibt bei der Bestellung.",
+  Withdrawal: "Widerruf",
+  "sent in time": "rechtzeitig verschickt",
+  "Handed in": "Abgegeben",
+  "Proof of postage": "Versandbeleg",
+  "photo saved": "Foto gespeichert",
+  "Money expected by": "Geld erwartet bis",
+  "Nothing there after two weeks? Then it is on your overview, with the message already written.":
+    "Nach zwei Wochen noch nichts da? Dann steht es in deiner Übersicht, samt fertiger Nachricht.",
+  Expected: "Erwartet",
+  "{amount} so far": "bisher {amount}",
+  "Open since": "Offen seit",
+  "Next step": "Nächster Schritt",
+  "ask the shop": "beim Shop nachfragen",
+  "Broken?": "Kaputt?",
+  "If you keep it, you still see years later which rights you have and where the invoice is.":
+    "Behältst du es, siehst du auch später noch, welche Rechte du hast und wo die Rechnung liegt.",
+  "Rights against the shop": "Rechte beim Shop",
+  Rule: "Regel",
+  "usual rule in Germany": "übliche Regel in Deutschland",
+  "Manufacturer's warranty": "Garantie des Herstellers",
+  "with its own date": "mit eigenem Datum",
+
+  // Privacy on the landing page
+  "Your inbox": "Dein Postfach",
+  "No access. OWNLY AI only knows what you give it.": "Kein Zugriff. OWNLY\u00a0AI kennt nur, was du ihm gibst.",
+  "The AI": "Die KI",
+  "Off, until you allow it.": "Aus, bis du sie erlaubst.",
+  Ads: "Werbung",
+  "None. Your data is not sold.": "Keine. Deine Daten werden nicht verkauft.",
+  "Download or delete it, whenever you like.": "Herunterladen oder löschen, wann du willst.",
 } as const;

@@ -4,6 +4,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 
 ## Unreleased
 
+### Stage 4, the deliveries, 28 December 2026
+
+**Added**
+- A small street, built and rendered by us, from the warehouse to the front door. A van drives to the place of the saved status, its side door opens and the parcel lands on the step. It can be pulled back and let go, a tap makes it hop, the street can be dragged. Evening pictures for the dark theme
+- For each delivery: whether the day is confirmed, estimated or not available, what the status means, delays, an old status marked as such, shop, carrier, number, last status, days from order to door
+- The history from the first day to the last with the source of each entry
+- On the landing page the same street with six stations instead of the book
+
+**Changed**
+- A status of a carrier we do not know keeps its own code instead of becoming "on the way"
+- Finished deliveries stay on the page, the latest twelve
+- The privacy section of the landing page answers four questions instead of listing check marks
+
+**Removed**
+- The book and its drawing code
+
 ### Orders from emails, 28 December 2026
 
 **Added**

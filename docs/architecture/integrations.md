@@ -13,6 +13,15 @@ State: **none is live.** DHL is written and tested with recorded answers but has
 
 `tracking/provider.ts` defines one function: number in, status and events out, or a reason why not. A failed call never changes a status. Status words from a carrier are mapped to our own six. Unknown words are not guessed.
 
+**What real tracking needs.** Nothing here is connected, and the deliveries page never claims to be live.
+
+1. A key for each carrier or one for an aggregator, kept on the server only. For DHL it is `DHL_API_KEY`, the rest of the code is there.
+2. The owner's yes to what is sent out: the tracking number, nothing else. Some carriers also ask for the postcode of the recipient. That would be personal data and needs its own consent.
+3. A contract about data processing with an aggregator, because it sees which parcels belong together.
+4. A schedule that asks only for open parcels and respects the limit of the key, or a webhook with a checked signature.
+5. A table that turns the carrier's codes into our six words. A code that is not in it is shown as it is.
+6. The time of the last answer next to every status. After three days without news the page says that it may be out of date.
+
 Aggregators compared: AfterShip from $35 a month, TrackingMore from $9, Ship24 with ten parcels free. **Decision:** none before there is income. The link to the carrier is free and always right.
 
 ## Messages to shops

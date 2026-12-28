@@ -1,4 +1,4 @@
-import type { PlainMessage } from "@/i18n/translate";
+import type { PlainMessage, Translate } from "@/i18n/translate";
 
 export type CarrierId = "dhl" | "hermes" | "dpd" | "gls" | "ups" | "fedex" | "amazon" | "other";
 
@@ -59,3 +59,9 @@ export const SHIPMENT_LABELS: Record<ShipmentStatus, PlainMessage> = {
   delivered: "Delivered",
   problem: "Problem",
 };
+
+const isShipmentStatus = (value: string): value is ShipmentStatus => value in SHIPMENT_LABELS;
+/** An unknown status keeps its own name. It is never replaced by one that sounds right. */
+export const eventText = (t: Translate, e: { status: string; description: string | null }) =>
+  e.description ??
+  (isShipmentStatus(e.status) ? t(SHIPMENT_LABELS[e.status]) : t("Unknown status: {status}", { status: e.status }));

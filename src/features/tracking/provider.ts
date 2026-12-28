@@ -3,7 +3,8 @@ import { z } from "zod";
 import type { ShipmentStatus } from "./carriers";
 
 export type CarrierEvent = {
-  status: ShipmentStatus;
+  /** One of ours, or the carrier's own code when we do not know it. */
+  status: string;
   description: string | null;
   location: string | null;
   occurredAt: string;
@@ -85,7 +86,7 @@ export class DhlTrackingProvider implements TrackingProvider {
           if (Number.isNaN(time.getTime())) return [];
           return [
             {
-              status: DHL_STATUS[e.statusCode ?? ""] ?? "in_transit",
+              status: DHL_STATUS[e.statusCode ?? ""] ?? (e.statusCode?.slice(0, 60) || "unknown"),
               description: (e.description ?? e.status ?? null)?.slice(0, 500) ?? null,
               location: e.location?.address?.addressLocality?.slice(0, 120) ?? null,
               occurredAt: time.toISOString(),

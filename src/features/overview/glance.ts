@@ -5,7 +5,7 @@ import type { Order } from "@/features/orders/queries";
 import { canStillGoBack } from "@/features/returns/pieces";
 import { openAmount } from "@/features/returns/refund";
 import { otherCurrencies, totalSpend, type SpendingOrder } from "@/features/spending/calculations";
-import { SHIPMENT_LABELS } from "@/features/tracking/carriers";
+import { eventText } from "@/features/tracking/carriers";
 import { addDays, daysBetween, monthOf, monthRange, shiftMonth, type IsoDate } from "@/lib/dates";
 import { formatDay, formatMonth, formatWeekday } from "@/lib/format";
 import { formatMoney, type Minor } from "@/lib/money";
@@ -135,7 +135,7 @@ export function buildGlance({ orders, spending, document, today, locale, currenc
       add(o.deliveredOn, t("Delivered"));
       for (const s of o.shipments) {
         const [last] = s.events;
-        if (last && last.status !== "delivered") add(dayOf(last.at), t(SHIPMENT_LABELS[last.status]));
+        if (last && last.status !== "delivered") add(dayOf(last.at), eventText(t, { ...last, description: null }));
       }
       if (o.orderedOnKnown) add(o.orderedOn, t("Ordered"));
     }

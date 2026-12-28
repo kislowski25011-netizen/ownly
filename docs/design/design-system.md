@@ -150,11 +150,20 @@ The overview is one calm screen: our own picture of a front door, the sentence t
 - *A picture opens wide* (`scroll.tsx`) and *the letters of a heading rise* (`react-bits/scroll-float.tsx`). The last button leans towards the mouse (`react-bits/magnet.tsx`).
 - GSAP moves the landing page only. The app keeps CSS and React's own transitions. Lenis is for the landing page only: the overview does not scroll.
 - *The parcel* (`parcel.tsx`), on the login: CSS 3D without a library. It opens once, turns with the pointer or a finger, and gives out what belongs to a purchase. A button opens and closes it, so nothing depends on dragging. The hidden half of the box is really there: it can be turned all the way round.
-- *What you buy along* (`book.tsx`, `book-painter.ts`): the page holds still while a clothbound book opens and its pages turn, one double page per word. A click turns a page, dragging turns the book, four buttons lead to each word. Drawn by our own WebGL code, the shape of the paper is calculated for every moment, and the pages are printed with the page's own typeface and texts. Only while visible. Without WebGL the words stand alone, with "reduce motion", on very low windows or without scripts there is a plain list.
+- *One purchase along the street* (`journey.tsx`): the page holds still while a van drives past six stations. Each shows one word, one sentence and four example facts. Buttons lead to every station. With "reduce motion", on very low windows or without scripts it is a plain list.
 - *A light follows the mouse* over the evening picture (`lamp.tsx`). Touch screens get it while scrolling.
 - *Six notes become one entry* (`gather.tsx`): driven by the scroll position in CSS. While they are scattered they give way to the mouse and can be thrown (`loose.tsx`). Without support, on low screens and with "reduce motion" the finished entry stands there.
 
 Nothing else moves, and nothing loops except loading. One curve for everything: `cubic-bezier(0.22, 1, 0.36, 1)`. Placeholders have the shape of the page that follows, so nothing jumps. With "reduce motion" everything is simply there.
+
+## The street
+
+- `features/street` shows one picture of 108 metres with a van on it, on the deliveries page and on the landing page. How it is made: [film.md](film.md).
+- The van stands for a saved status, never for a position. The page says so, and everything in the picture is also written below it, so the picture is hidden from screen readers.
+- `motion.ts` holds the rules for driving, `street.tsx` moves the picture. Only `transform` changes, nothing is measured while it drives, and it stops when nothing moves or nobody sees it.
+- Pulling the van, tapping it and dragging the street are toys. Nothing depends on them.
+- The line below it (`route.tsx`) has evenly spaced stations. Dark is behind the van, a day stands there only if it is known.
+- With "reduce motion" the van stands at its place at once.
 
 ## Empty places
 
