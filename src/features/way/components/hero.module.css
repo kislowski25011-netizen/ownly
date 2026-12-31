@@ -84,6 +84,12 @@
   font-size: 0.8125rem;
   line-height: 1.3;
 }
+/* On a phone a long date breaks into lines instead of pushing the other stations into each other. */
+@media (width < 40rem) {
+  .way {
+    grid-template-columns: repeat(calc(var(--stops) - 1), minmax(0, 1fr)) fit-content(6.5rem);
+  }
+}
 .way li {
   opacity: 0.8;
 }

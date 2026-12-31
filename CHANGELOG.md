@@ -4,6 +4,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 
 ## Unreleased
 
+### 31 December 2026
+
+**Fixed**
+- On a phone the stations of a delivery ran into each other when its date was long, for example in the next year
+
 ### Stage 5, returns and refunds, 28 December 2026
 
 **Added**
